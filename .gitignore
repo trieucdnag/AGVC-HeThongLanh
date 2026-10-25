@@ -1,0 +1,21 @@
+# Cấu hình chứa mật khẩu – KHÔNG đưa lên GitHub (dùng config.example.json / secrets.toml.example)
+config.json
+secrets.toml
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+
+# Môi trường Python, bản đóng gói
+.venv/
+venv/
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+
+# Hệ điều hành / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*.docx

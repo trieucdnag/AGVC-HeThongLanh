@@ -1,0 +1,49 @@
+# AGVC – Bộ phần mềm phân tích đồ thị lgP-h hệ thống lạnh
+
+Bộ môn Điện lạnh – Khoa Điện – Trường Cao đẳng nghề An Giang · Tác giả: **ThS. Lê Vĩnh Triều**
+
+Bốn ứng dụng Streamlit vẽ chu trình lạnh trên đồ thị lgP-h, tính toán nhiệt động bằng **CoolProp**, nhận số liệu
+**nhập tay** hoặc **thời gian thực qua MQTT (HiveMQ Cloud)** từ ESP32. Chạy được trên Windows, macOS, mạng LAN
+và **Streamlit Community Cloud**.
+
+| Thư mục | Hệ thống | Cổng máy | Topic MQTT |
+|---|---|---|---|
+| [`AGVC_lgPh`](AGVC_lgPh) | Một cấp nén – quá nhiệt, quá lạnh | 8501 | `AGVC/HTL1C/data` |
+| [`AGVC_KhoLanh`](AGVC_KhoLanh) | Kho đông – kho mát (1 máy nén, 2 t0, van EPR) | 8502 | `AGVC/HTL/data` |
+| [`AGVC_HaiCap`](AGVC_HaiCap) | Hai cấp nén, bình trung gian có ống xoắn | 8503 | `AGVC/HTL2C/data` |
+| [`AGVC_GhepTang`](AGVC_GhepTang) | Ghép tầng (cascade), 2 môi chất | 8504 | `AGVC/HTLGT/data` |
+| [`AGVC_ESP32_GiaLap`](AGVC_ESP32_GiaLap) | Sketch ESP32 giả lập dữ liệu cho cả 4 ứng dụng, có chế độ sự cố | – | cả 4 topic |
+
+| Một cấp nén | Kho đông – kho mát |
+|---|---|
+| ![](docs/images/dothi_motcap.png) | ![](docs/images/dothi_kholanh.png) |
+| **Hai cấp nén** | **Ghép tầng (tầng thấp)** |
+| ![](docs/images/dothi_haicap.png) | ![](docs/images/dothi_gheptang_thap.png) |
+
+## Chức năng chính
+- Sơ đồ nguyên lý, đồ thị lgP-h có chú thích điểm nút, chi tiết công thức, bảng điểm nút, kiểm tra cân bằng năng lượng.
+- Hai nguồn dữ liệu: **Nhập tay** / **MQTT – HiveMQ**; chọn chế độ mặc định bằng `che_do_mac_dinh`.
+- Cảnh báo kỹ thuật và gợi ý chẩn đoán (quá nhiệt, quá lạnh, Δt ghép tầng, ống xoắn…).
+- Đồ thị diễn biến theo thời gian, xuất CSV.
+
+## Chạy trên máy (Windows / macOS)
+1. Tải kho mã (**Code → Download ZIP**) hoặc `git clone`.
+2. Vào thư mục ứng dụng cần dùng:
+   - **Windows:** chạy `1_CaiDat.bat` (lần đầu) → `2_ChayPhanMem.bat`.
+   - **macOS:** `xattr -dr com.apple.quarantine .` rồi `bash macos/1_CaiDat_mac.command` (lần đầu) → `macos/2_ChayPhanMem_mac.command`.
+3. Bước cài đặt tự tạo `config.json` từ `config.example.json`. **Điền mật khẩu HiveMQ vào `config.json`** (file này không bị đưa lên GitHub).
+
+Chi tiết: `HUONG_DAN.md` trong từng thư mục.
+
+## Chạy trên Streamlit Community Cloud
+Xem [docs/HUONG_DAN_STREAMLIT_CLOUD.md](docs/HUONG_DAN_STREAMLIT_CLOUD.md). Mật khẩu khai báo trong mục **Secrets**
+của ứng dụng theo mẫu `secrets.toml.example` trong từng thư mục – không ghi vào mã nguồn.
+
+## Tài liệu
+- [docs/NguyenLy_CacHeThongLanh_AGVC.docx](docs/NguyenLy_CacHeThongLanh_AGVC.docx) – nguyên lý hoạt động 4 hệ thống, ví dụ tính toán.
+- [docs/HuongDan_SuDung_AGVC_KhoLanh.docx](docs/HuongDan_SuDung_AGVC_KhoLanh.docx) – hướng dẫn sử dụng phần mềm kho lạnh.
+- [AGVC_ESP32_GiaLap/HUONG_DAN_ESP32.md](AGVC_ESP32_GiaLap/HUONG_DAN_ESP32.md) – nạp sketch ESP32 giả lập.
+
+## Bảo mật
+- `config.json`, `.streamlit/secrets.toml` đã được loại trừ trong `.gitignore`. Chỉ đưa lên các file mẫu `*.example*`.
+- Kho mã để **riêng tư (Private)**. Bản quyền: xem [LICENSE](LICENSE).

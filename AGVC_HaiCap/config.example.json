@@ -1,0 +1,25 @@
+{
+  "password": "",
+  "che_do_mac_dinh": "Nhập tay",
+  "mqtt": {
+    "host": "fb5e114b6d0e4cdea8e9794b12812a17.s1.eu.hivemq.cloud",
+    "port": 8883,
+    "tls": true,
+    "websocket": false,
+    "username": "agvchtlkho",
+    "password": "MAT_KHAU_HIVEMQ",
+    "topic": "AGVC/HTL2C/data",
+    "pressure_unit": "bar (tuyệt đối)",
+    "refresh_s": 3,
+    "keys": {
+      "P_bayhoi": "P_bayhoi",
+      "P_trunggian": "P_trunggian",
+      "P_ngungtu": "P_ngungtu",
+      "T_hut_ha": "T_hut_ha",
+      "T_day_ha": "T_day_ha",
+      "T_day_cao": "T_day_cao",
+      "T_long_ngung": "T_long_ngung",
+      "T_long_xoan": "T_long_xoan"
+    }
+  }
+}
