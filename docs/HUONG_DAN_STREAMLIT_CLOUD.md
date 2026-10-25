@@ -11,11 +11,11 @@ Kết quả: 4 đường link dạng `https://<ten-app>.streamlit.app`, mở đ�
 ## 2. Tạo app (lặp lại cho từng ứng dụng)
 **Create app → Deploy a public app from GitHub** (hoặc *from existing repo*), điền:
 
-| Ô | AGVC_lgPh | AGVC_KhoLanh | AGVC_HaiCap | AGVC_GhepTang |
+| Ô | AGVC_Motcap | AGVC_KhoLanh | AGVC_HaiCap | AGVC_GhepTang |
 |---|---|---|---|---|
 | Repository | `<tài-khoản>/AGVC-HeThongLanh` | như bên | như bên | như bên |
 | Branch | `main` | `main` | `main` | `main` |
-| Main file path | `AGVC_lgPh/app.py` | `AGVC_KhoLanh/app.py` | `AGVC_HaiCap/app.py` | `AGVC_GhepTang/app.py` |
+| Main file path | `AGVC_Motcap/app.py` | `AGVC_KhoLanh/app.py` | `AGVC_HaiCap/app.py` | `AGVC_GhepTang/app.py` |
 | App URL (gợi ý) | `agvc-motcap` | `agvc-kholanh` | `agvc-haicap` | `agvc-gheptang` |
 
 Streamlit Cloud tự cài thư viện theo `requirements.txt` trong thư mục của từng app.

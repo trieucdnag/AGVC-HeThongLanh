@@ -8,7 +8,7 @@ và **Streamlit Community Cloud**.
 
 | Thư mục | Hệ thống | Cổng máy | Topic MQTT |
 |---|---|---|---|
-| [`AGVC_lgPh`](AGVC_lgPh) | Một cấp nén – quá nhiệt, quá lạnh | 8501 | `AGVC/HTL1C/data` |
+| [`AGVC_Motcap`](AGVC_Motcap) | Một cấp nén – quá nhiệt, quá lạnh | 8501 | `AGVC/HTL1C/data` |
 | [`AGVC_KhoLanh`](AGVC_KhoLanh) | Kho đông – kho mát (1 máy nén, 2 t0, van EPR) | 8502 | `AGVC/HTL/data` |
 | [`AGVC_HaiCap`](AGVC_HaiCap) | Hai cấp nén, bình trung gian có ống xoắn | 8503 | `AGVC/HTL2C/data` |
 | [`AGVC_GhepTang`](AGVC_GhepTang) | Ghép tầng (cascade), 2 môi chất | 8504 | `AGVC/HTLGT/data` |

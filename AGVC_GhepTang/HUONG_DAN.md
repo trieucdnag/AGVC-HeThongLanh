@@ -1,7 +1,7 @@
 # PHẦN MỀM AGVC – ĐỒ THỊ lgP-h HỆ THỐNG LẠNH GHÉP TẦNG (CASCADE)
 Hai vòng tuần hoàn độc lập, hai môi chất, nối qua thiết bị ngưng tụ – bay hơi. Mặc định R23 / R404A, t0 = −80 °C.
 Chạy trên **Windows** và **macOS**: `http://localhost:8504`
-(chạy song song được với AGVC_lgPh – 8501, AGVC_KhoLanh – 8502, AGVC_HaiCap – 8503).
+(chạy song song được với AGVC_Motcap – 8501, AGVC_KhoLanh – 8502, AGVC_HaiCap – 8503).
 
 ## 1. Cài đặt và chạy
 - **Windows:** `1_CaiDat.bat` (một lần) → `2_ChayPhanMem.bat`; webapp cho lớp: `3_ChayWebappLAN.bat`; đóng gói .exe: `5_DongGoiEXE.bat`.

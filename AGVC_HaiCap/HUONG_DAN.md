@@ -1,7 +1,7 @@
 # PHẦN MỀM AGVC – ĐỒ THỊ lgP-h HỆ THỐNG LẠNH HAI CẤP NÉN
 Bình trung gian có ống xoắn, làm mát trung gian hoàn toàn. Môi chất mặc định R717 (NH3).
 Chạy trên **Windows** và **macOS**: `http://localhost:8503`
-(chạy song song được với AGVC_lgPh – cổng 8501 và AGVC_KhoLanh – cổng 8502).
+(chạy song song được với AGVC_Motcap – cổng 8501 và AGVC_KhoLanh – cổng 8502).
 
 ## 1. Cài đặt và chạy
 Giống hai phần mềm trước:

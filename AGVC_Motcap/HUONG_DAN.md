@@ -68,7 +68,7 @@ Sau khi cài xong, chế độ **Nhập tay** chạy hoàn toàn offline.
 
 ## 5. Đóng gói .exe cho máy không cài Python
 
-Chạy `5_DongGoiEXE.bat` trên một máy Windows đã cài đặt (bước 2). Kết quả là thư mục `dist\AGVC_lgPh` (~250–400 MB). Chép **cả thư mục** sang máy khác và chạy `AGVC_lgPh.exe`. Muốn sửa giao diện hoặc topic chỉ cần sửa `app.py`, `config.json` trong thư mục đó, không phải đóng gói lại.
+Chạy `5_DongGoiEXE.bat` trên một máy Windows đã cài đặt (bước 2). Kết quả là thư mục `dist\AGVC_Motcap` (~250–400 MB). Chép **cả thư mục** sang máy khác và chạy `AGVC_Motcap.exe`. Muốn sửa giao diện hoặc topic chỉ cần sửa `app.py`, `config.json` trong thư mục đó, không phải đóng gói lại.
 
 ## 6. Cảnh báo kỹ thuật tự động
 
@@ -82,7 +82,7 @@ Khi số liệu đo nằm ngoài vùng hợp lệ, phần mềm không dừng m�
 Các file dành cho Mac nằm trong thư mục `macos/`.
 
 1. Cài **Python 3.12** từ https://www.python.org/downloads/macos/ (sau khi cài, nhấp đúp `Install Certificates.command` trong thư mục Applications/Python 3.12).
-2. Giải nén gói phần mềm, mở **Terminal**, gõ `cd ` (có dấu cách) rồi kéo thả thư mục `AGVC_lgPh` vào cửa sổ Terminal, nhấn Enter.
+2. Giải nén gói phần mềm, mở **Terminal**, gõ `cd ` (có dấu cách) rồi kéo thả thư mục `AGVC_Motcap` vào cửa sổ Terminal, nhấn Enter.
 3. Lần đầu chạy lệnh (gỡ chặn bảo mật của macOS với file tải từ Internet và cài đặt):
    ```bash
    xattr -dr com.apple.quarantine .
@@ -96,7 +96,7 @@ Các file dành cho Mac nằm trong thư mục `macos/`.
 | `2_ChayPhanMem_mac.command` | Chạy trên máy, tự mở Safari/Chrome tại `localhost:8501` |
 | `3_ChayWebappLAN_mac.command` | Chạy làm webapp cho phòng thực hành, hiện sẵn địa chỉ IP |
 | `4_GiaLapESP32_mac.command` | Gửi dữ liệu MQTT giả lập |
-| `5_DongGoiApp_mac.command` | Đóng gói cho máy Mac không cài Python (tạo `dist/AGVC_lgPh`) |
+| `5_DongGoiApp_mac.command` | Đóng gói cho máy Mac không cài Python (tạo `dist/AGVC_Motcap`) |
 
 Đóng cửa sổ Terminal để tắt phần mềm. Nếu macOS báo *"không thể mở vì nhà phát triển không xác định"*: nhấp phải vào file → **Open** → **Open**.
 

@@ -25,7 +25,7 @@ Nạp chương trình (*Upload*), mở **Serial Monitor 115200 baud**.
 ## 3. Dữ liệu gửi đi (chu kỳ 3 s, lệch pha 0,4 s giữa các ứng dụng)
 | UD | Phần mềm | Topic | Môi chất | Áp suất |
 |---|---|---|---|---|
-| 1 | AGVC_lgPh (8501) | `AGVC/HTL1C/data` | R134a | bar **dư** |
+| 1 | AGVC_Motcap (8501) | `AGVC/HTL1C/data` | R134a | bar **dư** |
 | 2 | AGVC_KhoLanh (8502) | `AGVC/HTL/data` | R404A | bar tuyệt đối |
 | 3 | AGVC_HaiCap (8503) | `AGVC/HTL2C/data` | R717 | bar tuyệt đối |
 | 4 | AGVC_GhepTang (8504) | `AGVC/HTLGT/data` | R23 / R404A | bar tuyệt đối |
@@ -36,7 +36,7 @@ Tất cả giá trị dao động chậm (chu kỳ 6 phút) cộng nhiễu nhỏ
 ## 4. Giả lập sự cố – luyện chẩn đoán (ứng dụng 1)
 Gõ lệnh trong Serial Monitor hoặc nhấn **nút BOOT** để chuyển lần lượt. Thông số thay đổi từ từ (~30 s).
 
-| Lệnh | Chế độ | Dấu hiệu trên phần mềm AGVC_lgPh |
+| Lệnh | Chế độ | Dấu hiệu trên phần mềm AGVC_Motcap |
 |---|---|---|
 | `n` | Bình thường | t0 ≈ −8 °C, tk ≈ 44 °C, SH ≈ 7 K, SC ≈ 5 K, ε ≈ 2,9 |
 | `t` | Thiếu gas | t0 ≈ −15 °C, tk ≈ 37 °C, **SH ≈ 23 K, SC ≈ 1 K** – cảnh báo SH lớn, SC nhỏ |

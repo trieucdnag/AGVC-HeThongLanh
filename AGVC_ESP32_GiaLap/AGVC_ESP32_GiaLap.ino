@@ -7,7 +7,7 @@
  * ----------------------------------------------------------------------------
  *  Ứng dụng | Phần mềm        | Topic             | Áp suất gửi
  *  ---------+-----------------+-------------------+-------------------------
- *     1     | AGVC_lgPh       | AGVC/HTL1C/data   | bar DƯ (đồng hồ)
+ *     1     | AGVC_Motcap       | AGVC/HTL1C/data   | bar DƯ (đồng hồ)
  *     2     | AGVC_KhoLanh    | AGVC/HTL/data     | bar tuyệt đối
  *     3     | AGVC_HaiCap     | AGVC/HTL2C/data   | bar tuyệt đối
  *     4     | AGVC_GhepTang   | AGVC/HTLGT/data   | bar tuyệt đối
