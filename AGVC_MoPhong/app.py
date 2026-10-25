@@ -220,9 +220,7 @@ def fmt(v, n=1):
 # --------------------------------------------------------------------------
 # Giao diện chính
 # --------------------------------------------------------------------------
-st.markdown("## ❄️ Mô phỏng hoạt động hệ thống lạnh một cấp nén hơi")
-st.caption("Bộ môn Điện lạnh – Khoa Điện – Trường Cao đẳng nghề An Giang · "
-           "Mô hình tựa ổn định, tính chất môi chất theo CoolProp")
+st.markdown("## ❄️ Mô phỏng hoạt động máy điều hoà không khí")
 
 components.html(tao_html(kq, ts, ht.m_dm, an_nguyen_nhan=kt), height=728, scrolling=False)
 
