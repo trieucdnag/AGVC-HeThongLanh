@@ -361,7 +361,7 @@ else { bt = "●  ĐANG VẬN HÀNH"; mauBT = "#51cf66"; }
 const b = chu(16, 26, bt, null, {style:`font-size:13.5px;font-weight:700;fill:${mauBT}`});
 if (D.ngat) b.classList.add("nhay");
 chu(16, 45, `${D.moi_chat} · ${D.cong_suat}`, null, {class:"nho"});
-if (chay && D.SH < 0) chu(940, 522, "⚠ Hút lỏng về máy nén", null, {class:"tb","text-anchor":"middle",style:"fill:#ffa94d"}).classList.add("nhay");
+if (chay && D.SH < 0 && D.x1 < 0.97) chu(940, 522, "⚠ Hút lỏng về máy nén", null, {class:"tb","text-anchor":"middle",style:"fill:#ffa94d"}).classList.add("nhay");
 if (chay && D.T2 > 100) chu(940, 540, "⚠ Nhiệt độ đầu đẩy cao", null, {class:"tb","text-anchor":"middle",style:"fill:#ff8787"}).classList.add("nhay");
 
 /* ----------------------------------------------------------------- *

@@ -42,6 +42,10 @@ T_PHONG_DM, T_NGOAI_DM = 27.0, 35.0
 XUNG_MAX = 450             # xung, ứng với 4,5 vòng kim van (100 xung/vòng)
 XUNG_CHET = 30             # xung, vùng kim van chưa rời đế (van còn đóng kín)
 XUNG_DM = 270              # xung, độ mở tại điểm định mức (SH = 6 K)
+K_GAS_DAN_LANH = 0.45      # tỉ lệ lượng gas nằm trong dàn lạnh ở điểm định mức
+K_AM = 3.0                 # hệ số giữ lỏng khi hơi ẩm về máy nén
+HO_VAN_RO = 0.30           # máy nén yếu: tỉ lệ hơi nén rò ngược tối đa
+HO_VAN_MON = 0.30          # máy nén yếu: tỉ lệ hụt thể tích hút tối đa
 TON_THAT_VO = 0.12         # tỉ lệ công nén tỏa nhiệt qua vỏ máy nén
 TD_BAO_VE = 115.0          # °C, ngưỡng bảo vệ nhiệt độ đầu đẩy (cảm biến TD)
 SHR = 0.75                 # hệ số nhiệt hiện, dùng cp tương đương cho không khí ẩm
@@ -186,17 +190,37 @@ class HeThongLanh:
         return CP.PropsSI("D", "P", Pc, "Q", 0, self.fl)
 
     def _may_nen(self, Pe, Pc, h1, f, yeu):
-        """Trả về (m, h2, eta_v, eta_is, rho1)."""
-        rho1 = CP.PropsSI("D", "P", Pe, "H", h1 * 1000, self.fl)
-        s1 = CP.PropsSI("S", "P", Pe, "H", h1 * 1000, self.fl)
-        h2s = CP.PropsSI("H", "P", Pc, "S", s1, self.fl) / 1000
+        """Trả về (m, h2, eta_v, eta_is, rho_vao).
+
+        Máy nén yếu (hở van, mòn rôto/cánh gạt) được mô phỏng bằng rò rỉ trong: một phần λ hơi
+        đã nén ở áp suất cao lọt ngược về buồng hút (tiết lưu đẳng entanpi, mang theo h2), trộn với
+        hơi hút rồi bị nén lại. Hệ quả: lưu lượng cấp ra giảm, hơi đầu nén nóng hơn nên nhiệt độ
+        đầu đẩy tăng, công nén riêng tăng.
+        """
+        fl = self.fl
         PR = Pc / Pe
-        eta_v = max(0.2, 0.98 - 0.03 * PR) * (1 - 0.55 * yeu)
-        eta_is = max(0.45, 0.72 - 0.008 * (PR - 2.8) ** 2) * (1 - 0.30 * yeu)
-        m = rho1 * self.Vd * f * eta_v
-        # một phần công nén tỏa ra môi trường qua vỏ máy nén
-        h2 = h1 + (h2s - h1) / eta_is * (1 - TON_THAT_VO)
-        return m, h2, eta_v, eta_is, rho1
+        lam = HO_VAN_RO * yeu                              # tỉ lệ lưu lượng rò ngược
+        eta_v = max(0.2, 0.98 - 0.03 * PR) * (1 - HO_VAN_MON * yeu)   # mòn: hụt thể tích hút
+        eta_is = max(0.45, 0.72 - 0.008 * (PR - 2.8) ** 2) * (1 - 0.12 * yeu)
+
+        def nen(h_vao):
+            s_vao = CP.PropsSI("S", "P", Pe, "H", h_vao * 1000, fl)
+            h2s = CP.PropsSI("H", "P", Pc, "S", s_vao, fl) / 1000
+            # một phần công nén tỏa ra môi trường qua vỏ máy nén
+            return h_vao + (h2s - h_vao) / eta_is * (1 - TON_THAT_VO)
+
+        h_vao = h1
+        h2 = nen(h_vao)
+        if lam > 0:
+            for _ in range(30):                            # lặp điểm bất động: h_vao = (1-λ)h1 + λh2
+                h_moi = (1 - lam) * h1 + lam * h2
+                if abs(h_moi - h_vao) < 0.01:
+                    break
+                h_vao = h_moi
+                h2 = nen(h_vao)
+        rho_vao = CP.PropsSI("D", "P", Pe, "H", h_vao * 1000, fl)
+        m = (1 - lam) * rho_vao * self.Vd * f * eta_v       # lưu lượng thực cấp vào hệ thống
+        return m, h2, eta_v, eta_is, rho_vao
 
     # ---------------- hiệu chỉnh tại điểm định mức ----------------
     def _hieu_chinh(self):
@@ -245,11 +269,22 @@ class HeThongLanh:
         # Thông số thiết bị theo tình trạng sự cố
         c = ts.luong_gas / 100
         nghet = ts.nghet_tiet_luu / 100
-        SC = float(np.clip(5 + (c - 1) * 45, 0, 22)) + 6 * nghet
         c0 = 1 - 5 / 45
-        x3 = float(np.clip((c0 - c) * 0.8, 0, 0.35))
-        if x3 > 0:
-            SC = 0.0
+        phi_dm = _phi(SH_DM / (T_PHONG_DM - TE_DM))
+
+        def phan_bo_gas(u, x1):
+            """Phân bố lượng gas nạp giữa dàn lạnh và dàn nóng.
+
+            Dàn lạnh ngập (độ quá nhiệt nhỏ, hơi ẩm về) giữ nhiều lỏng hơn định mức -> lượng gas
+            còn lại cho dàn nóng giảm -> độ quá lạnh giảm, có thể có bọt trước van, tự hạn chế lưu
+            lượng cấp. Dàn lạnh đói (độ quá nhiệt lớn) đẩy gas sang dàn nóng -> độ quá lạnh tăng.
+            Trả về (SC, x3) – độ quá lạnh và độ khô môi chất trước van.
+            """
+            g = (1 - _phi(u)) / (1 - phi_dm) + K_AM * max(0.0, 1 - x1)
+            c_hd = c - K_GAS_DAN_LANH * (g - 1)
+            SC = float(np.clip(5 + (c_hd - 1) * 45, 0, 22))
+            x3 = float(np.clip((c0 - c_hd) * 0.8, 0, 0.35))
+            return (0.0 if x3 > 0 else SC), x3
 
         q_l = max(ts.quat_lanh / 100, 0.03)
         q_n = max(ts.quat_nong / 100, 0.08)
@@ -258,15 +293,17 @@ class HeThongLanh:
         C_l = self.C_lanh * q_l * (1 - 0.6 * bl)
         UA_l = self.UA_lanh * q_l ** 0.6 * (1 - 0.5 * bl)
         C_n = self.C_nong * q_n * (1 - 0.3 * bn)
-        flood = float(np.clip((SC - 5) / 35, 0, 0.6))
-        UA_n = self.UA_nong * q_n ** 0.6 * (1 - 0.6 * bn) * (1 - flood)
+        UA_n0 = self.UA_nong * q_n ** 0.6 * (1 - 0.6 * bn)
+
+        def UA_nong(SC):
+            return UA_n0 * (1 - float(np.clip((SC - 5) / 35, 0, 0.6)))   # dàn ngưng ngập lỏng
 
         f = ts.tan_so
         yeu = ts.may_nen_yeu / 100
         k_nghet = 1 - 0.92 * nghet
         mo_eev = max(do_mo_eev(ts.xung_eev), 0.005)   # van đóng vẫn rò rất nhỏ
 
-        def van(s, Pc, Pe, rho3):
+        def van(s, Pc, Pe, rho3, x3):
             mo = mo_eev
             dP = max(Pc - Pe, 1.0)
             pen = 1 - 1.5 * x3
@@ -277,14 +314,15 @@ class HeThongLanh:
             s = _s_tu_u(u, ts.t_phong - Te)
             Pe = self.psat(Te)
             Pc = self.psat(Tc)
-            h1, _ = self._h1(Te, Pe, s)
+            h1, x1 = self._h1(Te, Pe, s)
+            SC, x3 = phan_bo_gas(u, x1)
             h3 = self._h3(Tc, Pc, SC, x3)
             m_c, h2, *_ = self._may_nen(Pe, Pc, h1, f, yeu)
             rho3 = self._rho_vao_van(Pc, Tc, SC, x3)
-            m_v, _ = van(s, Pc, Pe, rho3)
+            m_v, _ = van(s, Pc, Pe, rho3, x3)
             phi = _phi(u)
             Qo_kk = _eps(UA_l * (1 - phi), C_l) * C_l * (ts.t_phong - Te)
-            Qk_kk = _eps(UA_n, C_n) * C_n * (Tc - ts.t_ngoai)
+            Qk_kk = _eps(UA_nong(SC), C_n) * C_n * (Tc - ts.t_ngoai)
             return [
                 (m_c - m_v) / self.m_dm,
                 (m_c * (h1 - h3) - Qo_kk) / self.Qo_dm,
@@ -324,15 +362,16 @@ class HeThongLanh:
         # ---------------- hậu xử lý ----------------
         Pe, Pc = self.psat(Te), self.psat(Tc)
         h1, x1 = self._h1(Te, Pe, s)
+        SC, x3 = phan_bo_gas(u, x1)
         h3 = self._h3(Tc, Pc, SC, x3)
         m, h2, eta_v, eta_is, rho1 = self._may_nen(Pe, Pc, h1, f, yeu)
         rho3 = self._rho_vao_van(Pc, Tc, SC, x3)
-        _, mo = van(s, Pc, Pe, rho3)
+        _, mo = van(s, Pc, Pe, rho3, x3)
         h4 = h3
         Qo = m * (h1 - h4)
         Qk = m * (h2 - h3)
-        # máy nén hở van: một phần hơi bị nén lại nhiều lần -> tốn thêm điện
-        W = m * (h2 - h1) / (1 - TON_THAT_VO) / 0.88 / (1 - 0.25 * yeu) + 0.01 * self.Qo_dm  # + tổn hao biến tần
+        # công điện = năng lượng môi chất nhận (đã gồm phần rò nén lại) + tỏa qua vỏ + tổn hao động cơ, biến tần
+        W = m * (h2 - h1) / (1 - TON_THAT_VO) / 0.88 + 0.01 * self.Qo_dm
         I = W * 1000 / (220 * 0.95)
 
         def diem(P, h):
@@ -432,8 +471,8 @@ class HeThongLanh:
             cb.append("Nhiệt độ đầu đẩy cao (> 100 °C) – dầu bôi trơn dễ bị phân hủy, máy nén mau hỏng.")
         if kq.Te < 0:
             cb.append("Nhiệt độ bay hơi < 0 °C – dàn lạnh đóng tuyết/băng.")
-        if kq.SH < 0:
-            cb.append("Hơi ẩm về máy nén (độ quá nhiệt âm) – nguy cơ va đập thủy lực.")
+        if kq.SH < 0 and kq.x_ra_dan_lanh < 0.97:
+            cb.append(f"Hút lỏng về máy nén (độ khô hơi hút x = {kq.x_ra_dan_lanh:.2f}) – nguy cơ va đập thủy lực.")
         elif kq.SH < 2:
             cb.append("Độ quá nhiệt quá thấp – nguy cơ hút lỏng về máy nén.")
         elif kq.SH > 12:
@@ -452,7 +491,7 @@ class HeThongLanh:
 # --------------------------------------------------------------------------
 KICH_BAN = {
     "Vận hành bình thường": {},
-    "Thiếu gas (rò rỉ)": {"luong_gas": 65.0},
+    "Thiếu gas (rò rỉ)": {"luong_gas": 55.0},
     "Dư gas (nạp quá)": {"luong_gas": 125.0},
     "Dàn nóng bám bẩn": {"ban_dan_nong": 75.0},
     "Quạt dàn nóng hỏng": {"quat_nong": 0.0},

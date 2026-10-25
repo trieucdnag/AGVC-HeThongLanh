@@ -377,20 +377,21 @@ with tab3:
 
 with tab4:
     st.dataframe(pd.DataFrame([
-        ["Thiếu gas (rò rỉ)", "↓↓", "↓", "↑↑", "↓↓ (≈ 0)", "↓", "Mắt ga có bọt; đầu đẩy rất nóng; dàn lạnh chỉ lạnh phần đầu"],
-        ["Dư gas (nạp quá)", "≈", "↑↑", "↓ (≈ 0)", "↑↑", "↑", "Dàn nóng ngập lỏng ở các lượt cuối; đường hút lạnh, đọng sương"],
-        ["Dàn nóng bám bẩn", "↑", "↑↑", "↓", "≈", "↑", "Chênh lệch tk – t ngoài trời lớn; gió qua dàn yếu"],
-        ["Quạt dàn nóng hỏng", "↑", "↑↑↑", "↓↓", "≈", "↑↑", "Quạt không quay; rơ-le áp cao tác động"],
-        ["Nghẹt van tiết lưu / phin lọc", "↓↓", "↓", "↑↑", "↑", "↓", "Mắt ga trong; phin lọc lạnh, đọng sương đầu ra; đầu đẩy rất nóng"],
-        ["Dàn lạnh bẩn / lọc gió tắc", "↓", "↓", "↓↓ (âm)", "≈", "↓", "Gió cấp yếu; hút lỏng về máy nén; đầu đẩy nguội"],
-        ["Quạt dàn lạnh yếu", "↓↓", "↓", "↓↓ (âm)", "≈", "↓", "Gió cấp yếu, lạnh sâu; dàn lạnh đóng tuyết; hút lỏng"],
-        ["Máy nén yếu (hở van, mòn)", "↑", "↓", "↓", "≈", "↓", "Chênh áp Pk – Po nhỏ; năng suất lạnh giảm; đầu đẩy nguội"],
+        ["Thiếu gas (rò rỉ)", "↓", "↓", "↑↑", "↓↓ (≈ 0)", "↓", "Mắt ga có bọt; đầu đẩy nóng; dàn lạnh chỉ lạnh phần đầu"],
+        ["Dư gas (nạp quá)", "≈", "↑↑", "↓", "↑↑", "↑", "Dàn nóng ngập lỏng ở các lượt cuối; đường hút lạnh, đọng sương"],
+        ["Dàn nóng bám bẩn", "↑", "↑↑", "↓", "↓", "↑", "Chênh lệch tk – t ngoài trời lớn; gió qua dàn yếu"],
+        ["Quạt dàn nóng hỏng", "↑", "↑↑↑", "↓↓", "↓", "↑↑", "Quạt không quay; rơ-le áp cao tác động"],
+        ["Nghẹt van tiết lưu / phin lọc", "↓↓", "↓", "↑↑", "↑↑", "↓", "Mắt ga trong; phin lọc lạnh, đọng sương đầu ra; đầu đẩy rất nóng"],
+        ["Dàn lạnh bẩn / lọc gió tắc", "↓", "↓", "↓↓ (≈ 0)", "↓", "↓", "Gió cấp yếu; đường hút đọng sương"],
+        ["Quạt dàn lạnh yếu", "↓↓", "↓", "↓↓ (≈ 0)", "↓", "↓", "Gió cấp yếu, lạnh sâu; dàn lạnh đóng tuyết"],
+        ["Máy nén yếu (hở van, mòn)", "↑↑", "↓", "↓ (≈ 0)", "↓ (≈ 0)", "↓", "Chênh áp Pk – Po nhỏ; năng suất lạnh, COP giảm; đầu đẩy không nóng"],
     ], columns=["Tình trạng", "Áp hút", "Áp đẩy", "Độ quá nhiệt", "Độ quá lạnh", "Dòng điện", "Dấu hiệu khác"]),
         hide_index=True, width="stretch")
     st.caption("Bảng áp dụng khi giữ nguyên số xung EEV (van không tự bám độ quá nhiệt). "
-               "Phân biệt thiếu gas với nghẹt tiết lưu: cả hai có áp hút thấp, độ quá nhiệt cao; thiếu gas có độ quá lạnh ≈ 0 "
-               "và mắt ga có bọt, nghẹt tiết lưu có độ quá lạnh cao, mắt ga trong. Phân biệt dư gas với dàn lạnh bẩn: "
-               "cả hai có độ quá nhiệt thấp; dư gas có áp đẩy và độ quá lạnh cao, dàn lạnh bẩn có áp hút và áp đẩy đều giảm.")
+               "Thiếu gas và nghẹt tiết lưu đều có áp hút thấp, độ quá nhiệt cao: thiếu gas có độ quá lạnh ≈ 0, mắt ga có bọt; "
+               "nghẹt tiết lưu có độ quá lạnh cao, mắt ga trong. Thiếu gas và máy nén yếu đều có độ quá lạnh ≈ 0, dòng điện thấp: "
+               "thiếu gas có áp hút thấp, độ quá nhiệt cao; máy nén yếu có áp hút cao, áp đẩy thấp, độ quá nhiệt ≈ 0. "
+               "Dư gas có áp đẩy và độ quá lạnh cao; dàn lạnh bẩn có cả áp hút và áp đẩy giảm.")
 
 with tab5:
     st.markdown(f"""
@@ -411,6 +412,13 @@ lưu lượng gió dàn lạnh **{fmt(ht.V_lanh * 3600, 0)} m³/h**, dàn nóng 
 Từ 0 đến {XUNG_CHET} xung kim van chưa rời đế (đóng kín); từ {XUNG_CHET} đến {XUNG_MAX} xung tiết diện lưu thông tăng
 tuyến tính đến tối đa. Lưu lượng qua van tính theo m = Cd·A·√(2·ρ·ΔP), có hiệu chỉnh khi môi chất vào van là hơi ẩm.
 Tại {XUNG_DM} xung hệ thống đạt điểm định mức (SH ≈ 6 K).
+
+**Phân bố gas nạp:** lượng gas trong dàn lạnh thay đổi theo mức ngập (độ quá nhiệt, độ khô hơi hút); phần còn lại
+quyết định độ quá lạnh ở dàn nóng. Dàn lạnh ngập lỏng thì độ quá lạnh giảm, có thể xuất hiện bọt trước van; dàn lạnh đói
+thì gas dồn về dàn nóng, độ quá lạnh tăng.
+
+**Máy nén yếu:** mô phỏng bằng rò rỉ trong (hơi nén lọt ngược về buồng hút rồi bị nén lại) và hụt thể tích hút do mòn:
+lưu lượng cấp giảm, áp hút tăng, áp đẩy giảm, dòng điện và COP giảm.
 
 **Giả thiết đơn giản hóa:** bỏ qua tổn thất áp trên đường ống và dàn; ẩn nhiệt ở dàn lạnh tính gần đúng qua
 hệ số nhiệt hiện SHR = 0,75; lượng gas nạp ảnh hưởng qua độ quá lạnh và mức ngập lỏng dàn ngưng; không mô phỏng
