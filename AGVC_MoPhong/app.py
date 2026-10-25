@@ -289,45 +289,132 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs(
 
 with tab1:
     hv_bh, p_bh, h_tc, p_tc = vom_bao_hoa(moi_chat)
+    p_bh = [x * 10 for x in p_bh]                        # MPa -> bar (tuyệt đối)
+    p_tc *= 10
+    fl_cp = MOI_CHAT[moi_chat]["ten"]
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=hv_bh, y=p_bh, mode="lines", line=dict(color="#868e96", width=1.6),
-                             name="Đường bão hòa (x = 0 và x = 1)"))
-    fig.add_trace(go.Scatter(x=[h_tc], y=[p_tc], mode="markers", marker=dict(size=7, color="#868e96"),
-                             name="Điểm tới hạn"))
+    fig.add_trace(go.Scatter(x=hv_bh, y=p_bh, mode="lines", line=dict(color="#495057", width=1.6),
+                             name="Đường bão hòa x = 0 / x = 1", hoverinfo="skip"))
+    fig.add_trace(go.Scatter(x=[h_tc], y=[p_tc], mode="markers", marker=dict(size=7, color="#495057"),
+                             name="Điểm tới hạn", hoverinfo="skip"))
 
-    def chu_trinh(k, ten, dut):
+    def bh(P, Q):
+        """Điểm bão hòa (h kJ/kg, t °C) tại áp suất P (Pa)."""
+        return (CP.PropsSI("H", "P", P, "Q", Q, fl_cp) / 1000,
+                CP.PropsSI("T", "P", P, "Q", Q, fl_cp) - 273.15)
+
+    def doan(h, p, ten, mau, rong=3, dut=None, hien=True, nhom=None):
+        fig.add_trace(go.Scatter(x=h, y=p, mode="lines", name=ten, showlegend=hien, hoverinfo="skip",
+                                 legendgroup=nhom, line=dict(color=mau, width=rong, dash=dut)))
+
+    def chu_trinh_chuan(k):
         d = k.diem
-        h = [d["1"].h, d["2"].h, d["3"].h, d["4"].h, d["1"].h]
-        p = [d["1"].P / 1e6, d["2"].P / 1e6, d["3"].P / 1e6, d["4"].P / 1e6, d["1"].P / 1e6]
-        mau = ["#e03131", "#f08c00", "#fab005", "#1c7ed6"]
-        ten_qt = ["Nén 1–2", "Ngưng tụ 2–3", "Tiết lưu 3–4", "Bay hơi 4–1"]
-        for i in range(4):
-            fig.add_trace(go.Scatter(
-                x=h[i:i + 2], y=p[i:i + 2], mode="lines",
-                line=dict(color="#adb5bd" if dut else mau[i], width=2 if dut else 3.5, dash="dash" if dut else "solid"),
-                name=f"{ten}" if dut else ten_qt[i], showlegend=(not dut) or i == 0, legendgroup=ten))
-        if not dut:
-            fig.add_trace(go.Scatter(x=h[:4], y=p[:4], mode="markers+text", text=["1", "2", "3", "4"],
-                                     textposition=["bottom right", "top right", "top left", "bottom left"],
-                                     marker=dict(size=9, color="#212529"), textfont=dict(size=14),
-                                     showlegend=False, hoverinfo="skip"))
+        h = [d[i].h for i in "12341"]
+        p = [d[i].P / 1e5 for i in "12341"]
+        doan(h, p, "Chu trình chuẩn (đối chiếu)", "#adb5bd", 2, "dash")
 
     if kq_chuan.dang_chay and kq.dang_chay:
-        chu_trinh(kq_chuan, "Chu trình chuẩn (đối chiếu)", True)
+        chu_trinh_chuan(kq_chuan)
+
+    chu_thich = []          # (x, y, bx, by, nội dung, màu) – khung chú thích có đường dẫn
     if kq.dang_chay:
-        chu_trinh(kq, "Chu trình hiện tại", False)
-    fig.update_yaxes(type="log", title="Áp suất tuyệt đối P (MPa) – thang log")
-    fig.update_xaxes(title="Entanpi h (kJ/kg)")
+        d = kq.diem
+        P_e, P_c = kq.Pe, kq.Pc
+        b_e, b_c = P_e / 1e5, P_c / 1e5
+        h1, h2, h3, h4 = d["1"].h, d["2"].h, d["3"].h, d["4"].h
+        h1p, t1p = bh(P_e, 1)          # 1': hơi bão hòa khô ở Po
+        h2p, t2p = bh(P_c, 1)          # 2': hơi bão hòa khô ở Pk
+        h3p, t3p = bh(P_c, 0)          # 3': lỏng bão hòa ở Pk
+        co_qn = kq.SH > 0.2
+        co_ql = kq.SC > 0.2 and kq.x_vao_van <= 0
+
+        # --- các quá trình ---
+        doan([h1, h2], [b_e, b_c], "Nén 1–2", "#212529", 3)
+        doan([h2, h2p], [b_c, b_c], "Làm mát hơi quá nhiệt 2–2'", "#e74c3c", 4)
+        doan([h2p, h3p if co_ql else h3], [b_c, b_c], "Ngưng tụ 2'–3'" if co_ql else "Ngưng tụ 2'–3", "#c0392b", 4)
+        doan([h3, h4], [b_c, b_e], "Tiết lưu 3–4", "#212529", 3)
+        doan([h4, h1p if co_qn else h1], [b_e, b_e], "Bay hơi 4–1'" if co_qn else "Bay hơi 4–1", "#2471a3", 4)
+        if co_ql:
+            h4p = h3p
+            doan([h3p, h4p], [b_c, b_e], "Tiết lưu khi không quá lạnh 3'–4'", "#95a5a6", 2, "dot")
+            doan([h3p, h3], [b_c, b_c], "Quá lạnh 3'–3", "#8e44ad", 9)
+        if co_qn:
+            doan([h1p, h1], [b_e, b_e], "Quá nhiệt 1'–1", "#16a085", 9)
+
+        # --- điểm bão hòa (') ---
+        ref = [("1'", h1p, b_e, t1p, "bottom left", co_qn), ("2'", h2p, b_c, t2p, "top center", True),
+               ("3'", h3p, b_c, t3p, "top right", co_ql), ("4'", h3p, b_e, kq.Te, "bottom right", co_ql)]
+        ref = [r for r in ref if r[5]]
+        fig.add_trace(go.Scatter(
+            x=[r[1] for r in ref], y=[r[2] for r in ref], mode="markers+text",
+            text=[r[0] for r in ref], textposition=[r[4] for r in ref],
+            textfont=dict(color="#e67700", size=12), marker=dict(color="orange", size=9),
+            name="Điểm bão hòa (')", hovertemplate="Điểm %{text}<br>h = %{x:.1f} kJ/kg<br>P = %{y:.2f} bar<extra></extra>"))
+
+        # --- điểm nút chính ---
+        VI_TRI = {"1": "Hơi hút vào máy nén", "2": "Hơi đầu đẩy máy nén",
+                  "3": "Lỏng trước van tiết lưu", "4": "Sau van tiết lưu"}
+        vt_chu = {"1": "bottom right", "2": "top right", "3": "top left", "4": "bottom left"}
+        for n in "1234":
+            pt = d[n]
+            x_txt = "—" if pt.x is None else f"{pt.x:.3f}"
+            fig.add_trace(go.Scatter(
+                x=[pt.h], y=[pt.P / 1e5], mode="markers+text",
+                text=[f"<b>{n}</b><br>{pt.T:.1f} °C"], textposition=vt_chu[n],
+                textfont=dict(size=12, color="#495057"),
+                marker=dict(color="darkred", size=12, line=dict(width=1, color="white")),
+                hovertext=(f"<b>Điểm {n} – {VI_TRI[n]}</b><br>t = {pt.T:.1f} °C<br>P = {pt.P / 1e5:.2f} bar"
+                           f"<br>h = {pt.h:.1f} kJ/kg<br>s = {pt.s:.4f} kJ/kg.K<br>x = {x_txt}"),
+                hoverinfo="text", showlegend=False))
+
+        # --- khung chú thích ---
+        if co_qn:
+            chu_thich.append(((h1p + h1) / 2, b_e, 0.07, -0.20, "<b>Quá nhiệt</b>"
+                              f"<br>SH = {kq.SH:.1f} K<br>q<sub>qn</sub> = {h1 - h1p:.1f} kJ/kg", "#16a085"))
+        else:
+            chu_thich.append((h1, b_e, 0.07, -0.20, "<b>1 – Hơi hút</b>"
+                              + (f"<br>Hơi ẩm x = {kq.x_ra_dan_lanh:.3f}" if kq.SH < 0 else "<br>SH ≈ 0 K"),
+                              "#16a085"))
+        if co_ql:
+            chu_thich.append(((h3p + h3) / 2, b_c, -0.13, 0.18, "<b>Quá lạnh</b>"
+                              f"<br>SC = {kq.SC:.1f} K<br>Δq0 = {h3p - h3:.1f} kJ/kg", "#8e44ad"))
+        else:
+            chu_thich.append((h3, b_c, -0.13, 0.18, "<b>3 – Lỏng trước van</b>"
+                              + (f"<br>Có bọt, x = {kq.x_vao_van:.2f}" if kq.x_vao_van > 0 else "<br>SC ≈ 0 K"),
+                              "#8e44ad"))
+        chu_thich.append((h2, b_c, -0.02, 0.20, "<b>2 – Đầu đẩy</b>"
+                          f"<br>t2 = {d['2'].T:.1f} °C<br>l = h2 − h1 = {h2 - h1:.1f} kJ/kg", "#212529"))
+        chu_thich.append((h4, b_e, 0.10, -0.20, "<b>4 – Sau tiết lưu</b>"
+                          f"<br>x4 = {(d['4'].x or 0):.3f}<br>q0 = h1 − h4 = {h1 - h4:.1f} kJ/kg", "#2471a3"))
+
     cac_kq = [k for k in (kq, kq_chuan) if k.dang_chay] or [kq]
-    h_lo = min(k.diem["4"].h for k in cac_kq) - 60
-    h_hi = max(k.diem["2"].h for k in cac_kq) + 60
-    p_lo = min(k.Pe for k in cac_kq) / 1e6 * 0.45
-    p_hi = max(p_tc * 1.4, max(k.Pc for k in cac_kq) / 1e6 * 1.3)
-    fig.update_layout(height=520, margin=dict(l=10, r=10, t=40, b=10),
+    h_lo = min(k.diem["4"].h for k in cac_kq) - 70
+    h_hi = max(k.diem["2"].h for k in cac_kq) + 70
+    p_lo = min(k.Pe for k in cac_kq) / 1e5 * 0.35
+    p_hi = max(p_tc * 1.5, max(k.Pc for k in cac_kq) / 1e5 * 1.6)
+    y_lo, y_hi = np.log10(p_lo), np.log10(p_hi)
+    sx, sy = h_hi - h_lo, y_hi - y_lo
+    for x, yb, fx, fy, txt, mau in chu_thich:
+        y = np.log10(yb)
+        bx = min(max(x + fx * sx, h_lo + 0.10 * sx), h_hi - 0.10 * sx)
+        by = min(max(y + fy * sy, y_lo + 0.10 * sy), y_hi - 0.10 * sy)
+        fig.add_annotation(x=x, y=y, ax=bx, ay=by, axref="x", ayref="y", text=txt, align="center",
+                           showarrow=True, arrowhead=0, arrowwidth=1.3, arrowcolor=mau,
+                           font=dict(color=mau, size=12), bgcolor="rgba(255,255,255,0.93)",
+                           bordercolor=mau, borderwidth=1.2, borderpad=4)
+
+    ticks = [t for t in (0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 70, 100) if p_lo <= t <= p_hi]
+    fig.update_yaxes(type="log", title="Áp suất tuyệt đối P (bar) – thang log", tickvals=ticks,
+                     range=[y_lo, y_hi], gridcolor="#e9ecef")
+    fig.update_xaxes(title="Entanpi h (kJ/kg)", range=[h_lo, h_hi], gridcolor="#e9ecef")
+    fig.update_layout(height=640, template="plotly_white", margin=dict(l=10, r=10, t=50, b=10),
                       title=f"Đồ thị lgP-h – {moi_chat}",
-                      xaxis_range=[h_lo, h_hi], yaxis_range=[np.log10(p_lo), np.log10(p_hi)],
-                      legend=dict(orientation="h", y=-0.18))
+                      legend=dict(orientation="h", y=-0.13, font=dict(size=11)))
     st.plotly_chart(fig, width="stretch")
+    if kq.dang_chay:
+        st.caption("Điểm 1' – hơi bão hòa khô ở Po (bắt đầu quá nhiệt) · 2' – hơi bão hòa khô ở Pk (bắt đầu ngưng tụ) · "
+                   "3' – lỏng bão hòa ở Pk (bắt đầu quá lạnh) · 4' – sau tiết lưu nếu không quá lạnh. "
+                   "Rê chuột vào điểm để xem t, P, h, s, x.")
 
 with tab2:
     hang = []
