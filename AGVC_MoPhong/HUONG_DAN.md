@@ -45,7 +45,7 @@ Nên dùng Python 3.12. Trình chiếu cho sinh viên trong mạng LAN: thêm `-
 
 | Nhóm | Thông số |
 |---|---|
-| Cấu hình | Môi chất R32 / R410A / R22 / R134a; năng suất 9.000–24.000 BTU/h; đơn vị áp suất; nền sơ đồ đen hoặc trắng |
+| Cấu hình | Môi chất R32 / R410A / R22; năng suất 9.000–24.000 BTU/h; đơn vị áp suất; nền sơ đồ đen hoặc trắng |
 | Vận hành | Chạy/dừng máy nén, tần số 15–100 Hz, tốc độ quạt dàn nóng, quạt dàn lạnh, nhiệt độ phòng, ngoài trời |
 | Van EEV | 0–450 xung = 0–4,5 vòng kim van (100 xung/vòng). Dưới 30 xung van đóng kín; 270 xung là điểm định mức (SH ≈ 6 K) |
 | Sự cố | Thiếu gas, dư gas, dàn nóng bẩn, quạt dàn nóng hỏng, nghẹt van/phin lọc, dàn lạnh bẩn, quạt dàn lạnh yếu, máy nén yếu |

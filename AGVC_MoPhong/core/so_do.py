@@ -12,7 +12,7 @@ RPM_QUAT_NONG = 850      # v/ph tại 100 %
 RPM_QUAT_LANH = 1150
 
 THANG_DONG_HO = {        # (thang áp thấp, thang áp cao) – psi
-    "R32": (350, 800), "R410A": (350, 800), "R22": (150, 500), "R134a": (150, 500),
+    "R32": (350, 800), "R410A": (350, 800), "R22": (150, 500),
 }
 
 

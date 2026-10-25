@@ -29,7 +29,6 @@ MOI_CHAT = {
     "R32":   {"ten": "R32",   "hp_trip": 4.15e6, "lp_trip": 0.25e6},
     "R410A": {"ten": "R410A", "hp_trip": 4.15e6, "lp_trip": 0.25e6},
     "R22":   {"ten": "R22",   "hp_trip": 2.75e6, "lp_trip": 0.15e6},
-    "R134a": {"ten": "R134a", "hp_trip": 2.00e6, "lp_trip": 0.08e6},
 }
 
 BTU_H_TO_KW = 0.000293071
