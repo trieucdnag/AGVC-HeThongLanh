@@ -24,7 +24,7 @@ def bar(P):
     return (P - P_ATM) / 1e5
 
 
-def du_lieu(kq: KetQua, ts: ThongSo, m_dm: float, an_nguyen_nhan: bool = False) -> dict:
+def du_lieu(kq: KetQua, ts: ThongSo, m_dm: float, an_nguyen_nhan: bool = False, nen: str = "den") -> dict:
     d = kq.diem
     dT = max(ts.t_phong - kq.Te, 0.01)
     phi = min(0.98, max(kq.SH, 0) / dT) ** 1.5 if kq.SH > 0 else 0.0
@@ -46,11 +46,13 @@ def du_lieu(kq: KetQua, ts: ThongSo, m_dm: float, an_nguyen_nhan: bool = False) 
         "SH": kq.SH, "SC": kq.SC, "x3": kq.x_vao_van, "x1": kq.x_ra_dan_lanh, "x4": x4,
         "mo": kq.do_mo_van, "xung": ts.xung_eev, "xung_max": XUNG_MAX, "xung_chet": XUNG_CHET, "phi": phi,
         "m_rel": kq.m / m_dm if m_dm > 0 else 0, "nghet": ts.nghet_tiet_luu / 100,
-        "an": an_nguyen_nhan,
+        "an": an_nguyen_nhan, "nen": nen,
     }
 
 
-def tao_html(kq: KetQua, ts: ThongSo, m_dm: float, an_nguyen_nhan: bool = False) -> str:
-    """an_nguyen_nhan=True: chế độ kiểm tra, không hiển thị chữ nêu nguyên nhân sự cố."""
-    du = du_lieu(kq, ts, m_dm, an_nguyen_nhan)
+def tao_html(kq: KetQua, ts: ThongSo, m_dm: float, an_nguyen_nhan: bool = False,
+             nen: str = "den") -> str:
+    """an_nguyen_nhan=True: chế độ kiểm tra, không hiển thị chữ nêu nguyên nhân sự cố.
+    nen: "den" (nền đen) hoặc "trang" (nền trắng)."""
+    du = du_lieu(kq, ts, m_dm, an_nguyen_nhan, nen)
     return _TEMPLATE.replace("__DATA__", json.dumps(du, ensure_ascii=False))

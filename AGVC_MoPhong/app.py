@@ -131,6 +131,8 @@ moi_chat = sb.selectbox("Môi chất lạnh", list(MOI_CHAT), index=0)
 cong_suat = sb.selectbox("Năng suất lạnh định mức", [9000, 12000, 18000, 24000], index=1,
                          format_func=lambda v: f"{v:,} BTU/h ({v * 0.000293071:.1f} kW)".replace(",", "."))
 don_vi = sb.selectbox("Đơn vị áp suất hiển thị", ["bar (dư)", "psi (dư)", "kgf/cm² (dư)", "MPa (tuyệt đối)"])
+nen_so_do = sb.radio("Nền sơ đồ mô phỏng", ["den", "trang"], horizontal=True, key="nen_so_do",
+                     format_func=lambda v: "⬛ Đen" if v == "den" else "⬜ Trắng")
 
 sb.markdown("### 🎛️ Điều kiện vận hành")
 kt = st.session_state.che_do_kt
@@ -222,7 +224,7 @@ def fmt(v, n=1):
 # --------------------------------------------------------------------------
 st.markdown("## ❄️ Mô phỏng hoạt động máy điều hoà không khí")
 
-components.html(tao_html(kq, ts, ht.m_dm, an_nguyen_nhan=kt), height=728, scrolling=False)
+components.html(tao_html(kq, ts, ht.m_dm, an_nguyen_nhan=kt, nen=nen_so_do), height=728, scrolling=False)
 
 chay = kq.dang_chay
 
