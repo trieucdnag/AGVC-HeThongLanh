@@ -78,6 +78,24 @@ def load_config():
     return cfg
 
 
+def luu_cau_hinh(mqtt_cfg):
+    """Ghi cấu hình MQTT người dùng nhập vào config.json (cạnh app.py)."""
+    f = APP_DIR / "config.json"
+    try:
+        data = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    except Exception:
+        data = {}
+    data.setdefault("password", CFG.get("password", ""))
+    data.setdefault("che_do_mac_dinh", CFG.get("che_do_mac_dinh", "Nhập tay"))
+    data["mqtt"] = {**CFG["mqtt"], **mqtt_cfg}
+    try:
+        f.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        CFG["mqtt"].update(mqtt_cfg)
+        return True, f"Đã lưu vào {f.name} – lần sau mở phần mềm sẽ tự điền."
+    except OSError as e:
+        return False, f"Không lưu được ({e}). Trên Streamlit Cloud hãy khai báo trong Secrets."
+
+
 CFG = load_config()
 
 PRESSURE_UNITS = {
@@ -389,7 +407,11 @@ with st.sidebar:
     live = source != "Nhập tay"
 
     if live:
-        with st.expander("Cấu hình broker MQTT", expanded=False):
+        chua_co_tk = mc["password"] in ("", "MAT_KHAU_HIVEMQ")
+        with st.expander("Cấu hình broker MQTT", expanded=chua_co_tk):
+            if chua_co_tk:
+                st.info("Nhập **Username** và **Password** HiveMQ (giảng viên cung cấp), "
+                        "rồi bấm **💾 Lưu cấu hình** để lần sau tự điền.")
             host = st.text_input("Broker", mc["host"])
             c1, c2 = st.columns(2)
             port = c1.number_input("Cổng", value=int(mc["port"]), step=1)
@@ -398,15 +420,25 @@ with st.sidebar:
             tls = c3.checkbox("TLS/SSL", mc["tls"], help="HiveMQ Cloud: bật, cổng 8883 (TCP) hoặc 8884 (WebSocket)")
             ws = c4.checkbox("WebSocket", mc["websocket"])
             m_user = st.text_input("Username", mc["username"])
-            m_pass = st.text_input("Password", mc["password"], type="password")
+            m_pass = st.text_input("Password", "" if chua_co_tk else mc["password"], type="password")
             topic = st.text_input("Topic", mc["topic"])
             p_unit = st.selectbox("Đơn vị áp suất cảm biến", list(PRESSURE_UNITS),
                                   index=list(PRESSURE_UNITS).index(mc["pressure_unit"]))
         with st.expander("Tên khóa dữ liệu (JSON key)"):
             keys = {k: st.text_input(k, v) for k, v in mc["keys"].items()}
         feed = get_feed()
-        feed.connect(host, port, tls, ws, m_user, m_pass, topic)
-        if st.button("🔄 Kết nối lại"):
+        if m_user and not m_pass:
+            feed.stop()
+            st.warning("Chưa nhập Password HiveMQ – mở mục *Cấu hình broker MQTT* để nhập.")
+        else:
+            feed.connect(host, port, tls, ws, m_user, m_pass, topic)
+        cb1, cb2 = st.columns(2)
+        if cb1.button("💾 Lưu cấu hình", help="Ghi thông tin kết nối vào config.json – lần sau mở phần mềm tự điền"):
+            ok, msg = luu_cau_hinh(dict(host=host, port=int(port), tls=tls, websocket=ws, username=m_user,
+                                        password=m_pass, topic=topic, pressure_unit=p_unit,
+                                        refresh_s=float(refresh), keys=keys))
+            (st.success if ok else st.error)(msg)
+        if cb2.button("🔄 Kết nối lại"):
             feed.stop()
             st.rerun()
         st.caption("Thông số bên dưới chỉ dùng khi cảm biến chưa gửi giá trị tương ứng.")

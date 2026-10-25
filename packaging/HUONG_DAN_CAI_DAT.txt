@@ -14,9 +14,11 @@ CÁCH DÙNG
 - ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
 - Chọn nguồn dữ liệu ở thanh bên trái: "Nhập tay" hoặc "MQTT – HiveMQ".
 
-KẾT NỐI HiveMQ
-- Bộ cài đã có sẵn tài khoản HiveMQ: chọn "MQTT – HiveMQ" ở thanh bên là nhận được dữ liệu, không cần nhập mật khẩu.
-- Cấu hình nằm trong apps\<tên ứng dụng>\config.json (Start Menu → Thư mục cấu hình AGVC).
+KẾT NỐI HiveMQ (chế độ MQTT)
+- Chọn "MQTT – HiveMQ" ở thanh bên → mục "Cấu hình broker MQTT" tự mở.
+- Nhập Username và Password HiveMQ (giảng viên cung cấp); các thông tin khác đã điền sẵn.
+- Bấm "💾 Lưu cấu hình" để lần sau mở phần mềm tự điền, không phải nhập lại.
+- Cấu hình được lưu trong apps\<tên ứng dụng>\config.json (Start Menu → Thư mục cấu hình AGVC).
 
 WEBAPP CHO PHÒNG THỰC HÀNH
 - Windows: Start Menu → "AGVC - Webapp phòng lab (LAN)", chọn ứng dụng.
