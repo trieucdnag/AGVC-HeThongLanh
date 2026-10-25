@@ -1,0 +1,30 @@
+AGVC – PHẦN MỀM ĐỒ THỊ lgP-h HỆ THỐNG LẠNH
+Bộ môn Điện lạnh – Khoa Điện – Trường Cao đẳng nghề An Giang
+
+Gồm 4 ứng dụng:
+  1. Một cấp nén – quá nhiệt, quá lạnh        (cổng 8501)
+  2. Kho đông – kho mát                         (cổng 8502)
+  3. Hai cấp nén – bình trung gian ống xoắn     (cổng 8503)
+  4. Ghép tầng (cascade)                        (cổng 8504)
+
+CÁCH DÙNG
+- Mở ứng dụng bằng biểu tượng (Windows) hoặc file "AGVC - ....command" (macOS).
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm.
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+- Chọn nguồn dữ liệu ở thanh bên trái: "Nhập tay" hoặc "MQTT – HiveMQ".
+
+MẬT KHẨU HiveMQ (chỉ cần cho chế độ MQTT)
+- Windows: nhập ở bước cài đặt; hoặc lần đầu mở mỗi ứng dụng, cửa sổ dòng lệnh sẽ hỏi.
+- Sửa về sau: mở file config.json trong thư mục apps\<tên ứng dụng>\ (Start Menu → Thư mục cấu hình AGVC),
+  sửa dòng "password" trong mục "mqtt".
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Webapp phòng lab (LAN)", chọn ứng dụng.
+- macOS: mở Terminal, chạy:  /Applications/AGVC/AGVC Motcap --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8501 (8502, 8503, 8504).
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).

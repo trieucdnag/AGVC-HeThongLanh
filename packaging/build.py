@@ -1,0 +1,122 @@
+# -*- coding: utf-8 -*-
+"""
+Đóng gói bộ cài AGVC.
+    python packaging/build.py --version 1.0.0 --target windows      (chạy trên Windows, cần Inno Setup 6)
+    python packaging/build.py --version 1.0.0 --target macos-arm64  (chạy trên macOS chip Apple)
+    python packaging/build.py --version 1.0.0 --target macos-intel  (chạy trên macOS chip Intel)
+    python packaging/build.py --version 1.0.0 --target linux        (thử nghiệm, chỉ tạo thư mục)
+Kết quả nằm trong packaging/output/.
+"""
+import argparse
+import os
+import platform
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+BUILD = HERE / "build"
+DIST = HERE / "dist"
+OUT = HERE / "output"
+APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiCap", "AGVC_GhepTang": "GhepTang"}
+TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang"}
+APP_FILES = ["app.py", "config.example.json", "HUONG_DAN.md", "secrets.toml.example"]
+
+
+def run(cmd, **kw):
+    print("+", " ".join(str(c) for c in cmd), flush=True)
+    subprocess.run([str(c) for c in cmd], check=True, **kw)
+
+
+def pyinstaller(target):
+    icon = HERE / ("agvc.ico" if target == "windows" else "agvc.icns")
+    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--console",
+           "--name", "AGVC", "--distpath", DIST, "--workpath", BUILD, "--specpath", BUILD,
+           "--collect-all", "streamlit", "--collect-all", "CoolProp", "--collect-all", "plotly",
+           "--collect-submodules", "paho", "--collect-data", "certifi",
+           "--copy-metadata", "streamlit", "--copy-metadata", "plotly", "--copy-metadata", "pandas",
+           "--copy-metadata", "numpy", "--copy-metadata", "paho-mqtt"]
+    if icon.exists() and target != "linux":
+        cmd += ["--icon", icon]
+    if target.startswith("macos"):
+        cmd += ["--osx-bundle-identifier", "vn.edu.agvc.lgph"]
+    cmd.append(HERE / "launcher.py")
+    run(cmd)
+
+
+def copy_apps(dest: Path, version: str):
+    for folder in APPS:
+        d = dest / "apps" / folder
+        d.mkdir(parents=True, exist_ok=True)
+        for f in APP_FILES:
+            if (ROOT / folder / f).exists():
+                shutil.copy2(ROOT / folder / f, d / f)
+    (dest / "VERSION").write_text(version, encoding="utf-8")
+    for f in ("agvc.ico", "agvc.png"):
+        if (HERE / f).exists():
+            shutil.copy2(HERE / f, dest / f)
+    shutil.copy2(HERE / "HUONG_DAN_CAI_DAT.txt", dest / "HUONG_DAN_CAI_DAT.txt")
+
+
+def build_windows(version):
+    iscc = None
+    for p in (r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe", r"C:\Program Files\Inno Setup 6\ISCC.exe"):
+        if Path(p).exists():
+            iscc = p
+    if not iscc:
+        iscc = shutil.which("iscc") or shutil.which("ISCC")
+    if not iscc:
+        sys.exit("Không tìm thấy Inno Setup 6 (ISCC.exe). Cài: choco install innosetup")
+    run([iscc, f"/DMyAppVersion={version}", f"/DSourceDir={DIST / 'AGVC'}", f"/O{OUT}", HERE / "AGVC_Setup.iss"])
+
+
+def build_macos(version, target):
+    app = DIST / "AGVC"
+    for key, ten in TEN.items():
+        f = app / f"AGVC - {ten}.command"
+        f.write_text(
+            "#!/bin/bash\n"
+            'DIR="$(cd "$(dirname "$0")" && pwd)"\n'
+            'xattr -dr com.apple.quarantine "$DIR" 2>/dev/null\n'
+            f'"$DIR/AGVC" {key} "$@"\n', encoding="utf-8")
+        f.chmod(f.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    stage = BUILD / "dmg"
+    shutil.rmtree(stage, ignore_errors=True)
+    stage.mkdir(parents=True)
+    shutil.copytree(app, stage / "AGVC", symlinks=True)
+    os.symlink("/Applications", stage / "Applications")
+    arch = "AppleSilicon" if target == "macos-arm64" else "Intel"
+    dmg = OUT / f"AGVC_macOS_{arch}_{version}.dmg"
+    dmg.unlink(missing_ok=True)
+    run(["hdiutil", "create", "-volname", f"AGVC {version}", "-srcfolder", stage, "-ov", "-format", "UDZO", dmg])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--version", required=True)
+    ap.add_argument("--target", required=True, choices=["windows", "macos-arm64", "macos-intel", "linux"])
+    ap.add_argument("--skip-pip", action="store_true")
+    a = ap.parse_args()
+    print(f"AGVC build {a.version} – {a.target} – Python {platform.python_version()} {platform.machine()}")
+    if not a.skip_pip:
+        run([sys.executable, "-m", "pip", "install", "--upgrade", "pip"])
+        run([sys.executable, "-m", "pip", "install", "-r", HERE / "requirements-build.txt"])
+    for d in (BUILD, DIST):
+        shutil.rmtree(d, ignore_errors=True)
+    OUT.mkdir(exist_ok=True)
+    pyinstaller(a.target)
+    copy_apps(DIST / "AGVC", a.version)
+    if a.target == "windows":
+        build_windows(a.version)
+    elif a.target.startswith("macos"):
+        build_macos(a.version, a.target)
+    else:
+        shutil.make_archive(str(OUT / f"AGVC_linux_{a.version}"), "gztar", DIST, "AGVC")
+    print("Kết quả:", [p.name for p in OUT.iterdir()])
+
+
+if __name__ == "__main__":
+    main()

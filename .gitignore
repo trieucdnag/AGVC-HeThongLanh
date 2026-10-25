@@ -19,3 +19,9 @@ Thumbs.db
 .vscode/
 .idea/
 ~$*.docx
+
+# Đóng gói bộ cài
+packaging/build/
+packaging/dist/
+packaging/output/
+hivemq_password.txt

@@ -39,6 +39,15 @@ Chi tiết: `HUONG_DAN.md` trong từng thư mục.
 Xem [docs/HUONG_DAN_STREAMLIT_CLOUD.md](docs/HUONG_DAN_STREAMLIT_CLOUD.md). Mật khẩu khai báo trong mục **Secrets**
 của ứng dụng theo mẫu `secrets.toml.example` trong từng thư mục – không ghi vào mã nguồn.
 
+## Bộ cài Windows / macOS cho sinh viên
+Thư mục [`packaging/`](packaging) đóng gói cả 4 ứng dụng thành **một bộ cài**:
+- Windows: `AGVC_Setup_Windows_x.y.z.exe` (Inno Setup – 4 biểu tượng Desktop/Start Menu, trang nhập mật khẩu HiveMQ).
+- macOS: `AGVC_macOS_AppleSilicon_x.y.z.dmg`, `AGVC_macOS_Intel_x.y.z.dmg`.
+
+Bộ cài được đóng gói tự động và phát hành ở kho **công khai** `trieucdnag/AGVC-PhanMem`
+(tab Actions → *Đóng gói bộ cài AGVC* → Run workflow). Chạy thử trên máy:
+`python packaging/build.py --version 1.0.0 --target windows|macos-arm64|macos-intel`.
+
 ## Tài liệu
 - [docs/NguyenLy_CacHeThongLanh_AGVC.docx](docs/NguyenLy_CacHeThongLanh_AGVC.docx) – nguyên lý hoạt động 4 hệ thống, ví dụ tính toán.
 - [docs/HuongDan_SuDung_AGVC_KhoLanh.docx](docs/HuongDan_SuDung_AGVC_KhoLanh.docx) – hướng dẫn sử dụng phần mềm kho lạnh.
