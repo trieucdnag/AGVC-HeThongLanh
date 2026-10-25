@@ -1,0 +1,25 @@
+AGVC – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HOÀ KHÔNG KHÍ
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều
+
+Phần mềm mô phỏng hệ thống lạnh một cấp dùng van tiết lưu điện tử (EEV): sơ đồ hoạt cảnh dòng môi chất,
+máy nén, quạt dàn nóng, quạt dàn lạnh, đồng hồ nạp gas, đồ thị lgP-h, 8 kịch bản sự cố, chế độ kiểm tra
+chẩn đoán cho sinh viên. Không cần kết nối Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng máy điều hoà" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong" → file "AGVC - Mo phong may dieu hoa.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8505).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong/AGVC" MoPhong --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8505
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Bộ cài này dùng song song được với bộ cài AGVC đầy đủ (cài vào thư mục riêng).

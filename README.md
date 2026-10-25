@@ -53,6 +53,8 @@ Thư mục [`packaging/`](packaging) đóng gói cả 5 ứng dụng (4 ứng d�
 - Windows: `AGVC_Setup_Windows_x.y.z.exe` (Inno Setup – 5 biểu tượng Desktop/Start Menu).
 - macOS: `AGVC_macOS_AppleSilicon_x.y.z.dmg`, `AGVC_macOS_Intel_x.y.z.dmg`.
 
+Bộ cài riêng cho ứng dụng Mô phỏng: `--goi mo-phong` → `AGVC_MoPhong_Setup_Windows_x.y.z.exe`, `AGVC_MoPhong_macOS_….dmg` (kịch bản `AGVC_MoPhong_Setup.iss`, cài vào thư mục riêng).
+
 Bộ cài được đóng gói tự động và phát hành ở kho **công khai** `trieucdnag/AGVC-PhanMem`
 (tab Actions → *Đóng gói bộ cài AGVC* → Run workflow). Trong bộ cài, mã ứng dụng được biên dịch sang bytecode (`app.bin`, `app.py` chỉ là
 phần khởi động); gói `core/` của AGVC_MoPhong chỉ còn file `.pyc`, giao diện HTML được nén nhúng vào bytecode. Bộ cài không chứa tài khoản HiveMQ: người dùng tự nhập

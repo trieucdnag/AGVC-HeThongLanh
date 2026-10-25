@@ -52,9 +52,14 @@ def version(base: pathlib.Path) -> str:
     return f.read_text(encoding="utf-8").strip() if f.exists() else "dev"
 
 
-def chon_ung_dung() -> str:
+def ung_dung_co_san(base: pathlib.Path) -> list:
+    """Các ứng dụng có trong bản cài (bộ cài riêng Mô phỏng chỉ có một ứng dụng)."""
+    co = [k for k, v in APPS.items() if (apps_dir(base) / v[0] / "app.py").exists()]
+    return co or list(APPS)
+
+
+def chon_ung_dung(keys: list) -> str:
     print("\nChọn ứng dụng:")
-    keys = list(APPS)
     for i, k in enumerate(keys, 1):
         print(f"  {i}. {APPS[k][2]}  (cổng {APPS[k][1]})")
     while True:
@@ -91,10 +96,17 @@ def main() -> None:
     base = base_dir()
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     lan = "--lan" in sys.argv
-    print(f"=== AGVC – Phần mềm hệ thống lạnh · phiên bản {version(base)} ===")
+    co_san = ung_dung_co_san(base)
+    ten_bo = APPS[co_san[0]][2] if len(co_san) == 1 else "Phần mềm hệ thống lạnh"
+    print(f"=== AGVC – {ten_bo} · phiên bản {version(base)} ===")
     print("Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh · Tác giả: ThS. Lê Vĩnh Triều")
 
-    key = args[0] if args and args[0] in APPS else chon_ung_dung()
+    if args and args[0] in co_san:
+        key = args[0]
+    elif len(co_san) == 1:
+        key = co_san[0]
+    else:
+        key = chon_ung_dung(co_san)
     folder, port, ten = APPS[key]
     app_dir = apps_dir(base) / folder
     app_py = app_dir / "app.py"
