@@ -1,6 +1,10 @@
 # AGVC – Bộ phần mềm phân tích đồ thị lgP-h hệ thống lạnh
 
-Bộ môn Điện lạnh – Khoa Điện – Trường Cao đẳng nghề An Giang · Tác giả: **ThS. Lê Vĩnh Triều**
+<img src="docs/images/logo_truong.png" width="90" align="left">
+
+**Trường Cao đẳng nghề An Giang** – Khoa Điện – Bộ môn Điện lạnh  
+Tác giả: **ThS. Lê Vĩnh Triều**
+<br clear="left">
 
 Bốn ứng dụng Streamlit vẽ chu trình lạnh trên đồ thị lgP-h, tính toán nhiệt động bằng **CoolProp**, nhận số liệu
 **nhập tay** hoặc **thời gian thực qua MQTT (HiveMQ Cloud)** từ ESP32. Chạy được trên Windows, macOS, mạng LAN
@@ -45,7 +49,8 @@ Thư mục [`packaging/`](packaging) đóng gói cả 4 ứng dụng thành **m�
 - macOS: `AGVC_macOS_AppleSilicon_x.y.z.dmg`, `AGVC_macOS_Intel_x.y.z.dmg`.
 
 Bộ cài được đóng gói tự động và phát hành ở kho **công khai** `trieucdnag/AGVC-PhanMem`
-(tab Actions → *Đóng gói bộ cài AGVC* → Run workflow). Chạy thử trên máy:
+(tab Actions → *Đóng gói bộ cài AGVC* → Run workflow). Tài khoản HiveMQ được đóng gói sẵn từ secrets
+`HIVEMQ_USERNAME`, `HIVEMQ_PASSWORD` của kho phát hành – người dùng không phải nhập mật khẩu. Chạy thử trên máy:
 `python packaging/build.py --version 1.0.0 --target windows|macos-arm64|macos-intel`.
 
 ## Tài liệu

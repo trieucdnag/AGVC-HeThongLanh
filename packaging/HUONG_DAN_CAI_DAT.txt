@@ -1,5 +1,6 @@
 AGVC – PHẦN MỀM ĐỒ THỊ lgP-h HỆ THỐNG LẠNH
-Bộ môn Điện lạnh – Khoa Điện – Trường Cao đẳng nghề An Giang
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều
 
 Gồm 4 ứng dụng:
   1. Một cấp nén – quá nhiệt, quá lạnh        (cổng 8501)
@@ -13,10 +14,9 @@ CÁCH DÙNG
 - ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
 - Chọn nguồn dữ liệu ở thanh bên trái: "Nhập tay" hoặc "MQTT – HiveMQ".
 
-MẬT KHẨU HiveMQ (chỉ cần cho chế độ MQTT)
-- Windows: nhập ở bước cài đặt; hoặc lần đầu mở mỗi ứng dụng, cửa sổ dòng lệnh sẽ hỏi.
-- Sửa về sau: mở file config.json trong thư mục apps\<tên ứng dụng>\ (Start Menu → Thư mục cấu hình AGVC),
-  sửa dòng "password" trong mục "mqtt".
+KẾT NỐI HiveMQ
+- Bộ cài đã có sẵn tài khoản HiveMQ: chọn "MQTT – HiveMQ" ở thanh bên là nhận được dữ liệu, không cần nhập mật khẩu.
+- Cấu hình nằm trong apps\<tên ứng dụng>\config.json (Start Menu → Thư mục cấu hình AGVC).
 
 WEBAPP CHO PHÒNG THỰC HÀNH
 - Windows: Start Menu → "AGVC - Webapp phòng lab (LAN)", chọn ứng dụng.

@@ -7,7 +7,7 @@
   #define SourceDir "dist\AGVC"
 #endif
 #define MyAppName "AGVC lgP-h"
-#define MyPublisher "Bo mon Dien lanh - Truong Cao dang nghe An Giang"
+#define MyPublisher "Truong Cao dang nghe An Giang - Bo mon Dien lanh - ThS. Le Vinh Trieu"
 
 [Setup]
 AppId={{786F9E35-D87D-5581-ADE5-AD5BC9F6C598}
@@ -24,6 +24,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputBaseFilename=AGVC_Setup_Windows_{#MyAppVersion}
 SetupIconFile=agvc.ico
+WizardImageFile=wizard_large.bmp
+WizardSmallImageFile=wizard_small.bmp
 UninstallDisplayIcon={app}\agvc.ico
 UninstallDisplayName={#MyAppName} {#MyAppVersion}
 Compression=lzma2/max
@@ -59,22 +61,3 @@ Filename: "{app}\AGVC.exe"; Parameters: "Motcap"; WorkingDir: "{app}"; Descripti
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
-
-[Code]
-var
-  PwdPage: TInputQueryWizardPage;
-
-procedure InitializeWizard;
-begin
-  PwdPage := CreateInputQueryPage(wpSelectTasks,
-    'Kết nối HiveMQ (không bắt buộc)',
-    'Mật khẩu để nhận dữ liệu thời gian thực từ mô hình (chế độ MQTT – HiveMQ).',
-    'Để trống nếu chỉ dùng chế độ Nhập tay. Có thể bổ sung sau trong file config.json của từng ứng dụng (Start Menu → Thư mục cấu hình AGVC).');
-  PwdPage.Add('Mật khẩu HiveMQ:', True);
-end;
-
-procedure CurStepChanged(CurStep: TSetupStep);
-begin
-  if (CurStep = ssPostInstall) and (Trim(PwdPage.Values[0]) <> '') then
-    SaveStringToFile(ExpandConstant('{app}\hivemq_password.txt'), Trim(PwdPage.Values[0]), False);
-end;

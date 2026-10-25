@@ -24,7 +24,9 @@ try:
 except ImportError:
     mqtt = None
 
-st.set_page_config(page_title="AGVC Kho lạnh lgP-h", layout="wide")
+_LOGO_PATH = Path(__file__).resolve().parent / "logo_truong.png"
+st.set_page_config(page_title="AGVC Kho lạnh lgP-h", layout="wide",
+                   page_icon=str(_LOGO_PATH) if _LOGO_PATH.exists() else "❄️")
 
 # =====================================================================
 # 1. CẤU HÌNH (config.json đặt cạnh app.py)
@@ -364,8 +366,25 @@ SCHEMATIC_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370"
 # =====================================================================
 # 4. GIAO DIỆN - XÁC THỰC
 # =====================================================================
+# ---- Thông tin đơn vị, tác giả (thống nhất cho cả 4 ứng dụng AGVC) ----
+TRUONG = "Trường Cao đẳng nghề An Giang"
+DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
+TAC_GIA = "ThS. Lê Vĩnh Triều"
+LOGO = Path(__file__).resolve().parent / "logo_truong.png"
+
+
+def sidebar_brand(ten_ung_dung):
+    if LOGO.exists():
+        _, c, _ = st.columns([1, 1.5, 1])
+        c.image(str(LOGO), width="stretch")
+    st.markdown(f"<div style='text-align:center;line-height:1.45'><b>{TRUONG}</b><br>{DON_VI}<br>"
+                f"<span style='font-size:1.05em'><b>{ten_ung_dung}</b></span><br>"
+                f"Tác giả: <b>{TAC_GIA}</b></div>", unsafe_allow_html=True)
+    st.divider()
+
+
 with st.sidebar:
-    st.header("⚙️ Tác giả: Lê Vĩnh Triều")
+    sidebar_brand("AGVC – Kho đông – kho mát")
     if CFG["password"]:
         user_pwd = st.text_input("🔑 Mật khẩu", type="password")
         if user_pwd != CFG["password"]:

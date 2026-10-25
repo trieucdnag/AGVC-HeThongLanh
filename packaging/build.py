@@ -30,7 +30,7 @@ DIST = HERE / "dist"
 OUT = HERE / "output"
 APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiCap", "AGVC_GhepTang": "GhepTang"}
 TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang"}
-APP_FILES = ["app.py", "config.example.json", "HUONG_DAN.md", "secrets.toml.example"]
+APP_FILES = ["app.py", "config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
 
 def run(cmd, **kw):
@@ -55,17 +55,32 @@ def pyinstaller(target):
 
 
 def copy_apps(dest: Path, version: str):
+    """Chép 4 ứng dụng; nếu có biến môi trường HIVEMQ_USERNAME / HIVEMQ_PASSWORD (secret của quy trình
+    đóng gói) thì tạo sẵn config.json để người dùng không phải nhập mật khẩu."""
+    import json
+    user = os.environ.get("HIVEMQ_USERNAME", "").strip()
+    pw = os.environ.get("HIVEMQ_PASSWORD", "").strip()
+    print("Tài khoản HiveMQ đóng gói sẵn:", f"có ({user or 'giữ username mẫu'})" if pw else "KHÔNG (chỉ dùng Nhập tay)")
     for folder in APPS:
         d = dest / "apps" / folder
         d.mkdir(parents=True, exist_ok=True)
         for f in APP_FILES:
             if (ROOT / folder / f).exists():
                 shutil.copy2(ROOT / folder / f, d / f)
+        if pw:
+            cfg = json.loads((ROOT / folder / "config.example.json").read_text(encoding="utf-8"))
+            cfg["password"] = ""
+            if user:
+                cfg["mqtt"]["username"] = user
+            cfg["mqtt"]["password"] = pw
+            (d / "config.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
     (dest / "VERSION").write_text(version, encoding="utf-8")
-    for f in ("agvc.ico", "agvc.png"):
+    for f in ("agvc.ico", "agvc.png", "logo_truong.png"):
         if (HERE / f).exists():
             shutil.copy2(HERE / f, dest / f)
     shutil.copy2(HERE / "HUONG_DAN_CAI_DAT.txt", dest / "HUONG_DAN_CAI_DAT.txt")
+    if (ROOT / "AGVC_Motcap" / "logo_truong.png").exists():
+        shutil.copy2(ROOT / "AGVC_Motcap" / "logo_truong.png", dest / "logo_truong.png")
 
 
 def build_windows(version):

@@ -5,11 +5,10 @@ AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC Motcap       -> chạy ứng dụng Một cấp nén (cổng 8501)
     AGVC KhoLanh | HaiCap | GhepTang
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
-Lần đầu chạy mỗi ứng dụng: tạo config.json từ config.example.json, điền mật khẩu HiveMQ
-(lấy từ hivemq_password.txt do bộ cài Windows tạo, hoặc hỏi trong cửa sổ dòng lệnh).
+Tài khoản HiveMQ được đóng gói sẵn trong config.json của từng ứng dụng – người dùng không phải nhập mật khẩu.
 """
 # Các thư viện được ứng dụng dùng – import ở đây để PyInstaller đóng gói đầy đủ
-import collections, datetime, getpass, json, math, os, pathlib, socket, sys, threading, time, uuid, webbrowser  # noqa
+import collections, datetime, json, math, os, pathlib, socket, sys, threading, time, uuid, webbrowser  # noqa
 import numpy, pandas  # noqa: F401
 import certifi  # noqa: F401
 import CoolProp.CoolProp  # noqa: F401
@@ -61,34 +60,21 @@ def chon_ung_dung() -> str:
 
 
 def chuan_bi_config(app_dir: pathlib.Path, base: pathlib.Path) -> None:
+    """config.json đã được đóng gói sẵn (kèm tài khoản HiveMQ). Nếu thiếu, tạo từ file mẫu – không hỏi mật khẩu."""
     cfg = app_dir / "config.json"
-    if cfg.exists():
-        return
     example = app_dir / "config.example.json"
-    if not example.exists():
+    if cfg.exists() or not example.exists():
         return
     data = json.loads(example.read_text(encoding="utf-8"))
-    pw_file = base / "hivemq_password.txt"
-    pw = pw_file.read_text(encoding="utf-8", errors="ignore").strip() if pw_file.exists() else None
-    if pw is None and sys.stdin and sys.stdin.isatty():
-        print("\nLần đầu chạy ứng dụng này.")
-        print("Nhập mật khẩu HiveMQ để dùng chế độ MQTT (nhấn Enter để bỏ qua – chỉ dùng Nhập tay).")
-        try:
-            pw = getpass.getpass("Mật khẩu HiveMQ: ").strip()
-        except Exception:
-            pw = ""
+    pw_file = base / "hivemq_password.txt"            # tương thích bản cũ
+    if pw_file.exists():
+        pw = pw_file.read_text(encoding="utf-8", errors="ignore").strip()
         if pw:
-            try:
-                pw_file.write_text(pw, encoding="utf-8")       # dùng chung cho các ứng dụng còn lại
-            except OSError:
-                pass
-    if pw:
-        data.setdefault("mqtt", {})["password"] = pw
+            data.setdefault("mqtt", {})["password"] = pw
     try:
         cfg.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"Đã tạo {cfg} (sửa file này nếu cần đổi cấu hình).")
-    except OSError as e:
-        print(f"Không ghi được {cfg}: {e} – dùng cấu hình mẫu.")
+    except OSError:
+        pass
 
 
 def cong_dang_dung(port: int) -> bool:
@@ -102,7 +88,7 @@ def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     lan = "--lan" in sys.argv
     print(f"=== AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh · phiên bản {version(base)} ===")
-    print("Bộ môn Điện lạnh – Khoa Điện – Trường Cao đẳng nghề An Giang")
+    print("Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh · Tác giả: ThS. Lê Vĩnh Triều")
 
     key = args[0] if args and args[0] in APPS else chon_ung_dung()
     folder, port, ten = APPS[key]
