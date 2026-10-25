@@ -49,7 +49,8 @@ Thư mục [`packaging/`](packaging) đóng gói cả 4 ứng dụng thành **m�
 - macOS: `AGVC_macOS_AppleSilicon_x.y.z.dmg`, `AGVC_macOS_Intel_x.y.z.dmg`.
 
 Bộ cài được đóng gói tự động và phát hành ở kho **công khai** `trieucdnag/AGVC-PhanMem`
-(tab Actions → *Đóng gói bộ cài AGVC* → Run workflow). Bộ cài không chứa tài khoản HiveMQ: người dùng tự nhập
+(tab Actions → *Đóng gói bộ cài AGVC* → Run workflow). Trong bộ cài, mã ứng dụng được biên dịch sang bytecode (`app.bin`, `app.py` chỉ là
+phần khởi động). Bộ cài không chứa tài khoản HiveMQ: người dùng tự nhập
 Username/Password ở thanh bên (chế độ MQTT) và bấm **💾 Lưu cấu hình**. Chạy thử trên máy:
 `python packaging/build.py --version 1.0.0 --target windows|macos-arm64|macos-intel`.
 

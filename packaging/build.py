@@ -30,7 +30,22 @@ DIST = HERE / "dist"
 OUT = HERE / "output"
 APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiCap", "AGVC_GhepTang": "GhepTang"}
 TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang"}
-APP_FILES = ["app.py", "config.example.json", "HUONG_DAN.md", "logo_truong.png"]
+APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
+STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
+# © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.
+# Mã chương trình đã được biên dịch (app.bin) – không chỉnh sửa file này.
+import marshal as _m, pathlib as _p
+exec(_m.loads(_p.Path(__file__).with_name("app.bin").read_bytes()), globals())
+"""
+
+
+def bien_dich_app(src: Path, dest_dir: Path):
+    """Biên dịch app.py thành bytecode (app.bin, bỏ docstring) + app.py khởi động vài dòng.
+    Bytecode gắn với phiên bản Python đóng gói nên phải biên dịch bằng chính trình thông dịch này."""
+    import marshal
+    code = compile(src.read_text(encoding="utf-8"), f"{src.parent.name}/app", "exec", optimize=2)
+    (dest_dir / "app.bin").write_bytes(marshal.dumps(code))
+    (dest_dir / "app.py").write_text(STUB, encoding="utf-8")
 
 
 def run(cmd, **kw):
@@ -64,6 +79,7 @@ def copy_apps(dest: Path, version: str):
     for folder in APPS:
         d = dest / "apps" / folder
         d.mkdir(parents=True, exist_ok=True)
+        bien_dich_app(ROOT / folder / "app.py", d)
         for f in APP_FILES:
             if (ROOT / folder / f).exists():
                 shutil.copy2(ROOT / folder / f, d / f)

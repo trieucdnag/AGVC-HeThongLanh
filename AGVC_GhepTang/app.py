@@ -384,6 +384,8 @@ def sidebar_brand(ten_ung_dung):
     st.markdown(f"<div style='text-align:center;line-height:1.45'><b>{TRUONG}</b><br>{DON_VI}<br>"
                 f"<span style='font-size:1.05em'><b>{ten_ung_dung}</b></span><br>"
                 f"Tác giả: <b>{TAC_GIA}</b></div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>© 2026 {TAC_GIA} – {TRUONG}.<br>"
+                "Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
     st.divider()
 
 
