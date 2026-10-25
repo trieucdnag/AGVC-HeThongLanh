@@ -1,0 +1,67 @@
+# AGVC_MoPhong – Mô phỏng hoạt động hệ thống lạnh một cấp
+
+Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
+
+![](../docs/images/sodo_mophong.png)
+
+Ứng dụng mô phỏng hệ thống lạnh một cấp nén hơi dùng van tiết lưu điện tử (EEV). Sơ đồ hoạt cảnh thể hiện dòng môi chất theo pha, máy nén rôto, quạt dàn nóng, quạt dàn lạnh, van EEV, mắt ga, phin lọc và bộ đồng hồ nạp gas. Kèm đồ thị lgP-h, bảng điểm trạng thái, 8 kịch bản sự cố và chế độ kiểm tra chẩn đoán cho sinh viên.
+
+Ứng dụng **không dùng MQTT**, không cần `config.json` hay Secrets.
+
+## Chạy trên máy
+
+**Windows**
+```bat
+cd AGVC_MoPhong
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+**macOS**
+```bash
+cd AGVC_MoPhong
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Nên dùng Python 3.12. Trình chiếu cho sinh viên trong mạng LAN: thêm `--server.address 0.0.0.0` và mở địa chỉ *Network URL* hiển thị trong cửa sổ lệnh.
+
+## Streamlit Community Cloud
+
+| Ô | Giá trị |
+|---|---|
+| Repository | `trieucdnag/AGVC-HeThongLanh` |
+| Branch | `main` |
+| Main file path | `AGVC_MoPhong/app.py` |
+| App URL (gợi ý) | `agvc-mophong` |
+| Python version (Advanced settings) | 3.12 |
+| Secrets | để trống |
+
+## Điều khiển
+
+| Nhóm | Thông số |
+|---|---|
+| Cấu hình | Môi chất R32 / R410A / R22 / R134a; năng suất 9.000–24.000 BTU/h; đơn vị áp suất |
+| Vận hành | Chạy/dừng máy nén, tần số 15–100 Hz, tốc độ quạt dàn nóng, quạt dàn lạnh, nhiệt độ phòng, ngoài trời |
+| Van EEV | 0–450 xung = 0–4,5 vòng kim van (100 xung/vòng). Dưới 30 xung van đóng kín; 270 xung là điểm định mức (SH ≈ 6 K) |
+| Sự cố | Thiếu gas, dư gas, dàn nóng bẩn, quạt dàn nóng hỏng, nghẹt van/phin lọc, dàn lạnh bẩn, quạt dàn lạnh yếu, máy nén yếu |
+| Kiểm tra | Tạo sự cố ngẫu nhiên, ẩn nguyên nhân; sinh viên chọn chẩn đoán và kiểm tra đáp án |
+
+## Cấu trúc mã
+
+```
+app.py                      Giao diện Streamlit
+core/mo_hinh.py             Mô hình nhiệt động tựa ổn định (CoolProp + scipy)
+core/so_do.py               Chuyển kết quả tính sang dữ liệu cho sơ đồ
+core/so_do_template.html    Sơ đồ SVG + hoạt cảnh JavaScript
+```
+
+Các hằng số van EEV (`XUNG_MAX`, `XUNG_CHET`, `XUNG_DM`) và ngưỡng bảo vệ (`TD_BAO_VE`, `hp_trip`, `lp_trip`) đặt ở đầu `core/mo_hinh.py`.
+
+## Giới hạn mô hình
+
+Mô hình tựa ổn định: bỏ qua tổn thất áp trên ống và dàn, ẩn nhiệt dàn lạnh tính gần đúng qua SHR = 0,75, không mô phỏng quá trình quá độ (khởi động, hồi dầu, phân bố gas khi dừng). Kết quả đúng xu hướng, gần đúng về trị số; dùng cho giảng dạy.

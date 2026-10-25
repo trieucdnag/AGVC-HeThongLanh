@@ -1,0 +1,468 @@
+"""
+Mô hình nhiệt động tựa ổn định của hệ thống lạnh một cấp nén hơi
+(máy nén – dàn ngưng – van tiết lưu – dàn bay hơi).
+
+Ẩn số: nhiệt độ bay hơi Te, nhiệt độ ngưng tụ Tc, độ quá nhiệt s (s < 0: hơi ẩm về máy nén).
+Phương trình cân bằng:
+    (1) lưu lượng qua máy nén = lưu lượng qua van tiết lưu
+    (2) năng suất lạnh phía môi chất = nhiệt nhận từ không khí qua dàn lạnh (ε-NTU)
+    (3) nhiệt thải phía môi chất  = nhiệt thải ra không khí qua dàn nóng (ε-NTU)
+Các hệ số UA, thể tích quét máy nén, tiết diện van được hiệu chỉnh tự động
+tại điểm định mức (Te = 9 °C, Tc = 47 °C, SH = 6 K, SC = 5 K, 60 Hz).
+
+Mô hình phục vụ giảng dạy: định tính đúng xu hướng, định lượng ở mức gần đúng.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+from scipy.optimize import least_squares
+import CoolProp.CoolProp as CP
+
+# --------------------------------------------------------------------------
+# Dữ liệu môi chất
+# --------------------------------------------------------------------------
+MOI_CHAT = {
+    # ngưỡng ngắt áp cao/áp thấp (áp suất tuyệt đối, Pa) – giá trị điển hình
+    "R32":   {"ten": "R32",   "hp_trip": 4.15e6, "lp_trip": 0.25e6},
+    "R410A": {"ten": "R410A", "hp_trip": 4.15e6, "lp_trip": 0.25e6},
+    "R22":   {"ten": "R22",   "hp_trip": 2.75e6, "lp_trip": 0.15e6},
+    "R134a": {"ten": "R134a", "hp_trip": 2.00e6, "lp_trip": 0.08e6},
+}
+
+BTU_H_TO_KW = 0.000293071
+P_ATM = 101325.0
+
+# Điểm định mức dùng để hiệu chỉnh
+TE_DM, TC_DM, SH_DM, SC_DM, F_DM = 9.0, 47.0, 6.0, 5.0, 60.0
+T_PHONG_DM, T_NGOAI_DM = 27.0, 35.0
+# Van tiết lưu điện tử (EEV) dẫn động bằng động cơ bước
+XUNG_MAX = 450             # xung, ứng với 4,5 vòng kim van (100 xung/vòng)
+XUNG_CHET = 30             # xung, vùng kim van chưa rời đế (van còn đóng kín)
+XUNG_DM = 270              # xung, độ mở tại điểm định mức (SH = 6 K)
+TON_THAT_VO = 0.12         # tỉ lệ công nén tỏa nhiệt qua vỏ máy nén
+TD_BAO_VE = 115.0          # °C, ngưỡng bảo vệ nhiệt độ đầu đẩy (cảm biến TD)
+SHR = 0.75                 # hệ số nhiệt hiện, dùng cp tương đương cho không khí ẩm
+CP_KK = 1.005              # kJ/kg.K
+RHO_KK = 1.18              # kg/m3
+
+
+# --------------------------------------------------------------------------
+# Thông số đầu vào
+# --------------------------------------------------------------------------
+@dataclass
+class ThongSo:
+    moi_chat: str = "R32"
+    cong_suat_btu: int = 12000
+    tan_so: float = 60.0          # Hz, 0 = máy nén dừng
+    quat_lanh: float = 100.0      # % tốc độ quạt dàn lạnh
+    quat_nong: float = 100.0      # % tốc độ quạt dàn nóng
+    t_phong: float = 27.0         # °C, nhiệt độ gió hồi
+    t_ngoai: float = 35.0         # °C, nhiệt độ ngoài trời
+    xung_eev: float = XUNG_DM     # xung điều khiển EEV, 0 … 450 (4,5 vòng)
+    luong_gas: float = 100.0      # % lượng nạp định mức
+    ban_dan_nong: float = 0.0     # % mức bẩn dàn nóng
+    ban_dan_lanh: float = 0.0     # % mức bẩn dàn lạnh / lọc gió
+    nghet_tiet_luu: float = 0.0   # % mức nghẹt van tiết lưu / phin lọc
+    may_nen_yeu: float = 0.0      # % suy giảm máy nén (hở van, mòn)
+
+
+@dataclass
+class DiemTrangThai:
+    T: float      # °C
+    P: float      # Pa (tuyệt đối)
+    h: float      # kJ/kg
+    s: float      # kJ/kg.K
+    x: float | None  # độ khô (None nếu ngoài vùng hơi bão hòa)
+
+
+@dataclass
+class KetQua:
+    dang_chay: bool
+    hoi_tu: bool
+    moi_chat: str
+    Te: float = 0.0
+    Tc: float = 0.0
+    Pe: float = 0.0
+    Pc: float = 0.0
+    SH: float = 0.0               # K (âm = về lỏng)
+    SC: float = 0.0               # K
+    x_vao_van: float = 0.0        # độ khô môi chất trước van (bọt ở mắt ga)
+    x_ra_dan_lanh: float = 1.0
+    m: float = 0.0                # kg/s
+    Qo: float = 0.0               # kW
+    Qk: float = 0.0               # kW
+    W: float = 0.0                # kW điện máy nén
+    COP: float = 0.0
+    I: float = 0.0                # A
+    do_mo_van: float = 0.0        # 0..1
+    t_gio_lanh_ra: float = 0.0    # °C
+    t_gio_nong_ra: float = 0.0    # °C
+    T_day: float = 0.0            # °C nhiệt độ đầu đẩy
+    ngat: str = ""                # "" | "HP" | "LP": bảo vệ áp suất tác động
+    vuot_mien: bool = False       # nghiệm chạm giới hạn miền tính
+    diem: dict = field(default_factory=dict)
+    canh_bao: list = field(default_factory=list)
+
+
+# --------------------------------------------------------------------------
+# Hàm phụ trợ
+# --------------------------------------------------------------------------
+def _softclip(v: float, lo: float, hi: float, k: float = 40.0) -> float:
+    """Kẹp mềm v vào [lo, hi] (khả vi, giúp bộ giải hội tụ)."""
+    def sp(z):
+        z = k * z
+        return (z if z > 30 else math.log1p(math.exp(z))) / k
+    return lo + sp(v - lo) - sp(v - hi)
+
+
+def _phi(u: float) -> float:
+    """Tỉ lệ diện tích dàn lạnh dành cho quá nhiệt, u = SH / (t_phòng - Te)."""
+    return min(0.98, max(u, 0.0) ** 1.5)
+
+
+def _s_tu_u(u: float, dT: float) -> float:
+    """Đổi biến: u>=0 -> độ quá nhiệt; u<0 -> hơi ẩm (s âm)."""
+    return u * dT if u >= 0 else u * 25.0
+
+
+def do_mo_eev(xung: float) -> float:
+    """Độ mở tương đối (0…1) của EEV theo số xung: đóng kín trong vùng chết, sau đó tuyến tính."""
+    return min(1.0, max(0.0, (xung - XUNG_CHET) / (XUNG_MAX - XUNG_CHET)))
+
+
+def _eps(UA: float, C: float) -> float:
+    """Hiệu suất trao đổi nhiệt khi một phía chuyển pha (Cr = 0)."""
+    if C <= 1e-9:
+        return 0.0
+    return 1.0 - math.exp(-max(UA, 0.0) / C)
+
+
+class HeThongLanh:
+    """Bộ mô hình đã hiệu chỉnh cho một môi chất và một cỡ công suất."""
+
+    def __init__(self, moi_chat: str = "R32", cong_suat_btu: int = 12000):
+        self.mc = moi_chat
+        self.fl = MOI_CHAT[moi_chat]["ten"]
+        self.Tcrit = CP.PropsSI("Tcrit", self.fl) - 273.15
+        self.Qo_dm = cong_suat_btu * BTU_H_TO_KW
+        self._hieu_chinh()
+
+    # ---------------- tính chất ----------------
+    def psat(self, T):
+        return CP.PropsSI("P", "T", T + 273.15, "Q", 1, self.fl)
+
+    def tsat(self, P):
+        return CP.PropsSI("T", "P", P, "Q", 1, self.fl) - 273.15
+
+    def _h1(self, Te, Pe, s):
+        """Entanpi đầu hút theo độ quá nhiệt s (s<0: hơi ẩm, x = 1 + s/40)."""
+        hg = CP.PropsSI("H", "P", Pe, "Q", 1, self.fl) / 1000
+        if s < 0:
+            hf = CP.PropsSI("H", "P", Pe, "Q", 0, self.fl) / 1000
+            x = max(0.3, 1 + s / 40.0)
+            return hf + x * (hg - hf), x
+        if s < 0.3:
+            h03 = CP.PropsSI("H", "P", Pe, "T", Te + 273.15 + 0.3, self.fl) / 1000
+            return hg + (h03 - hg) * s / 0.3, 1.0
+        return CP.PropsSI("H", "P", Pe, "T", Te + 273.15 + s, self.fl) / 1000, 1.0
+
+    def _h3(self, Tc, Pc, SC, x3):
+        if x3 > 0:
+            return CP.PropsSI("H", "P", Pc, "Q", x3, self.fl) / 1000
+        if SC < 0.2:
+            hf = CP.PropsSI("H", "P", Pc, "Q", 0, self.fl) / 1000
+            h02 = CP.PropsSI("H", "P", Pc, "T", Tc + 273.15 - 0.2, self.fl) / 1000
+            return hf + (h02 - hf) * SC / 0.2
+        return CP.PropsSI("H", "P", Pc, "T", Tc + 273.15 - SC, self.fl) / 1000
+
+    def _rho_vao_van(self, Pc, Tc, SC, x3):
+        if x3 > 0:
+            rl = CP.PropsSI("D", "P", Pc, "Q", 0, self.fl)
+            rg = CP.PropsSI("D", "P", Pc, "Q", 1, self.fl)
+            return 1.0 / (x3 / rg + (1 - x3) / rl)
+        return CP.PropsSI("D", "P", Pc, "Q", 0, self.fl)
+
+    def _may_nen(self, Pe, Pc, h1, f, yeu):
+        """Trả về (m, h2, eta_v, eta_is, rho1)."""
+        rho1 = CP.PropsSI("D", "P", Pe, "H", h1 * 1000, self.fl)
+        s1 = CP.PropsSI("S", "P", Pe, "H", h1 * 1000, self.fl)
+        h2s = CP.PropsSI("H", "P", Pc, "S", s1, self.fl) / 1000
+        PR = Pc / Pe
+        eta_v = max(0.2, 0.98 - 0.03 * PR) * (1 - 0.55 * yeu)
+        eta_is = max(0.45, 0.72 - 0.008 * (PR - 2.8) ** 2) * (1 - 0.30 * yeu)
+        m = rho1 * self.Vd * f * eta_v
+        # một phần công nén tỏa ra môi trường qua vỏ máy nén
+        h2 = h1 + (h2s - h1) / eta_is * (1 - TON_THAT_VO)
+        return m, h2, eta_v, eta_is, rho1
+
+    # ---------------- hiệu chỉnh tại điểm định mức ----------------
+    def _hieu_chinh(self):
+        Pe = self.psat(TE_DM)
+        Pc = self.psat(TC_DM)
+        h1, _ = self._h1(TE_DM, Pe, SH_DM)
+        h3 = self._h3(TC_DM, Pc, SC_DM, 0.0)
+        m = self.Qo_dm / (h1 - h3)
+        self.m_dm = m
+
+        # máy nén: thể tích quét
+        self.Vd = 1.0
+        _, h2, eta_v, _, rho1 = self._may_nen(Pe, Pc, h1, F_DM, 0.0)
+        self.Vd = m / (rho1 * F_DM * eta_v)      # m3/vòng
+        Qk = m * (h2 - h3)
+
+        # dàn lạnh
+        V_lanh = 0.060 * self.Qo_dm               # m3/s
+        self.C_lanh = V_lanh * RHO_KK * CP_KK / SHR
+        eps = self.Qo_dm / (self.C_lanh * (T_PHONG_DM - TE_DM))
+        UA2 = -math.log(1 - eps) * self.C_lanh
+        phi = _phi(SH_DM / (T_PHONG_DM - TE_DM))
+        self.UA_lanh = UA2 / (1 - phi)
+        self.V_lanh = V_lanh
+
+        # dàn nóng
+        V_nong = 0.140 * self.Qo_dm
+        self.C_nong = V_nong * RHO_KK * CP_KK
+        eps = Qk / (self.C_nong * (TC_DM - T_NGOAI_DM))
+        self.UA_nong = -math.log(1 - eps) * self.C_nong
+        self.V_nong = V_nong
+
+        # van tiết lưu điện tử: tiết diện lỗ tối đa sao cho tại XUNG_DM đạt SH định mức
+        mo_dm = do_mo_eev(XUNG_DM)
+        rho3 = self._rho_vao_van(Pc, TC_DM, SC_DM, 0.0)
+        self.A_van = m / (mo_dm * math.sqrt(2 * rho3 * (Pc - Pe)))
+
+    # ---------------- giải cân bằng ----------------
+    def tinh(self, ts: ThongSo) -> KetQua:
+        fl = self.fl
+        canh_bao = []
+
+        if ts.tan_so <= 0.5:
+            return self._trang_thai_dung(ts)
+
+        # Thông số thiết bị theo tình trạng sự cố
+        c = ts.luong_gas / 100
+        nghet = ts.nghet_tiet_luu / 100
+        SC = float(np.clip(5 + (c - 1) * 45, 0, 22)) + 6 * nghet
+        c0 = 1 - 5 / 45
+        x3 = float(np.clip((c0 - c) * 0.8, 0, 0.35))
+        if x3 > 0:
+            SC = 0.0
+
+        q_l = max(ts.quat_lanh / 100, 0.03)
+        q_n = max(ts.quat_nong / 100, 0.08)
+        bl = ts.ban_dan_lanh / 100
+        bn = ts.ban_dan_nong / 100
+        C_l = self.C_lanh * q_l * (1 - 0.6 * bl)
+        UA_l = self.UA_lanh * q_l ** 0.6 * (1 - 0.5 * bl)
+        C_n = self.C_nong * q_n * (1 - 0.3 * bn)
+        flood = float(np.clip((SC - 5) / 35, 0, 0.6))
+        UA_n = self.UA_nong * q_n ** 0.6 * (1 - 0.6 * bn) * (1 - flood)
+
+        f = ts.tan_so
+        yeu = ts.may_nen_yeu / 100
+        k_nghet = 1 - 0.92 * nghet
+        mo_eev = max(do_mo_eev(ts.xung_eev), 0.005)   # van đóng vẫn rò rất nhỏ
+
+        def van(s, Pc, Pe, rho3):
+            mo = mo_eev
+            dP = max(Pc - Pe, 1.0)
+            pen = 1 - 1.5 * x3
+            return self.A_van * mo * k_nghet * pen * math.sqrt(2 * rho3 * dP), mo
+
+        def he(z):
+            Te, Tc, u = z
+            s = _s_tu_u(u, ts.t_phong - Te)
+            Pe = self.psat(Te)
+            Pc = self.psat(Tc)
+            h1, _ = self._h1(Te, Pe, s)
+            h3 = self._h3(Tc, Pc, SC, x3)
+            m_c, h2, *_ = self._may_nen(Pe, Pc, h1, f, yeu)
+            rho3 = self._rho_vao_van(Pc, Tc, SC, x3)
+            m_v, _ = van(s, Pc, Pe, rho3)
+            phi = _phi(u)
+            Qo_kk = _eps(UA_l * (1 - phi), C_l) * C_l * (ts.t_phong - Te)
+            Qk_kk = _eps(UA_n, C_n) * C_n * (Tc - ts.t_ngoai)
+            return [
+                (m_c - m_v) / self.m_dm,
+                (m_c * (h1 - h3) - Qo_kk) / self.Qo_dm,
+                (m_c * (h2 - h3) - Qk_kk) / self.Qo_dm,
+            ]
+
+        lo = [max(-45.0, CP.PropsSI("Ttriple", fl) - 273.15 + 5), ts.t_ngoai + 0.3, -1.0]
+        hi = [ts.t_phong - 0.3, self.Tcrit - 2.0, 0.97]
+        doan = [
+            [ts.t_phong - 18, ts.t_ngoai + 12, 0.33],
+            [ts.t_phong - 25, ts.t_ngoai + 20, 0.6],
+            [ts.t_phong - 10, ts.t_ngoai + 6, 0.15],
+            [ts.t_phong - 30, ts.t_ngoai + 25, 0.85],
+            [ts.t_phong - 12, ts.t_ngoai + 15, -0.2],
+        ]
+        best = None
+        for z0 in doan:
+            z0 = [float(np.clip(z0[i], lo[i] + 0.1, hi[i] - 0.1)) for i in range(3)]
+            try:
+                sol = least_squares(he, z0, bounds=(lo, hi), xtol=1e-9, ftol=1e-10,
+                                    gtol=1e-10, max_nfev=300, diff_step=1e-4)
+            except Exception:
+                continue
+            if best is None or sol.cost < best.cost:
+                best = sol
+            if sol.cost < 1e-8:
+                break
+        if best is None:
+            return KetQua(dang_chay=True, hoi_tu=False, moi_chat=self.mc,
+                          canh_bao=["Mô hình không giải được ở điều kiện này."])
+
+        Te, Tc, u = best.x
+        s = _s_tu_u(u, ts.t_phong - Te)
+        hoi_tu = best.cost < 1e-5
+        vuot_mien = (not hoi_tu) and (Tc > hi[1] - 0.2 or Te < lo[0] + 0.2 or u < lo[2] + 0.01)
+
+        # ---------------- hậu xử lý ----------------
+        Pe, Pc = self.psat(Te), self.psat(Tc)
+        h1, x1 = self._h1(Te, Pe, s)
+        h3 = self._h3(Tc, Pc, SC, x3)
+        m, h2, eta_v, eta_is, rho1 = self._may_nen(Pe, Pc, h1, f, yeu)
+        rho3 = self._rho_vao_van(Pc, Tc, SC, x3)
+        _, mo = van(s, Pc, Pe, rho3)
+        h4 = h3
+        Qo = m * (h1 - h4)
+        Qk = m * (h2 - h3)
+        # máy nén hở van: một phần hơi bị nén lại nhiều lần -> tốn thêm điện
+        W = m * (h2 - h1) / (1 - TON_THAT_VO) / 0.88 / (1 - 0.25 * yeu) + 0.01 * self.Qo_dm  # + tổn hao biến tần
+        I = W * 1000 / (220 * 0.95)
+
+        def diem(P, h):
+            T = CP.PropsSI("T", "P", P, "H", h * 1000, fl) - 273.15
+            sx = CP.PropsSI("S", "P", P, "H", h * 1000, fl) / 1000
+            x = CP.PropsSI("Q", "P", P, "H", h * 1000, fl)
+            return DiemTrangThai(T=T, P=P, h=h, s=sx, x=(x if 0 <= x <= 1 else None))
+
+        d = {"1": diem(Pe, h1), "2": diem(Pc, h2), "3": diem(Pc, h3), "4": diem(Pe, h4)}
+        x4 = d["4"].x if d["4"].x is not None else 0.0
+
+        kq = KetQua(
+            dang_chay=True, hoi_tu=hoi_tu, moi_chat=self.mc,
+            Te=Te, Tc=Tc, Pe=Pe, Pc=Pc, SH=s, SC=(SC if x3 == 0 else 0.0),
+            x_vao_van=x3, x_ra_dan_lanh=x1, m=m, Qo=Qo, Qk=Qk, W=W,
+            COP=Qo / W if W > 0 else 0, I=I, do_mo_van=mo,
+            t_gio_lanh_ra=max(ts.t_phong - Qo / C_l, Te + 0.5),
+            t_gio_nong_ra=min(ts.t_ngoai + Qk / C_n, Tc - 0.5),
+            T_day=d["2"].T, diem=d, vuot_mien=vuot_mien,
+        )
+        tt = MOI_CHAT[self.mc]
+        if not hoi_tu and Te < -15:          # van gần đóng kín: phía hạ áp bị hút xuống quá sâu
+            return self._trang_thai_ngat_lp(ts)
+        if Pc >= tt["hp_trip"] or (vuot_mien and Tc > hi[1] - 0.2):
+            kq.ngat = "HP"
+        elif Pe <= tt["lp_trip"]:
+            kq.ngat = "LP"
+        elif kq.T_day >= TD_BAO_VE:
+            kq.ngat = "TD"
+        kq.canh_bao = self._canh_bao(kq, ts, x4)
+        return kq
+
+    def _trang_thai_ngat_lp(self, ts: ThongSo) -> KetQua:
+        """Rơ-le áp thấp đã ngắt máy nén: phía hạ áp ở ngưỡng ngắt, van gần đóng nên
+        phía cao áp không xả được sang, giữ ở áp suất bão hòa theo nhiệt độ ngoài trời."""
+        fl = self.fl
+        Pe = MOI_CHAT[self.mc]["lp_trip"]
+        Pc = self.psat(ts.t_ngoai)
+        Te = self.tsat(Pe)
+        hv_e = CP.PropsSI("H", "P", Pe, "Q", 1, fl) / 1000
+        hv_c = CP.PropsSI("H", "P", Pc, "Q", 1, fl) / 1000
+        hl_c = CP.PropsSI("H", "P", Pc, "Q", 0, fl) / 1000
+
+        def diem(P, h):
+            T = CP.PropsSI("T", "P", P, "H", h * 1000, fl) - 273.15
+            sx = CP.PropsSI("S", "P", P, "H", h * 1000, fl) / 1000
+            x = CP.PropsSI("Q", "P", P, "H", h * 1000, fl)
+            return DiemTrangThai(T=T, P=P, h=h, s=sx, x=(x if 0 <= x <= 1 else None))
+
+        d = {"1": diem(Pe, hv_e), "2": diem(Pc, hv_c), "3": diem(Pc, hl_c), "4": diem(Pe, hl_c)}
+        return KetQua(
+            dang_chay=False, hoi_tu=True, moi_chat=self.mc, Te=Te, Tc=ts.t_ngoai, Pe=Pe, Pc=Pc,
+            do_mo_van=do_mo_eev(ts.xung_eev), t_gio_lanh_ra=ts.t_phong, t_gio_nong_ra=ts.t_ngoai,
+            T_day=d["2"].T, diem=d, ngat="LP",
+            canh_bao=["Rơ-le áp thấp đã ngắt máy nén: van tiết lưu gần như đóng kín, môi chất không cấp "
+                      "đủ vào dàn lạnh nên áp suất hút tụt dưới ngưỡng bảo vệ. Phía cao áp vẫn giữ áp suất "
+                      "do van không cho môi chất đi qua."],
+        )
+
+    def _trang_thai_dung(self, ts: ThongSo) -> KetQua:
+        """Máy nén dừng: áp suất cân bằng theo nhiệt độ nơi lạnh hơn."""
+        T = min(ts.t_phong, ts.t_ngoai)
+        P = self.psat(T)
+        hv = CP.PropsSI("H", "P", P, "Q", 1, self.fl) / 1000
+        hl = CP.PropsSI("H", "P", P, "Q", 0, self.fl) / 1000
+        sv = CP.PropsSI("S", "P", P, "Q", 1, self.fl) / 1000
+        sl = CP.PropsSI("S", "P", P, "Q", 0, self.fl) / 1000
+        d = {
+            "1": DiemTrangThai(T, P, hv, sv, 1.0),
+            "2": DiemTrangThai(T, P, hv, sv, 1.0),
+            "3": DiemTrangThai(T, P, hl, sl, 0.0),
+            "4": DiemTrangThai(T, P, hl, sl, 0.0),
+        }
+        return KetQua(
+            dang_chay=False, hoi_tu=True, moi_chat=self.mc, Te=T, Tc=T, Pe=P, Pc=P,
+            do_mo_van=do_mo_eev(ts.xung_eev), t_gio_lanh_ra=ts.t_phong, t_gio_nong_ra=ts.t_ngoai,
+            T_day=T, diem=d,
+            canh_bao=["Máy nén dừng: áp suất hai phía cân bằng (áp suất tĩnh)."],
+        )
+
+    def _canh_bao(self, kq: KetQua, ts: ThongSo, x4: float) -> list[str]:
+        cb = []
+        tt = MOI_CHAT[self.mc]
+        if kq.vuot_mien:
+            cb.append("Điều kiện vận hành vượt miền tính của mô hình – giá trị hiển thị là giới hạn, chỉ để tham khảo xu hướng.")
+        elif not kq.hoi_tu:
+            cb.append("Mô hình chưa hội tụ hoàn toàn – kết quả chỉ mang tính tham khảo.")
+        if kq.Pc >= tt["hp_trip"]:
+            cb.append("Áp suất ngưng tụ vượt ngưỡng ngắt áp cao – thực tế bảo vệ sẽ ngắt máy nén.")
+        if kq.Tc > self.Tcrit - 4:
+            cb.append("Nhiệt độ ngưng tụ tiến sát nhiệt độ tới hạn của môi chất.")
+        if kq.Pe <= tt["lp_trip"]:
+            cb.append("Áp suất bay hơi dưới ngưỡng ngắt áp thấp.")
+        if kq.T_day >= TD_BAO_VE:
+            cb.append(f"Nhiệt độ đầu đẩy vượt ngưỡng bảo vệ {TD_BAO_VE:.0f} °C – bộ điều khiển sẽ ngắt máy nén.")
+        elif kq.T_day > 100:
+            cb.append("Nhiệt độ đầu đẩy cao (> 100 °C) – dầu bôi trơn dễ bị phân hủy, máy nén mau hỏng.")
+        if kq.Te < 0:
+            cb.append("Nhiệt độ bay hơi < 0 °C – dàn lạnh đóng tuyết/băng.")
+        if kq.SH < 0:
+            cb.append("Hơi ẩm về máy nén (độ quá nhiệt âm) – nguy cơ va đập thủy lực.")
+        elif kq.SH < 2:
+            cb.append("Độ quá nhiệt quá thấp – nguy cơ hút lỏng về máy nén.")
+        elif kq.SH > 12:
+            cb.append("Độ quá nhiệt cao – dàn lạnh thiếu môi chất cấp vào.")
+        if kq.x_vao_van > 0:
+            cb.append("Mắt ga có bọt – môi chất trước van tiết lưu không còn quá lạnh.")
+        if ts.xung_eev <= XUNG_CHET:
+            cb.append("Van tiết lưu điện tử đang đóng kín – môi chất không cấp vào dàn lạnh.")
+        elif ts.xung_eev >= XUNG_MAX - 5 and kq.SH > 12:
+            cb.append("Van tiết lưu điện tử đã mở tối đa (450 xung) nhưng độ quá nhiệt vẫn cao.")
+        return cb
+
+
+# --------------------------------------------------------------------------
+# Kịch bản sự cố (giá trị áp vào các thanh điều chỉnh)
+# --------------------------------------------------------------------------
+KICH_BAN = {
+    "Vận hành bình thường": {},
+    "Thiếu gas (rò rỉ)": {"luong_gas": 65.0},
+    "Dư gas (nạp quá)": {"luong_gas": 125.0},
+    "Dàn nóng bám bẩn": {"ban_dan_nong": 75.0},
+    "Quạt dàn nóng hỏng": {"quat_nong": 0.0},
+    "Nghẹt van tiết lưu / phin lọc": {"nghet_tiet_luu": 70.0},
+    "Dàn lạnh bẩn / lọc gió tắc": {"ban_dan_lanh": 80.0},
+    "Quạt dàn lạnh yếu": {"quat_lanh": 30.0},
+    "Máy nén yếu (hở van, mòn)": {"may_nen_yeu": 60.0},
+}
+
+MAC_DINH_SU_CO = {
+    "luong_gas": 100.0, "ban_dan_nong": 0.0, "ban_dan_lanh": 0.0,
+    "nghet_tiet_luu": 0.0, "may_nen_yeu": 0.0, "quat_nong": 100.0, "quat_lanh": 100.0,
+}
