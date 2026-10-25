@@ -16,6 +16,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Windows: bảo đảm in được tiếng Việt khi đầu ra là cp1252 / bị chuyển hướng
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 BUILD = HERE / "build"

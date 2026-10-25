@@ -18,6 +18,13 @@ import paho.mqtt.client  # noqa: F401
 import streamlit  # noqa: F401
 from streamlit.web import cli as stcli
 
+# Windows: bảo đảm in được tiếng Việt khi đầu ra là cp1252 / bị chuyển hướng
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 APPS = {
     "Motcap":   ("AGVC_Motcap",   8501, "Một cấp nén – quá nhiệt, quá lạnh"),
     "KhoLanh":  ("AGVC_KhoLanh",  8502, "Kho đông – kho mát"),
