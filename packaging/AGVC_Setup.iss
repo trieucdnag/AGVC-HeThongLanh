@@ -47,6 +47,7 @@ Name: "{group}\AGVC - Một cấp nén";        Filename: "{app}\AGVC.exe"; Para
 Name: "{group}\AGVC - Kho đông kho mát";   Filename: "{app}\AGVC.exe"; Parameters: "KhoLanh";  WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"
 Name: "{group}\AGVC - Hai cấp nén";        Filename: "{app}\AGVC.exe"; Parameters: "HaiCap";   WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"
 Name: "{group}\AGVC - Ghép tầng";          Filename: "{app}\AGVC.exe"; Parameters: "GhepTang"; WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"
+Name: "{group}\AGVC - Mô phỏng máy điều hoà";  Filename: "{app}\AGVC.exe"; Parameters: "MoPhong";  WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"
 Name: "{group}\AGVC - Webapp phòng lab (LAN)"; Filename: "{app}\AGVC.exe"; Parameters: "--lan"; WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"
 Name: "{group}\Thư mục cấu hình AGVC";     Filename: "{app}\apps"
 Name: "{group}\Hướng dẫn cài đặt";         Filename: "{app}\HUONG_DAN_CAI_DAT.txt"
@@ -55,6 +56,7 @@ Name: "{autodesktop}\AGVC - Một cấp nén";      Filename: "{app}\AGVC.exe"; 
 Name: "{autodesktop}\AGVC - Kho đông kho mát"; Filename: "{app}\AGVC.exe"; Parameters: "KhoLanh";  WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"; Tasks: desktopicon
 Name: "{autodesktop}\AGVC - Hai cấp nén";      Filename: "{app}\AGVC.exe"; Parameters: "HaiCap";   WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"; Tasks: desktopicon
 Name: "{autodesktop}\AGVC - Ghép tầng";        Filename: "{app}\AGVC.exe"; Parameters: "GhepTang"; WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"; Tasks: desktopicon
+Name: "{autodesktop}\AGVC - Mô phỏng máy điều hoà"; Filename: "{app}\AGVC.exe"; Parameters: "MoPhong"; WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\AGVC.exe"; Parameters: "Motcap"; WorkingDir: "{app}"; Description: "Chạy AGVC - Một cấp nén ngay"; Flags: postinstall nowait skipifsilent

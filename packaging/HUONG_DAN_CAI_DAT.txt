@@ -2,11 +2,12 @@ AGVC – PHẦN MỀM ĐỒ THỊ lgP-h HỆ THỐNG LẠNH
 Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
 Tác giả: ThS. Lê Vĩnh Triều
 
-Gồm 4 ứng dụng:
+Gồm 5 ứng dụng:
   1. Một cấp nén – quá nhiệt, quá lạnh        (cổng 8501)
   2. Kho đông – kho mát                         (cổng 8502)
   3. Hai cấp nén – bình trung gian ống xoắn     (cổng 8503)
   4. Ghép tầng (cascade)                        (cổng 8504)
+  5. Mô phỏng hoạt động máy điều hoà không khí (cổng 8505) – không cần MQTT
 
 CÁCH DÙNG
 - Mở ứng dụng bằng biểu tượng (Windows) hoặc file "AGVC - ....command" (macOS).
@@ -23,7 +24,7 @@ KẾT NỐI HiveMQ (chế độ MQTT)
 WEBAPP CHO PHÒNG THỰC HÀNH
 - Windows: Start Menu → "AGVC - Webapp phòng lab (LAN)", chọn ứng dụng.
 - macOS: mở Terminal, chạy:  /Applications/AGVC/AGVC Motcap --lan
-- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8501 (8502, 8503, 8504).
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8501 (8502, 8503, 8504, 8505).
 - Lần đầu, Windows hỏi tường lửa: chọn Allow.
 
 LƯU Ý

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Đóng gói bộ cài AGVC.
+Đóng gói bộ cài AGVC (5 ứng dụng: 4 ứng dụng lgP-h + mô phỏng máy điều hoà không khí).
     python packaging/build.py --version 1.0.0 --target windows      (chạy trên Windows, cần Inno Setup 6)
     python packaging/build.py --version 1.0.0 --target macos-arm64  (chạy trên macOS chip Apple)
     python packaging/build.py --version 1.0.0 --target macos-intel  (chạy trên macOS chip Intel)
@@ -28,8 +28,10 @@ ROOT = HERE.parent
 BUILD = HERE / "build"
 DIST = HERE / "dist"
 OUT = HERE / "output"
-APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiCap", "AGVC_GhepTang": "GhepTang"}
-TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang"}
+APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiCap", "AGVC_GhepTang": "GhepTang",
+        "AGVC_MoPhong": "MoPhong"}
+TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang",
+       "MoPhong": "Mo phong may dieu hoa"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.
@@ -48,6 +50,28 @@ def bien_dich_app(src: Path, dest_dir: Path):
     (dest_dir / "app.py").write_text(STUB, encoding="utf-8")
 
 
+def bien_dich_goi(src_dir: Path, dest_dir: Path):
+    """Biên dịch một gói mã phụ (vd core/ của AGVC_MoPhong) thành các file .pyc không kèm mã nguồn.
+    File giao diện *_template.html được nén và nhúng vào bytecode của module đọc nó, không để lại file HTML."""
+    import py_compile
+    import tempfile
+    import zlib
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    for py in sorted(src_dir.glob("*.py")):
+        nguon = py.read_text(encoding="utf-8")
+        for tpl in src_dir.glob("*_template.html"):
+            dong_doc = f'(Path(__file__).parent / "{tpl.name}").read_text(encoding="utf-8")'
+            if dong_doc in nguon:
+                nen = zlib.compress(tpl.read_bytes(), 9)
+                nguon = nguon.replace(dong_doc, f"__import__('zlib').decompress({nen!r}).decode('utf-8')")
+        with tempfile.TemporaryDirectory() as tmp:
+            tam = Path(tmp) / py.name
+            tam.write_text(nguon, encoding="utf-8")
+            py_compile.compile(str(tam), cfile=str(dest_dir / (py.stem + ".pyc")),
+                               dfile=f"{src_dir.parent.name}/{src_dir.name}/{py.stem}", optimize=2, doraise=True,
+                               invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH)
+
+
 def run(cmd, **kw):
     print("+", " ".join(str(c) for c in cmd), flush=True)
     subprocess.run([str(c) for c in cmd], check=True, **kw)
@@ -60,7 +84,8 @@ def pyinstaller(target):
            "--collect-all", "streamlit", "--collect-all", "CoolProp", "--collect-all", "plotly",
            "--collect-submodules", "paho", "--collect-data", "certifi",
            "--copy-metadata", "streamlit", "--copy-metadata", "plotly", "--copy-metadata", "pandas",
-           "--copy-metadata", "numpy", "--copy-metadata", "paho-mqtt"]
+           "--copy-metadata", "numpy", "--copy-metadata", "paho-mqtt",
+           "--collect-submodules", "scipy.optimize", "--copy-metadata", "scipy"]
     if icon.exists() and target != "linux":
         cmd += ["--icon", icon]
     if target.startswith("macos"):
@@ -80,10 +105,12 @@ def copy_apps(dest: Path, version: str):
         d = dest / "apps" / folder
         d.mkdir(parents=True, exist_ok=True)
         bien_dich_app(ROOT / folder / "app.py", d)
+        if (ROOT / folder / "core").is_dir():
+            bien_dich_goi(ROOT / folder / "core", d / "core")
         for f in APP_FILES:
             if (ROOT / folder / f).exists():
                 shutil.copy2(ROOT / folder / f, d / f)
-        if pw:
+        if pw and (ROOT / folder / "config.example.json").exists():
             cfg = json.loads((ROOT / folder / "config.example.json").read_text(encoding="utf-8"))
             cfg["password"] = ""
             if user:

@@ -3,13 +3,16 @@
 AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC              -> hiện menu chọn ứng dụng
     AGVC Motcap       -> chạy ứng dụng Một cấp nén (cổng 8501)
-    AGVC KhoLanh | HaiCap | GhepTang
+    AGVC KhoLanh | HaiCap | GhepTang | MoPhong
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
 Tài khoản HiveMQ được đóng gói sẵn trong config.json của từng ứng dụng – người dùng không phải nhập mật khẩu.
 """
 # Các thư viện được ứng dụng dùng – import ở đây để PyInstaller đóng gói đầy đủ
 import collections, datetime, json, math, os, pathlib, socket, sys, threading, time, uuid, webbrowser  # noqa
+import random  # noqa: F401
 import numpy, pandas  # noqa: F401
+import scipy.optimize  # noqa: F401  – dùng cho AGVC_MoPhong
+import streamlit.components.v1  # noqa: F401
 import certifi  # noqa: F401
 import CoolProp.CoolProp  # noqa: F401
 import plotly.graph_objects, plotly.subplots  # noqa: F401
@@ -29,6 +32,7 @@ APPS = {
     "KhoLanh":  ("AGVC_KhoLanh",  8502, "Kho đông – kho mát"),
     "HaiCap":   ("AGVC_HaiCap",   8503, "Hai cấp nén – bình trung gian ống xoắn"),
     "GhepTang": ("AGVC_GhepTang", 8504, "Ghép tầng (cascade)"),
+    "MoPhong":  ("AGVC_MoPhong",  8505, "Mô phỏng hoạt động máy điều hoà không khí"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 
@@ -54,8 +58,8 @@ def chon_ung_dung() -> str:
     for i, k in enumerate(keys, 1):
         print(f"  {i}. {APPS[k][2]}  (cổng {APPS[k][1]})")
     while True:
-        c = input("Nhập số 1-4 rồi nhấn Enter: ").strip()
-        if c in {"1", "2", "3", "4"}:
+        c = input(f"Nhập số 1-{len(keys)} rồi nhấn Enter: ").strip()
+        if c.isdigit() and 1 <= int(c) <= len(keys):
             return keys[int(c) - 1]
 
 
@@ -87,7 +91,7 @@ def main() -> None:
     base = base_dir()
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     lan = "--lan" in sys.argv
-    print(f"=== AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh · phiên bản {version(base)} ===")
+    print(f"=== AGVC – Phần mềm hệ thống lạnh · phiên bản {version(base)} ===")
     print("Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh · Tác giả: ThS. Lê Vĩnh Triều")
 
     key = args[0] if args and args[0] in APPS else chon_ung_dung()
@@ -119,6 +123,7 @@ def main() -> None:
                 f"--server.port={port}",
                 f"--server.address={'0.0.0.0' if lan else 'localhost'}",
                 "--browser.gatherUsageStats=false",
+                "--client.toolbarMode=minimal",          # ẩn nút Deploy và menu dành cho nhà phát triển
                 "--theme.base=light"]
     sys.exit(stcli.main())
 

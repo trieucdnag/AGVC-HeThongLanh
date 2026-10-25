@@ -49,13 +49,13 @@ Xem [docs/HUONG_DAN_STREAMLIT_CLOUD.md](docs/HUONG_DAN_STREAMLIT_CLOUD.md). Mậ
 của ứng dụng theo mẫu `secrets.toml.example` trong từng thư mục – không ghi vào mã nguồn.
 
 ## Bộ cài Windows / macOS cho sinh viên
-Thư mục [`packaging/`](packaging) đóng gói cả 4 ứng dụng thành **một bộ cài**:
-- Windows: `AGVC_Setup_Windows_x.y.z.exe` (Inno Setup – 4 biểu tượng Desktop/Start Menu, trang nhập mật khẩu HiveMQ).
+Thư mục [`packaging/`](packaging) đóng gói cả 5 ứng dụng (4 ứng dụng lgP-h và AGVC_MoPhong) thành **một bộ cài**:
+- Windows: `AGVC_Setup_Windows_x.y.z.exe` (Inno Setup – 5 biểu tượng Desktop/Start Menu).
 - macOS: `AGVC_macOS_AppleSilicon_x.y.z.dmg`, `AGVC_macOS_Intel_x.y.z.dmg`.
 
 Bộ cài được đóng gói tự động và phát hành ở kho **công khai** `trieucdnag/AGVC-PhanMem`
 (tab Actions → *Đóng gói bộ cài AGVC* → Run workflow). Trong bộ cài, mã ứng dụng được biên dịch sang bytecode (`app.bin`, `app.py` chỉ là
-phần khởi động). Bộ cài không chứa tài khoản HiveMQ: người dùng tự nhập
+phần khởi động); gói `core/` của AGVC_MoPhong chỉ còn file `.pyc`, giao diện HTML được nén nhúng vào bytecode. Bộ cài không chứa tài khoản HiveMQ: người dùng tự nhập
 Username/Password ở thanh bên (chế độ MQTT) và bấm **💾 Lưu cấu hình**. Chạy thử trên máy:
 `python packaging/build.py --version 1.0.0 --target windows|macos-arm64|macos-intel`.
 
