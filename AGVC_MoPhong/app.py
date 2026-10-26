@@ -14,8 +14,11 @@ import streamlit as st
 import streamlit.components.v1 as components
 import CoolProp.CoolProp as CP
 
+from dataclasses import asdict
+
 from core.mo_hinh import (HeThongLanh, ThongSo, KICH_BAN, MAC_DINH_SU_CO, P_ATM, MOI_CHAT,
-                          XUNG_MAX, XUNG_CHET, XUNG_DM, do_mo_eev)
+                          XUNG_MAX, XUNG_CHET, XUNG_DM, XUNG_MIN_AUTO, XUNG_CHO, SH_DAT_MD, TD_DK_MD,
+                          SH_MIN_TD, TD_BAO_VE, do_mo_eev)
 from core.so_do import tao_html
 
 # ---- Thông tin đơn vị, tác giả (thống nhất với bộ ứng dụng AGVC) ----
@@ -23,7 +26,7 @@ TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "1.1"
+PHIEN_BAN = "1.2"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Mô phỏng hệ thống lạnh", layout="wide",
@@ -43,6 +46,16 @@ st.markdown("""
 @st.cache_resource(show_spinner=False)
 def lay_he_thong(moi_chat: str, cong_suat: int) -> HeThongLanh:
     return HeThongLanh(moi_chat, cong_suat)
+
+
+@st.cache_data(max_entries=400, show_spinner="Đang tính trạng thái hệ thống…")
+def tinh_trang_thai(thong_so: tuple):
+    ts_ = ThongSo(**dict(thong_so))
+    return lay_he_thong(ts_.moi_chat, ts_.cong_suat_btu).tinh(ts_)
+
+
+def khoa(ts_: ThongSo) -> tuple:
+    return tuple(sorted(asdict(ts_).items()))
 
 
 @st.cache_data(show_spinner=False)
@@ -70,7 +83,7 @@ def vom_bao_hoa(moi_chat: str):
 # --------------------------------------------------------------------------
 MAC_DINH = dict(
     chay=True, tan_so=60, quat_nong=100, quat_lanh=100, t_phong=27.0, t_ngoai=35.0,
-    xung_eev=XUNG_DM, luong_gas=100, ban_dan_nong=0, ban_dan_lanh=0,
+    xung_eev=XUNG_DM, che_do_eev="Manual", sh_dat=SH_DAT_MD, td_dk=TD_DK_MD, luong_gas=100, ban_dan_nong=0, ban_dan_lanh=0,
     nghet_tiet_luu=0, may_nen_yeu=0, kich_ban="Vận hành bình thường",
     che_do_kt=False, dap_an=None, su_co_an={}, ket_qua_kt=None,
 )
@@ -115,14 +128,23 @@ def thoat_kiem_tra():
 # Thanh điều khiển
 # --------------------------------------------------------------------------
 sb = st.sidebar
+@st.cache_data(show_spinner=False)
+def logo_base64() -> str:
+    import base64
+    return base64.b64encode(LOGO.read_bytes()).decode() if LOGO.exists() else ""
+
+
 with sb:
-    if LOGO.exists():
-        _, c_logo, _ = st.columns([1, 1.5, 1])
-        c_logo.image(str(LOGO), width="stretch")
-    st.markdown(f"<div style='text-align:center;line-height:1.45'><b>{TRUONG}</b><br>{DON_VI}<br>"
-                f"<span style='font-size:1.05em'><b>Mô phỏng hệ thống lạnh một cấp</b></span><br>"
-                f"Tác giả: <b>{TAC_GIA}</b><br><span style='font-size:.9em'>{CHUC_VU}</span></div>",
-                unsafe_allow_html=True)
+    _logo = logo_base64()
+    _img = (f"<img src='data:image/png;base64,{_logo}' style='width:46px;height:46px;flex:0 0 46px'>"
+            if _logo else "")
+    st.markdown(
+        f"<div style='display:flex;align-items:center;gap:10px;line-height:1.3'>{_img}"
+        f"<div style='font-size:.86em'><b>{TRUONG}</b><br>{DON_VI}</div></div>"
+        f"<div style='text-align:center;line-height:1.45;margin-top:10px'>"
+        f"<span style='font-size:1.05em'><b>Mô phỏng hệ thống lạnh một cấp</b></span><br>"
+        f"Tác giả: <b>{TAC_GIA}</b><br><span style='font-size:.9em'>{CHUC_VU}</span></div>",
+        unsafe_allow_html=True)
     st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
                 f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
     st.divider()
@@ -144,16 +166,29 @@ sb.slider("Nhiệt độ trong phòng – gió hồi (°C)", 18.0, 32.0, step=0.
 sb.slider("Nhiệt độ ngoài trời (°C)", 20.0, 46.0, step=0.5, key="t_ngoai", format="%.1f")
 
 sb.markdown("### 🔧 Van tiết lưu điện tử (EEV)")
-sb.slider("Số xung điều khiển EEV", 0, XUNG_MAX, step=1, key="xung_eev",
-          help=f"0 – {XUNG_MAX} xung ứng với 0 – {XUNG_MAX / 100:.1f} vòng kim van (100 xung/vòng). "
-               f"Dưới {XUNG_CHET} xung kim van chưa rời đế, van đóng kín. "
-               f"Định mức {XUNG_DM} xung cho độ quá nhiệt khoảng 6 K.")
-_x = st.session_state.xung_eev
-sb.caption(f"**{_x / 100:.2f} vòng** · độ mở {do_mo_eev(_x) * 100:.0f} %"
-           + (" · van đóng kín" if _x <= XUNG_CHET else "")
-           + (f" · định mức {XUNG_DM} xung" if _x != XUNG_DM else " · đang ở định mức"))
-sb.button(f"Về định mức ({XUNG_DM} xung)", on_click=ve_xung_dinh_muc, width="stretch",
-          disabled=_x == XUNG_DM)
+sb.radio("Chế độ điều khiển", ["Manual", "Auto"], horizontal=True, key="che_do_eev",
+         help="Manual: người vận hành đặt số xung. Auto: bộ điều khiển tự tính số xung theo cảm biến nhiệt độ "
+              "dàn lạnh, ống hút, đầu đẩy và tần số máy nén, nhiệt độ trong phòng, ngoài trời.")
+AUTO = st.session_state.che_do_eev == "Auto"
+if not AUTO:
+    sb.slider("Số xung điều khiển EEV", 0, XUNG_MAX, step=1, key="xung_eev",
+              help=f"0 – {XUNG_MAX} xung ứng với 0 – {XUNG_MAX / 100:.1f} vòng kim van (100 xung/vòng). "
+                   f"Dưới {XUNG_CHET} xung kim van chưa rời đế, van đóng kín. "
+                   f"Định mức {XUNG_DM} xung cho độ quá nhiệt khoảng 6 K.")
+    _x = st.session_state.xung_eev
+    sb.caption(f"**{_x / 100:.2f} vòng** · độ mở {do_mo_eev(_x) * 100:.0f} %"
+               + (" · van đóng kín" if _x <= XUNG_CHET else "")
+               + (f" · định mức {XUNG_DM} xung" if _x != XUNG_DM else " · đang ở định mức"))
+    sb.button(f"Về định mức ({XUNG_DM} xung)", on_click=ve_xung_dinh_muc, width="stretch",
+              disabled=_x == XUNG_DM)
+else:
+    sb.slider("Độ quá nhiệt mục tiêu SH (K)", 2.0, 10.0, step=0.5, key="sh_dat", format="%.1f",
+              help="SH = t ống hút (cảm biến TH hút) − t giữa dàn lạnh (cảm biến TH dàn). "
+                   "Bộ điều khiển mở thêm van khi SH lớn hơn mục tiêu, đóng bớt khi SH nhỏ hơn.")
+    sb.slider("Nhiệt độ đầu đẩy bắt đầu mở thêm van (°C)", 85.0, 110.0, step=1.0, key="td_dk", format="%.0f",
+              help=f"Khi cảm biến TD vượt ngưỡng này, bộ điều khiển mở thêm van để hạ nhiệt độ đầu đẩy "
+                   f"(chấp nhận SH giảm, tối thiểu {SH_MIN_TD:.0f} K). Bảo vệ ngắt máy nén ở {TD_BAO_VE:.0f} °C.")
+    o_trang_thai_eev = sb.empty()
 
 if not kt:
     sb.markdown("### 🛠️ Kịch bản sự cố")
@@ -185,20 +220,40 @@ ts = ThongSo(
     moi_chat=moi_chat, cong_suat_btu=cong_suat,
     tan_so=float(ss.tan_so) if ss.chay else 0.0,
     t_phong=float(ss.t_phong), t_ngoai=float(ss.t_ngoai),
-    xung_eev=float(ss.xung_eev),
+    xung_eev=float(ss.xung_eev), che_do_eev="auto" if AUTO else "manual",
+    sh_dat=float(ss.sh_dat), td_dk=float(ss.td_dk),
     **gia_tri,
 )
 ht = lay_he_thong(moi_chat, cong_suat)
 try:
-    kq = ht.tinh(ts)
+    kq = tinh_trang_thai(khoa(ts))
 except ValueError as loi:
     st.error(f"Không tính được trạng thái ở tổ hợp thông số này (CoolProp: {loi}). "
              "Hãy giảm mức sự cố hoặc thay đổi điều kiện vận hành.")
     st.stop()
 ts_chuan = ThongSo(moi_chat=moi_chat, cong_suat_btu=cong_suat,
                    tan_so=float(ss.tan_so) if ss.chay else 60.0,
-                   t_phong=ts.t_phong, t_ngoai=ts.t_ngoai, xung_eev=ts.xung_eev)
-kq_chuan = ht.tinh(ts_chuan)
+                   t_phong=ts.t_phong, t_ngoai=ts.t_ngoai, xung_eev=ts.xung_eev,
+                   che_do_eev=ts.che_do_eev, sh_dat=ts.sh_dat, td_dk=ts.td_dk)
+kq_chuan = tinh_trang_thai(khoa(ts_chuan))
+
+if AUTO:
+    if not kq.dang_chay:
+        o_trang_thai_eev.info(f"Máy nén dừng – EEV ở vị trí chờ **{XUNG_CHO} xung**." if kq.ngat != "LP"
+                              else "Rơ-le áp thấp đã ngắt máy nén.")
+    else:
+        lech = kq.xung - kq_chuan.xung if kq_chuan.dang_chay else 0
+        dong = (f"**Số xung: {kq.xung:.0f} / {XUNG_MAX}** ({kq.xung / 100:.2f} vòng)  \n"
+                f"Xung tiền định theo tần số, nhiệt độ: {kq.xung_ff:.0f}  \n"
+                f"Hiệu chỉnh theo SH: {kq.xung - kq.xung_ff:+.0f} xung  \n"
+                f"SH đo: {kq.SH:.1f} K · mục tiêu {kq.sh_dat:.1f} K  \n"
+                f"So với chuẩn: {lech:+.0f} xung")
+        if kq.van_bao_hoa or kq.td_bao_ve:
+            o_trang_thai_eev.warning(dong + ("  \n⚠ Van mở tối đa" if kq.van_bao_hoa == "max" else
+                                             "  \n⚠ Van đóng tối thiểu" if kq.van_bao_hoa == "min" else
+                                             "  \n⚠ Đang mở thêm van để hạ TD"))
+        else:
+            o_trang_thai_eev.success(dong)
 
 
 def doi_ap(P: float) -> float:
@@ -459,28 +514,48 @@ with tab3:
             dong("Nhiệt độ gió cấp", kq.t_gio_lanh_ra, kq_chuan.t_gio_lanh_ra, "°C", 1.0),
             dong("Năng suất lạnh Qo", kq.Qo, kq_chuan.Qo, "kW", 0.15, 2),
             dong("Hệ số lạnh COP", kq.COP, kq_chuan.COP, "", 0.15, 2),
+            dong("Số xung EEV" + (" (Auto)" if AUTO else " (Manual)"), kq.xung, kq_chuan.xung, "xung", 8, 0),
         ]
         st.dataframe(pd.DataFrame(bang), hide_index=True, width="stretch", height=36 * (len(bang) + 1) + 4)
-        st.caption("Trạng thái chuẩn: cùng môi chất, cùng tần số, nhiệt độ và cùng số xung EEV; thiết bị sạch, "
-                   "quạt 100 %, lượng gas định mức. ↑↑/↓↓: chênh lệch lớn.")
+        st.caption("Trạng thái chuẩn: cùng môi chất, cùng tần số, nhiệt độ"
+                   + (", cùng cài đặt bộ điều khiển EEV Auto" if AUTO else " và cùng số xung EEV")
+                   + "; thiết bị sạch, quạt 100 %, lượng gas định mức. ↑↑/↓↓: chênh lệch lớn.")
 
 with tab4:
-    st.dataframe(pd.DataFrame([
-        ["Thiếu gas (rò rỉ)", "↓", "↓", "↑↑", "↓↓ (≈ 0)", "↓", "Mắt ga có bọt; đầu đẩy nóng; dàn lạnh chỉ lạnh phần đầu"],
-        ["Dư gas (nạp quá)", "≈", "↑↑", "↓", "↑↑", "↑", "Dàn nóng ngập lỏng ở các lượt cuối; đường hút lạnh, đọng sương"],
-        ["Dàn nóng bám bẩn", "↑", "↑↑", "↓", "↓", "↑", "Chênh lệch tk – t ngoài trời lớn; gió qua dàn yếu"],
-        ["Quạt dàn nóng hỏng", "↑", "↑↑↑", "↓↓", "↓", "↑↑", "Quạt không quay; rơ-le áp cao tác động"],
-        ["Nghẹt van tiết lưu / phin lọc", "↓↓", "↓", "↑↑", "↑↑", "↓", "Mắt ga trong; phin lọc lạnh, đọng sương đầu ra; đầu đẩy rất nóng"],
-        ["Dàn lạnh bẩn / lọc gió tắc", "↓", "↓", "↓↓ (≈ 0)", "↓", "↓", "Gió cấp yếu; đường hút đọng sương"],
-        ["Quạt dàn lạnh yếu", "↓↓", "↓", "↓↓ (≈ 0)", "↓", "↓", "Gió cấp yếu, lạnh sâu; dàn lạnh đóng tuyết"],
-        ["Máy nén yếu (hở van, mòn)", "↑↑", "↓", "↓ (≈ 0)", "↓ (≈ 0)", "↓", "Chênh áp Pk – Po nhỏ; năng suất lạnh, COP giảm; đầu đẩy không nóng"],
-    ], columns=["Tình trạng", "Áp hút", "Áp đẩy", "Độ quá nhiệt", "Độ quá lạnh", "Dòng điện", "Dấu hiệu khác"]),
-        hide_index=True, width="stretch")
-    st.caption("Bảng áp dụng khi giữ nguyên số xung EEV (van không tự bám độ quá nhiệt). "
-               "Thiếu gas và nghẹt tiết lưu đều có áp hút thấp, độ quá nhiệt cao: thiếu gas có độ quá lạnh ≈ 0, mắt ga có bọt; "
-               "nghẹt tiết lưu có độ quá lạnh cao, mắt ga trong. Thiếu gas và máy nén yếu đều có độ quá lạnh ≈ 0, dòng điện thấp: "
-               "thiếu gas có áp hút thấp, độ quá nhiệt cao; máy nén yếu có áp hút cao, áp đẩy thấp, độ quá nhiệt ≈ 0. "
-               "Dư gas có áp đẩy và độ quá lạnh cao; dàn lạnh bẩn có cả áp hút và áp đẩy giảm.")
+    if AUTO:
+        st.markdown("**Van EEV chế độ Auto** – bộ điều khiển giữ độ quá nhiệt ở mục tiêu, nên dấu hiệu sự cố "
+                    "chuyển sang **số xung EEV** (đọc ở chế độ kiểm tra/bảo trì của máy).")
+        st.dataframe(pd.DataFrame([
+            ["Thiếu gas (rò rỉ)", "↓", "↓", "↑ (không giữ được)", "↓↓ (≈ 0)", "↓", "↑↑ (450)", "Mắt ga có bọt; đầu đẩy nóng"],
+            ["Dư gas (nạp quá)", "≈", "↑↑", "≈ mục tiêu", "↑↑", "↑", "↓", "Dàn nóng ngập lỏng các lượt cuối"],
+            ["Dàn nóng bám bẩn", "↑", "↑↑", "≈ mục tiêu", "≈", "↑", "↓", "Chênh lệch tk – t ngoài trời lớn"],
+            ["Quạt dàn nóng hỏng", "↑", "↑↑↑", "↓", "↓", "↑↑", "↓", "Quạt không quay; rơ-le áp cao tác động"],
+            ["Nghẹt van tiết lưu / phin lọc", "↓↓", "≈", "↑↑ (không giữ được)", "↑↑", "≈", "↑↑ (450)", "Mắt ga trong; phin lọc đọng sương; TD rất cao"],
+            ["Dàn lạnh bẩn / lọc gió tắc", "↓↓", "↓", "≈ mục tiêu", "↓", "↓", "↓↓", "Gió cấp yếu, lạnh sâu"],
+            ["Quạt dàn lạnh yếu", "↓↓", "↓", "≈ mục tiêu", "↓", "↓", "↓↓", "Gió cấp yếu; dàn lạnh đóng tuyết"],
+            ["Máy nén yếu (hở van, mòn)", "↑", "↓", "≈ mục tiêu", "≈", "↓", "↓", "Chênh áp Pk – Po nhỏ; năng suất lạnh giảm"],
+        ], columns=["Tình trạng", "Áp hút", "Áp đẩy", "Độ quá nhiệt", "Độ quá lạnh", "Dòng điện", "Xung EEV", "Dấu hiệu khác"]),
+            hide_index=True, width="stretch")
+        st.caption("EEV mở tối đa mà độ quá nhiệt vẫn cao: thiếu gas (độ quá lạnh ≈ 0, mắt ga có bọt) hoặc nghẹt đường lỏng "
+                   "(độ quá lạnh cao, mắt ga trong). EEV đóng bớt so với bình thường: phía dàn lạnh thiếu tải (dàn bẩn, quạt yếu – "
+                   "áp hút thấp) hoặc phía dàn nóng giải nhiệt kém / dư gas (áp đẩy cao) hoặc máy nén yếu (áp hút cao, áp đẩy thấp).")
+    else:
+        st.markdown("**Van EEV chế độ Manual** – giữ nguyên số xung, van không tự bám độ quá nhiệt.")
+        st.dataframe(pd.DataFrame([
+            ["Thiếu gas (rò rỉ)", "↓", "↓", "↑↑", "↓↓ (≈ 0)", "↓", "Mắt ga có bọt; đầu đẩy nóng; dàn lạnh chỉ lạnh phần đầu"],
+            ["Dư gas (nạp quá)", "≈", "↑↑", "↓", "↑↑", "↑", "Dàn nóng ngập lỏng ở các lượt cuối; đường hút lạnh, đọng sương"],
+            ["Dàn nóng bám bẩn", "↑", "↑↑", "↓", "↓", "↑", "Chênh lệch tk – t ngoài trời lớn; gió qua dàn yếu"],
+            ["Quạt dàn nóng hỏng", "↑", "↑↑↑", "↓↓", "↓", "↑↑", "Quạt không quay; rơ-le áp cao tác động"],
+            ["Nghẹt van tiết lưu / phin lọc", "↓↓", "↓", "↑↑", "↑↑", "↓", "Mắt ga trong; phin lọc lạnh, đọng sương đầu ra; đầu đẩy rất nóng"],
+            ["Dàn lạnh bẩn / lọc gió tắc", "↓", "↓", "↓↓ (≈ 0)", "↓", "↓", "Gió cấp yếu; đường hút đọng sương"],
+            ["Quạt dàn lạnh yếu", "↓↓", "↓", "↓↓ (≈ 0)", "↓", "↓", "Gió cấp yếu, lạnh sâu; dàn lạnh đóng tuyết"],
+            ["Máy nén yếu (hở van, mòn)", "↑↑", "↓", "↓ (≈ 0)", "↓ (≈ 0)", "↓", "Chênh áp Pk – Po nhỏ; năng suất lạnh, COP giảm; đầu đẩy không nóng"],
+        ], columns=["Tình trạng", "Áp hút", "Áp đẩy", "Độ quá nhiệt", "Độ quá lạnh", "Dòng điện", "Dấu hiệu khác"]),
+            hide_index=True, width="stretch")
+        st.caption("Thiếu gas và nghẹt tiết lưu đều có áp hút thấp, độ quá nhiệt cao: thiếu gas có độ quá lạnh ≈ 0, mắt ga có bọt; "
+                   "nghẹt tiết lưu có độ quá lạnh cao, mắt ga trong. Thiếu gas và máy nén yếu đều có độ quá lạnh ≈ 0, dòng điện thấp: "
+                   "thiếu gas có áp hút thấp, độ quá nhiệt cao; máy nén yếu có áp hút cao, áp đẩy thấp, độ quá nhiệt ≈ 0. "
+                   "Dư gas có áp đẩy và độ quá lạnh cao; dàn lạnh bẩn có cả áp hút và áp đẩy giảm.")
 
 with tab5:
     st.markdown(f"""
@@ -501,6 +576,14 @@ lưu lượng gió dàn lạnh **{fmt(ht.V_lanh * 3600, 0)} m³/h**, dàn nóng 
 Từ 0 đến {XUNG_CHET} xung kim van chưa rời đế (đóng kín); từ {XUNG_CHET} đến {XUNG_MAX} xung tiết diện lưu thông tăng
 tuyến tính đến tối đa. Lưu lượng qua van tính theo m = Cd·A·√(2·ρ·ΔP), có hiệu chỉnh khi môi chất vào van là hơi ẩm.
 Tại {XUNG_DM} xung hệ thống đạt điểm định mức (SH ≈ 6 K).
+
+**Van tiết lưu điện tử – chế độ Auto:** bộ điều khiển nhận tín hiệu từ cảm biến **TH dàn** (giữa dàn lạnh, ≈ to),
+**TH hút** (ống hút, t1) và **TD** (đầu đẩy), cùng tần số máy nén, nhiệt độ trong phòng, ngoài trời:
+1. **Xung tiền định** (feed-forward) tra theo tần số và nhiệt độ – độ mở ban đầu khi đổi tần số;
+2. **Hiệu chỉnh theo độ quá nhiệt** SH = t(TH hút) − t(TH dàn): mở thêm khi SH lớn hơn mục tiêu, đóng bớt khi nhỏ hơn
+   (mô phỏng trạng thái xác lập của vòng điều khiển PI);
+3. **Hạ nhiệt độ đầu đẩy:** TD vượt ngưỡng cài đặt thì mở thêm van, giữ SH ≥ {SH_MIN_TD:.0f} K;
+4. Giới hạn {XUNG_MIN_AUTO} … {XUNG_MAX} xung khi máy nén chạy; máy nén dừng thì van về vị trí chờ {XUNG_CHO} xung.
 
 **Phân bố gas nạp:** lượng gas trong dàn lạnh thay đổi theo mức ngập (độ quá nhiệt, độ khô hơi hút); phần còn lại
 quyết định độ quá lạnh ở dàn nóng. Dàn lạnh ngập lỏng thì độ quá lạnh giảm, có thể xuất hiện bọt trước van; dàn lạnh đói

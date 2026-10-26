@@ -15,10 +15,10 @@ Mô hình phục vụ giảng dạy: định tính đúng xu hướng, định l
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, brentq
 import CoolProp.CoolProp as CP
 
 # --------------------------------------------------------------------------
@@ -47,6 +47,14 @@ HO_VAN_RO = 0.30           # máy nén yếu: tỉ lệ hơi nén rò ngược t
 HO_VAN_MON = 0.30          # máy nén yếu: tỉ lệ hụt thể tích hút tối đa
 TON_THAT_VO = 0.12         # tỉ lệ công nén tỏa nhiệt qua vỏ máy nén
 TD_BAO_VE = 115.0          # °C, ngưỡng bảo vệ nhiệt độ đầu đẩy (cảm biến TD)
+# Bộ điều khiển EEV chế độ Auto
+SH_DAT_MD = 5.0            # K, độ quá nhiệt mục tiêu mặc định
+TD_DK_MD = 100.0           # °C, nhiệt độ đầu đẩy bắt đầu mở thêm van (điều khiển hạ TD)
+SH_MIN_TD = 1.0            # K, độ quá nhiệt nhỏ nhất cho phép khi mở van hạ TD
+XUNG_MIN_AUTO = 50         # xung, độ mở nhỏ nhất khi máy nén chạy ở chế độ Auto
+XUNG_CHO = 200             # xung, vị trí chờ khi máy nén dừng (Auto)
+# Xung tiền định: x = XUNG_DM·K·(f/60)^n·(1 + a·Δt_ngoài)·(1 + b·Δt_phòng)·(1 + c·ΔSH) – lập từ trạng thái chuẩn
+FF_K, FF_N, FF_TN, FF_TP, FF_SH = 1.01, 0.43, -0.0112, 0.0227, -0.0225
 SHR = 0.75                 # hệ số nhiệt hiện, dùng cp tương đương cho không khí ẩm
 CP_KK = 1.005              # kJ/kg.K
 RHO_KK = 1.18              # kg/m3
@@ -64,7 +72,10 @@ class ThongSo:
     quat_nong: float = 100.0      # % tốc độ quạt dàn nóng
     t_phong: float = 27.0         # °C, nhiệt độ gió hồi
     t_ngoai: float = 35.0         # °C, nhiệt độ ngoài trời
-    xung_eev: float = XUNG_DM     # xung điều khiển EEV, 0 … 450 (4,5 vòng)
+    xung_eev: float = XUNG_DM     # Manual: xung điều khiển EEV, 0 … 450 (4,5 vòng)
+    che_do_eev: str = "manual"    # "manual" | "auto"
+    sh_dat: float = SH_DAT_MD     # Auto: độ quá nhiệt mục tiêu (K)
+    td_dk: float = TD_DK_MD       # Auto: nhiệt độ đầu đẩy bắt đầu mở thêm van (°C)
     luong_gas: float = 100.0      # % lượng nạp định mức
     ban_dan_nong: float = 0.0     # % mức bẩn dàn nóng
     ban_dan_lanh: float = 0.0     # % mức bẩn dàn lạnh / lọc gió
@@ -106,6 +117,14 @@ class KetQua:
     T_day: float = 0.0            # °C nhiệt độ đầu đẩy
     ngat: str = ""                # "" | "HP" | "LP": bảo vệ áp suất tác động
     vuot_mien: bool = False       # nghiệm chạm giới hạn miền tính
+    z: tuple = ()                 # nghiệm (Te, Tc, u) – dùng khởi động lần giải sau
+    # ---- van tiết lưu điện tử ----
+    che_do_eev: str = "manual"    # "manual" | "auto"
+    xung: float = 0.0             # số xung đang cấp cho EEV
+    xung_ff: float = 0.0          # Auto: xung tiền định theo tần số, nhiệt độ
+    sh_dat: float = 0.0           # Auto: độ quá nhiệt mục tiêu đang dùng
+    td_bao_ve: bool = False       # Auto: đang mở thêm van để hạ nhiệt độ đầu đẩy
+    van_bao_hoa: str = ""         # Auto: "max" | "min" – van chạm giới hạn, không đạt mục tiêu
     diem: dict = field(default_factory=dict)
     canh_bao: list = field(default_factory=list)
 
@@ -258,9 +277,9 @@ class HeThongLanh:
         self.A_van = m / (mo_dm * math.sqrt(2 * rho3 * (Pc - Pe)))
 
     # ---------------- giải cân bằng ----------------
-    def tinh(self, ts: ThongSo) -> KetQua:
+    def _tinh_co_dinh(self, ts: ThongSo, z_doan=None) -> KetQua:
+        """Giải cân bằng hệ thống với số xung EEV cố định (ts.xung_eev). z_doan: nghiệm gần đúng để khởi động."""
         fl = self.fl
-        canh_bao = []
 
         if ts.tan_so <= 0.5:
             return self._trang_thai_dung(ts)
@@ -337,6 +356,8 @@ class HeThongLanh:
             [ts.t_phong - 30, ts.t_ngoai + 25, 0.85],
             [ts.t_phong - 12, ts.t_ngoai + 15, -0.2],
         ]
+        if z_doan is not None:
+            doan = [list(z_doan)] + doan
         best = None
         for z0 in doan:
             z0 = [float(np.clip(z0[i], lo[i] + 0.1, hi[i] - 0.1)) for i in range(3)]
@@ -389,7 +410,7 @@ class HeThongLanh:
             COP=Qo / W if W > 0 else 0, I=I, do_mo_van=mo,
             t_gio_lanh_ra=max(ts.t_phong - Qo / C_l, Te + 0.5),
             t_gio_nong_ra=min(ts.t_ngoai + Qk / C_n, Tc - 0.5),
-            T_day=d["2"].T, diem=d, vuot_mien=vuot_mien,
+            T_day=d["2"].T, diem=d, vuot_mien=vuot_mien, z=tuple(best.x),
         )
         tt = MOI_CHAT[self.mc]
         if not hoi_tu and Te < -15:          # van gần đóng kín: phía hạ áp bị hút xuống quá sâu
@@ -401,6 +422,112 @@ class HeThongLanh:
         elif kq.T_day >= TD_BAO_VE:
             kq.ngat = "TD"
         kq.canh_bao = self._canh_bao(kq, ts, x4)
+        return kq
+
+    # ---------------- điều khiển van tiết lưu điện tử ----------------
+    def tinh(self, ts: ThongSo) -> KetQua:
+        """Tính trạng thái hệ thống. Manual: số xung do người dùng đặt. Auto: bộ điều khiển tự tìm số xung."""
+        if ts.che_do_eev != "auto":
+            kq = self._tinh_co_dinh(ts)
+            kq.che_do_eev, kq.xung = "manual", ts.xung_eev
+            return kq
+        return self._tinh_auto(ts)
+
+    def xung_tien_dinh(self, ts: ThongSo) -> float:
+        """Xung tiền định (feed-forward): độ mở ban đầu theo tần số máy nén và nhiệt độ ngoài trời, trong phòng.
+        Bảng tra gần đúng lập từ trạng thái chuẩn của chính hệ thống (thiết bị sạch, gas định mức)."""
+        f = max(ts.tan_so, 15.0) / F_DM
+        x = XUNG_DM * FF_K * f ** FF_N * (1 + FF_TN * (ts.t_ngoai - T_NGOAI_DM)) \
+            * (1 + FF_TP * (ts.t_phong - T_PHONG_DM)) * (1 + FF_SH * (ts.sh_dat - SH_DM))
+        return float(np.clip(x, XUNG_MIN_AUTO, XUNG_MAX))
+
+    def _tinh_auto(self, ts: ThongSo) -> KetQua:
+        """Bộ điều khiển EEV tự động.
+
+        Tín hiệu vào: cảm biến nhiệt độ giữa dàn lạnh (to), cảm biến ống hút (t1) -> SH = t1 - to;
+        cảm biến nhiệt độ đầu đẩy TD; tần số máy nén, nhiệt độ ngoài trời, trong phòng (xung tiền định).
+        Luật điều khiển (trạng thái xác lập của vòng PI): chỉnh số xung đến khi SH = SH mục tiêu.
+        Nếu khi đó TD vượt ngưỡng điều khiển, mở thêm van để hạ TD, nhưng giữ SH >= SH_MIN_TD.
+        """
+        if ts.tan_so <= 0.5:
+            kq = self._trang_thai_dung(replace(ts, xung_eev=XUNG_CHO))
+            kq.che_do_eev, kq.xung, kq.sh_dat = "auto", XUNG_CHO, ts.sh_dat
+            kq.canh_bao.append(f"Van EEV về vị trí chờ {XUNG_CHO} xung khi máy nén dừng.")
+            return kq
+
+        ff = self.xung_tien_dinh(ts)
+        bo_nho: dict = {}
+
+        def giai(x):
+            x = float(np.clip(round(x, 1), XUNG_MIN_AUTO, XUNG_MAX))
+            if x not in bo_nho:
+                gan = min(bo_nho, key=lambda k: abs(k - x), default=None)
+                z = bo_nho[gan].z if gan is not None and bo_nho[gan].z else None
+                bo_nho[x] = self._tinh_co_dinh(replace(ts, xung_eev=x), z_doan=z)
+            return bo_nho[x]
+
+        def sh(x):
+            k = giai(x)
+            return k.SH if k.dang_chay else 60.0           # rơ-le LP đã ngắt: coi như van quá nhỏ
+
+        def td(x):
+            k = giai(x)
+            return k.T_day if k.dang_chay else 0.0
+
+        def tim(g, x0, lo, hi):
+            """Tìm x trong [lo, hi] để g(x) = 0, g giảm dần theo x. Trả về (x, bão hòa)."""
+            x0 = float(np.clip(x0, lo, hi))
+            g0 = g(x0)
+            if abs(g0) < 0.05:
+                return x0, ""
+            buoc = 30.0 if g0 > 0 else -30.0
+            a, ga = x0, g0
+            while True:
+                b = float(np.clip(a + buoc, lo, hi))
+                gb = g(b)
+                if (gb <= 0) != (ga <= 0):
+                    break
+                if b in (lo, hi):
+                    return b, ("max" if b == hi else "min")
+                a, ga, buoc = b, gb, buoc * 1.6
+            try:
+                x = brentq(g, min(a, b), max(a, b), xtol=0.5, maxiter=12)
+            except ValueError:
+                x = b
+            return float(x), ""
+
+        k0 = giai(ff)
+        if k0.vuot_mien:
+            # điều kiện vượt miền tính (vd quạt dàn nóng hỏng, áp cao vượt ngưỡng): bảo vệ ngắt máy trước khi
+            # vòng điều khiển kịp ổn định – giữ van ở xung tiền định
+            x, bao_hoa = round(ff), ""
+            kq = giai(x)
+            kq.che_do_eev, kq.xung, kq.xung_ff, kq.sh_dat = "auto", float(x), ff, ts.sh_dat
+            return kq
+        x, bao_hoa = tim(lambda v: sh(v) - ts.sh_dat, ff, XUNG_MIN_AUTO, XUNG_MAX)
+        sh_dung, bv = ts.sh_dat, False
+        if td(x) > ts.td_dk and x < XUNG_MAX:
+            x_td, _ = tim(lambda v: td(v) - ts.td_dk, x, x, XUNG_MAX)
+            x_gh, _ = tim(lambda v: sh(v) - SH_MIN_TD, x, x, XUNG_MAX)
+            x_moi = min(x_td, x_gh)
+            if x_moi > x + 0.5:
+                x, bv = x_moi, True
+                bao_hoa = "max" if x >= XUNG_MAX - 0.5 else ""
+        x = float(round(x))
+        kq = giai(x)
+        kq.che_do_eev, kq.xung, kq.xung_ff, kq.sh_dat, kq.td_bao_ve, kq.van_bao_hoa = \
+            "auto", x, ff, sh_dung, bv, bao_hoa
+        # cảnh báo riêng của chế độ Auto
+        kq.canh_bao = [c for c in kq.canh_bao if "Van tiết lưu điện tử đã mở tối đa" not in c]
+        if bao_hoa == "max":
+            kq.canh_bao.append(f"EEV đã mở tối đa {XUNG_MAX} xung nhưng độ quá nhiệt vẫn cao hơn mục tiêu – "
+                               "kiểm tra thiếu gas hoặc nghẹt đường lỏng.")
+        elif bao_hoa == "min":
+            kq.canh_bao.append(f"EEV đã đóng về mức nhỏ nhất {XUNG_MIN_AUTO} xung nhưng độ quá nhiệt vẫn thấp hơn "
+                               "mục tiêu – kiểm tra dư gas, dàn lạnh bẩn, quạt dàn lạnh.")
+        if bv:
+            kq.canh_bao.append(f"Nhiệt độ đầu đẩy vượt {ts.td_dk:.0f} °C – bộ điều khiển mở thêm EEV để hạ TD "
+                               f"(độ quá nhiệt giảm còn {kq.SH:.1f} K).")
         return kq
 
     def _trang_thai_ngat_lp(self, ts: ThongSo) -> KetQua:

@@ -227,9 +227,34 @@ const gocRoto = ((D.xung % 100) / 100) * 360 - 90;
 el("line",{x1:107,y1:385,x2:107+10*Math.cos(gocRoto*Math.PI/180),y2:385+10*Math.sin(gocRoto*Math.PI/180),stroke:"#ffd43b","stroke-width":2.2,"stroke-linecap":"round"});
 el("circle",{cx:107,cy:385,r:2.2,fill:"#cfd8e0"});
 
-chu(180, 380, "VAN TIẾT LƯU ĐIỆN TỬ (EEV)", null, {class:"tieude"});
+const auto = D.che_do === "auto";
+const tdVan = chu(180, 380, "VAN TIẾT LƯU ĐIỆN TỬ (EEV)", null, {class:"tieude"});
+const che = el("tspan", {dx:"6", style:`fill:${auto ? "var(--xanh)" : "var(--chu-mo)"};font-weight:800`}, tdVan);
+che.textContent = auto ? "AUTO" : "MANUAL";
 chu(180, 397, `${f0(D.xung)} / ${f0(D.xung_max)} xung · ${(D.xung/100).toLocaleString("vi-VN",{minimumFractionDigits:2,maximumFractionDigits:2})} vòng`, null, {class:"tb"});
-chu(180, 412, `Độ mở ${f0(D.mo*100)} %` + (D.xung <= D.xung_chet ? " · đóng kín" : "") + (D.nghet>0.05 && !D.an ? ` · nghẹt ${f0(D.nghet*100)} %` : ""), null, {class:"nho"});
+const nghetTxt = (D.nghet>0.05 && !D.an ? ` · nghẹt ${f0(D.nghet*100)} %` : "");
+if (auto && chay) {
+  const tt = D.sat === "max" ? " · MỞ TỐI ĐA" : D.sat === "min" ? " · ĐÓNG TỐI THIỂU" : D.td_bv ? " · hạ TD" : "";
+  const t = chu(180, 412, `SH đo ${f1(D.SH)} K · đặt ${f1(D.sh_dat)} K` + tt + nghetTxt, null, {class:"nho"});
+  if (D.sat || D.td_bv) t.setAttribute("style", "fill:var(--cam);font-weight:700");
+} else if (auto) {
+  chu(180, 412, `Vị trí chờ khi máy nén dừng`, null, {class:"nho"});
+} else {
+  chu(180, 412, `Độ mở ${f0(D.mo*100)} %` + (D.xung <= D.xung_chet ? " · đóng kín" : "") + nghetTxt, null, {class:"nho"});
+}
+
+/* Cảm biến nhiệt độ (thermistor) dùng cho bộ điều khiển EEV – chỉ hiện ở chế độ Auto */
+function camBien(x, y, nhan, gt, lx, ly, neo){
+  el("rect",{x:x-6,y:y-4,width:12,height:8,rx:4,fill:"#212529",stroke:"var(--cam)","stroke-width":1.4});
+  el("line",{x1:x,y1:y,x2:lx+(neo==="end"?4:-4),y2:ly-4,stroke:"var(--cam)","stroke-width":1,"stroke-dasharray":"2 2"});
+  const t = chu(lx, ly, nhan, null, {class:"nho","text-anchor":neo,style:"fill:var(--cam);font-weight:700"});
+  const v = el("tspan",{dx:"4",style:"fill:var(--chu);font-weight:600"}, t); v.textContent = gt;
+}
+if (auto && chay) {
+  camBien(728, 548, "TH dàn", `${f1(D.Te)} °C`, 745, 566, "start");
+  camBien(772, 478, "TH hút", `${f1(D.T1)} °C`, 762, 500, "start");
+  camBien(842, 255, "TD", `${f1(D.T2)} °C`, 842, 243, "middle");
+}
 // thanh vị trí xung
 el("rect",{x:180,y:419,width:130,height:6,rx:3,fill:"var(--hop)"});
 el("rect",{x:180,y:419,width:130*D.xung_chet/D.xung_max,height:6,rx:3,fill:"#5b6b7a"});
