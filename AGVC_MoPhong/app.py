@@ -21,13 +21,14 @@ from core.mo_hinh import (HeThongLanh, ThongSo, KICH_BAN, MAC_DINH_SU_CO, P_ATM,
                           SH_MIN_TD, TD_BAO_VE, T_DAT_MD, DT_MAX, DT_TAT,
                           F_MIN_AUTO, F_MAX_AUTO, do_mo_eev)
 from core.so_do import tao_html
+from core.nhat_ky import ban_ghi, khoa_ban_ghi, giai_thich, xuat_txt, trang_thai
 
 # ---- Thông tin đơn vị, tác giả (thống nhất với bộ ứng dụng AGVC) ----
 TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "1.4"
+PHIEN_BAN = "1.5"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Mô phỏng hệ thống lạnh", layout="wide",
@@ -373,6 +374,28 @@ if chay:
     st.caption("Số nhỏ dưới mỗi thông số: chênh lệch so với trạng thái chuẩn "
                "(cùng điều kiện vận hành, thiết bị không sự cố).")
 
+# --------------------------------------------------------------------------
+# Nhật ký điều khiển: ghi mỗi khi trạng thái vận hành thay đổi
+# --------------------------------------------------------------------------
+TEN_SU_CO = {"luong_gas": ("Lượng gas", "%", 100), "ban_dan_nong": ("Bẩn dàn nóng", "%", 0),
+             "ban_dan_lanh": ("Bẩn dàn lạnh", "%", 0), "nghet_tiet_luu": ("Nghẹt tiết lưu", "%", 0),
+             "may_nen_yeu": ("Máy nén yếu", "%", 0), "quat_nong": ("Quạt DN tối đa", "%", 100),
+             "quat_lanh": ("Quạt DL tối đa", "%", 100)}
+_su_co = [f"{TEN_SU_CO[k][0]} {gia_tri[k]:.0f} {TEN_SU_CO[k][1]}" for k in TEN_SU_CO
+          if abs(gia_tri[k] - TEN_SU_CO[k][2]) > 0.5 and not (k in ("quat_nong", "quat_lanh") and not HT_AUTO)]
+_ban_ghi = ban_ghi(kq, ts, "; ".join(_su_co) if _su_co else "Bình thường", an=kt)
+st.session_state.setdefault("nhat_ky", [])
+if st.session_state.get("nk_khoa") != khoa_ban_ghi(_ban_ghi):
+    st.session_state.nk_khoa = khoa_ban_ghi(_ban_ghi)
+    st.session_state.nhat_ky.append(_ban_ghi)
+    del st.session_state.nhat_ky[:-500]
+
+
+def xoa_nhat_ky():
+    st.session_state.nhat_ky = []
+    st.session_state.nk_khoa = None
+
+
 # Cảnh báo
 if kq.canh_bao:
     nang = [c for c in kq.canh_bao if ("ngắt" in c or "quá cao" in c or "Hơi ẩm" in c)]
@@ -401,9 +424,9 @@ if kt:
 # --------------------------------------------------------------------------
 # Các thẻ chi tiết
 # --------------------------------------------------------------------------
-tab1, tab2, tab3, tab4, tab5 = st.tabs(
+tab1, tab2, tab3, tab4, tab6, tab5 = st.tabs(
     ["📈 Đồ thị lgP-h", "📋 Điểm trạng thái", "⚖️ So sánh với trạng thái chuẩn",
-     "🔍 Dấu hiệu nhận biết sự cố", "ℹ️ Về mô hình"])
+     "🔍 Dấu hiệu nhận biết sự cố", "📜 Nhật ký điều khiển", "ℹ️ Về mô hình"])
 
 with tab1:
     hv_bh, p_bh, h_tc, p_tc = vom_bao_hoa(moi_chat)
@@ -627,6 +650,25 @@ with tab4:
                    "nghẹt tiết lưu có độ quá lạnh cao, mắt ga trong. Thiếu gas và máy nén yếu đều có độ quá lạnh ≈ 0, dòng điện thấp: "
                    "thiếu gas có áp hút thấp, độ quá nhiệt cao; máy nén yếu có áp hút cao, áp đẩy thấp, độ quá nhiệt ≈ 0. "
                    "Dư gas có áp đẩy và độ quá lạnh cao; dàn lạnh bẩn có cả áp hút và áp đẩy giảm.")
+
+with tab6:
+    st.markdown("**Diễn giải quyết định của bộ điều khiển ở trạng thái hiện tại**")
+    st.markdown(f"Trạng thái: **{trang_thai(kq)}**  \n" + "  \n".join(f"{i}. {g}" for i, g in enumerate(giai_thich(kq, ts), 1)))
+    nk = st.session_state.nhat_ky
+    st.markdown(f"**Nhật ký phiên làm việc** – {len(nk)} bản ghi (mới nhất ở trên; tự ghi mỗi khi thay đổi chế độ, "
+                "thông số hoặc tình trạng thiết bị; tối đa 500 bản ghi)")
+    if nk:
+        bang_nk = pd.DataFrame(nk[::-1])
+        st.dataframe(bang_nk.drop(columns=["Diễn giải điều khiển"]), hide_index=True, width="stretch", height=320)
+        ten_file = f"AGVC_MoPhong_nhat_ky_{nk[-1]['Thời gian'][:10].replace('/', '-')}"
+        c1, c2, c3 = st.columns(3)
+        c1.download_button("⬇️ Tải nhật ký CSV (Excel)", pd.DataFrame(nk).to_csv(index=False).encode("utf-8-sig"),
+                           file_name=ten_file + ".csv", mime="text/csv", width="stretch")
+        tieu_de = (f"NHẬT KÝ ĐIỀU KHIỂN – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HOÀ KHÔNG KHÍ (phiên bản {PHIEN_BAN})\n"
+                   f"{TRUONG} – {DON_VI} – Tác giả: {TAC_GIA}")
+        c2.download_button("⬇️ Tải nhật ký TXT (diễn giải)", xuat_txt(nk, tieu_de).encode("utf-8"),
+                           file_name=ten_file + ".txt", mime="text/plain", width="stretch")
+        c3.button("🗑️ Xoá nhật ký", on_click=xoa_nhat_ky, width="stretch")
 
 with tab5:
     st.markdown(f"""

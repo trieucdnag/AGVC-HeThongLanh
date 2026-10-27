@@ -53,6 +53,7 @@ Nên dùng Python 3.12. Trình chiếu cho sinh viên trong mạng LAN: thêm `-
 | Van EEV – Auto | Bộ điều khiển tự tính số xung: xung tiền định theo tần số máy nén, nhiệt độ phòng, ngoài trời + hiệu chỉnh giữ độ quá nhiệt mục tiêu (cảm biến TH dàn, TH hút) + mở thêm van khi nhiệt độ đầu đẩy (cảm biến TD) vượt ngưỡng. Giới hạn 50–450 xung; máy nén dừng thì về vị trí chờ 200 xung |
 | Sự cố | Thiếu gas, dư gas, dàn nóng bẩn, quạt dàn nóng hỏng, nghẹt van/phin lọc, dàn lạnh bẩn, quạt dàn lạnh yếu, máy nén yếu |
 | Kiểm tra | Tạo sự cố ngẫu nhiên, ẩn nguyên nhân; sinh viên chọn chẩn đoán và kiểm tra đáp án |
+| Nhật ký điều khiển | Tab «📜 Nhật ký điều khiển»: diễn giải từng quyết định của bộ điều khiển (công thức, số liệu); tự ghi mỗi khi thay đổi chế độ, thông số, tình trạng thiết bị (tối đa 500 bản ghi); tải CSV (Excel) hoặc TXT |
 
 ## Cấu trúc mã
 
@@ -61,6 +62,7 @@ app.py                      Giao diện Streamlit
 core/mo_hinh.py             Mô hình nhiệt động tựa ổn định (CoolProp + scipy)
 core/so_do.py               Chuyển kết quả tính sang dữ liệu cho sơ đồ
 core/so_do_template.html    Sơ đồ SVG + hoạt cảnh JavaScript
+core/nhat_ky.py             Diễn giải quyết định điều khiển, nhật ký CSV/TXT
 ```
 
 Các hằng số van EEV (`XUNG_MAX`, `XUNG_CHET`, `XUNG_DM`) và ngưỡng bảo vệ (`TD_BAO_VE`, `hp_trip`, `lp_trip`) đặt ở đầu `core/mo_hinh.py`.
