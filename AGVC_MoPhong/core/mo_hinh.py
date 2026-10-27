@@ -55,9 +55,10 @@ XUNG_MIN_AUTO = 50         # xung, độ mở nhỏ nhất khi máy nén chạy 
 XUNG_CHO = 200             # xung, vị trí chờ khi máy nén dừng (Auto)
 # Chế độ vận hành toàn hệ thống Auto (như điều khiển từ remote)
 T_DAT_MD = 24.0            # °C, nhiệt độ phòng cài đặt mặc định
-TAI_MD = 75.0              # %, tải nhiệt phòng (so với năng suất định mức) ở 35 °C ngoài trời, phòng 24 °C
-TAI_KHONG_DOI = 0.4        # phần tải không phụ thuộc chênh lệch nhiệt độ (người, đèn, thiết bị)
 F_MIN_AUTO, F_MAX_AUTO = 20.0, 100.0   # Hz, giới hạn tần số máy nén khi chạy Auto
+DT_MAX = 4.0               # K, phòng nóng hơn cài đặt từ 4 K trở lên: máy nén chạy tần số cao nhất
+DT_TAT = -1.0              # K, phòng lạnh hơn cài đặt 1 K: máy nén tạm dừng (thermo-OFF)
+QL_THERMO_OFF = 40.0       # %, quạt dàn lạnh khi thermo-OFF
 # Xung tiền định: x = XUNG_DM·K·(f/60)^n·(1 + a·Δt_ngoài)·(1 + b·Δt_phòng)·(1 + c·ΔSH) – lập từ trạng thái chuẩn
 FF_K, FF_N, FF_TN, FF_TP, FF_SH = 1.01, 0.43, -0.0112, 0.0227, -0.0225
 SHR = 0.75                 # hệ số nhiệt hiện, dùng cp tương đương cho không khí ẩm
@@ -83,7 +84,6 @@ class ThongSo:
     td_dk: float = TD_DK_MD       # Auto: nhiệt độ đầu đẩy bắt đầu mở thêm van (°C)
     che_do_ht: str = "manual"     # chế độ vận hành toàn hệ thống: "manual" | "auto"
     t_dat: float = T_DAT_MD       # Auto hệ thống: nhiệt độ phòng cài đặt (°C)
-    tai_phong: float = TAI_MD     # Auto hệ thống: tải nhiệt phòng (% năng suất định mức)
     luong_gas: float = 100.0      # % lượng nạp định mức
     ban_dan_nong: float = 0.0     # % mức bẩn dàn nóng
     ban_dan_lanh: float = 0.0     # % mức bẩn dàn lạnh / lọc gió
@@ -140,9 +140,7 @@ class KetQua:
     quat_lanh_tt: float = 0.0     # %
     quat_nong_tt: float = 0.0     # %
     t_dat: float = 0.0            # °C nhiệt độ cài đặt (Auto hệ thống)
-    tai: float = 0.0              # kW tải nhiệt phòng (Auto hệ thống)
-    ty_le_chay: float = 1.0       # tỉ lệ thời gian máy nén chạy (Auto: < 1 khi chạy ngắt quãng)
-    ht_bao_hoa: str = ""          # Auto hệ thống: "max" – chạy tần số cao nhất vẫn không đạt; "min" – ngắt quãng
+    trang_thai_ht: str = ""       # Auto hệ thống: "max" | "giam" | "min" | "thermo_off" | "off"
     diem: dict = field(default_factory=dict)
     canh_bao: list = field(default_factory=list)
 
@@ -459,16 +457,19 @@ class HeThongLanh:
         return kq
 
     # ---------------- chế độ vận hành toàn hệ thống Auto ----------------
-    def tai_nhiet(self, ts: ThongSo, t_phong: float) -> float:
-        """Tải nhiệt phòng (kW): phần không đổi (người, đèn, thiết bị) + phần truyền qua kết cấu, tỉ lệ (t_ngoài − t_phòng)."""
-        q0 = self.Qo_dm * ts.tai_phong / 100
-        return max(0.05 * q0, q0 * (TAI_KHONG_DOI + (1 - TAI_KHONG_DOI) * (ts.t_ngoai - t_phong) / (T_NGOAI_DM - T_DAT_MD)))
+    @staticmethod
+    def tan_so_auto(dt: float) -> float:
+        """Tần số máy nén theo chênh lệch nhiệt độ phòng – cài đặt (trạng thái xác lập của vòng điều khiển):
+        dt <= 0: giữ nhiệt ở tần số thấp nhất; 0 < dt < DT_MAX: tăng tuyến tính; dt >= DT_MAX: tần số cao nhất."""
+        if dt <= 0:
+            return F_MIN_AUTO
+        return float(min(F_MAX_AUTO, F_MIN_AUTO + (F_MAX_AUTO - F_MIN_AUTO) * dt / DT_MAX))
 
     @staticmethod
-    def quat_lanh_auto(ts: ThongSo, t_phong: float) -> float:
-        """Quạt dàn lạnh Auto: phòng còn nóng hơn cài đặt thì chạy mạnh, gần đạt thì giảm về 70 %.
+    def quat_lanh_auto(ts: ThongSo, dt: float) -> float:
+        """Quạt dàn lạnh Auto: 60 % khi phòng đạt cài đặt, tăng đến 100 % khi phòng nóng hơn 3 K.
         ts.quat_lanh là tốc độ tối đa quạt còn đạt được (sự cố quạt yếu)."""
-        return min(ts.quat_lanh, float(np.clip(70 + 15 * (t_phong - ts.t_dat), 70, 100)))
+        return min(ts.quat_lanh, float(np.clip(60 + 40 * dt / 3, 60, 100)))
 
     @staticmethod
     def quat_nong_auto(ts: ThongSo, f: float) -> float:
@@ -476,89 +477,46 @@ class HeThongLanh:
         return min(ts.quat_nong, float(np.clip(35 + 65 * f / 90 + 2 * (ts.t_ngoai - T_NGOAI_DM), 35, 100)))
 
     def _tinh_he_auto(self, ts: ThongSo) -> KetQua:
-        """Bộ điều khiển hệ thống (trạng thái xác lập): tìm tần số máy nén để năng suất lạnh cân bằng tải nhiệt
-        tại nhiệt độ cài đặt. Tần số cao nhất vẫn thiếu: phòng ổn định ở nhiệt độ cao hơn cài đặt.
-        Tần số thấp nhất vẫn dư: máy nén chạy ngắt quãng, phòng giữ quanh nhiệt độ cài đặt."""
-        def gan(kq, f, tp, ql, qn, bh="", ty_le=1.0):
-            kq.che_do_ht, kq.f_tt, kq.t_phong_tt, kq.quat_lanh_tt, kq.quat_nong_tt = "auto", f, tp, ql, qn
-            kq.t_dat, kq.tai, kq.ht_bao_hoa, kq.ty_le_chay = ts.t_dat, self.tai_nhiet(ts, tp), bh, ty_le
+        """Bộ điều khiển hệ thống: đọc cảm biến nhiệt độ phòng (gió hồi), so với nhiệt độ cài đặt trên remote,
+        chọn tần số máy nén, tốc độ quạt dàn lạnh, quạt dàn nóng; van EEV ở chế độ Auto."""
+        dt = ts.t_phong - ts.t_dat
+
+        def gan(kq, f, ql, qn, tt):
+            kq.che_do_ht, kq.f_tt, kq.t_phong_tt, kq.quat_lanh_tt, kq.quat_nong_tt = "auto", f, ts.t_phong, ql, qn
+            kq.t_dat, kq.trang_thai_ht = ts.t_dat, tt
             return kq
 
-        if ts.tan_so <= 0.5:                                  # tắt bằng remote
-            tp = ts.t_phong
-            kq = self._tinh_auto(replace(ts, che_do_ht="manual", che_do_eev="auto", tan_so=0.0, t_phong=tp))
-            return gan(kq, 0.0, tp, 0.0, 0.0, ty_le=0.0)
-
-        bo_nho: dict = {}
-        truoc = {"x": None, "z": None}
-
-        def chay(f, tp):
-            k = (round(f, 2), round(tp, 3))
-            if k not in bo_nho:
-                ql, qn = self.quat_lanh_auto(ts, tp), self.quat_nong_auto(ts, f)
-                ts2 = replace(ts, che_do_ht="manual", che_do_eev="auto", tan_so=f, t_phong=tp,
-                              quat_lanh=ql, quat_nong=qn)
-                kq_ = self._tinh_auto(ts2, x_doan=truoc["x"], z_doan=truoc["z"])
-                if kq_.dang_chay and not kq_.vuot_mien:
-                    truoc["x"], truoc["z"] = kq_.xung, kq_.z
-                bo_nho[k] = (kq_, ql, qn)
-            return bo_nho[k]
-
-        def du(f, tp):                                        # năng suất lạnh − tải (kW)
-            kq = chay(f, tp)[0]
-            return (kq.Qo if kq.dang_chay else 0.0) - self.tai_nhiet(ts, tp)
-
-        tp = ts.t_dat
-        tai = self.tai_nhiet(ts, tp)
-        f0 = float(np.clip(F_DM * (tai / self.Qo_dm) ** 1.25, F_MIN_AUTO, F_MAX_AUTO))
-        d0 = du(f0, tp)
-        k0 = chay(f0, tp)[0]
-        if k0.vuot_mien or not k0.dang_chay:                   # bảo vệ ngắt / vượt miền tính
-            kq, ql, qn = chay(f0, tp)
-            return gan(kq, f0, tp, ql, qn)
-
-        # tìm tần số bằng phương pháp dây cung (năng suất lạnh tăng gần tuyến tính theo tần số)
-        sai_so = max(0.01, 0.005 * tai)
-        a, da = f0, d0
-        doc = max(k0.Qo / f0 * 0.7, 1e-3)                     # kW/Hz ước lượng
-        b, db = a, da
-        for _ in range(8):
-            if abs(da) <= sai_so:
-                b, db = a, da
-                break
-            b = float(np.clip(a - da / doc, F_MIN_AUTO, F_MAX_AUTO))
-            if abs(b - a) < 0.2:
-                break
-            db = du(b, tp)
-            if b in (F_MIN_AUTO, F_MAX_AUTO) and ((b == F_MAX_AUTO and db < 0) or (b == F_MIN_AUTO and db > 0)):
-                break
-            doc = max((db - da) / (b - a), 1e-3) if b != a else doc
-            a, da = b, db
-        if not ((b == F_MAX_AUTO and db < 0) or (b == F_MIN_AUTO and db > 0)):
-            f = float(round(b, 1))
-            kq, ql, qn = chay(f, tp)
-            return gan(kq, f, tp, ql, qn)
-
-        if b == F_MAX_AUTO and db < 0:
-            # tần số cao nhất vẫn thiếu năng suất -> phòng ổn định ở nhiệt độ cao hơn cài đặt
-            hi = min(ts.t_ngoai, ts.t_dat + 15)
-            try:
-                tp = brentq(lambda t: du(F_MAX_AUTO, t), ts.t_dat, hi, xtol=0.05, maxiter=12)
-            except ValueError:
-                tp = hi
-            tp = float(round(tp, 1))
-            kq, ql, qn = chay(F_MAX_AUTO, tp)
-            kq = gan(kq, F_MAX_AUTO, tp, ql, qn, "max")
-            kq.canh_bao.append(f"Máy nén chạy tần số cao nhất {F_MAX_AUTO:.0f} Hz nhưng năng suất lạnh không đủ tải – "
-                               f"phòng chỉ đạt {tp:.1f} °C (cài đặt {ts.t_dat:.1f} °C).")
+        if ts.tan_so <= 0.5 or dt <= DT_TAT:
+            # remote OFF, hoặc phòng đã lạnh hơn cài đặt: máy nén dừng (thermo-OFF), quạt dàn lạnh vẫn chạy nhẹ
+            tat = ts.tan_so <= 0.5
+            ql = 0.0 if tat else min(ts.quat_lanh, QL_THERMO_OFF)
+            kq = self._tinh_auto(replace(ts, che_do_ht="manual", che_do_eev="auto", tan_so=0.0, quat_lanh=ql))
+            kq = gan(kq, 0.0, ql, 0.0, "off" if tat else "thermo_off")
+            if not tat:
+                kq.canh_bao = [f"Phòng {ts.t_phong:.1f} °C đã thấp hơn cài đặt {ts.t_dat:.1f} °C – máy nén tạm dừng "
+                               f"(thermo-OFF), quạt dàn lạnh chạy nhẹ. Máy nén chạy lại khi phòng ấm lên."]
             return kq
 
-        # tần số thấp nhất vẫn dư năng suất -> chạy ngắt quãng
-        kq, ql, qn = chay(F_MIN_AUTO, tp)
-        ty_le = float(np.clip(tai / kq.Qo, 0, 1)) if kq.Qo > 0 else 0.0
-        kq = gan(kq, F_MIN_AUTO, tp, ql, qn, "min", ty_le)
-        kq.canh_bao.append(f"Tải nhỏ hơn năng suất ở tần số thấp nhất – máy nén chạy ngắt quãng "
-                           f"(khoảng {ty_le * 100:.0f} % thời gian), phòng giữ quanh {ts.t_dat:.1f} °C.")
+        f = round(self.tan_so_auto(dt), 1)
+        ql, qn = self.quat_lanh_auto(ts, dt), self.quat_nong_auto(ts, f)
+        kq = self._tinh_auto(replace(ts, che_do_ht="manual", che_do_eev="auto", tan_so=f, quat_lanh=ql, quat_nong=qn))
+        tt = "max" if f >= F_MAX_AUTO else ("min" if dt <= 0 else "giam")
+        return gan(kq, f, ql, qn, tt)
+
+    # ---------------- điều khiển van tiết lưu điện tử ----------------
+    def tinh(self, ts: ThongSo) -> KetQua:
+        """Tính trạng thái hệ thống.
+        Hệ thống Manual: người dùng đặt tần số, quạt; EEV Manual (số xung đặt tay) hoặc Auto (tự tìm số xung).
+        Hệ thống Auto: bộ điều khiển chọn tần số, quạt, EEV để giữ nhiệt độ phòng cài đặt."""
+        if ts.che_do_ht == "auto":
+            return self._tinh_he_auto(ts)
+        if ts.che_do_eev != "auto":
+            kq = self._tinh_co_dinh(ts)
+            kq.che_do_eev, kq.xung = "manual", ts.xung_eev
+        else:
+            kq = self._tinh_auto(ts)
+        kq.f_tt = ts.tan_so if kq.dang_chay else 0.0
+        kq.t_phong_tt, kq.quat_lanh_tt, kq.quat_nong_tt = ts.t_phong, ts.quat_lanh, ts.quat_nong
         return kq
 
     def xung_tien_dinh(self, ts: ThongSo) -> float:

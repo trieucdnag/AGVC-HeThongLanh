@@ -405,9 +405,12 @@ if (D.che_do_ht === "auto") {
   const r = chu(16, 64, "AUTO", null, {style:"font-size:12px;font-weight:800;fill:var(--xanh)"});
   const r2 = el("tspan", {dx:"6", class:"tb"}, r);
   r2.textContent = `cài đặt ${f1(D.t_dat)} °C`;
-  chu(16, 80, `Phòng ${f1(D.t_phong)} °C` + (chay ? ` · tải ${D.tai.toLocaleString("vi-VN",{maximumFractionDigits:2})} kW` : ""), null, {class:"nho"});
-  if (chay && D.ht_bh === "max") chu(16, 95, "KHÔNG ĐẠT nhiệt độ cài đặt", null, {class:"nho", style:"fill:var(--do);font-weight:700"});
-  if (chay && D.ht_bh === "min") chu(16, 95, `Chạy ngắt quãng ~${f0(D.ty_le*100)} %`, null, {class:"nho", style:"fill:var(--cam);font-weight:700"});
+  const dtp = D.t_phong - D.t_dat;
+  chu(16, 80, `Phòng ${f1(D.t_phong)} °C · Δt ${dtp >= 0 ? "+" : ""}${f1(dtp)} K`, null, {class:"nho"});
+  const ttc = {max: ["Chạy tần số cao nhất", "var(--cam)"], giam: ["Đang hạ nhiệt độ phòng", "var(--chu-mo)"],
+               min: ["Giữ nhiệt – tần số thấp nhất", "var(--xanh)"], thermo_off: ["THERMO-OFF – máy nén tạm dừng", "var(--gio-lanh)"],
+               off: ["Remote OFF", "var(--chu-mo)"]}[D.tt_ht];
+  if (ttc) chu(16, 95, ttc[0], null, {class:"nho", style:`fill:${ttc[1]};font-weight:700`});
 }
 if (chay && D.SH < 0 && D.x1 < 0.97) chu(940, 522, "⚠ Hút lỏng về máy nén", null, {class:"tb","text-anchor":"middle",style:"fill:var(--cam)"}).classList.add("nhay");
 if (chay && D.T2 > 100) chu(940, 540, "⚠ Nhiệt độ đầu đẩy cao", null, {class:"tb","text-anchor":"middle",style:"fill:var(--gio-nong)"}).classList.add("nhay");

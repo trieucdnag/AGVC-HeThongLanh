@@ -48,7 +48,7 @@ def du_lieu(kq: KetQua, ts: ThongSo, m_dm: float, an_nguyen_nhan: bool = False, 
         "m_rel": kq.m / m_dm if m_dm > 0 else 0, "nghet": ts.nghet_tiet_luu / 100,
         "an": an_nguyen_nhan, "nen": nen,
         "che_do": kq.che_do_eev, "sh_dat": kq.sh_dat, "td_bv": kq.td_bao_ve, "sat": kq.van_bao_hoa,
-        "che_do_ht": kq.che_do_ht, "t_dat": kq.t_dat, "tai": kq.tai, "ty_le": kq.ty_le_chay, "ht_bh": kq.ht_bao_hoa,
+        "che_do_ht": kq.che_do_ht, "t_dat": kq.t_dat, "tt_ht": kq.trang_thai_ht,
         "Qo": kq.Qo,
     }
 

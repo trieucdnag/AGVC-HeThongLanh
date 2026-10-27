@@ -18,7 +18,7 @@ from dataclasses import asdict, replace
 
 from core.mo_hinh import (HeThongLanh, ThongSo, KICH_BAN, MAC_DINH_SU_CO, P_ATM, MOI_CHAT,
                           XUNG_MAX, XUNG_CHET, XUNG_DM, XUNG_MIN_AUTO, XUNG_CHO, SH_DAT_MD, TD_DK_MD,
-                          SH_MIN_TD, TD_BAO_VE, T_DAT_MD, TAI_MD, TAI_KHONG_DOI,
+                          SH_MIN_TD, TD_BAO_VE, T_DAT_MD, DT_MAX, DT_TAT,
                           F_MIN_AUTO, F_MAX_AUTO, do_mo_eev)
 from core.so_do import tao_html
 
@@ -27,7 +27,7 @@ TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "1.3"
+PHIEN_BAN = "1.4"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Mô phỏng hệ thống lạnh", layout="wide",
@@ -88,7 +88,7 @@ def vom_bao_hoa(moi_chat: str):
 # --------------------------------------------------------------------------
 MAC_DINH = dict(
     chay=True, tan_so=60, quat_nong=100, quat_lanh=100, t_phong=27.0, t_ngoai=35.0,
-    che_do_ht="Manual", t_dat=T_DAT_MD, tai_phong=int(TAI_MD),
+    che_do_ht="Manual", t_dat=T_DAT_MD,
     xung_eev=XUNG_DM, che_do_eev="Manual", sh_dat=SH_DAT_MD, td_dk=TD_DK_MD, luong_gas=100, ban_dan_nong=0, ban_dan_lanh=0,
     nghet_tiet_luu=0, may_nen_yeu=0, kich_ban="Vận hành bình thường",
     che_do_kt=False, dap_an=None, su_co_an={}, ket_qua_kt=None,
@@ -181,10 +181,10 @@ else:
     sb.toggle("Bật máy (remote ON/OFF)", key="chay")
     sb.slider("Nhiệt độ phòng cài đặt (°C)", 16.0, 30.0, step=0.5, key="t_dat", format="%.1f",
               help="Nhiệt độ cài đặt trên remote. Cảm biến nhiệt độ phòng đặt ở cửa gió hồi dàn lạnh.")
-    sb.slider("Tải nhiệt của phòng (% năng suất định mức)", 20, 130, step=5, key="tai_phong",
-              help=f"Tải nhiệt khi ngoài trời 35 °C, phòng {T_DAT_MD:.0f} °C. Gồm {TAI_KHONG_DOI * 100:.0f} % tải "
-                   "không đổi (người, đèn, thiết bị) và phần truyền qua kết cấu thay đổi theo chênh lệch nhiệt độ "
-                   "trong – ngoài.")
+    sb.slider("Nhiệt độ trong phòng – gió hồi (°C)", 18.0, 32.0, step=0.5, key="t_phong", format="%.1f",
+              help=f"Nhiệt độ phòng đo ở cảm biến gió hồi dàn lạnh. Phòng nóng hơn cài đặt càng nhiều thì máy nén "
+                   f"chạy tần số càng cao (từ {DT_MAX:.0f} K trở lên: tần số cao nhất); phòng lạnh hơn cài đặt "
+                   f"{-DT_TAT:.0f} K thì máy nén tạm dừng (thermo-OFF).")
     sb.slider("Nhiệt độ ngoài trời (°C)", 20.0, 46.0, step=0.5, key="t_ngoai", format="%.1f")
     o_trang_thai_ht = sb.empty()
 
@@ -254,7 +254,7 @@ ts = ThongSo(
     t_phong=float(ss.t_phong), t_ngoai=float(ss.t_ngoai),
     xung_eev=float(ss.xung_eev), che_do_eev="auto" if AUTO else "manual",
     sh_dat=float(ss.sh_dat), td_dk=float(ss.td_dk),
-    che_do_ht="auto" if HT_AUTO else "manual", t_dat=float(ss.t_dat), tai_phong=float(ss.tai_phong),
+    che_do_ht="auto" if HT_AUTO else "manual", t_dat=float(ss.t_dat),
     **gia_tri,
 )
 ht = lay_he_thong(moi_chat, cong_suat)
@@ -268,7 +268,7 @@ ts_chuan = ThongSo(moi_chat=moi_chat, cong_suat_btu=cong_suat,
                    tan_so=float(ss.tan_so) if ss.chay else 60.0,
                    t_phong=ts.t_phong, t_ngoai=ts.t_ngoai, xung_eev=ts.xung_eev,
                    che_do_eev=ts.che_do_eev, sh_dat=ts.sh_dat, td_dk=ts.td_dk,
-                   che_do_ht=ts.che_do_ht, t_dat=ts.t_dat, tai_phong=ts.tai_phong)
+                   che_do_ht=ts.che_do_ht, t_dat=ts.t_dat)
 kq_chuan = tinh_trang_thai(khoa(ts_chuan))
 
 # giá trị vận hành thực tế (Auto hệ thống: do bộ điều khiển chọn) – dùng để vẽ sơ đồ
@@ -276,21 +276,24 @@ ts_ve = replace(ts, tan_so=kq.f_tt, t_phong=kq.t_phong_tt, quat_lanh=kq.quat_lan
                 quat_nong=kq.quat_nong_tt, xung_eev=kq.xung)
 
 if HT_AUTO:
-    if kq.ty_le_chay == 0 and not kq.ngat:
+    dt_p = kq.t_phong_tt - kq.t_dat
+    if kq.trang_thai_ht == "off":
         o_trang_thai_ht.info("Máy đang tắt (remote OFF).")
     else:
-        dong = (f"**Phòng: {fmt(kq.t_phong_tt)} °C** · cài đặt {fmt(kq.t_dat)} °C  \n"
-                f"Tải nhiệt: {fmt(kq.tai, 2)} kW · năng suất lạnh: {fmt(kq.Qo, 2)} kW  \n"
-                f"Máy nén: **{fmt(kq.f_tt)} Hz** (chuẩn {fmt(kq_chuan.f_tt)} Hz)  \n"
+        dong = (f"**Phòng: {fmt(kq.t_phong_tt)} °C** · cài đặt {fmt(kq.t_dat)} °C · Δt = {'+' if dt_p >= 0 else ''}{fmt(dt_p)} K  \n"
+                f"Máy nén: **{fmt(kq.f_tt)} Hz** · năng suất lạnh {fmt(kq.Qo, 2)} kW  \n"
                 f"Quạt dàn lạnh {kq.quat_lanh_tt:.0f} % · quạt dàn nóng {kq.quat_nong_tt:.0f} %")
-        if kq.ht_bao_hoa == "max":
-            o_trang_thai_ht.error(dong + "  \n⚠ Tần số cao nhất – không đạt nhiệt độ cài đặt")
-        elif kq.ht_bao_hoa == "min":
-            o_trang_thai_ht.info(dong + f"  \nMáy nén chạy ngắt quãng ~{kq.ty_le_chay * 100:.0f} % thời gian")
-        elif kq.ngat:
+        tt_chu = {"max": "Phòng còn nóng – chạy tần số cao nhất", "giam": "Đang hạ nhiệt độ phòng – tần số giảm dần khi gần đạt",
+                  "min": "Đạt nhiệt độ cài đặt – giữ nhiệt ở tần số thấp nhất",
+                  "thermo_off": "Phòng lạnh hơn cài đặt – máy nén tạm dừng (thermo-OFF)"}.get(kq.trang_thai_ht, "")
+        if kq.ngat:
             o_trang_thai_ht.error(dong + "  \n⚠ Bảo vệ tác động")
+        elif kq.trang_thai_ht == "thermo_off":
+            o_trang_thai_ht.info(dong + "  \n" + tt_chu)
+        elif kq.trang_thai_ht == "max":
+            o_trang_thai_ht.warning(dong + "  \n" + tt_chu)
         else:
-            o_trang_thai_ht.success(dong)
+            o_trang_thai_ht.success(dong + "  \n" + tt_chu)
 
 if AUTO:
     if not kq.dang_chay:
@@ -362,7 +365,7 @@ if HT_AUTO:
     h3 = st.columns(6)
     metric(h3[0], "Tần số máy nén", kq.f_tt, kq_chuan.f_tt, "Hz")
     metric(h3[1], "Nhiệt độ phòng", kq.t_phong_tt, kq_chuan.t_phong_tt, "°C")
-    metric(h3[2], "Tải nhiệt phòng", kq.tai, kq_chuan.tai, "kW", 2)
+    metric(h3[2], "Δt phòng − cài đặt", kq.t_phong_tt - kq.t_dat, kq_chuan.t_phong_tt - kq_chuan.t_dat, "K")
     metric(h3[3], "Quạt dàn lạnh", kq.quat_lanh_tt, kq_chuan.quat_lanh_tt, "%", 0)
     metric(h3[4], "Quạt dàn nóng", kq.quat_nong_tt, kq_chuan.quat_nong_tt, "%", 0)
     metric(h3[5], "Số xung EEV", kq.xung, kq_chuan.xung, "xung", 0)
@@ -580,32 +583,17 @@ with tab3:
             bang += [dong("Tần số máy nén (Auto)", kq.f_tt, kq_chuan.f_tt, "Hz", 2),
                      dong("Nhiệt độ phòng", kq.t_phong_tt, kq_chuan.t_phong_tt, "°C", 0.3)]
         st.dataframe(pd.DataFrame(bang), hide_index=True, width="stretch", height=36 * (len(bang) + 1) + 4)
-        st.caption(("Trạng thái chuẩn: cùng môi chất, nhiệt độ cài đặt, tải nhiệt phòng, nhiệt độ ngoài trời"
+        st.caption(("Trạng thái chuẩn: cùng môi chất, nhiệt độ cài đặt, nhiệt độ phòng, nhiệt độ ngoài trời"
                     if HT_AUTO else "Trạng thái chuẩn: cùng môi chất, cùng tần số, nhiệt độ")
                    + (", cùng cài đặt bộ điều khiển EEV Auto" if AUTO else " và cùng số xung EEV")
                    + "; thiết bị sạch, quạt 100 %, lượng gas định mức. ↑↑/↓↓: chênh lệch lớn.")
 
 with tab4:
     if HT_AUTO:
-        st.markdown("**Chế độ vận hành Auto** – bộ điều khiển tăng tần số máy nén để bù năng suất lạnh bị giảm do sự cố, "
-                    "nên phòng vẫn có thể đạt nhiệt độ cài đặt; dấu hiệu sự cố thể hiện ở **tần số, dòng điện** và **số xung EEV**. "
-                    "Khi đã chạy tần số cao nhất mà vẫn thiếu năng suất, phòng không đạt nhiệt độ cài đặt.")
-        st.dataframe(pd.DataFrame([
-            ["Thiếu gas (rò rỉ)", "↑↑", "↑↑", "↓", "↓", "↑", "≈ 0", "↑↑ (450)", "Mắt ga có bọt"],
-            ["Dư gas (nạp quá)", "≈", "≈", "≈", "↑↑", "≈ mục tiêu", "↑↑", "↓", "Dàn nóng ngập lỏng"],
-            ["Dàn nóng bám bẩn", "↑", "↑", "↑", "↑↑", "≈", "↓", "≈", "Chênh lệch tk – t ngoài trời lớn"],
-            ["Quạt dàn nóng hỏng", "↓", "↑↑", "↑", "↑↑↑", "↓", "↓", "≈", "Rơ-le áp cao tác động"],
-            ["Nghẹt van tiết lưu / phin lọc", "↑", "↑", "↓↓", "↑", "↑↑", "↑↑", "↑↑ (450)", "Mắt ga trong; TD rất cao"],
-            ["Dàn lạnh bẩn / lọc gió tắc", "↑↑", "↑↑", "↓↓", "↓", "≈", "↓", "≈", "Gió cấp yếu, lạnh sâu"],
-            ["Quạt dàn lạnh yếu", "↑↑↑", "↑↑", "↓↓", "↓", "≈ / ↓", "↓", "≈", "Gió cấp yếu; dàn lạnh đóng tuyết"],
-            ["Máy nén yếu (hở van, mòn)", "↑↑", "↑↑", "≈", "↓", "≈", "↓", "≈", "Tần số cao nhưng chênh áp nhỏ"],
-        ], columns=["Tình trạng", "Tần số", "Dòng điện", "Áp hút", "Áp đẩy", "Độ quá nhiệt", "Độ quá lạnh",
-                    "Xung EEV", "Dấu hiệu khác"]), hide_index=True, width="stretch")
-        st.caption("Ở chế độ Auto, máy \u201cchạy tần số cao, tốn điện\u201d là dấu hiệu đầu tiên của hầu hết sự cố. Phân biệt: "
-                   "EEV mở tối đa → thiếu gas (SC ≈ 0) hoặc nghẹt đường lỏng (SC cao); áp hút thấp, EEV bình thường → "
-                   "dàn lạnh bẩn, quạt dàn lạnh yếu; áp đẩy cao → dàn nóng bẩn, quạt dàn nóng, dư gas; "
-                   "áp hút không giảm dù tần số cao → máy nén yếu.")
-    elif AUTO:
+        st.info("Chế độ vận hành Auto: ở cùng nhiệt độ phòng, bộ điều khiển chọn cùng tần số máy nén như khi bình thường, "
+                "nên dấu hiệu sự cố giống bảng van EEV Auto dưới đây. Trong thực tế, sự cố làm giảm năng suất lạnh nên phòng "
+                "lâu đạt nhiệt độ cài đặt – máy chạy tần số cao lâu hơn, tốn điện hơn.")
+    if AUTO:
         st.markdown("**Van EEV chế độ Auto** – bộ điều khiển giữ độ quá nhiệt ở mục tiêu, nên dấu hiệu sự cố "
                     "chuyển sang **số xung EEV** (đọc ở chế độ kiểm tra/bảo trì của máy).")
         st.dataframe(pd.DataFrame([
@@ -668,11 +656,10 @@ Tại {XUNG_DM} xung hệ thống đạt điểm định mức (SH ≈ 6 K).
 3. **Hạ nhiệt độ đầu đẩy:** TD vượt ngưỡng cài đặt thì mở thêm van, giữ SH ≥ {SH_MIN_TD:.0f} K;
 4. Giới hạn {XUNG_MIN_AUTO} … {XUNG_MAX} xung khi máy nén chạy; máy nén dừng thì van về vị trí chờ {XUNG_CHO} xung.
 
-**Chế độ vận hành Auto (toàn hệ thống):** tải nhiệt phòng gồm phần không đổi ({TAI_KHONG_DOI * 100:.0f} %) và phần
-truyền qua kết cấu tỉ lệ (t ngoài − t phòng). Bộ điều khiển tìm tần số máy nén ({F_MIN_AUTO:.0f}–{F_MAX_AUTO:.0f} Hz) để
-năng suất lạnh bằng tải tại nhiệt độ cài đặt; quạt dàn lạnh Auto 70–100 % theo chênh lệch nhiệt độ phòng – cài đặt;
-quạt dàn nóng theo tần số máy nén và nhiệt độ ngoài trời; van EEV Auto. Tần số cao nhất vẫn thiếu thì phòng ổn định
-ở nhiệt độ cao hơn cài đặt; tần số thấp nhất vẫn dư thì máy nén chạy ngắt quãng.
+**Chế độ vận hành Auto (toàn hệ thống):** bộ điều khiển đọc cảm biến nhiệt độ phòng (gió hồi), so với nhiệt độ cài
+đặt trên remote: Δt ≤ 0 giữ nhiệt ở {F_MIN_AUTO:.0f} Hz; 0 < Δt < {DT_MAX:.0f} K tần số tăng tuyến tính; Δt ≥ {DT_MAX:.0f} K chạy
+{F_MAX_AUTO:.0f} Hz; Δt ≤ {DT_TAT:.0f} K máy nén tạm dừng (thermo-OFF). Quạt dàn lạnh 60–100 % theo Δt, quạt dàn nóng theo
+tần số máy nén và nhiệt độ ngoài trời, van EEV Auto. Mô hình tính trạng thái xác lập tại nhiệt độ phòng đang đặt.
 
 **Phân bố gas nạp:** lượng gas trong dàn lạnh thay đổi theo mức ngập (độ quá nhiệt, độ khô hơi hút); phần còn lại
 quyết định độ quá lạnh ở dàn nóng. Dàn lạnh ngập lỏng thì độ quá lạnh giảm, có thể xuất hiện bọt trước van; dàn lạnh đói
