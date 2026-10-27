@@ -251,6 +251,7 @@ function camBien(x, y, nhan, gt, lx, ly, neo){
   const v = el("tspan",{dx:"4",style:"fill:var(--chu);font-weight:600"}, t); v.textContent = gt;
 }
 if (auto && chay) {
+  camBien(250, 198, "TH lỏng", `${f1(D.T3)} °C`, 250, 186, "middle");
   camBien(728, 548, "TH dàn", `${f1(D.Te)} °C`, 745, 566, "start");
   camBien(772, 478, "TH hút", `${f1(D.T1)} °C`, 762, 500, "start");
   camBien(842, 255, "TD", `${f1(D.T2)} °C`, 842, 243, "middle");
@@ -400,6 +401,14 @@ else { bt = "●  ĐANG VẬN HÀNH"; mauBT = "var(--xanh)"; }
 const b = chu(16, 26, bt, null, {style:`font-size:13.5px;font-weight:700;fill:${mauBT}`});
 if (D.ngat) b.classList.add("nhay");
 chu(16, 45, `${D.moi_chat} · ${D.cong_suat}`, null, {class:"nho"});
+if (D.che_do_ht === "auto") {
+  const r = chu(16, 64, "AUTO", null, {style:"font-size:12px;font-weight:800;fill:var(--xanh)"});
+  const r2 = el("tspan", {dx:"6", class:"tb"}, r);
+  r2.textContent = `cài đặt ${f1(D.t_dat)} °C`;
+  chu(16, 80, `Phòng ${f1(D.t_phong)} °C` + (chay ? ` · tải ${D.tai.toLocaleString("vi-VN",{maximumFractionDigits:2})} kW` : ""), null, {class:"nho"});
+  if (chay && D.ht_bh === "max") chu(16, 95, "KHÔNG ĐẠT nhiệt độ cài đặt", null, {class:"nho", style:"fill:var(--do);font-weight:700"});
+  if (chay && D.ht_bh === "min") chu(16, 95, `Chạy ngắt quãng ~${f0(D.ty_le*100)} %`, null, {class:"nho", style:"fill:var(--cam);font-weight:700"});
+}
 if (chay && D.SH < 0 && D.x1 < 0.97) chu(940, 522, "⚠ Hút lỏng về máy nén", null, {class:"tb","text-anchor":"middle",style:"fill:var(--cam)"}).classList.add("nhay");
 if (chay && D.T2 > 100) chu(940, 540, "⚠ Nhiệt độ đầu đẩy cao", null, {class:"tb","text-anchor":"middle",style:"fill:var(--gio-nong)"}).classList.add("nhay");
 
