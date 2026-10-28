@@ -5,7 +5,8 @@ AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC Motcap       -> chạy ứng dụng Một cấp nén (cổng 8501)
     AGVC KhoLanh | HaiCap | GhepTang | MoPhong
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
-Tài khoản HiveMQ được đóng gói sẵn trong config.json của từng ứng dụng – người dùng không phải nhập mật khẩu.
+Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đó, không hiện menu. Tài khoản HiveMQ do người dùng tự nhập
+ở thanh bên và lưu vào config.json.
 """
 # Các thư viện được ứng dụng dùng – import ở đây để PyInstaller đóng gói đầy đủ
 import collections, datetime, json, math, os, pathlib, socket, sys, threading, time, uuid, webbrowser  # noqa

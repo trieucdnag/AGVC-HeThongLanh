@@ -388,23 +388,35 @@ SCHEMATIC_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370"
 TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
+CHUC_VU = "Trưởng bộ môn Điện lạnh"
+PHIEN_BAN = "1.1"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 
+@st.cache_data(show_spinner=False)
+def logo_base64() -> str:
+    import base64
+    return base64.b64encode(LOGO.read_bytes()).decode() if LOGO.exists() else ""
+
+
 def sidebar_brand(ten_ung_dung):
-    if LOGO.exists():
-        _, c, _ = st.columns([1, 1.5, 1])
-        c.image(str(LOGO), width="stretch")
-    st.markdown(f"<div style='text-align:center;line-height:1.45'><b>{TRUONG}</b><br>{DON_VI}<br>"
-                f"<span style='font-size:1.05em'><b>{ten_ung_dung}</b></span><br>"
-                f"Tác giả: <b>{TAC_GIA}</b></div>", unsafe_allow_html=True)
-    st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>© 2026 {TAC_GIA} – {TRUONG}.<br>"
-                "Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
+    _logo = logo_base64()
+    _img = (f"<img src='data:image/png;base64,{_logo}' style='width:46px;height:46px;flex:0 0 46px'>"
+            if _logo else "")
+    st.markdown(
+        f"<div style='display:flex;align-items:center;gap:10px;line-height:1.3'>{_img}"
+        f"<div style='font-size:.86em'><b>{TRUONG}</b><br>{DON_VI}</div></div>"
+        f"<div style='text-align:center;line-height:1.45;margin-top:10px'>"
+        f"<span style='font-size:1.05em'><b>{ten_ung_dung}</b></span><br>"
+        f"Tác giả: <b>{TAC_GIA}</b><br><span style='font-size:.9em'>{CHUC_VU}</span></div>",
+        unsafe_allow_html=True)
+    st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
+                f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
     st.divider()
 
 
 with st.sidebar:
-    sidebar_brand("AGVC – Kho đông – kho mát")
+    sidebar_brand("Đồ thị lgP-h hệ thống lạnh kho đông – kho mát")
     if CFG["password"]:
         user_pwd = st.text_input("🔑 Mật khẩu", type="password")
         if user_pwd != CFG["password"]:

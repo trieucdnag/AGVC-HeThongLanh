@@ -49,17 +49,23 @@ Xem [docs/HUONG_DAN_STREAMLIT_CLOUD.md](docs/HUONG_DAN_STREAMLIT_CLOUD.md). Mậ
 của ứng dụng theo mẫu `secrets.toml.example` trong từng thư mục – không ghi vào mã nguồn.
 
 ## Bộ cài Windows / macOS cho sinh viên
-Thư mục [`packaging/`](packaging) đóng gói cả 5 ứng dụng (4 ứng dụng lgP-h và AGVC_MoPhong) thành **một bộ cài**:
-- Windows: `AGVC_Setup_Windows_x.y.z.exe` (Inno Setup – 5 biểu tượng Desktop/Start Menu).
-- macOS: `AGVC_macOS_AppleSilicon_x.y.z.dmg`, `AGVC_macOS_Intel_x.y.z.dmg`.
+Thư mục [`packaging/`](packaging) đóng gói **mỗi ứng dụng một bộ cài riêng** (chọn bằng `--goi`), cài vào thư mục riêng, dùng song song được:
 
-Bộ cài riêng cho ứng dụng Mô phỏng: `--goi mo-phong` → `AGVC_MoPhong_Setup_Windows_x.y.z.exe`, `AGVC_MoPhong_macOS_….dmg` (kịch bản `AGVC_MoPhong_Setup.iss`, cài vào thư mục riêng).
+| `--goi` | Windows | macOS |
+|---|---|---|
+| `mot-cap` | `AGVC_Motcap_Setup_Windows_x.y.z.exe` | `AGVC_Motcap_macOS_{AppleSilicon,Intel}_x.y.z.dmg` |
+| `kho-lanh` | `AGVC_KhoLanh_Setup_Windows_x.y.z.exe` | `AGVC_KhoLanh_macOS_…dmg` |
+| `hai-cap` | `AGVC_HaiCap_Setup_Windows_x.y.z.exe` | `AGVC_HaiCap_macOS_…dmg` |
+| `ghep-tang` | `AGVC_GhepTang_Setup_Windows_x.y.z.exe` | `AGVC_GhepTang_macOS_…dmg` |
+| `mo-phong` | `AGVC_MoPhong_Setup_Windows_x.y.z.exe` | `AGVC_MoPhong_macOS_…dmg` |
+
+Kịch bản Inno Setup `AGVC_<Ứng dụng>_Setup.iss`, hướng dẫn kèm theo `HUONG_DAN_CAI_DAT_<ỨNG DỤNG>.txt`.
 
 Bộ cài được đóng gói tự động và phát hành ở kho **công khai** `trieucdnag/AGVC-PhanMem`
 (tab Actions → *Đóng gói bộ cài AGVC* → Run workflow). Trong bộ cài, mã ứng dụng được biên dịch sang bytecode (`app.bin`, `app.py` chỉ là
 phần khởi động); gói `core/` của AGVC_MoPhong chỉ còn file `.pyc`, giao diện HTML được nén nhúng vào bytecode. Bộ cài không chứa tài khoản HiveMQ: người dùng tự nhập
 Username/Password ở thanh bên (chế độ MQTT) và bấm **💾 Lưu cấu hình**. Chạy thử trên máy:
-`python packaging/build.py --version 1.0.0 --target windows|macos-arm64|macos-intel`.
+`python packaging/build.py --version 1.1.0 --target windows|macos-arm64|macos-intel --goi mot-cap`.
 
 ## Tài liệu
 - [docs/NguyenLy_CacHeThongLanh_AGVC.docx](docs/NguyenLy_CacHeThongLanh_AGVC.docx) – nguyên lý hoạt động 4 hệ thống, ví dụ tính toán.

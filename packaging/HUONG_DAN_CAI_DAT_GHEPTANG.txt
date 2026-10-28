@@ -1,0 +1,33 @@
+AGVC – ĐỒ THỊ lgP-h HỆ THỐNG LẠNH GHÉP TẦNG (CASCADE)
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Hai vòng tuần hoàn, hai môi chất (tầng thấp R23, CO2… / tầng cao R404A, NH3…), thiết bị ngưng tụ –
+bay hơi trung gian.
+Số liệu lấy theo hai cách: Nhập tay hoặc thời gian thực từ mô hình qua MQTT (HiveMQ).
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Ghép tầng" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Ghep tang" → file "AGVC - Ghep tang.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8504).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+- Chọn nguồn dữ liệu ở thanh bên trái: "Nhập tay" hoặc "MQTT – HiveMQ".
+
+KẾT NỐI HiveMQ (chế độ MQTT)
+- Chọn "MQTT – HiveMQ" ở thanh bên → mục "Cấu hình broker MQTT" tự mở.
+- Nhập Username và Password HiveMQ (giảng viên cung cấp); các thông tin khác đã điền sẵn.
+- Bấm "💾 Lưu cấu hình" để lần sau mở phần mềm tự điền, không phải nhập lại.
+- Cấu hình lưu trong apps\AGVC_GhepTang\config.json (Windows: Start Menu → AGVC Ghép tầng → Thư mục cấu hình).
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Ghép tầng (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Ghep tang/AGVC" GhepTang --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8504
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
+- Đã cài bộ cài chung AGVC 1.0.x trước đây: có thể gỡ bỏ (Settings → Apps → AGVC lgP-h → Uninstall).

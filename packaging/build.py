@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-Đóng gói bộ cài AGVC (5 ứng dụng: 4 ứng dụng lgP-h + mô phỏng máy điều hoà không khí).
-    python packaging/build.py --version 1.0.0 --target windows      (chạy trên Windows, cần Inno Setup 6)
+Đóng gói bộ cài AGVC – mỗi ứng dụng một bộ cài riêng (4 ứng dụng lgP-h + mô phỏng máy điều hoà không khí).
+    python packaging/build.py --version 1.0.0 --target windows --goi mot-cap    (chạy trên Windows, cần Inno Setup 6)
     python packaging/build.py --version 1.0.0 --target macos-arm64  (chạy trên macOS chip Apple)
     python packaging/build.py --version 1.0.0 --target macos-intel  (chạy trên macOS chip Intel)
     python packaging/build.py --version 1.0.0 --target linux        (thử nghiệm, chỉ tạo thư mục)
-Thêm --goi mo-phong để đóng gói bộ cài RIÊNG cho ứng dụng Mô phỏng máy điều hoà không khí.
+Mỗi ứng dụng một bộ cài riêng, chọn bằng --goi: mot-cap | kho-lanh | hai-cap | ghep-tang | mo-phong.
 Kết quả nằm trong packaging/output/.
 """
 import argparse
@@ -35,13 +35,19 @@ TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai 
        "MoPhong": "Mo phong may dieu hoa"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
-# Các gói bộ cài: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
+# Mỗi ứng dụng một bộ cài riêng: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
+def _goi(folder, thu_muc_mac):
+    key = APPS[folder]
+    return {"apps": [folder], "tien_to": folder, "thu_muc_mac": thu_muc_mac, "iss": f"{folder}_Setup.iss",
+            "huong_dan": f"HUONG_DAN_CAI_DAT_{key.upper()}.txt", "bundle_id": f"vn.edu.agvc.{key.lower()}"}
+
+
 GOI = {
-    "day-du": {"apps": list(APPS), "tien_to": "AGVC", "thu_muc_mac": "AGVC", "iss": "AGVC_Setup.iss",
-               "huong_dan": "HUONG_DAN_CAI_DAT.txt", "bundle_id": "vn.edu.agvc.lgph"},
-    "mo-phong": {"apps": ["AGVC_MoPhong"], "tien_to": "AGVC_MoPhong", "thu_muc_mac": "AGVC Mo phong",
-                 "iss": "AGVC_MoPhong_Setup.iss", "huong_dan": "HUONG_DAN_CAI_DAT_MOPHONG.txt",
-                 "bundle_id": "vn.edu.agvc.mophong"},
+    "mot-cap":   _goi("AGVC_Motcap",   "AGVC Mot cap nen"),
+    "kho-lanh":  _goi("AGVC_KhoLanh",  "AGVC Kho dong - kho mat"),
+    "hai-cap":   _goi("AGVC_HaiCap",   "AGVC Hai cap nen"),
+    "ghep-tang": _goi("AGVC_GhepTang", "AGVC Ghep tang"),
+    "mo-phong":  _goi("AGVC_MoPhong",  "AGVC Mo phong"),
 }
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.
@@ -104,7 +110,7 @@ def pyinstaller(target, goi):
     run(cmd)
 
 
-def copy_apps(dest: Path, version: str, goi: str = "day-du"):
+def copy_apps(dest: Path, version: str, goi: str):
     """Chép các ứng dụng của gói; nếu có biến môi trường HIVEMQ_USERNAME / HIVEMQ_PASSWORD (secret của quy trình
     đóng gói) thì tạo sẵn config.json để người dùng không phải nhập mật khẩu."""
     import json
@@ -174,8 +180,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", required=True)
     ap.add_argument("--target", required=True, choices=["windows", "macos-arm64", "macos-intel", "linux"])
-    ap.add_argument("--goi", default="day-du", choices=list(GOI),
-                    help="day-du: bộ cài đủ 5 ứng dụng; mo-phong: bộ cài riêng ứng dụng Mô phỏng")
+    ap.add_argument("--goi", required=True, choices=list(GOI), help="ứng dụng cần đóng gói")
     ap.add_argument("--skip-pip", action="store_true")
     a = ap.parse_args()
     print(f"AGVC build {a.version} – gói {a.goi} – {a.target} – Python {platform.python_version()} {platform.machine()}")

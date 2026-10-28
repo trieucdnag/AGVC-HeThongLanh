@@ -1,6 +1,6 @@
 AGVC – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HOÀ KHÔNG KHÍ
 Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
-Tác giả: ThS. Lê Vĩnh Triều
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
 
 Phần mềm mô phỏng hệ thống lạnh một cấp dùng van tiết lưu điện tử (EEV): sơ đồ hoạt cảnh dòng môi chất,
 máy nén, quạt dàn nóng, quạt dàn lạnh, đồng hồ nạp gas, đồ thị lgP-h, 8 kịch bản sự cố, chế độ kiểm tra
@@ -22,4 +22,4 @@ LƯU Ý
 - Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
 - macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
   (chỉ cần làm một lần).
-- Bộ cài này dùng song song được với bộ cài AGVC đầy đủ (cài vào thư mục riêng).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
