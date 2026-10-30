@@ -20,6 +20,7 @@ và **Streamlit Community Cloud**.
 | [`AGVC_MoPhong`](AGVC_MoPhong) | **Mô phỏng hoạt cảnh** hệ thống một cấp: đường ống, dòng gas, máy nén, quạt, van EEV 0–450 xung, 8 sự cố, chế độ kiểm tra | 8501 | không dùng |
 | [`AGVC_MoPhongKhoLanh`](AGVC_MoPhongKhoLanh) | **Mô phỏng theo thời gian** kho mát – kho đông: cụm 3 máy nén song song (2 chạy – 1 dự phòng), R404A, van tiết lưu nhiệt TXV, thermostat – pump-down, xả đá điện trở, 13 sự cố, chế độ kiểm tra | 8501 | không dùng |
 | [`AGVC_MoPhongHapThu`](AGVC_MoPhongHapThu) | **Mô phỏng theo thời gian** điều hòa trung tâm dùng chiller hấp thụ LiBr – nước hai cấp (hơi 8 bar) 300 RT, tháp giải nhiệt, tải tòa nhà, chống kết tinh, khí không ngưng, 13 sự cố, chế độ kiểm tra | 8501 | không dùng |
+| [`AGVC_MoPhongVRV`](AGVC_MoPhongVRV) | **Mô phỏng theo thời gian** điều hòa không khí trung tâm VRV kiểu Daikin thu hồi nhiệt: dàn nóng 30 HP hai mô-đun, 3 ống + hộp BS, 14 dàn lạnh đủ các kiểu, VRT, hồi dầu, xả đá, mã lỗi kiểu Daikin, 15 sự cố, chế độ kiểm tra, kiểm tra thiết kế ống và gas bổ sung | 8501 | không dùng |
 
 | Một cấp nén | Kho đông – kho mát |
 |---|---|
@@ -38,6 +39,10 @@ và **Streamlit Community Cloud**.
 **Mô phỏng chiller hấp thụ LiBr – nước hai cấp (AGVC_MoPhongHapThu)**
 
 ![](docs/images/sodo_mophong_hapthu.png)
+
+**Mô phỏng điều hòa trung tâm VRV thu hồi nhiệt (AGVC_MoPhongVRV)**
+
+![](docs/images/sodo_mophong_vrv.png)
 
 ## Chức năng chính
 - Sơ đồ nguyên lý, đồ thị lgP-h có chú thích điểm nút, chi tiết công thức, bảng điểm nút, kiểm tra cân bằng năng lượng.
@@ -70,6 +75,7 @@ Thư mục [`packaging/`](packaging) đóng gói **mỗi ứng dụng một bộ
 | `mo-phong` | `AGVC_MoPhong_Setup_Windows_x.y.z.exe` | `AGVC_MoPhong_macOS_…dmg` |
 | `mo-phong-kho-lanh` | `AGVC_MoPhongKhoLanh_Setup_Windows_x.y.z.exe` | `AGVC_MoPhongKhoLanh_macOS_…dmg` |
 | `mo-phong-hap-thu` | `AGVC_MoPhongHapThu_Setup_Windows_x.y.z.exe` | `AGVC_MoPhongHapThu_macOS_…dmg` |
+| `mo-phong-vrv` | `AGVC_MoPhongVRV_Setup_Windows_x.y.z.exe` | `AGVC_MoPhongVRV_macOS_…dmg` |
 
 Kịch bản Inno Setup `AGVC_<Ứng dụng>_Setup.iss`, hướng dẫn kèm theo `HUONG_DAN_CAI_DAT_<ỨNG DỤNG>.txt`.
 

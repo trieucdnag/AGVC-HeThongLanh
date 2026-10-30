@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --nen:#0e1620; --khung:#15212d; --vien:#2a3b4c; --chu:#dbe5ee; --chu-mo:#8ea2b5;
+    --V_H:#ff5a5f; --M_H:#ff9f43; --L_H:#ffd43b; --M_L:#4c8dff; --V_L:#5ad1e6; --OFF:#4a5866;
+    --vien-ong:#05090d; --be-tong:#3b4652; --tran:#24313e; --phong:#111d29; --tuong:#5c7a96;
+    --dan:#e9eef3; --dan-vien:#9fb0c0; --dan-toi:#34495e; --hop:#2b3a49; --mai:#1a2530;
+    --gio-nong:#ff8787; --gio-lanh:#74c0fc; --gio-vao:#9aa8b5;
+    --do:#ff6b6b; --xanh:#51cf66; --cam:#ffa94d; --vang:#ffd43b; --tim:#b197fc; --nut:#1f2d3a; --chon:#ffd43b;
+    --lcd:#a9d18e; --lcd-chu:#13240c;
+  }
+  :root.sang{
+    --nen:#ffffff; --khung:#f8f9fa; --vien:#ced4da; --chu:#212529; --chu-mo:#5c6b7a;
+    --V_H:#f03e3e; --M_H:#fd7e14; --L_H:#f2b705; --M_L:#3b6fe0; --V_L:#15aabf; --OFF:#c3cad1;
+    --vien-ong:#343a40; --be-tong:#adb5bd; --tran:#e9ecef; --phong:#fbfdff; --tuong:#7a95ad;
+    --dan:#ffffff; --dan-vien:#868e96; --dan-toi:#ced4da; --hop:#dee2e6; --mai:#f1f3f5;
+    --gio-nong:#e03131; --gio-lanh:#1971c2; --gio-vao:#868e96;
+    --do:#e03131; --xanh:#2f9e44; --cam:#e8590c; --vang:#e6a700; --tim:#7048e8; --nut:#e9ecef; --chon:#e8590c;
+    --lcd:#c5e1a5; --lcd-chu:#1b3a0f;
+  }
+  html,body{margin:0;padding:0;background:transparent;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--chu);}
+  .wrap{background:var(--nen);border:1px solid var(--vien);border-radius:12px;padding:6px 8px 8px;max-width:1280px;margin:0 auto;}
+  svg{display:block;}
+  #sv{width:100%;height:auto;}
+  svg text{font-family:inherit;fill:var(--chu);}
+  .nho{font-size:11px;fill:var(--chu-mo);}
+  .tb{font-size:12.5px;}
+  .tieude{font-size:13px;font-weight:700;letter-spacing:.3px;}
+  .so{font-size:12px;font-weight:600;}
+  .lon{font-size:19px;font-weight:700;}
+  .lcd{font-size:10.5px;font-weight:700;fill:var(--lcd-chu);font-family:Consolas,"Courier New",monospace;}
+  @keyframes nhay{0%,100%{opacity:1}50%{opacity:.25}}
+  .nhay{animation:nhay 1s infinite;}
+  .phong{cursor:pointer;}
+  .dk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 4px 6px;}
+  .dk button{background:var(--nut);color:var(--chu);border:1px solid var(--vien);border-radius:8px;padding:5px 12px;font-size:15px;cursor:pointer;min-width:42px;}
+  .dk button:hover{border-color:var(--chu-mo);}
+  .dk select{background:var(--nut);color:var(--chu);border:1px solid var(--vien);border-radius:8px;padding:5px 6px;font-size:13px;}
+  .dk input[type=range]{flex:1 1 260px;accent-color:#4c8dff;}
+  .dong-ho{font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;min-width:150px;}
+  .nhan{font-size:12px;color:var(--chu-mo);}
+  .su-kien{font-size:12.5px;padding:2px 6px 4px;min-height:38px;line-height:1.45;color:var(--chu-mo);}
+  .su-kien b{color:var(--chu);font-weight:600;}
+  .su-kien .alarm{color:var(--do);}
+  .bao-dong{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 4px;min-height:24px;}
+  .bao-dong span{background:rgba(255,80,80,.14);border:1px solid var(--do);color:var(--do);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;}
+  .bao-dong .ok{background:rgba(81,207,102,.12);border-color:var(--xanh);color:var(--xanh);}
+  .bao-dong .tt{background:rgba(255,169,77,.12);border-color:var(--cam);color:var(--cam);}
+  .hang{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+  .o{flex:1 1 480px;background:var(--khung);border:1px solid var(--vien);border-radius:10px;padding:4px 6px;}
+  .o h4{margin:2px 4px 0;font-size:13px;}
+  .o svg{width:100%;height:auto;}
+  .chi-tiet{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:2px 14px;font-size:12.5px;padding:4px 6px 6px;}
+  .chi-tiet div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--vien);padding:2px 0;}
+  .chi-tiet span:first-child{color:var(--chu-mo);}
+  .chi-tiet b{font-weight:600;text-align:right;}
+  .chuthich{display:flex;flex-wrap:wrap;gap:6px 16px;padding:6px 6px 0;color:var(--chu-mo);font-size:12px;}
+  .chuthich span{display:inline-flex;align-items:center;gap:6px;}
+  .chuthich i{display:inline-block;width:22px;height:7px;border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="dk">
+    <button id="bDau" title="Về đầu">⏮</button>
+    <button id="bChay" title="Chạy / tạm dừng">▶</button>
+    <span class="nhan">Tốc độ</span>
+    <select id="tocDo">
+      <option value="60">×60 (1 phút/giây)</option>
+      <option value="300" selected>×300 (5 phút/giây)</option>
+      <option value="900">×900 (15 phút/giây)</option>
+      <option value="1800">×1800 (30 phút/giây)</option>
+      <option value="3600">×3600 (1 giờ/giây)</option>
+    </select>
+    <input id="truot" type="range" min="0" value="0" step="1">
+    <span class="dong-ho" id="dongHo">00:00</span>
+    <button id="bSK" title="Nhảy tới sự kiện kế tiếp">⏭ sự kiện</button>
+  </div>
+  <div class="bao-dong" id="baoDong"></div>
+  <div class="su-kien" id="suKien"></div>
+  <svg id="sv" viewBox="0 0 1280 900" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="mui-nong" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--gio-nong)"/></marker>
+      <marker id="mui-lanh" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--gio-lanh)"/></marker>
+      <marker id="mui-vao" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--gio-vao)"/></marker>
+      <filter id="phat-sang" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <pattern id="soc" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="var(--be-tong)"/><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(0,0,0,.18)" stroke-width="3"/>
+      </pattern>
+      <linearGradient id="vo-dn" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#eef2f5"/><stop offset="1" stop-color="#c3ccd4"/>
+      </linearGradient>
+    </defs>
+    <g id="lop-nha"></g>
+    <g id="lop-to"></g>
+    <g id="lop-khi"></g>
+    <g id="lop-ong"></g>
+    <g id="lop-thiet-bi"></g>
+    <g id="lop-chu"></g>
+  </svg>
+  <div class="o" style="margin-top:6px"><h4 id="ctTieuDe">Chi tiết dàn lạnh</h4><div class="chi-tiet" id="chiTiet"></div></div>
+  <div class="hang">
+    <div class="o"><h4>Đồ thị lgP-h tại thời điểm đang xem <span class="nhan">· 1 hút · 2 đẩy · 3 lỏng · chấm xanh: ra dàn làm lạnh · chấm đỏ: ra dàn sưởi</span></h4><svg id="lgph" viewBox="0 0 600 330"></svg></div>
+    <div class="o"><h4>Diễn biến nhiệt độ phòng, nhiệt độ ngoài trời và tần số máy nén</h4><svg id="xh" viewBox="0 0 600 330"></svg></div>
+  </div>
+  <div class="chuthich">
+    <span><i style="background:var(--V_H)"></i>Hơi quá nhiệt – cao áp</span>
+    <span><i style="background:var(--M_H)"></i>Hơi ẩm – cao áp (ngưng tụ)</span>
+    <span><i style="background:var(--L_H)"></i>Lỏng cao áp</span>
+    <span><i style="background:var(--M_L)"></i>Hơi ẩm – hạ áp (sôi)</span>
+    <span><i style="background:var(--V_L)"></i>Hơi quá nhiệt – hạ áp</span>
+    <span><i style="background:var(--OFF)"></i>Không có dòng chảy</span>
+    <span>Bấm vào một phòng để xem chi tiết dàn lạnh</span>
+  </div>
+</div>
+<script>
+const D = __DATA__;
+if (D.nen === "trang") document.documentElement.classList.add("sang");
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const G = D.g;
+const NF = G.t.length;
+function el(tag, at, cha){
+  const e = document.createElementNS(NS, tag);
+  for (const k in at) e.setAttribute(k, at[k]);
+  (cha || $("lop-thiet-bi")).appendChild(e);
+  return e;
+}
+function chu(x, y, s, at, lop){
+  const t = el("text", Object.assign({x, y}, at || {}), lop || $("lop-chu"));
+  t.textContent = s; return t;
+}
+const vn = (v, n) => (v === null || v === undefined || isNaN(v)) ? "–" :
+  Number(v).toLocaleString("vi-VN", {minimumFractionDigits:n, maximumFractionDigits:n});
+const f1 = v => vn(v, 1), f0 = v => vn(v, 0);
+// áp suất ghi theo MPa (đồng hồ)
+function fP(mpa){
+  if (mpa === null || mpa === undefined) return "–";
+  if (D.don_vi === "bar") return f1(mpa*10) + " bar";
+  if (D.don_vi === "psi") return f0(mpa*145.038) + " psi";
+  if (D.don_vi === "kgf") return f1(mpa*10.1972) + " kgf/cm²";
+  return vn(mpa, 2) + " MPa";
+}
+const gio = s => { const h = Math.floor(s/3600), m = Math.floor((s%3600)/60); return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"); };
+const QUAT = {H:1, M:0.8, L:0.6, LL:0.3, "0":0};
+
+/* ------------------------------------------------------------------ *
+ *  Ống môi chất
+ * ------------------------------------------------------------------ */
+const MAU = {V_H:"var(--V_H)", M_H:"var(--M_H)", L_H:"var(--L_H)", M_L:"var(--M_L)", V_L:"var(--V_L)", OFF:"var(--OFF)"};
+const NET = {V_H:"2 13", V_L:"2 11", M_H:"9 6 2 6", M_L:"9 6 2 6", L_H:"16 5", OFF:"0 1"};
+const TOC = {V_H:1.0, V_L:1.4, M_H:0.55, M_L:0.8, L_H:0.25, OFF:0};
+const ongs = [];
+function ong(d, rong, lop){
+  const L = lop || $("lop-ong");
+  el("path", {d, fill:"none", stroke:"var(--vien-ong)", "stroke-width":rong+3, "stroke-linecap":"round", "stroke-linejoin":"round"}, L);
+  const p = el("path", {d, fill:"none", stroke:MAU.OFF, "stroke-width":rong, "stroke-linecap":"round", "stroke-linejoin":"round"}, L);
+  const h = el("path", {d, fill:"none", stroke:"rgba(255,255,255,.8)", "stroke-width":Math.max(1.4, rong-2.6),
+    "stroke-dasharray":NET.OFF, "stroke-linecap":"round"}, L);
+  const o = {p, h, pha:null, m:0, off:0, chieu:1};
+  o.dat = (pha, m, chieu) => {
+    if (pha !== o.pha){ o.pha = pha; p.setAttribute("stroke", MAU[pha]); h.setAttribute("stroke-dasharray", NET[pha]);
+      h.setAttribute("opacity", pha === "OFF" ? 0 : 1); }
+    o.m = pha === "OFF" ? 0 : m; o.chieu = chieu || 1;
+  };
+  ongs.push(o);
+  return o;
+}
+const khi = [];
+function luongKhi(d, loai, lop){
+  const mau = loai === "lanh" ? "var(--gio-lanh)" : loai === "nong" ? "var(--gio-nong)" : "var(--gio-vao)";
+  const mui = loai === "lanh" ? "mui-lanh" : loai === "nong" ? "mui-nong" : "mui-vao";
+  const p = el("path", {d, fill:"none", stroke:mau, "stroke-width":2, "stroke-dasharray":"6 8",
+    "stroke-linecap":"round", opacity:0.85, "marker-end":"url(#"+mui+")"}, lop || $("lop-khi"));
+  const o = {e:p, v:0, off:0, loai};
+  o.dat = (loai2, v) => {
+    if (loai2 !== o.loai){ o.loai = loai2;
+      p.setAttribute("stroke", loai2 === "lanh" ? "var(--gio-lanh)" : loai2 === "nong" ? "var(--gio-nong)" : "var(--gio-vao)");
+      p.setAttribute("marker-end", "url(#" + (loai2 === "lanh" ? "mui-lanh" : loai2 === "nong" ? "mui-nong" : "mui-vao") + ")"); }
+    o.v = v;
+  };
+  khi.push(o); return o;
+}
+function quat(cx, cy, r, cha){
+  el("circle",{cx,cy,r:r+4,fill:"#2f3d4a",stroke:"#7f8f9e","stroke-width":2}, cha);
+  const g = el("g",{}, cha);
+  for (let i=0;i<5;i++){
+    el("path",{d:`M${cx},${cy} C${cx+r*0.25},${cy-r*0.55} ${cx+r*0.9},${cy-r*0.55} ${cx+r*0.95},${cy-r*0.05} C${cx+r*0.6},${cy+r*0.1} ${cx+r*0.25},${cy+r*0.05} ${cx},${cy} Z`,
+      fill:"#9fb2c4",stroke:"#d0dbe5","stroke-width":0.8,transform:`rotate(${i*72} ${cx} ${cy})`}, g);
+  }
+  el("circle",{cx,cy,r:r*0.16,fill:"#495a6b",stroke:"#c5d2de"}, g);
+  for (let k=1;k<=3;k++) el("circle",{cx,cy,r:r*k/3,fill:"none",stroke:"rgba(200,210,220,.35)","stroke-width":0.8}, cha);
+  return {g, cx, cy, a:0, w:0};
+}
+
+/* ------------------------------------------------------------------ *
+ *  NHÀ 3 TẦNG + MÁI
+ * ------------------------------------------------------------------ */
+const XL = 180, XR = 1266;
+const Y0 = {3:240, 2:455, 1:670};
+const CAO = 205, TRAN = 58;
+const LN = $("lop-nha");
+el("rect",{x:14,y:232,width:1258,height:8,fill:"url(#soc)"}, LN);         // sàn mái
+
+for (const t of [3,2,1]){
+  const y0 = Y0[t];
+  el("rect",{x:14,y:y0+CAO,width:1258,height:t === 1 ? 12 : 10,fill:"url(#soc)"}, LN);
+  el("rect",{x:XL,y:y0+8,width:XR-XL,height:TRAN-8,fill:"var(--tran)"}, LN);
+  el("line",{x1:XL,y1:y0+TRAN,x2:XR,y2:y0+TRAN,stroke:"var(--chu-mo)","stroke-width":1.2,"stroke-dasharray":"6 3"}, LN);
+  el("rect",{x:14,y:y0+8,width:XL-14,height:CAO-8,fill:"var(--tran)",opacity:0.55}, LN);
+  chu(20, y0+CAO-10, "TẦNG " + t, {class:"tieude"});
+  el("line",{x1:XR+2,y1:y0,x2:XR+2,y2:y0+CAO,stroke:"var(--tuong)","stroke-width":5}, LN);
+  el("line",{x1:14,y1:y0,x2:14,y2:y0+CAO,stroke:"var(--tuong)","stroke-width":5}, LN);
+}
+
+// trục ống đứng (hộp kỹ thuật)
+el("rect",{x:28,y:236,width:62,height:650,fill:"none",stroke:"var(--chu-mo)","stroke-dasharray":"3 4"}, LN);
+chu(59, 880, "Trục ống", {class:"nho","text-anchor":"middle"});
+
+/* ------------------------------------------------------------------ *
+ *  PHÒNG + DÀN LẠNH
+ * ------------------------------------------------------------------ */
+const PH = D.phong;
+const IDX = {}; PH.forEach((p, k) => IDX[p.so] = k);
+const theoTang = {1:[],2:[],3:[]};
+PH.forEach(p => theoTang[p.tang].push(p));
+const PHONG = {};     // so -> đối tượng hiển thị
+for (const t of [3,2,1]){
+  const ds = theoTang[t], n = ds.length, w = (XR - XL)/n, y0 = Y0[t];
+  ds.forEach((p, j) => {
+    const xL = XL + j*w, xR = xL + w, yC = y0 + TRAN, yF = y0 + CAO;
+    const o = {p, xL, xR, yC, yF, y0, j, n, xc:(xL+xR)/2, khi:[]};
+    o.nen = el("rect",{x:xL,y:yC,width:w,height:yF-yC,fill:"var(--phong)"}, LN);
+    o.to = el("rect",{x:xL,y:yC,width:w,height:yF-yC,fill:"none",opacity:0}, $("lop-to"));
+    o.chon = el("rect",{x:xL+2,y:yC+2,width:w-4,height:yF-yC-4,fill:"none",stroke:"var(--chon)","stroke-width":2.5,opacity:0}, $("lop-chu"));
+    if (j > 0) el("line",{x1:xL,y1:yC,x2:xL,y2:yF,stroke:"var(--tuong)","stroke-width":4}, LN);
+    // cửa sổ tường ngoài
+    if (j === n-1 && p.huong !== "ngoài") el("rect",{x:xR-5,y:yC+30,width:6,height:60,fill:"#74c0fc",opacity:0.5}, LN);
+    const dx = (p.hinh === "datsan" || p.hinh === "datsangiau") ? 44 : 0;
+    chu(xL+6+dx, yF-24, `${p.so}. ${p.ten}`, {class:"so"});
+    chu(xL+6+dx, yF-10, `${p.kieu} ${p.chi_so} · ${p.bs}`, {class:"nho"});
+    o.tPhong = chu(xR-8, yF-52, "", {class:"lon","text-anchor":"end"});
+    // remote điều khiển (LCD)
+    const rx = xR - 80, ry = yF - 44;
+    el("rect",{x:rx,y:ry,width:75,height:38,rx:4,fill:"#dfe5ea",stroke:"#7f8f9e"});
+    o.lcdNen = el("rect",{x:rx+3,y:ry+3,width:69,height:32,rx:2,fill:"var(--lcd)"});
+    o.lcd1 = chu(rx+6, ry+15, "", {class:"lcd"}, $("lop-thiet-bi"));
+    o.lcd2 = chu(rx+6, ry+29, "", {class:"lcd"}, $("lop-thiet-bi"));
+    PHONG[p.so] = o;
+    // vùng bấm chọn
+    const vb = el("rect",{x:xL,y:yC,width:w,height:yF-yC,fill:"transparent",class:"phong"}, $("lop-chu"));
+    vb.addEventListener("click", () => { chon = p.so; iHien = -1; hien(Math.floor(tMP / D.kc)); });
+  });
+}
+
+/* Hình vẽ từng kiểu dàn lạnh. Trả về điểm nối ống {x,y} và các luồng gió cấp. */
+function hop(x, y, w, h, at){ return el("rect", Object.assign({x, y, width:w, height:h, rx:3, fill:"var(--dan)", stroke:"var(--dan-vien)", "stroke-width":1.3}, at||{})); }
+function khe(x, y, w, h){ return el("rect",{x, y, width:w, height:h, fill:"var(--dan-toi)"}); }
+function veDan(o){
+  const {p, xL, xR, yC, yF, xc} = o;
+  const k = [], L = (d) => k.push(luongKhi(d, "lanh"));
+  let n = {x:xc, y:yC-14};
+  switch (p.hinh){
+    case "cassette4": {           // thổi tròn 360°
+      hop(xc-34, yC-16, 68, 16); hop(xc-40, yC, 80, 6); khe(xc-36, yC+1, 14, 4); khe(xc+22, yC+1, 14, 4); khe(xc-8, yC+1, 16, 4);
+      L(`M${xc-34},${yC+8} q-26,10 -40,52`); L(`M${xc+34},${yC+8} q26,10 40,52`);
+      L(`M${xc-14},${yC+8} q-6,20 -12,58`); L(`M${xc+14},${yC+8} q6,20 12,58`);
+      n = {x:xc+28, y:yC-16}; break; }
+    case "cassette600": {
+      hop(xc-24, yC-14, 48, 14); hop(xc-28, yC, 56, 5); khe(xc-25, yC+1, 10, 3); khe(xc+15, yC+1, 10, 3);
+      L(`M${xc-24},${yC+7} q-20,10 -30,46`); L(`M${xc+24},${yC+7} q20,10 30,46`); L(`M${xc},${yC+8} v48`);
+      n = {x:xc+18, y:yC-14}; break; }
+    case "cassette2": {
+      hop(xc-36, yC-15, 72, 15); hop(xc-40, yC, 80, 5); khe(xc-38, yC+1, 12, 3); khe(xc+26, yC+1, 12, 3);
+      L(`M${xc-34},${yC+7} q-24,14 -34,56`); L(`M${xc+34},${yC+7} q24,14 34,56`);
+      n = {x:xc+26, y:yC-15}; break; }
+    case "cassette1": {
+      hop(xc-30, yC-14, 60, 14); hop(xc-34, yC, 68, 5); khe(xc+16, yC+1, 16, 3);
+      L(`M${xc+26},${yC+7} q30,12 46,58`); L(`M${xc+20},${yC+8} q16,20 20,62`);
+      n = {x:xc-20, y:yC-14}; break; }
+    case "goc": {                 // cassette góc
+      const x0 = xL + 4;
+      hop(x0, yC-16, 60, 16); el("path",{d:`M${x0},${yC} h64 l-12,7 h-52 z`, fill:"var(--dan)", stroke:"var(--dan-vien)"}); khe(x0+38, yC+1, 20, 4);
+      L(`M${x0+54},${yC+8} q30,12 52,58`); L(`M${x0+46},${yC+9} q24,26 30,72`);
+      n = {x:x0+48, y:yC-16}; break; }
+    case "aptran4": {             // áp trần 4 hướng
+      hop(xc-38, yC+2, 76, 18); khe(xc-36, yC+16, 14, 3); khe(xc+22, yC+16, 14, 3);
+      L(`M${xc-38},${yC+16} q-24,12 -34,54`); L(`M${xc+38},${yC+16} q24,12 34,54`); L(`M${xc},${yC+22} v50`);
+      el("line",{x1:xc-30,y1:yC,x2:xc-30,y2:yC+2,stroke:"var(--dan-vien)","stroke-width":2}); el("line",{x1:xc+30,y1:yC,x2:xc+30,y2:yC+2,stroke:"var(--dan-vien)","stroke-width":2});
+      n = {x:xc+20, y:yC+2}; break; }
+    case "aptran": {              // áp trần thổi xa
+      const x0 = xL + 10;
+      hop(x0, yC+2, 92, 20); khe(x0+86, yC+6, 4, 13);
+      L(`M${x0+94},${yC+12} q50,0 80,30`); L(`M${x0+94},${yC+18} q40,6 60,46`);
+      n = {x:x0+20, y:yC+2}; break; }
+    case "treotuong": {
+      const x0 = xL + 6;
+      hop(x0, yC+10, 26, 46, {rx:6}); khe(x0+22, yC+44, 4, 10);
+      L(`M${x0+28},${yC+52} q30,8 50,40`); L(`M${x0+28},${yC+50} q48,0 70,20`);
+      n = {x:x0+14, y:yC+10}; break; }
+    case "ongmong": case "ongtb": case "ongcao": {      // nối ống gió
+      const dai = p.hinh === "ongcao" ? 150 : p.hinh === "ongtb" ? 110 : 70;
+      const x0 = xL + 10;
+      el("rect",{x:x0-4,y:yC,width:62,height:26,fill:"var(--tran)",stroke:"var(--chu-mo)","stroke-dasharray":"4 3"});   // hộp trần giả
+      hop(x0, yC+2, 52, 20); khe(x0+48, yC+5, 4, 14);
+      el("rect",{x:x0+52,y:yC+4,width:dai,height:14,fill:"#8fa3b6",opacity:0.55,stroke:"var(--dan-vien)"});   // ống gió
+      const so = p.hinh === "ongcao" ? 3 : p.hinh === "ongtb" ? 2 : 1;
+      for (let i=0;i<so;i++){
+        const xm = x0 + 52 + dai*(i+0.7)/so;
+        el("rect",{x:xm-10,y:yC+17,width:20,height:5,fill:"var(--dan-toi)"});
+        L(`M${xm},${yC+24} v56`);
+      }
+      // miệng gió hồi
+      el("rect",{x:x0+4,y:yC+22,width:30,height:4,fill:"var(--dan-toi)",opacity:0.6});
+      n = {x:x0+12, y:yC+2}; break; }
+    case "datsan": {
+      const x0 = xL + 6;
+      hop(x0, yF-62, 30, 62); khe(x0+4, yF-60, 22, 4); khe(x0+4, yF-12, 22, 6);
+      L(`M${x0+15},${yF-66} q4,-30 30,-50`); L(`M${x0+22},${yF-66} q20,-20 54,-28`);
+      n = {x:x0+15, y:yF-62}; break; }
+    case "datsangiau": {
+      const x0 = xL + 6;
+      el("rect",{x:x0-2,y:yF-66,width:36,height:66,fill:"var(--tran)",stroke:"var(--chu-mo)","stroke-dasharray":"4 3"});
+      hop(x0+2, yF-62, 26, 58, {opacity:0.85}); khe(x0+30, yF-58, 4, 18); khe(x0+30, yF-20, 4, 14);
+      L(`M${x0+34},${yF-52} q28,-6 46,-40`); L(`M${x0+34},${yF-46} q40,0 64,-16`);
+      n = {x:x0+15, y:yF-62}; break; }
+    case "giotuoi": {             // xử lý gió tươi: lấy gió ngoài qua cửa chớp
+      const x0 = xR - 120;
+      el("rect",{x:x0-4,y:yC,width:70,height:30,fill:"var(--tran)",stroke:"var(--chu-mo)","stroke-dasharray":"4 3"});
+      hop(x0, yC+2, 62, 24); khe(x0, yC+6, 4, 16);
+      el("rect",{x:x0+62,y:yC+6,width:xR-x0-64,height:16,fill:"#8fa3b6",opacity:0.5,stroke:"var(--dan-vien)"});
+      for (let i=0;i<4;i++) el("line",{x1:xR-6,y1:yC+4+i*6,x2:xR+4,y2:yC+8+i*6,stroke:"#7f8f9e","stroke-width":2});
+      k.push(Object.assign(luongKhi(`M${xR+12},${yC+14} H${x0+70}`, "vao"), {ngoai:true}));
+      el("rect",{x:xL+6,y:yC+6,width:x0-xL-10,height:14,fill:"#8fa3b6",opacity:0.5,stroke:"var(--dan-vien)"});
+      L(`M${x0-6},${yC+13} H${xL+10}`); L(`M${x0-40},${yC+20} v46`);
+      chu(xL+8, yC+38, "→ gió tươi đã xử lý", {class:"nho"});
+      chu(xL+8, yC+51, "cấp cho các phòng tầng 1", {class:"nho"});
+      n = {x:x0+48, y:yC+2}; break; }
+  }
+  o.khi = k; o.noi = n;
+}
+PH.forEach(p => veDan(PHONG[p.so]));
+
+/* ------------------------------------------------------------------ *
+ *  HỘP BS, ỐNG NHÁNH, ỐNG ĐỨNG
+ * ------------------------------------------------------------------ */
+const XG = 40, XS = 56, XLQ = 72;      // ống gas cao/hạ áp, ống hút, ống lỏng trong trục
+const RONG_C = 6, RONG_N = 3.6;
+const BSO = {};
+for (const t of [3,2,1]){
+  const y0 = Y0[t], ds = theoTang[t], n = ds.length;
+  const ten = Object.keys(D.bs).find(k => D.bs[k][2] === t);
+  // nhánh từ ống đứng vào hộp BS
+  const ng = ong(`M${XG},${y0+20} H112`, RONG_C), ns = ong(`M${XS},${y0+30} H112`, RONG_C), nl = ong(`M${XLQ},${y0+40} H112`, RONG_C-1.5);
+  el("rect",{x:110,y:y0+12,width:56,height:40,rx:3,fill:"var(--hop)",stroke:"var(--dan-vien)","stroke-width":1.4});
+  chu(138, y0+28, ten, {class:"so","text-anchor":"middle"});
+  chu(138, y0+42, D.bs[ten][0], {class:"nho","text-anchor":"middle"});
+  const vanBS = {};
+  BSO[t] = {ng, ns, nl, ten};
+  // ống 2 ống từ hộp BS tới từng dàn (dàn gần đi thấp, dàn xa đi cao để không cắt nhau)
+  ds.forEach((p, j) => {
+    const o = PHONG[p.so];
+    const yg = y0 + 13 + (n-1-j)*8.5, yl = yg + 4.2;
+    const nx = o.noi.x, ny = o.noi.y;
+    o.ongGas = ong(`M166,${yg} H${nx} V${ny}`, RONG_N);
+    o.ongLong = ong(`M166,${yl} H${nx-5} V${ny}`, 2.2);
+    o.led = el("circle",{cx:166,cy:yg+1.5,r:2.2,fill:"var(--OFF)"});
+  });
+}
+// ống đứng: đoạn mái -> tầng 3 -> tầng 2 -> tầng 1
+const DUNG = {};
+const yMai = 196;
+DUNG.g = [ong(`M${XG},${yMai} V${Y0[3]+20}`, RONG_C), ong(`M${XG},${Y0[3]+20} V${Y0[2]+20}`, RONG_C), ong(`M${XG},${Y0[2]+20} V${Y0[1]+20}`, RONG_C)];
+DUNG.s = [ong(`M${XS},${yMai+10} V${Y0[3]+30}`, RONG_C), ong(`M${XS},${Y0[3]+30} V${Y0[2]+30}`, RONG_C), ong(`M${XS},${Y0[2]+30} V${Y0[1]+30}`, RONG_C)];
+DUNG.l = [ong(`M${XLQ},${yMai+20} V${Y0[3]+40}`, RONG_C-1.5), ong(`M${XLQ},${Y0[3]+40} V${Y0[2]+40}`, RONG_C-1.5), ong(`M${XLQ},${Y0[2]+40} V${Y0[1]+40}`, RONG_C-1.5)];
+// trên mái: từ dàn nóng tới đầu trục
+const ongMai = {g:ong(`M110,${yMai} H${XG}`, RONG_C), s:ong(`M110,${yMai+10} H${XS}`, RONG_C), l:ong(`M110,${yMai+20} H${XLQ}`, RONG_C-1.5)};
+[["Gas cao/hạ áp", "var(--V_H)"], ["Hút", "var(--V_L)"], ["Lỏng", "var(--L_H)"]].forEach(([t, m], k) => {
+  el("line",{x1:16,y1:92+k*18,x2:30,y2:92+k*18,stroke:m,"stroke-width":4});
+  chu(34, 96+k*18, t, {class:"nho"});
+});
+chu(16, 76, "3 ỐNG CHÍNH", {class:"nho"});
+
+/* ------------------------------------------------------------------ *
+ *  DÀN NÓNG (2 mô-đun) TRÊN MÁI
+ * ------------------------------------------------------------------ */
+const MD = [{x:110, ten:"Mô-đun 1 · 14 HP"}, {x:250, ten:"Mô-đun 2 · 16 HP"}];
+const LTB = $("lop-thiet-bi");
+MD.forEach((m, j) => {
+  const x = m.x, y = 44;
+  el("rect",{x:x-4,y:206,width:132,height:8,fill:"#5c6b7a"});    // bệ đỡ
+  m.vo = el("rect",{x,y,width:124,height:162,rx:4,fill:"url(#vo-dn)",stroke:"#7f8f9e","stroke-width":1.5});
+  // dàn trao đổi nhiệt
+  m.dan = el("rect",{x:x+6,y:y+78,width:112,height:44,fill:"var(--OFF)",opacity:0.25});
+  for (let xx=x+8; xx<x+118; xx+=5) el("line",{x1:xx,y1:y+80,x2:xx,y2:y+120,stroke:"#8796a5","stroke-width":0.8});
+  m.bang = el("rect",{x:x+6,y:y+78,width:112,height:44,fill:"#f1f7ff",opacity:0});
+  m.q = quat(x+62, y+38, 30, LTB);
+  // máy nén inverter
+  m.mn = el("rect",{x:x+8,y:y+128,width:44,height:24,rx:10,fill:"#506273",stroke:"#9fb0c0","stroke-width":1.2});
+  chu(x+30, y+144, "INV", {class:"so","text-anchor":"middle",style:"fill:#e9eef3"});
+  m.led = el("circle",{cx:x+62,cy:y+140,r:5,fill:"#555"});
+  m.tf = chu(x+71, y+144, "", {class:"so",style:"fill:#212529"});
+  chu(x+62, 226, m.ten, {class:"nho","text-anchor":"middle"});
+  m.tt = chu(x+62, y+160, "", {class:"nho","text-anchor":"middle",style:"fill:#495057"});
+  m.khiRa = [luongKhi(`M${x+62},${y-4} V${y-32}`, "nong")];
+  m.khiVao = [luongKhi(`M${x-22},${y+100} H${x}`, "vao"), luongKhi(`M${x+146},${y+100} H${x+124}`, "vao")];
+});
+chu(16, 22, "DÀN NÓNG VRV", {class:"tieude"});
+chu(16, 38, "THU HỒI NHIỆT", {class:"tieude"});
+chu(16, 54, "30 HP · R410A", {class:"so"});
+// van bypass gas nóng (biểu tượng)
+el("rect",{x:400,y:166,width:30,height:16,rx:3,fill:"var(--hop)",stroke:"var(--dan-vien)"});
+chu(415, 178, "BP", {class:"nho","text-anchor":"middle"});
+const tBP = chu(436, 178, "", {class:"nho"});
+
+/* Đồng hồ áp suất */
+const kimDH = [];
+function dongHo(cx, cy, r, max, nhan){
+  el("circle",{cx,cy,r,fill:"#f8f9fa",stroke:"#7f8f9e","stroke-width":3});
+  for (let k=0;k<=10;k++){
+    const a = (135 + 27*k) * Math.PI/180;
+    el("line",{x1:cx+Math.cos(a)*(r-3),y1:cy+Math.sin(a)*(r-3),x2:cx+Math.cos(a)*(r-(k%5?7:11)),y2:cy+Math.sin(a)*(r-(k%5?7:11)),stroke:"#333","stroke-width":k%5?1:1.8});
+    if (k%5 === 0){ const t = el("text",{x:cx+Math.cos(a)*(r-19),y:cy+Math.sin(a)*(r-19)+3,"text-anchor":"middle",style:"font-size:8.5px;fill:#333"}); t.textContent = vn(max*k/10, max < 3 ? 1 : 0); }
+  }
+  const t = el("text",{x:cx,y:cy+r*0.45,"text-anchor":"middle",style:"font-size:9px;font-weight:700;fill:#333"}); t.textContent = nhan;
+  const kim = el("line",{x1:cx,y1:cy,x2:cx,y2:cy,stroke:"#c92a2a","stroke-width":2.2,"stroke-linecap":"round"});
+  el("circle",{cx,cy,r:3.5,fill:"#333"});
+  const o = {e:kim, cx, cy, r, max, gtri:0, hien:0};
+  kimDH.push(o); return o;
+}
+const dhThap = dongHo(445, 90, 40, 2, "THẤP MPa");
+const dhCao = dongHo(545, 90, 40, 5, "CAO MPa");
+const tThap = chu(445, 148, "", {class:"nho","text-anchor":"middle"});
+const tCao = chu(545, 148, "", {class:"nho","text-anchor":"middle"});
+// khối thông tin điều khiển dàn nóng
+const DK = [];
+for (let k=0;k<8;k++) DK.push(chu(604, 24 + k*18, "", {class: k < 2 ? "so" : "tb"}));
+// cân bằng nhiệt
+const CB = {x:968, y:14};
+chu(CB.x, CB.y+12, "CÂN BẰNG NHIỆT", {class:"tieude"});
+const thanh = [["Q lạnh (dàn lạnh nhận)", "var(--gio-lanh)"], ["Q sưởi (dàn lạnh cấp)", "var(--gio-nong)"],
+               ["Q dàn nóng", "var(--cam)"], ["Điện máy nén", "var(--tim)"]].map(([t, m], k) => {
+  chu(CB.x, CB.y+34+k*22, t, {class:"nho"});
+  el("rect",{x:CB.x+124,y:CB.y+24+k*22,width:110,height:12,fill:"none",stroke:"var(--vien)"});
+  return {r:el("rect",{x:CB.x+124,y:CB.y+24+k*22,width:0,height:12,fill:m}), t:chu(CB.x+238, CB.y+34+k*22, "", {class:"so"})};
+});
+const tThuHoi = chu(CB.x, CB.y+124, "", {class:"so"});
+const tNgoai = chu(CB.x, CB.y+142, "", {class:"tb"});
+const tSuCo = chu(CB.x, CB.y+160, "", {class:"so",style:"fill:var(--do)"});
+const tTrangThai = chu(CB.x, CB.y+180, "", {class:"so"});
+// mặt trời / trời lạnh trang trí
+const mt = el("circle",{cx:1240,cy:40,r:16,fill:"#ffd43b",opacity:0.0});
+
+/* ------------------------------------------------------------------ *
+ *  CẬP NHẬT THEO KHUNG
+ * ------------------------------------------------------------------ */
+let chon = D.chon && IDX[D.chon] !== undefined ? D.chon : 10;
+const TT = D.tt;
+function capNhat(i){
+  const g = k => G[k][i];
+  const on = g("Te") !== null;
+  const vai = g("vai"), xd = g("xd"), hd = g("hd");
+  const dan = g("dan");
+  // ---- phòng
+  let tangHeat = {1:{l:0,s:0,a:0},2:{l:0,s:0,a:0},3:{l:0,s:0,a:0}};
+  PH.forEach((p, k) => {
+    const o = PHONG[p.so], d = dan[k];
+    const [T, tt, Q, q, eev, sh, sc, ma, hra, mode] = d;
+    o.tPhong.textContent = f1(T) + " °C";
+    const lanh = Q < -0.05, suoi = Q > 0.05;
+    o.to.setAttribute("fill", lanh ? "#4dabf7" : suoi ? "#ff8787" : "none");
+    o.to.setAttribute("opacity", lanh || suoi ? Math.min(0.22, 0.05 + Math.abs(Q)/(p.q_lanh)*0.16) : 0);
+    // gió
+    const v = QUAT[q] || 0;
+    o.khi.forEach(k2 => {
+      if (k2.ngoai){ k2.dat("vao", mode ? v : 0); return; }
+      k2.dat(lanh ? "lanh" : suoi ? "nong" : "vao", v);
+    });
+    // ống nối dàn
+    const mm = Math.abs(Q) / p.q_lanh;
+    if (lanh){ o.ongGas.dat(Q < -0.05 && (sh || 0) < 0.5 && eev > 0 ? "M_L" : "V_L", 0.4 + mm, -1); o.ongLong.dat("L_H", 0.4 + mm, 1); }
+    else if (suoi){ o.ongGas.dat("V_H", 0.4 + mm, 1); o.ongLong.dat("L_H", 0.4 + mm, -1); }
+    else { o.ongGas.dat("OFF", 0); o.ongLong.dat("OFF", 0); }
+    o.led.setAttribute("fill", tt === 5 ? "var(--cam)" : mode === 1 ? "var(--gio-lanh)" : mode === 2 ? "var(--gio-nong)" : "var(--OFF)");
+    const tg = tangHeat[p.tang];
+    if (lanh) tg.l += -Q; if (suoi) tg.s += Q; if (lanh || suoi) tg.a += Math.abs(Q);
+    // remote
+    const dat = p.t_dat;
+    let l1 = "", l2 = "";
+    if (ma){ l1 = "LỖI " + ma; l2 = "Dàn dừng"; o.lcd1.classList.add("nhay"); }
+    else {
+      o.lcd1.classList.remove("nhay");
+      if (!mode && tt === 0){ l1 = "  --"; l2 = "TẮT"; }
+      else {
+        const ki = mode === 1 ? "❄" : mode === 2 ? "☀" : "~";
+        l1 = p.gio_tuoi ? `${ki} GIÓ TƯƠI` : `${ki} ${f0(dat)}°C ${q !== "0" ? q : ""}`;
+        l2 = tt === 8 ? "XẢ ĐÁ" : tt === 10 ? "HỒI DẦU" : tt === 9 ? "KĐ NÓNG" : tt === 5 ? "CHỜ BS" :
+             tt === 2 || tt === 4 ? "ĐẠT N.ĐỘ" : tt === 7 ? "QUẠT" : mode === 1 ? "LÀM LẠNH" : "SƯỞI";
+      }
+    }
+    o.lcd1.textContent = l1; o.lcd2.textContent = l2;
+    o.lcdNen.setAttribute("fill", ma ? "#ffc9c9" : "var(--lcd)");
+    o.chon.setAttribute("opacity", p.so === chon ? 1 : 0);
+  });
+  // ---- hộp BS + ống đứng
+  const tongL = {}, tongS = {};
+  for (const t of [3,2,1]){
+    const b = BSO[t], h = tangHeat[t];
+    b.ng.dat(h.s > 0.05 ? "V_H" : "OFF", 0.4 + h.s/20, 1);
+    b.ns.dat(h.l > 0.05 ? "V_L" : "OFF", 0.4 + h.l/20, -1);
+    const ll = h.l - h.s;     // lỏng: vào tầng khi làm lạnh nhiều hơn
+    b.nl.dat(h.a > 0.05 ? "L_H" : "OFF", 0.4 + Math.abs(ll)/20, ll >= 0 ? 1 : -1);
+  }
+  const tg = [3,2,1];
+  for (let k=0;k<3;k++){
+    let s=0, l=0;
+    for (const t of tg.slice(k)){ s += tangHeat[t].s; l += tangHeat[t].l; }
+    DUNG.g[k].dat(s > 0.05 ? "V_H" : "OFF", 0.4 + s/30, 1);
+    DUNG.s[k].dat(l > 0.05 ? "V_L" : "OFF", 0.4 + l/30, -1);
+    const ll = l - s;
+    DUNG.l[k].dat(on && (l > 0.05 || s > 0.05) ? "L_H" : "OFF", 0.4 + Math.abs(ll)/30, ll >= 0 ? 1 : -1);
+  }
+  const Ql = g("Q_lanh") || 0, Qs = g("Q_suoi") || 0, Qdn = g("Q_dn") || 0, W = g("W") || 0;
+  ongMai.g.dat(Qs > 0.05 ? "V_H" : "OFF", 0.4 + Qs/30, -1);
+  ongMai.s.dat(on && (Ql > 0.05 || vai === 2) ? "V_L" : "OFF", 0.4 + Ql/30, 1);
+  ongMai.l.dat(on ? "L_H" : "OFF", 0.4 + Math.abs(Ql - Qs)/30, vai === 1 ? -1 : 1);
+  // ---- dàn nóng
+  const nen = g("nen"), f = g("f"), qdn = (g("quat_dn") || 0)/100;
+  MD.forEach((m, j) => {
+    const st = nen[j];
+    m.led.setAttribute("fill", st === 1 ? "#51cf66" : st === 2 ? "#ff6b6b" : "#555");
+    if (st === 2) m.led.classList.add("nhay"); else m.led.classList.remove("nhay");
+    m.tf.textContent = st === 1 ? f0(f) + " Hz" : st === 2 ? (j === 0 ? "E7" : "E5") : "";
+    m.tt.textContent = st === 1 ? "MÁY NÉN CHẠY" : st === 2 ? "KHÓA – DỰ PHÒNG" : "MÁY NÉN DỪNG";
+    m.tt.setAttribute("style", st === 2 ? "fill:#c92a2a;font-weight:700" : "fill:#495057");
+    const quatHong = st === 2 && j === 0;
+    m.q.w = on && !xd && !quatHong ? 14*Math.max(qdn, 0.0) : 0;
+    const coDong = on && st !== 2;
+    m.dan.setAttribute("fill", !coDong ? "var(--OFF)" : vai === 1 || xd ? "var(--M_H)" : "var(--M_L)");
+    m.dan.setAttribute("opacity", coDong ? 0.25 + 0.4*Math.min(1, Math.abs(Qdn)/40) : 0.15);
+    m.bang.setAttribute("opacity", Math.min(0.85, (g("bang") || 0)*0.85));
+    const v = coDong && !xd ? Math.max(0.15, qdn) : 0;
+    m.khiRa.forEach(k => k.dat(vai === 1 ? "nong" : "lanh", v));
+    m.khiVao.forEach(k => k.dat("vao", v));
+    if (on && g("T2") > 105 && st === 1){ m.mn.setAttribute("stroke","var(--do)"); m.mn.setAttribute("filter","url(#phat-sang)"); }
+    else { m.mn.setAttribute("stroke","#9fb0c0"); m.mn.removeAttribute("filter"); }
+  });
+  tBP.textContent = `bypass gas nóng ${f0(g("bp"))} %`;
+  // đồng hồ
+  dhThap.gtri = Math.max(0, Math.min(2, g("Pe") || 0)); dhCao.gtri = Math.max(0, Math.min(5, g("Pc") || 0));
+  tThap.textContent = `${fP(g("Pe"))} · ${on ? f1(g("Te")) + " °C" : "–"}`;
+  tCao.textContent = `${fP(g("Pc"))} · ${on ? f1(g("Tc")) + " °C" : "–"}`;
+  // điều khiển dàn nóng
+  const coL = Ql > 0.05, coS = Qs > 0.05;
+  const cheDo = !on ? "DỪNG" : xd ? "XẢ ĐÁ DÀN NÓNG" : hd ? "HỒI DẦU" : coL && coS ? (vai === 1 ? "THU HỒI NHIỆT – LẠNH CHÍNH" : "THU HỒI NHIỆT – SƯỞI CHÍNH")
+    : coS ? "SƯỞI" : "LÀM LẠNH";
+  DK[0].textContent = "BỘ ĐIỀU KHIỂN DÀN NÓNG";
+  DK[1].textContent = cheDo + (on ? (xd ? "" : vai === 1 ? " · dàn nóng = DÀN NGƯNG" : " · dàn nóng = DÀN BAY HƠI") : "");
+  DK[1].setAttribute("style", `fill:${!on ? "var(--chu-mo)" : xd ? "var(--tim)" : vai === 1 ? "var(--gio-lanh)" : "var(--gio-nong)"}`);
+  DK[2].textContent = vai === 1 ? `Máy nén bám Te: đo ${on ? f1(g("Te")) : "–"} °C · mục tiêu ${f1(g("te_muc"))} °C${D.cd.vrt ? " (VRT)" : ""}`
+                                : `Máy nén bám Tc: đo ${on ? f1(g("Tc")) : "–"} °C · mục tiêu ${f1(g("tc_muc"))} °C`;
+  DK[3].textContent = vai === 1 ? `Quạt dàn nóng bám Tc: ${on ? f1(g("Tc")) : "–"} / ${f1(g("tc_muc"))} °C · quạt ${f0(g("quat_dn"))} %`
+                                : `Quạt dàn nóng bám Te: ${on ? f1(g("Te")) : "–"} / ${f1(g("te_muc"))} °C · quạt ${f0(g("quat_dn"))} %`;
+  DK[4].textContent = `Tần số ${f0(f)} Hz · mô-đun chạy ${nen.filter(x => x === 1).length}/2 · bypass ${f0(g("bp"))} %`;
+  DK[5].textContent = on ? `Hơi hút ${f1(g("T_hut"))} °C · đầu đẩy ${f1(g("T2"))} °C · ${f1(W)} kW điện` : "Máy nén dừng";
+  DK[6].textContent = g("gh") ? `Giới hạn: ${g("gh")}` : (hd ? "Đang hồi dầu: tăng tần số, mở EEV các dàn lạnh" : "");
+  DK[6].setAttribute("style", g("gh") ? "fill:var(--cam)" : "");
+  DK[7].textContent = g("loi") ? `KHÓA HỆ THỐNG – mã ${g("loi")}` : "";
+  DK[7].setAttribute("style", "fill:var(--do);font-weight:700");
+  // cân bằng nhiệt
+  const tl = v => Math.min(110, Math.abs(v)/100*110);
+  [[Ql],[Qs],[Qdn],[W]].forEach(([v], k) => { thanh[k].r.setAttribute("width", tl(v)); thanh[k].t.textContent = f1(v) + " kW"; });
+  thanh[2].t.textContent = on ? (Qdn >= 0 ? `${f1(Qdn)} kW thải` : `${f1(-Qdn)} kW nhận`) : "0 kW";
+  tThuHoi.textContent = coL && coS ? `Nhiệt thu hồi: ${f1(Math.min(Ql, Qs))} kW` : "";
+  tNgoai.textContent = `${D.mua} · ngoài trời ${f1(g("Tn"))} °C`;
+  mt.setAttribute("opacity", 0);
+  const bd = g("bd");
+  tSuCo.textContent = (D.su_co !== "binh_thuong" && !D.an) ? (G.t[i] >= D.t_su_co*3600 ? `⚠ Sự cố: ${D.ten_su_co}${D.dan_sc ? " (dàn " + D.dan_sc + ")" : ""}` : `Sự cố «${D.ten_su_co}» xuất hiện lúc ${gio(D.t_su_co*3600)}`) : "";
+  tTrangThai.textContent = g("loi") ? "▲ HỆ THỐNG BỊ KHÓA" : on ? "● ĐANG VẬN HÀNH" : "○ MÁY NÉN DỪNG";
+  tTrangThai.setAttribute("style", `fill:${g("loi") ? "var(--do)" : on ? "var(--xanh)" : "var(--chu-mo)"}`);
+  const ds = [];
+  D.bao_dong.forEach((t, b) => { if (bd & (1 << b)) ds.push(t); });
+  $("baoDong").innerHTML = ds.length ? ds.map(t => `<span class="${/^(Đang|Dàn nóng đang|Báo vệ)/.test(t) ? "tt" : ""}">⚠ ${t}</span>`).join("") : `<span class="ok">Không có báo động</span>`;
+  chiTiet(i);
+  veLgph(i); conTroXH(i);
+}
+
+function chiTiet(i){
+  const k = IDX[chon], p = PH[k], d = G.dan[i][k];
+  const [T, tt, Q, q, eev, sh, sc, ma, hra, mode] = d;
+  $("ctTieuDe").textContent = `Chi tiết dàn ${p.so} – ${p.ten} (tầng ${p.tang}, ${p.bs})`;
+  const lich = p.lich[0] === 0 && p.lich[1] >= 24 ? "chạy suốt 24 h" : `${p.lich[0]}h – ${p.lich[1]}h`;
+  const dong = [
+    ["Kiểu dàn", `${p.kieu} – ${p.kieu_ten}`], ["Lắp đặt", p.thoi], ["Chỉ số công suất", `${p.chi_so} (lạnh ${f1(p.q_lanh)} / sưởi ${f1(p.q_suoi)} kW)`],
+    ["Chế độ cài đặt", p.gio_tuoi ? "Gió tươi (tự động theo gió ngoài)" : p.che_do], ["Nhiệt độ đặt", p.gio_tuoi ? "gió cấp ≈ 18 °C (lạnh) / 25 °C (sưởi)" : f1(p.t_dat) + " °C"],
+    ["Lịch chạy", lich], ["Trạng thái", ma ? `LỖI ${ma}` : TT[tt]], [p.gio_tuoi ? "Nhiệt độ gió cấp" : "Nhiệt độ phòng", f1(T) + " °C"],
+    ["Quạt dàn lạnh", q === "0" ? "dừng" : q], ["Năng suất", Q < -0.05 ? `${f1(-Q)} kW lạnh` : Q > 0.05 ? `${f1(Q)} kW sưởi` : "0"],
+    ["Độ mở EEV", `${f0(eev)} / 2000 xung`], [mode === 2 ? "Độ quá lạnh SC" : "Độ quá nhiệt SH", mode === 2 ? (sc === null ? "–" : f1(sc) + " K") : (sh === null ? "–" : f1(sh) + " K")],
+    ["Van hộp BS", mode === 1 ? "nối ống hút" : mode === 2 ? "nối ống gas cao áp" : "đóng"],
+  ];
+  $("chiTiet").innerHTML = dong.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("");
+}
+
+/* ------------------------------------------------------------------ *
+ *  ĐỒ THỊ lgP-h
+ * ------------------------------------------------------------------ */
+const LG = $("lgph");
+const HX0 = 52, HX1 = 590, PY0 = 300, PY1 = 12, HMIN = 140, HMAX = 500, PMIN = 4, PMAX = 50;
+const hx = h => HX0 + (h - HMIN)/(HMAX - HMIN)*(HX1 - HX0);
+const py = p => PY0 - (Math.log10(p) - Math.log10(PMIN))/(Math.log10(PMAX) - Math.log10(PMIN))*(PY0 - PY1);
+el("rect",{x:HX0,y:PY1,width:HX1-HX0,height:PY0-PY1,fill:"none",stroke:"var(--vien)"}, LG);
+for (const p of [5,10,20,30,40,50]){ el("line",{x1:HX0,y1:py(p),x2:HX1,y2:py(p),stroke:"var(--vien)","stroke-dasharray":"2 4"}, LG); chu(HX0-5, py(p)+4, String(p), {class:"nho","text-anchor":"end"}, LG); }
+for (let h=150; h<=450; h+=50){ el("line",{x1:hx(h),y1:PY1,x2:hx(h),y2:PY0,stroke:"var(--vien)","stroke-dasharray":"2 4"}, LG); chu(hx(h), PY0+14, String(h), {class:"nho","text-anchor":"middle"}, LG); }
+chu(HX1, PY0+27, "h (kJ/kg)", {class:"nho","text-anchor":"end"}, LG);
+chu(12, PY0, "P (bar tuyệt đối) – R410A", {class:"nho"}, LG).setAttribute("transform", `rotate(-90 12 ${PY0})`);
+el("path",{d:D.vom.h.map((h,k)=>(k?"L":"M")+hx(h).toFixed(1)+","+py(D.vom.P[k]).toFixed(1)).join(" "), fill:"none", stroke:"var(--chu-mo)","stroke-width":1.6}, LG);
+const lgDuong = el("g",{}, LG);
+const truocCT = [];
+for (let k=0, lc=-1; k<NF; k++){ if (G.h1[k] !== null) lc = k; truocCT.push(lc); }
+function veLgph(i){
+  lgDuong.innerHTML = "";
+  const iCT = G.h1[i] !== null ? i : truocCT[i];
+  if (iCT < 0){ chu(320, 160, "Máy nén chưa chạy – chưa có chu trình", {class:"tb","text-anchor":"middle"}, lgDuong); return; }
+  const mo = iCT === i ? 1 : 0.3;
+  const g = k => G[k][iCT];
+  const Pe = g("Pe")*10 + 1.013, Pc = g("Pc")*10 + 1.013;
+  const h1 = g("h1"), h2 = g("h2"), hL = g("h_long");
+  const net = (pts, mau, w, dash) => el("path",{d:pts.map((p,k)=>(k?"L":"M")+hx(p[0]).toFixed(1)+","+py(p[1]).toFixed(1)).join(" "),
+    fill:"none", stroke:mau, "stroke-width":w||2.2, "stroke-dasharray":dash||"none", opacity:mo}, lgDuong);
+  const diem = (h, p, nh, dx, dy, mau, r) => { el("circle",{cx:hx(h),cy:py(p),r:r||3.5,fill:mau||"var(--chu)",opacity:mo}, lgDuong);
+    if (nh) chu(hx(h)+(dx||6), py(p)+(dy||-6), nh, {class:"so",opacity:mo}, lgDuong); };
+  net([[h1,Pe],[h2,Pc]], "var(--V_H)");
+  net([[h2,Pc],[hL,Pc]], "var(--M_H)");
+  net([[hL,Pc],[hL,Pe]], "var(--L_H)", 1.6, "4 3");
+  net([[hL,Pe],[h1,Pe]], "var(--M_L)");
+  const dan = G.dan[iCT];
+  PH.forEach((p, k) => {
+    const d = dan[k]; if (d[8] === null || Math.abs(d[2]) < 0.05) return;
+    const lanh = d[2] < 0, P = lanh ? Pe*1.05 : Pc*0.965;
+    const sel = p.so === chon;
+    diem(d[8], P, sel ? String(p.so) : "", 5, lanh ? 14 : -7, lanh ? "var(--gio-lanh)" : "var(--gio-nong)", sel ? 5.5 : 3);
+  });
+  diem(h1, Pe, "1", 6, 14); diem(h2, Pc, "2", 6, -6); diem(hL, Pc, "3", -14, -6);
+  if (mo === 1){
+    chu(HX0+8, PY1+16, `Tc ${f1(g("Tc"))} °C · Te ${f1(g("Te"))} °C · tỉ số nén ${vn(Pc/Pe,1)}`, {class:"nho"}, lgDuong);
+    chu(HX0+8, PY1+30, `x hơi lẫn đường lỏng ${vn(g("x_long"),2)} · lưu lượng ${vn(g("m"),3)} kg/s`, {class:"nho"}, lgDuong);
+  } else {
+    chu(HX0+8, PY1+16, "Máy nén dừng", {class:"so",style:"fill:var(--cam)"}, lgDuong);
+    chu(HX0+8, PY1+32, `nét mờ: chu trình lần chạy trước (lúc ${gio(G.t[iCT])})`, {class:"nho"}, lgDuong);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  BIỂU ĐỒ XU HƯỚNG
+ * ------------------------------------------------------------------ */
+const XH = $("xh");
+const XX0 = 46, XX1 = 560, XY0 = 200, XY1 = 14;
+let TMN = Math.min(...G.Tn), TMX = Math.max(...G.Tn);
+G.dan.forEach(r => r.forEach(d => { if (d[0] !== null){ TMN = Math.min(TMN, d[0]); TMX = Math.max(TMX, d[0]); } }));
+TMN = Math.floor(Math.max(-15, TMN)/5)*5; TMX = Math.ceil(Math.min(60, TMX)/5)*5;
+const tEnd = G.t[NF-1] || 1;
+const xx = t => XX0 + t/tEnd*(XX1-XX0);
+const yy = v => XY0 - (Math.max(TMN, Math.min(TMX, v)) - TMN)/(TMX - TMN)*(XY0 - XY1);
+el("rect",{x:XX0,y:XY1,width:XX1-XX0,height:XY0-XY1,fill:"none",stroke:"var(--vien)"}, XH);
+for (let v=TMN; v<=TMX; v+=5){ el("line",{x1:XX0,y1:yy(v),x2:XX1,y2:yy(v),stroke:"var(--vien)","stroke-dasharray":"2 4"}, XH); chu(XX0-5, yy(v)+4, String(v), {class:"nho","text-anchor":"end"}, XH); }
+const buocGio = tEnd > 30*3600 ? 6 : tEnd > 12*3600 ? 3 : tEnd > 6*3600 ? 2 : 1;
+for (let h=0; h*3600<=tEnd+1; h+=buocGio){ chu(xx(h*3600), 324, String(h)+"h", {class:"nho","text-anchor":"middle"}, XH); }
+function duong(arr, mau, w, dash, cha){
+  let d = "", moi = true;
+  arr.forEach((v,i) => { if (v === null){ moi = true; return; } d += (moi ? "M" : "L") + xx(G.t[i]).toFixed(1)+","+yy(v).toFixed(1); moi = false; });
+  return el("path",{d, fill:"none", stroke:mau, "stroke-width":w||1.2, "stroke-dasharray":dash||"none"}, cha || XH);
+}
+const nhomPhong = el("g",{opacity:0.35}, XH);
+PH.forEach((p, k) => duong(G.dan.map(r => r[k][0]), "var(--chu-mo)", 0.8, null, nhomPhong));
+duong(G.Tn, "var(--cam)", 1.6, "6 3");
+const nhomChon = el("g",{}, XH);
+// dải chế độ dàn nóng
+const YV0 = 214, YV1 = 206;
+for (let i=0;i<NF;i++){
+  const on = G.Te[i] !== null; if (!on) continue;
+  const mau = G.xd[i] ? "#b197fc" : G.vai[i] === 1 ? "#4dabf7" : "#ff8787";
+  el("rect",{x:xx(G.t[i]),y:YV1,width:Math.max(1, (XX1-XX0)/NF+0.5),height:YV0-YV1,fill:mau}, XH);
+}
+chu(XX1+4, YV0, "DN", {class:"nho"}, XH);
+// tần số
+const YF0 = 300, YF1 = 222;
+el("rect",{x:XX0,y:YF1,width:XX1-XX0,height:YF0-YF1,fill:"none",stroke:"var(--vien)"}, XH);
+chu(XX0-5, YF1+10, "110", {class:"nho","text-anchor":"end"}, XH); chu(XX0-5, YF0, "0", {class:"nho","text-anchor":"end"}, XH);
+const yf = v => YF0 - v/110*(YF0-YF1);
+let dm = "";
+for (let i=0;i<NF;i++){ dm += (i?"L":"M") + xx(G.t[i]).toFixed(1)+","+yf(G.f[i] || 0).toFixed(1); }
+el("path",{d:dm, fill:"none", stroke:"var(--cam)", "stroke-width":1.1}, XH);
+let dmd = "";
+for (let i=0;i<NF;i++){ const n = G.nen[i].filter(x => x === 1).length; dmd += (i?"L":"M") + xx(G.t[i]).toFixed(1)+","+(YF0 - n*15).toFixed(1); }
+el("path",{d:dmd, fill:"none", stroke:"var(--tim)", "stroke-width":1.1, "stroke-dasharray":"3 2"}, XH);
+chu(XX1+4, YF1+10, "Hz", {class:"nho",style:"fill:var(--cam)"}, XH);
+chu(XX1+4, YF0-16, "mô-đun", {class:"nho",style:"fill:var(--tim)"}, XH);
+chu(XX1+4, yy(G.Tn[0])+4, "ngoài", {class:"nho",style:"fill:var(--cam)"}, XH);
+const tChonXH = chu(XX0+4, XY1+12, "", {class:"nho"}, XH);
+chu(XX0+4, YV1-4, "dải DN: xanh = dàn ngưng · đỏ = dàn bay hơi · tím = xả đá", {class:"nho"}, XH);
+const ctXH = el("line",{x1:XX0,y1:XY1,x2:XX0,y2:YF0,stroke:"var(--chu)","stroke-width":1.3}, XH);
+let chonVe = null;
+function conTroXH(i){
+  const x = xx(G.t[i]); ctXH.setAttribute("x1", x); ctXH.setAttribute("x2", x);
+  if (chonVe !== chon){
+    chonVe = chon; nhomChon.innerHTML = "";
+    const k = IDX[chon], p = PH[k];
+    if (!p.gio_tuoi) el("line",{x1:XX0,y1:yy(p.t_dat),x2:XX1,y2:yy(p.t_dat),stroke:"var(--chon)","stroke-dasharray":"5 4",opacity:0.7}, nhomChon);
+    duong(G.dan.map(r => r[k][0]), "var(--chon)", 2, null, nhomChon);
+    tChonXH.textContent = `°C · đậm: dàn ${p.so} ${p.ten}${p.gio_tuoi ? " (gió cấp)" : ""} · mảnh: các phòng khác · đứt: ngoài trời`;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  PHÁT LẠI
+ * ------------------------------------------------------------------ */
+const truot = $("truot");
+truot.max = NF - 1;
+let tMP = 0, chay = false, iHien = -1, tTruoc = null;
+const EV = D.ev;
+function suKien(t){
+  let lo = 0, hi = EV.length;
+  while (lo < hi){ const mid = (lo+hi)>>1; if (EV[mid][0] <= t) lo = mid+1; else hi = mid; }
+  const ds = EV.slice(Math.max(0, lo-3), lo).reverse();
+  $("suKien").innerHTML = ds.length ? ds.map(e => `<div class="${e[3]==="alarm"?"alarm":""}"><b>${gio(e[0])}</b> · ${e[1]} – ${e[2]}</div>`).join("") : "<div>Chưa có sự kiện</div>";
+  return lo;
+}
+function hien(i){
+  i = Math.max(0, Math.min(NF-1, i));
+  if (i !== iHien){ iHien = i; capNhat(i); truot.value = i; }
+  $("dongHo").textContent = `${gio(tMP)} / ${gio(tEnd)}`;
+  suKien(tMP);
+}
+truot.addEventListener("input", () => { tMP = G.t[+truot.value]; hien(+truot.value); });
+$("bChay").addEventListener("click", () => { chay = !chay; $("bChay").textContent = chay ? "⏸" : "▶"; if (tMP >= tEnd) tMP = 0; });
+$("bDau").addEventListener("click", () => { tMP = 0; hien(0); });
+$("bSK").addEventListener("click", () => {
+  const k = suKien(tMP + 1);
+  if (k < EV.length){ tMP = EV[k][0]; hien(Math.floor(tMP / D.kc)); }
+});
+function vongLap(t){
+  if (tTruoc === null) tTruoc = t;
+  const dt = Math.min(0.05, (t - tTruoc)/1000); tTruoc = t;
+  if (chay){
+    tMP += dt * (+$("tocDo").value);
+    if (tMP >= tEnd){ tMP = tEnd; chay = false; $("bChay").textContent = "▶"; }
+    hien(Math.floor(tMP / D.kc));
+  }
+  for (const o of ongs){ if (o.pha && o.pha !== "OFF"){ o.off -= o.chieu*TOC[o.pha]*50*Math.min(2.2, Math.max(0.25, o.m))*dt; o.h.style.strokeDashoffset = o.off; } }
+  for (const k of khi){ k.off -= 50*k.v*dt; k.e.style.strokeDashoffset = k.off; k.e.setAttribute("opacity", k.v > 0.05 ? 0.85 : 0.1); }
+  for (const m of MD){ m.q.a += m.q.w*dt; m.q.g.setAttribute("transform", `rotate(${m.q.a*57.3} ${m.q.cx} ${m.q.cy})`); }
+  for (const k of kimDH){
+    const rung = k.gtri > 0.05 ? (Math.sin(t/37)+Math.sin(t/23))*0.003*k.max : 0;
+    k.hien += (k.gtri + rung - k.hien) * Math.min(1, dt*5);
+    const a = (135 + 270*k.hien/k.max) * Math.PI/180;
+    k.e.setAttribute("x2", k.cx + Math.cos(a)*(k.r-12)); k.e.setAttribute("y2", k.cy + Math.sin(a)*(k.r-12));
+  }
+  requestAnimationFrame(vongLap);
+}
+tMP = Math.min(tEnd, (D.bat_dau || 0) * 3600);
+hien(Math.floor(tMP / D.kc));
+requestAnimationFrame(vongLap);
+</script>
+</body>
+</html>

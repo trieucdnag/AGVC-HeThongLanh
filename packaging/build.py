@@ -6,7 +6,7 @@
     python packaging/build.py --version 1.0.0 --target macos-intel  (chạy trên macOS chip Intel)
     python packaging/build.py --version 1.0.0 --target linux        (thử nghiệm, chỉ tạo thư mục)
 Mỗi ứng dụng một bộ cài riêng, chọn bằng --goi: mot-cap | kho-lanh | hai-cap | ghep-tang | mo-phong |
-mo-phong-kho-lanh | mo-phong-hap-thu.
+mo-phong-kho-lanh | mo-phong-hap-thu | mo-phong-vrv.
 Trên Windows có thể chạy DONG_GOI_WINDOWS.bat (menu chọn ứng dụng, tự tạo môi trường Python riêng).
 Kết quả nằm trong packaging/output/.
 """
@@ -32,10 +32,11 @@ BUILD = HERE / "build"
 DIST = HERE / "dist"
 OUT = HERE / "output"
 APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiCap", "AGVC_GhepTang": "GhepTang",
-        "AGVC_MoPhong": "MoPhong", "AGVC_MoPhongKhoLanh": "MoPhongKhoLanh", "AGVC_MoPhongHapThu": "MoPhongHapThu"}
+        "AGVC_MoPhong": "MoPhong", "AGVC_MoPhongKhoLanh": "MoPhongKhoLanh", "AGVC_MoPhongHapThu": "MoPhongHapThu",
+        "AGVC_MoPhongVRV": "MoPhongVRV"}
 TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang",
        "MoPhong": "Mo phong may dieu hoa", "MoPhongKhoLanh": "Mo phong kho lanh",
-       "MoPhongHapThu": "Mo phong chiller hap thu"}
+       "MoPhongHapThu": "Mo phong chiller hap thu", "MoPhongVRV": "Mo phong VRV"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
 # Mỗi ứng dụng một bộ cài riêng: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
@@ -53,6 +54,7 @@ GOI = {
     "mo-phong":  _goi("AGVC_MoPhong",  "AGVC Mo phong"),
     "mo-phong-kho-lanh": _goi("AGVC_MoPhongKhoLanh", "AGVC Mo phong kho lanh"),
     "mo-phong-hap-thu":  _goi("AGVC_MoPhongHapThu",  "AGVC Mo phong chiller hap thu"),
+    "mo-phong-vrv":      _goi("AGVC_MoPhongVRV",     "AGVC Mo phong VRV"),
 }
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.

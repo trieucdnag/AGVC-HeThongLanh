@@ -1,0 +1,26 @@
+AGVC – MÔ PHỎNG HỆ THỐNG ĐIỀU HÒA KHÔNG KHÍ TRUNG TÂM VRV
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Phần mềm mô phỏng theo thời gian (12–48 giờ) hệ thống điều hòa không khí trung tâm VRV kiểu Daikin thu hồi nhiệt
+(3 ống + hộp BS), dàn nóng 30 HP hai mô-đun, 14 dàn lạnh – đủ các kiểu dàn lạnh, R410A, tòa nhà 3 tầng: sơ đồ hoạt cảnh
+phát lại, đồ thị lgP-h, điều khiển VRV (VRT, ghép mô-đun, bypass, hồi dầu, xả đá), mã lỗi kiểu Daikin, 15 sự cố,
+chế độ kiểm tra và kiểm tra thiết kế đường ống – lượng gas nạp bổ sung. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng VRV" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong VRV" → file "AGVC - Mo phong VRV.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8508).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng VRV (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong VRV/AGVC" MoPhongVRV --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8508
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
