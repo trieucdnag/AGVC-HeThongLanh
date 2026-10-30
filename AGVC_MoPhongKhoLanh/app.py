@@ -40,6 +40,14 @@ st.markdown("""
 </style>""", unsafe_allow_html=True)
 
 
+
+def nhung_html(html: str, height: int, scrolling: bool = False):
+    """Nhúng trang HTML hoạt cảnh: st.iframe (Streamlit mới), dự phòng components.html (bản cũ)."""
+    if hasattr(st, "iframe"):
+        st.iframe(html, height=height)
+    else:
+        components.html(html, height=height, scrolling=scrolling)
+
 def fmt(v, n=1):
     if v is None or (isinstance(v, float) and np.isnan(v)):
         return "–"
@@ -260,7 +268,7 @@ c[4].metric("Lần khởi động máy nén", f"{so_kd}", f"{fmt(so_kd / ss.thoi
 so_bd = bin(bd_tong).count("1")
 c[5].metric("Loại báo động xuất hiện", f"{so_bd}", "xem nhật ký" if so_bd else "không có", delta_color="inverse" if so_bd else "off")
 
-components.html(tao_html(kq, an=kt, nen=nen, don_vi=don_vi), height=1200, scrolling=True)
+nhung_html(tao_html(kq, an=kt, nen=nen, don_vi=don_vi), height=1200, scrolling=True)
 
 # --------------------------------------------------------------------------
 # Chẩn đoán (chế độ kiểm tra)

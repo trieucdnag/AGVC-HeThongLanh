@@ -56,6 +56,14 @@ def tinh_trang_thai(thong_so: tuple):
     return lay_he_thong(ts_.moi_chat, ts_.cong_suat_btu).tinh(ts_)
 
 
+
+def nhung_html(html: str, height: int, scrolling: bool = False):
+    """Nhúng trang HTML hoạt cảnh: st.iframe (Streamlit mới), dự phòng components.html (bản cũ)."""
+    if hasattr(st, "iframe"):
+        st.iframe(html, height=height)
+    else:
+        components.html(html, height=height, scrolling=scrolling)
+
 def fmt(v, n=1):
     return f"{v:,.{n}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -335,7 +343,7 @@ SO_LE = 0 if DV == "psi" else (3 if DV == "MPa" else 2)
 # --------------------------------------------------------------------------
 st.markdown("## ❄️ Mô phỏng hoạt động máy điều hoà không khí")
 
-components.html(tao_html(kq, ts_ve, ht.m_dm, an_nguyen_nhan=kt, nen=nen_so_do), height=728, scrolling=False)
+nhung_html(tao_html(kq, ts_ve, ht.m_dm, an_nguyen_nhan=kt, nen=nen_so_do), height=728, scrolling=False)
 
 chay = kq.dang_chay
 
