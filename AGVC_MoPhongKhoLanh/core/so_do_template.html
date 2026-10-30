@@ -626,29 +626,70 @@ chu(12, PY0, "P (bar tuyệt đối)", {class:"nho"}, LG).setAttribute("transfor
 const LGv = D.vom;
 el("path",{d:LGv.h.map((h,k)=>(k?"L":"M")+hx(h).toFixed(1)+","+py(LGv.P[k]).toFixed(1)).join(" "), fill:"none", stroke:"var(--chu-mo)","stroke-width":1.6}, LG);
 const lgDuong = el("g",{}, LG);
+/* Chỉ số khung gần nhất (≤ i) còn dòng môi chất qua từng dàn – dùng vẽ "chu trình mờ" khi dàn tạm ngừng */
+const coM = k => G.h_m[k] !== null && G.Q_m[k] > 0.05 && G.h1[k] !== null;
+const coD = k => G.h_d[k] !== null && G.Q_d[k] > 0.05 && G.h1[k] !== null;
+const truocM = [], truocD = [], truocCT = [];
+for (let k=0, lm=-1, ld=-1, lc=-1; k<NF; k++){
+  if (coM(k)) lm = k; if (coD(k)) ld = k; if (G.h1[k] !== null) lc = k;
+  truocM.push(lm); truocD.push(ld); truocCT.push(lc);
+}
+function lyDo(s, i){
+  const cd = G["cd_"+s][i], van = G["van_"+s][i], on = G.h1[i] !== null;
+  if (cd === 2) return "đang xả đá – van điện từ đóng";
+  if (cd === 3) return "đang nhỏ giọt sau xả đá";
+  if (cd === 1) return "đạt nhiệt độ – van điện từ đóng";
+  if (!van) return "gọi lạnh nhưng van điện từ không mở";
+  if (!on) return "van mở, chờ máy nén khởi động";
+  return "chưa có lưu lượng";
+}
 function veLgph(i){
   lgDuong.innerHTML = "";
-  const g = k => G[k][i];
-  if (g("h1") === null){ chu(320, 160, "Máy nén dừng – không có chu trình", {class:"tb","text-anchor":"middle"}, lgDuong); return; }
   const A = 1.01325;
+  const net = (pts, mau, w, dash, mo) => el("path",{d:pts.map((p,k)=>(k?"L":"M")+hx(p[0]).toFixed(1)+","+py(p[1]).toFixed(1)).join(" "),
+    fill:"none", stroke:mau, "stroke-width":w||2.2, "stroke-dasharray":dash||"none", opacity:mo||1}, lgDuong);
+  const diem = (h, p, nh, dx, dy, mo) => { el("circle",{cx:hx(h),cy:py(p),r:3.5,fill:"var(--chu)",opacity:mo||1}, lgDuong);
+    chu(hx(h)+(dx||6), py(p)+(dy||-6), nh, {class:"so",opacity:mo||1}, lgDuong); };
+  // nhánh dàn lạnh tại khung k (mo < 1: chu trình mờ của lần chạy gần nhất)
+  function nhanh(s, k, Ph, Pc, h1, h3, mo){
+    const ten = s === "m" ? "m" : "đ", mau = s === "m" ? "#20c997" : "var(--M_L)";
+    const P = G[s === "m" ? "P_mat" : "P_dong"][k] + A, h = G["h_"+s][k];
+    const dash = mo < 1 ? "5 4" : null;
+    net([[h3,Pc],[h3,P]], "var(--L_H)", 1.6, "4 3", mo); net([[h3,P],[h,P]], mau, 2.2, dash, mo);
+    if (s === "m") net([[h,P],[h,Ph]], mau, 1.6, "4 3", mo);
+    net([[h,Ph],[h1,Ph]], "var(--V_L)", 1.4, "2 3", mo);
+    diem(h3, P, "4"+ten, -24, s === "m" ? -4 : 14, mo); diem(h, P, "5"+ten, s === "m" ? 6 : -10, s === "m" ? -6 : 16, mo);
+  }
+  const ghi = [];
+  const iCT = G.h1[i] !== null ? i : truocCT[i];
+  if (iCT < 0){ chu(320, 160, "Máy nén chưa chạy – chưa có chu trình", {class:"tb","text-anchor":"middle"}, lgDuong); return; }
+  const mo = iCT === i ? 1 : 0.28;
+  const g = k => G[k][iCT];
   const Ph = g("P_hut")+A, Pc = g("P_day")+A, h1 = g("h1"), h2 = g("h2"), h3 = g("h3");
-  const net = (pts, mau, w, dash) => el("path",{d:pts.map((p,k)=>(k?"L":"M")+hx(p[0]).toFixed(1)+","+py(p[1]).toFixed(1)).join(" "),
-    fill:"none", stroke:mau, "stroke-width":w||2.2, "stroke-dasharray":dash||"none"}, lgDuong);
-  const diem = (h, p, nh, dx, dy) => { el("circle",{cx:hx(h),cy:py(p),r:3.5,fill:"var(--chu)"}, lgDuong);
-    chu(hx(h)+(dx||6), py(p)+(dy||-6), nh, {class:"so"}, lgDuong); };
-  net([[h1,Ph],[h2,Pc]], "var(--V_H)");
-  net([[h2,Pc],[h3,Pc]], "var(--M_H)");
-  const nh = [];
-  if (g("h_m") !== null && g("Q_m") > 0.05){ const Pm = g("P_mat")+A, hm = g("h_m");
-    net([[h3,Pc],[h3,Pm]], "var(--L_H)", 1.6, "4 3"); net([[h3,Pm],[hm,Pm]], "#20c997"); net([[hm,Pm],[hm,Ph]], "#20c997", 1.6, "4 3");
-    diem(h3, Pm, "4m", -24, -4); diem(hm, Pm, "5m", 6, -6); nh.push(hm); }
-  if (g("h_d") !== null && g("Q_d") > 0.05){ const Pd = g("P_dong")+A, hd = g("h_d");
-    net([[h3,Pc],[h3,Pd]], "var(--L_H)", 1.6, "4 3"); net([[h3,Pd],[hd,Pd]], "var(--M_L)");
-    diem(h3, Pd, "4đ", -24, 14); diem(hd, Pd, "5đ", -10, 16); nh.push(hd); }
-  nh.forEach(h => net([[h,Ph],[h1,Ph]], "var(--V_L)", 1.4, "2 3"));
-  diem(h1, Ph, "1", 6, 14); diem(h2, Pc, "2", 6, -6); diem(h3, Pc, "3", -14, -6);
-  chu(HX0+8, PY1+16, `tk ${f1(g("Tc"))} °C · to hút ${f1(g("Te_hut"))} °C`, {class:"nho"}, lgDuong);
-  chu(HX0+8, PY1+30, `tỉ số nén ${vn(Pc/Ph,1)}`, {class:"nho"}, lgDuong);
+  net([[h1,Ph],[h2,Pc]], "var(--V_H)", 2.2, mo < 1 ? "5 4" : null, mo);
+  net([[h2,Pc],[h3,Pc]], "var(--M_H)", 2.2, mo < 1 ? "5 4" : null, mo);
+  for (const s of ["m","d"]){
+    const ten = s === "m" ? "Kho mát" : "Kho đông";
+    const co = (s === "m" ? coM : coD)(i);
+    if (co){ nhanh(s, i, Ph, Pc, h1, h3, 1); continue; }
+    // dàn tạm ngừng: vẽ mờ lần chạy gần nhất (cùng chu trình đang hiển thị) và ghi lý do
+    const k = (s === "m" ? truocM : truocD)[i];
+    if (k >= 0 && mo === 1 && Math.abs(G.P_hut[k] - G.P_hut[i]) < 1.5) nhanh(s, k, Ph, Pc, h1, h3, 0.25);
+    else if (k >= 0 && mo < 1 && k === iCT) nhanh(s, k, Ph, Pc, h1, h3, 0.28);
+    ghi.push(`${ten}: ${lyDo(s, i)}`);
+  }
+  diem(h1, Ph, "1", 6, 14, mo); diem(h2, Pc, "2", 6, -6, mo); diem(h3, Pc, "3", -14, -6, mo);
+  if (mo === 1){
+    chu(HX0+8, PY1+16, `tk ${f1(g("Tc"))} °C · to hút ${f1(g("Te_hut"))} °C`, {class:"nho"}, lgDuong);
+    chu(HX0+8, PY1+30, `tỉ số nén ${vn(Pc/Ph,1)}`, {class:"nho"}, lgDuong);
+  } else {
+    const cho = G.van_m[i] || G.van_d[i];
+    chu(HX0+8, PY1+16, cho ? "Máy nén dừng – chờ áp suất hút tăng / hết trễ chống khởi động lặp" : "Máy nén dừng – đã pump-down",
+        {class:"so",style:"fill:var(--cam)"}, lgDuong);
+    chu(HX0+8, PY1+32, `nét mờ: chu trình lần chạy trước (lúc ${gio(G.t[iCT])})`, {class:"nho"}, lgDuong);
+  }
+  ghi.forEach((t, k) => chu(HX1-8, PY0-10-16*(ghi.length-1-k), "○ " + t + (mo === 1 ? " (nét mờ: lần chạy trước)" : ""),
+    {class:"nho","text-anchor":"end",style:"fill:var(--cam)"}, lgDuong));
 }
 
 /* ------------------------------------------------------------------ *
