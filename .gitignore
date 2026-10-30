@@ -25,3 +25,4 @@ packaging/build/
 packaging/dist/
 packaging/output/
 hivemq_password.txt
+packaging/.venv-build/

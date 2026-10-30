@@ -68,12 +68,19 @@ Thư mục [`packaging/`](packaging) đóng gói **mỗi ứng dụng một bộ
 | `hai-cap` | `AGVC_HaiCap_Setup_Windows_x.y.z.exe` | `AGVC_HaiCap_macOS_…dmg` |
 | `ghep-tang` | `AGVC_GhepTang_Setup_Windows_x.y.z.exe` | `AGVC_GhepTang_macOS_…dmg` |
 | `mo-phong` | `AGVC_MoPhong_Setup_Windows_x.y.z.exe` | `AGVC_MoPhong_macOS_…dmg` |
+| `mo-phong-kho-lanh` | `AGVC_MoPhongKhoLanh_Setup_Windows_x.y.z.exe` | `AGVC_MoPhongKhoLanh_macOS_…dmg` |
+| `mo-phong-hap-thu` | `AGVC_MoPhongHapThu_Setup_Windows_x.y.z.exe` | `AGVC_MoPhongHapThu_macOS_…dmg` |
 
 Kịch bản Inno Setup `AGVC_<Ứng dụng>_Setup.iss`, hướng dẫn kèm theo `HUONG_DAN_CAI_DAT_<ỨNG DỤNG>.txt`.
 
+**Tự đóng gói trên máy Windows:** cài Python 3.12 (64-bit, chọn *Add python.exe to PATH*) và Inno Setup 6, tải mã nguồn
+(**Code → Download ZIP**, giải nén), nhấp đúp `packaging\DONG_GOI_WINDOWS.bat`, chọn ứng dụng (một, nhiều hoặc tất cả), nhập
+phiên bản. Bộ cài nằm trong `packaging\output`. Chạy không cần menu:
+`packaging\DONG_GOI_WINDOWS.bat --goi mo-phong-kho-lanh,mo-phong-hap-thu --version 1.0.0`.
+
 Bộ cài được đóng gói tự động và phát hành ở kho **công khai** `trieucdnag/AGVC-PhanMem`
 (tab Actions → *Đóng gói bộ cài AGVC* → Run workflow). Trong bộ cài, mã ứng dụng được biên dịch sang bytecode (`app.bin`, `app.py` chỉ là
-phần khởi động); gói `core/` của AGVC_MoPhong chỉ còn file `.pyc`, giao diện HTML được nén nhúng vào bytecode. Bộ cài không chứa tài khoản HiveMQ: người dùng tự nhập
+phần khởi động); gói `core/` của các ứng dụng mô phỏng chỉ còn file `.pyc`, giao diện HTML được nén nhúng vào bytecode. Bộ cài không chứa tài khoản HiveMQ: người dùng tự nhập
 Username/Password ở thanh bên (chế độ MQTT) và bấm **💾 Lưu cấu hình**. Chạy thử trên máy:
 `python packaging/build.py --version 1.1.0 --target windows|macos-arm64|macos-intel --goi mot-cap`.
 

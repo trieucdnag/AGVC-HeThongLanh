@@ -1,0 +1,127 @@
+# -*- coding: utf-8 -*-
+"""
+Menu đóng gói bộ cài Windows cho các ứng dụng AGVC – chạy trên máy Windows của người dùng.
+Được gọi từ DONG_GOI_WINDOWS.bat (đã tạo sẵn môi trường Python riêng .venv-build).
+
+    python packaging/dong_goi.py                        -> hiện menu
+    python packaging/dong_goi.py --goi mo-phong-hap-thu --version 1.0.0
+    python packaging/dong_goi.py --goi tat-ca --version 1.2.0
+Kết quả: packaging/output/<Tên>_Setup_Windows_<phiên bản>.exe
+"""
+import argparse
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from build import GOI, OUT  # noqa: E402
+
+MO_TA = {
+    "mot-cap": "Đồ thị lgP-h – Một cấp nén",
+    "kho-lanh": "Đồ thị lgP-h – Kho đông, kho mát",
+    "hai-cap": "Đồ thị lgP-h – Hai cấp nén",
+    "ghep-tang": "Đồ thị lgP-h – Ghép tầng",
+    "mo-phong": "Mô phỏng máy điều hoà không khí",
+    "mo-phong-kho-lanh": "Mô phỏng hệ thống lạnh kho mát – kho đông",
+    "mo-phong-hap-thu": "Mô phỏng chiller hấp thụ LiBr – nước",
+}
+
+
+def tim_inno() -> str | None:
+    for p in (r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe", r"C:\Program Files\Inno Setup 6\ISCC.exe"):
+        if Path(p).exists():
+            return p
+    import os
+    p = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 6" / "ISCC.exe"
+    if p.exists():
+        return str(p)
+    return shutil.which("iscc") or shutil.which("ISCC")
+
+
+def chon_menu() -> tuple[list[str], str]:
+    ds = list(GOI)
+    print("\nCHỌN ỨNG DỤNG CẦN ĐÓNG GÓI")
+    for i, k in enumerate(ds, 1):
+        print(f"  {i}. {MO_TA.get(k, k)}   [{k}]")
+    print(f"  {len(ds) + 1}. TẤT CẢ ({len(ds)} bộ cài)")
+    print("  Có thể nhập nhiều số cách nhau bằng dấu phẩy, ví dụ: 6,7")
+    while True:
+        c = input("Lựa chọn: ").replace(" ", "")
+        try:
+            so = [int(x) for x in c.split(",") if x]
+        except ValueError:
+            continue
+        if so == [len(ds) + 1]:
+            chon = ds
+            break
+        if so and all(1 <= x <= len(ds) for x in so):
+            chon = [ds[x - 1] for x in dict.fromkeys(so)]
+            break
+    while True:
+        v = input("Phiên bản (ví dụ 1.0.0): ").strip()
+        if v and all(p.isdigit() for p in v.split(".")) and 1 <= v.count(".") <= 3:
+            return chon, v
+        print("  Phiên bản gồm các số cách nhau bằng dấu chấm, ví dụ 1.2.0")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--goi", help="tên gói, nhiều gói cách nhau bằng dấu phẩy, hoặc tat-ca")
+    ap.add_argument("--version")
+    a = ap.parse_args()
+    print("=" * 70)
+    print(" ĐÓNG GÓI BỘ CÀI WINDOWS – PHẦN MỀM AGVC")
+    print(" Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh")
+    print("=" * 70)
+    if sys.platform != "win32":
+        sys.exit("Chương trình này chỉ chạy trên Windows.")
+    if not tim_inno():
+        sys.exit("\nCHƯA CÀI INNO SETUP 6.\n"
+                 "Tải tại https://jrsoftware.org/isdl.php (bản innosetup-6.x.exe), cài đặt rồi chạy lại.\n"
+                 "Hoặc mở PowerShell và gõ:  winget install JRSoftware.InnoSetup")
+    if a.goi and a.version:
+        chon = list(GOI) if a.goi == "tat-ca" else [g.strip() for g in a.goi.split(",")]
+        sai = [g for g in chon if g not in GOI]
+        if sai:
+            sys.exit(f"Không có gói: {', '.join(sai)}. Các gói: {', '.join(GOI)}")
+        version = a.version
+    else:
+        chon, version = chon_menu()
+
+    print(f"\nSẽ đóng gói {len(chon)} bộ cài, phiên bản {version}: {', '.join(chon)}")
+    print("Mỗi bộ cài mất khoảng 3–8 phút. Không tắt cửa sổ này.\n")
+    ket_qua = []
+    for i, goi in enumerate(chon):
+        t0 = time.time()
+        print(f"\n{'#' * 70}\n# [{i + 1}/{len(chon)}] {MO_TA.get(goi, goi)}\n{'#' * 70}")
+        cmd = [sys.executable, str(HERE / "build.py"), "--version", version, "--target", "windows", "--goi", goi,
+               "--skip-pip"]
+        r = subprocess.run(cmd)
+        exe = OUT / f"{GOI[goi]['tien_to']}_Setup_Windows_{version}.exe"
+        ok = r.returncode == 0 and exe.exists()
+        ket_qua.append((goi, ok, exe, time.time() - t0))
+
+    print(f"\n{'=' * 70}\n KẾT QUẢ\n{'=' * 70}")
+    for goi, ok, exe, tg in ket_qua:
+        print(f"  {'OK ' if ok else 'LỖI'}  {MO_TA.get(goi, goi):45s} {tg / 60:4.1f} phút  {exe.name if ok else ''}")
+    print(f"\nCác file cài đặt nằm trong thư mục:\n  {OUT}")
+    if any(ok for _, ok, _, _ in ket_qua):
+        try:
+            subprocess.Popen(["explorer", str(OUT)])
+        except OSError:
+            pass
+    if not all(ok for _, ok, _, _ in ket_qua):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
