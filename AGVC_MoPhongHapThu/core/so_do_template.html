@@ -458,10 +458,12 @@ el("line",{x1:DX0,y1:dy(0),x2:DX1,y2:dy(0),stroke:"var(--chu-mo)","stroke-width"
 chu(dx(78)-6, dy(78)-4, "nước (0 %)", {class:"nho","text-anchor":"end",style:"fill:var(--MC_L)"}, DU);
 for (let X=45; X<=70; X+=5){
   el("line",{x1:dx(duh(X,-20)),y1:dy(-20),x2:dx(duh(X,110)),y2:dy(110),stroke:"var(--chu-mo)","stroke-width":1,opacity:.55}, lopDU);
-  chu(dx(duh(X,6))+3, dy(6)-3, X+" %", {class:"nho"}, lopDU);
+  const tp = Math.min(104, (TMX - 3 - Bd(X))/A(X));
+  chu(dx(duh(X,tp))-3, dy(tp)+4, X+" %", {class:"nho","text-anchor":"end"}, lopDU);
 }
 el("path",{d:D.ket_tinh.map((p,k)=>(k?"L":"M")+dx(p[0]).toFixed(1)+","+dy(p[1]).toFixed(1)).join(" "), fill:"none", stroke:"var(--do)","stroke-width":2,"stroke-dasharray":"6 3"}, lopDU);
-chu(dx(D.ket_tinh[0][0])+8, dy(D.ket_tinh[0][1])-6, "đường kết tinh", {class:"nho",style:"fill:var(--do)"}, DU);
+const _kt = D.ket_tinh[D.ket_tinh.length-1];
+chu(dx(_kt[0])+6, dy(_kt[1])+4, "đường kết tinh", {class:"nho",style:"fill:var(--do)"}, DU);
 const lopCT = el("g",{}, DU);
 function veDuhring(i){
   lopCT.innerHTML = "";

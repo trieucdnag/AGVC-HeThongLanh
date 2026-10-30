@@ -26,12 +26,12 @@ NTU_THAP = 0.75                 # tháp giải nhiệt ở tốc độ quạt 10
 Q_VAN_MAX = 1.20 * TB.Q_htg     # kW, năng suất van hơi mở 100 % ở 8 bar
 T_TANG_TAI = 20 * 60            # s, tăng tải mềm 0 → 100 %
 T_PHA_LOANG = 15 * 60           # s
-P_HTG_GH = 95.0                 # kPa, bắt đầu giới hạn van hơi
-P_HTG_NGAT = 101.0              # kPa, ngắt
+P_HTG_GH = 98.0                 # kPa, bắt đầu giới hạn van hơi
+P_HTG_NGAT = 103.0              # kPa, ngắt
 T_HTG_GH = 165.0
 DU_TRU_KT_GH = 6.0              # K, bắt đầu giới hạn chống kết tinh
 P_BINH_XA_DAY = 10.0            # kPa, bình chứa khí xả đầy
-M_DD_BINH = 2500.0              # kg dung dịch trong các bình sinh hơi và LTHX
+M_DD_BINH = 1500.0              # kg dung dịch trong các bình sinh hơi và LTHX
 DIEN = dict(bom_lanh=30.0, bom_gn=37.0, bom_dd=5.5, bom_mc=1.5, quat_thap=15.0, bom_ck=0.75, dieu_khien=0.5)
 
 TRANG_THAI = ["TẮT", "KHỞI ĐỘNG", "CHẠY", "CHỜ TẢI", "PHA LOÃNG", "DỪNG SỰ CỐ", "MẤT ĐIỆN"]

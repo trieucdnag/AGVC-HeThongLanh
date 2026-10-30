@@ -28,10 +28,10 @@ Q_DM = 300 * RT                 # kW, năng suất lạnh định mức
 T_LANH_VAO, T_LANH_RA = 12.0, 7.0
 T_GN_VAO = 32.0
 C_LANH = Q_DM / (T_LANH_VAO - T_LANH_RA)        # kW/K, lưu lượng nước lạnh định mức
-M_GN = 80.0                                       # kg/s nước giải nhiệt (≈ 290 m³/h)
+M_GN = 100.0                                      # kg/s nước giải nhiệt (360 m³/h ≈ 1,2 m³/h.RT)
 C_GN = M_GN * 4.18
 P_HOI_DM = 8.0                                    # bar dư
-TE_TK, TA_TK, TC_TK, TG1P_TK = 4.0, 38.0, 40.0, 95.0
+TE_TK, TA_TK, TC_TK, TG1P_TK = 4.0, 38.0, 38.0, 98.0
 EPS_HX = 0.78                                      # hiệu quả LTHX, HTHX tại điểm thiết kế
 
 
@@ -152,7 +152,7 @@ def tinh_chu_trinh(tb: ThietBi, dk: DieuKien, z: np.ndarray):
     return du, kq
 
 
-Z0 = np.array([TE_TK, TC_TK, TG1P_TK, 57.5, 2.3, 2.2])
+Z0 = np.array([TE_TK, TC_TK, TG1P_TK, 57.5, 2.4, 2.1])
 
 
 def giai(tb: ThietBi, dk: DieuKien, z0=None):
@@ -177,8 +177,8 @@ def thiet_ke() -> ThietBi:
     Te, Ta, Tc, Tg1p = TE_TK, TA_TK, TC_TK, TG1P_TK
     Xw = tc.X_can_bang(Ta, Te)
     mr = Q_DM / (tc.h_hoi(Te) - tc.h_long(Tc))
-    # chọn nồng độ dung dịch đặc 7 % cao hơn dung dịch loãng
-    Xs = Xw + 7.0
+    # chọn nồng độ dung dịch đặc 6,5 % cao hơn dung dịch loãng
+    Xs = Xw + 6.5
     mw = mr * Xs / (Xs - Xw)
     ms = mw - mr
     T_ltg = tc.duhring(Xs, Tc)
