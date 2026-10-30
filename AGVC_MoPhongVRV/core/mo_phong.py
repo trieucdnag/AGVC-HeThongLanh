@@ -1,9 +1,10 @@
-"""Mô phỏng theo thời gian hệ VRV thu hồi nhiệt 3 ống phục vụ tòa nhà 3 tầng, 14 dàn lạnh.
+"""Mô phỏng theo thời gian hệ VRV bơm nhiệt 2 ống (một chế độ chung) phục vụ tòa nhà 3 tầng, 14 dàn lạnh.
 
 Mỗi bước 30 s:
-  1. Lịch bật/tắt, chế độ (Auto chuyển lạnh/sưởi), thermostat từng dàn; hộp BS chuyển chế độ.
-  2. Bộ điều khiển dàn nóng: vai trò dàn trao đổi nhiệt dàn nóng (ngưng/bay hơi), máy nén inverter bám Te hoặc Tc
-     mục tiêu, quạt dàn nóng bám áp suất còn lại, ghép mô-đun, hồi dầu, xả đá, bảo vệ, mã lỗi.
+  1. Lịch bật/tắt, chế độ mong muốn từng dàn, chọn chế độ hệ thống (tự động theo nhu cầu / theo dàn chủ / công tắc
+     chọn chế độ), đảo van 4 ngả, xung đột chế độ, thermostat từng dàn.
+  2. Bộ điều khiển dàn nóng: làm lạnh – dàn nóng là dàn ngưng, máy nén bám Te; sưởi – dàn nóng là dàn bay hơi,
+     máy nén bám Tc; quạt dàn nóng, ghép mô-đun, bypass, hồi dầu, xả đá, bảo vệ, mã lỗi.
   3. Giải tựa ổn định phía môi chất.
   4. Cập nhật nhiệt độ các phòng.
 """
@@ -16,9 +17,12 @@ from . import tinh_chat as tc
 from .mo_hinh import (TS, TrangThaiDan, DieuKienHe, giai, F_MIN, F_MAX, BP_MAX)
 from .thiet_bi import PHONG, DAN_NONG, kiem_tra_thiet_ke
 
+PH = {p.so: p for p in PHONG}
+
 DT = 30.0
 SHR = 0.75                     # tỉ số nhiệt hiện khi làm lạnh
-T_CHUYEN_BS = 180              # s, hộp BS chuyển chế độ (cân bằng áp suất)
+T_DAO_VAN = 180                # s, đảo van 4 ngả khi hệ thống đổi chế độ (máy nén dừng, cân bằng áp suất)
+T_GIU_CHE_DO = 3600            # s, thời gian tối thiểu giữa 2 lần đổi chế độ tự động
 T_NGHI_NEN = 180               # s, chống khởi động lại máy nén
 CHU_KY_HOI_DAU = 4 * 3600      # s thời gian chạy máy nén giữa 2 lần hồi dầu
 T_HOI_DAU = 360
@@ -26,8 +30,11 @@ Q_MIN_DN = 0.003               # quạt dừng + cô lập dàn: chỉ còn trao
 QUAT = {"H": 1.0, "M": 0.8, "L": 0.6, "LL": 0.3, "0": 0.0}
 
 # trạng thái dàn lạnh (mã ghi số liệu)
-TT_DAN = ["TẮT", "LÀM LẠNH", "LẠNH – ĐẠT NHIỆT ĐỘ", "SƯỞI", "SƯỞI – ĐẠT NHIỆT ĐỘ", "BS CHUYỂN CHẾ ĐỘ", "LỖI",
-          "CHỈ QUẠT", "XẢ ĐÁ – DỪNG QUẠT", "SƯỞI – KHỞI ĐỘNG NÓNG", "HỒI DẦU"]
+TT_DAN = ["TẮT", "LÀM LẠNH", "LẠNH – ĐẠT NHIỆT ĐỘ", "SƯỞI", "SƯỞI – ĐẠT NHIỆT ĐỘ",
+          "XUNG ĐỘT CHẾ ĐỘ – CHỈ QUẠT", "LỖI", "CHỈ QUẠT", "XẢ ĐÁ – DỪNG QUẠT", "SƯỞI – KHỞI ĐỘNG NÓNG", "HỒI DẦU",
+          "ĐỔI CHẾ ĐỘ HỆ THỐNG"]
+CHE_DO_HE = {"auto": "Tự động theo nhu cầu (bộ điều khiển trung tâm)", "chu": "Theo remote dàn chủ",
+             "lanh": "Công tắc chọn chế độ: LÀM LẠNH", "suoi": "Công tắc chọn chế độ: SƯỞI"}
 
 MUA = {
     "he": ("Mùa hè (miền Nam)", 35.0, 8.0, 1.0),
@@ -50,6 +57,8 @@ BAO_DONG = [
     ("XA_DA", "Dàn nóng đang xả đá"),
     ("HOI_DAU", "Đang hồi dầu"),
     ("LOC", "Báo vệ sinh lọc gió"),
+    ("DOI", "Đang đảo van 4 ngả – hệ thống đổi chế độ"),
+    ("XUNG_DOT", "Có dàn lạnh đặt chế độ khác chế độ hệ thống (xung đột chế độ)"),
 ]
 BIT = {k: i for i, (k, _) in enumerate(BAO_DONG)}
 MA_DAN_LANH = {"tac_thoat_nuoc": "A3", "quat_dl": "A6", "cb_ong_long": "C4", "truyen_thong": "U4"}
@@ -64,6 +73,8 @@ class CaiDat:
     te_dat: float = 6.0
     tc_dat: float = 46.0
     vrt: bool = True
+    che_do_he: str = "auto"              # auto | chu | lanh | suoi
+    dan_chu: int = 1                     # dàn chủ (khi che_do_he = "chu")
     phong: tuple = ()                    # ((so, bat, che_do, t_dat, gio_bat, gio_tat), ...)
     dai: tuple = ()                      # chiều dài ống (cho kiểm tra thiết kế)
     su_co: str = "binh_thuong"
@@ -91,7 +102,7 @@ def nang(cd: CaiDat, t: float, huong: str) -> float:
 
 
 def _su_co(cd: CaiDat, t: float) -> dict:
-    e = dict(thieu=0.0, du=0.0, ban_dn=0.0, quat_dn_hong=False, nen_hong=False)
+    e = dict(thieu=0.0, du=0.0, ban_dn=0.0, quat_dn_hong=False, nen_hong=False, van4=False)
     if cd.su_co == "binh_thuong" or t < cd.t_su_co * 3600:
         return e
     dt = t - cd.t_su_co * 3600
@@ -106,6 +117,8 @@ def _su_co(cd: CaiDat, t: float) -> dict:
         e["quat_dn_hong"] = True
     elif k == "may_nen":
         e["nen_hong"] = True
+    elif k == "van_4_nga":
+        e["van4"] = True
     return e
 
 
@@ -134,22 +147,25 @@ def mo_phong(cd: CaiDat) -> dict:
     phong = {}
     for p in PHONG:
         c = cai[p.so]
-        T = (c["t_dat"] + 1.5) if (c["lich"][0] == 0 and c["lich"][1] >= 24) else 0.6 * c["t_dat"] + 0.4 * T0
-        phong[p.so] = dict(T=T, Tk=T, mode=None, thermo=False, t_chuyen=-1e9, ma="", t_auto=0.0, quat="0",
-                           tt=0, Q=0.0, eev=0.0, sh=0.0, sc=0.0, hot=0.0, nuoc=0.0, gio_quat=0.0, t_bat=-1e9)
+        T = (c["t_dat"] + min(1.5, max(-1.5, 0.3 * (T0 - c["t_dat"])))) if (c["lich"][0] == 0 and c["lich"][1] >= 24) \
+            else 0.6 * c["t_dat"] + 0.4 * T0
+        phong[p.so] = dict(T=T, Tk=T, mode=None, muon=None, xung_dot=False, thermo=False, ma="", quat="0",
+                           tt=0, Q=0.0, eev=0.0, sh=0.0, sc=0.0, hot=0.0, nuoc=0.0, t_bat=-1e9)
     nen = [dict(chay=False, gio=[1830.0, 1810.0][i], t_doi=-1e9, so_kd=0) for i in range(2)]
     f = 0.0
     vai_tro = "ngung"
     u_dn = 0.9
     quat_dn = 0.6
-    t_dao_vai = 0.0
+    he = None            # chế độ hệ thống: "lanh" | "suoi"
+    t_doi_he = -1e9
+    t_yc = 0.0
+    so_doi = 0
     z = None
     kq = None
     gio_nen = 0.0
     t_hoi_dau_den = -1.0
     bang = 0.0
     t_xa_da_den = -1.0
-    vai_sau_xa_da = None
     so_xa_da = so_hoi_dau = 0
     loi_he = ""          # mã lỗi dàn nóng đang khóa máy
     dem_loi = {"E3": [], "F3": [], "E4": []}
@@ -162,7 +178,7 @@ def mo_phong(cd: CaiDat) -> dict:
     t_kd = -1e9
     bd_truoc = 0
     su_kien, ghi = [], {}
-    tong = dict(E=0.0, Ql=0.0, Qs=0.0, Q_thu_hoi=0.0, gio=0.0)
+    tong = dict(E=0.0, Ql=0.0, Qs=0.0, gio=0.0, gio_xung_dot=0.0)
     sc_bat_dau = False
 
     def sk(t, nhom, nd, muc="info"):
@@ -179,24 +195,26 @@ def mo_phong(cd: CaiDat) -> dict:
         if cd.su_co != "binh_thuong" and not sc_bat_dau and t >= cd.t_su_co * 3600:
             sc_bat_dau = True
             sk(t, "Sự cố", "Bắt đầu xuất hiện sự cố", "an")
-        dan_sc = cd.dan_sc if cd.su_co not in ("binh_thuong", "thieu_gas", "du_gas", "ban_dn", "quat_dn", "may_nen") else 0
+        dan_sc = cd.dan_sc if cd.su_co not in ("binh_thuong", "thieu_gas", "du_gas", "ban_dn", "quat_dn", "may_nen",
+                                               "van_4_nga") else 0
         sc_dan_on = sc_bat_dau and dan_sc > 0
         xa_da = t < t_xa_da_den
         hoi_dau = t < t_hoi_dau_den
 
-        # ================= 1. Dàn lạnh: lịch, chế độ, thermostat =================
+        # ================= 1. Dàn lạnh: lịch, chế độ mong muốn, chế độ hệ thống, thermostat =================
         nhu_cau_l = nhu_cau_s = 0.0
+        T_cb = {}
         for p in PHONG:
             r, c = phong[p.so], cai[p.so]
             g0, g1 = c["lich"]
             theo_lich = c["bat"] and (g0 <= h < g1 if g0 < g1 else (h >= g0 or h < g1))
             if r["ma"]:
                 theo_lich = False
-            T_cb = r["T"] - (cd.muc if (sc_dan_on and cd.su_co == "cb_gio_hoi" and p.so == dan_sc) else 0.0)
+            Tc_b = r["T"] - (cd.muc if (sc_dan_on and cd.su_co == "cb_gio_hoi" and p.so == dan_sc) else 0.0)
             # lỗi dàn lạnh
             if sc_dan_on and p.so == dan_sc and not r["ma"] and cd.su_co in MA_DAN_LANH:
                 if cd.su_co == "tac_thoat_nuoc":
-                    if r["mode"] == "lanh" and r["thermo"]:
+                    if r["mode"] == "lanh" and r["thermo"] and not r["xung_dot"]:
                         r["nuoc"] += DT
                     if r["nuoc"] >= 600:
                         r["ma"] = "A3"
@@ -208,62 +226,107 @@ def mo_phong(cd: CaiDat) -> dict:
             if not theo_lich:
                 if r["mode"] is not None and not r["ma"]:
                     sk(t, p.ten, f"Dàn {p.so} tắt theo lịch")
-                r.update(mode=None, thermo=False)
+                r.update(mode=None, thermo=False, muon=None, xung_dot=False)
                 continue
+            T_cb[p.so] = Tc_b
+            # chế độ dàn muốn chạy
+            if p.kieu_dan.gio_tuoi:
+                muon = r["muon"] or ("lanh" if Tn > 19 else "suoi")
+                if muon == "lanh" and Tn < 17:
+                    muon = "suoi"
+                elif muon == "suoi" and Tn > 21:
+                    muon = "lanh"
+            elif c["che_do"] == "Lạnh":
+                muon = "lanh"
+            elif c["che_do"] == "Sưởi":
+                muon = "suoi"
+            else:
+                muon = "lanh" if Tc_b > c["t_dat"] + 1 else ("suoi" if Tc_b < c["t_dat"] - 1 else (r["muon"] or he))
+            r["muon"] = muon
+        # ---- chọn chế độ hệ thống (hệ 2 ống: mọi dàn cùng một chế độ)
+        w = {"lanh": 0.0, "suoi": 0.0}
+        for so, Tc_b in T_cb.items():
+            p, r, c = PH[so], phong[so], cai[so]
+            if r["muon"] is None:
+                continue
+            if p.kieu_dan.gio_tuoi:
+                continue                        # dàn gió tươi chạy theo chế độ hệ thống, không tham gia chọn chế độ
+            elif c["che_do"] in ("Lạnh", "Sưởi"):
+                lech = (Tc_b - c["t_dat"]) if r["muon"] == "lanh" else (c["t_dat"] - Tc_b)
+                w[r["muon"]] += p.q_lanh * min(1.0, max(0.3, (lech + 0.5) / 2))
+            else:
+                lech = Tc_b - c["t_dat"]
+                if lech > 0.5:
+                    w["lanh"] += p.q_lanh * min(1.0, lech / 2)
+                elif lech < -0.5:
+                    w["suoi"] += p.q_lanh * min(1.0, -lech / 2)
+        if cd.che_do_he in ("lanh", "suoi"):
+            he_yc = cd.che_do_he
+        elif cd.che_do_he == "chu":
+            he_yc = phong[cd.dan_chu]["muon"] or he
+        else:
+            # tự động: chỉ đổi khi nhu cầu chế độ kia lớn hơn rõ rệt (trễ 1,5 lần + 1 kW) để tránh đổi qua lại
+            khac = "suoi" if he == "lanh" else "lanh"
+            he_yc = khac if (he and w[khac] > 1.5 * w[he] + 1.0) else he
+            if he is None and max(w.values()) > 0:
+                he_yc = max(w, key=w.get)
+        if he is None:
+            he = he_yc or ("lanh" if Tn >= 20 else "suoi")
+            sk(t, "Hệ thống", f"Chế độ hệ thống ban đầu: {'LÀM LẠNH' if he == 'lanh' else 'SƯỞI'} ({CHE_DO_HE[cd.che_do_he]})")
+            for so in T_cb:
+                if phong[so]["muon"] is None:
+                    phong[so]["muon"] = he
+        elif he_yc and he_yc != he:
+            t_yc += DT
+            cho = 0 if cd.che_do_he in ("lanh", "suoi") else (300 if cd.che_do_he == "chu" else 600)
+            giu = 0 if cd.che_do_he in ("lanh", "suoi", "chu") else T_GIU_CHE_DO
+            if t_yc >= cho and t - t_doi_he >= giu:
+                he, t_doi_he, t_yc = he_yc, t, 0.0
+                so_doi += 1
+                ly_do = {"auto": f"tổng nhu cầu {'lạnh' if he == 'lanh' else 'sưởi'} lớn hơn",
+                         "chu": f"remote dàn chủ {cd.dan_chu} chuyển chế độ"}.get(cd.che_do_he, "công tắc chọn chế độ")
+                sk(t, "Hệ thống", f"Đổi chế độ hệ thống sang {'LÀM LẠNH' if he == 'lanh' else 'SƯỞI'} ({ly_do}) – "
+                                  f"máy nén dừng, đảo van 4 ngả, cân bằng áp suất {T_DAO_VAN // 60} phút")
+                for i in range(2):
+                    if nen[i]["chay"]:
+                        nen[i].update(chay=False, t_doi=t)
+                t_cho_lai = max(t_cho_lai, t + T_DAO_VAN)
+        else:
+            t_yc = 0.0
+        dang_doi = t - t_doi_he < T_DAO_VAN
+        # ---- áp chế độ hệ thống cho từng dàn, thermostat
+        for so, Tc_b in T_cb.items():
+            p, r, c = PH[so], phong[so], cai[so]
+            xd = (not p.kieu_dan.gio_tuoi) and c["che_do"] in ("Lạnh", "Sưởi") and r["muon"] != he
             if r["mode"] is None:
                 r["t_bat"] = t
-                cu = r.get("mode_cu")
-                if p.kieu_dan.gio_tuoi:
-                    r["mode"] = "lanh" if Tn > 19 else "suoi"
-                elif c["che_do"] == "Lạnh":
-                    r["mode"] = "lanh"
-                elif c["che_do"] == "Sưởi":
-                    r["mode"] = "suoi"
-                else:
-                    r["mode"] = "lanh" if T_cb >= c["t_dat"] else "suoi"
-                if cu is not None and cu != r["mode"]:
-                    r["t_chuyen"] = t
-                    sk(t, p.ten, f"Hộp {p.bs}: chuyển van cổng dàn {p.so} sang "
-                                 f"{'ống hút (làm lạnh)' if r['mode'] == 'lanh' else 'ống gas cao áp (sưởi)'}")
-                r["mode_cu"] = r["mode"]
-                sk(t, p.ten, f"Dàn {p.so} bật theo lịch – chế độ {'LÀM LẠNH' if r['mode'] == 'lanh' else 'SƯỞI'}")
-            # Auto: chuyển chế độ
-            moi = None
+                sk(t, p.ten, f"Dàn {p.so} bật theo lịch – hệ đang {'LÀM LẠNH' if he == 'lanh' else 'SƯỞI'}")
+            if xd and not r["xung_dot"]:
+                sk(t, p.ten, f"Dàn {p.so} đặt chế độ {c['che_do'].upper()} khác chế độ hệ thống – xung đột chế độ, "
+                             f"dàn chỉ chạy quạt")
+            if r["mode"] is not None and r["mode"] != he:
+                r["thermo"] = False
+            r.update(mode=he, xung_dot=xd)
+            if xd:
+                r["thermo"] = False
+                tong["gio_xung_dot"] += DT / 3600
+                continue
             if p.kieu_dan.gio_tuoi:
-                if r["mode"] == "lanh" and Tn < 17:
-                    moi = "suoi"
-                elif r["mode"] == "suoi" and Tn > 21:
-                    moi = "lanh"
-            elif c["che_do"] == "Auto":
-                if r["mode"] == "lanh" and T_cb < c["t_dat"] - 2:
-                    r["t_auto"] += DT
-                elif r["mode"] == "suoi" and T_cb > c["t_dat"] + 2:
-                    r["t_auto"] += DT
-                else:
-                    r["t_auto"] = 0.0
-                if r["t_auto"] >= 600:
-                    moi = "suoi" if r["mode"] == "lanh" else "lanh"
-            if moi:
-                r.update(mode=moi, mode_cu=moi, t_chuyen=t, t_auto=0.0, thermo=False)
-                sk(t, p.ten, f"Dàn {p.so} Auto chuyển sang {'LÀM LẠNH' if moi == 'lanh' else 'SƯỞI'} – hộp {p.bs} chuyển van "
-                             f"({'nối ống hút' if moi == 'lanh' else 'nối ống gas cao áp'})")
-            # thermostat
-            if p.kieu_dan.gio_tuoi:
-                r["thermo"] = (Tn > 18.5) if r["mode"] == "lanh" else (Tn < 20.0)
-            elif r["mode"] == "lanh":
-                if T_cb >= c["t_dat"] + 0.5:
+                r["thermo"] = (Tn > 18.5) if he == "lanh" else (Tn < 20.0)
+            elif he == "lanh":
+                if Tc_b >= c["t_dat"] + 0.5:
                     r["thermo"] = True
-                elif T_cb <= c["t_dat"] - 0.5:
+                elif Tc_b <= c["t_dat"] - 0.5:
                     r["thermo"] = False
             else:
-                if T_cb <= c["t_dat"] - 0.5:
+                if Tc_b <= c["t_dat"] - 0.5:
                     r["thermo"] = True
-                elif T_cb >= c["t_dat"] + 0.5:
+                elif Tc_b >= c["t_dat"] + 0.5:
                     r["thermo"] = False
-            if t - r["t_chuyen"] < T_CHUYEN_BS:
+            if dang_doi:
                 continue
             if r["thermo"]:
-                if r["mode"] == "lanh":
+                if he == "lanh":
                     nhu_cau_l += TS[p.so].q_lanh
                 else:
                     nhu_cau_s += TS[p.so].q_suoi
@@ -276,7 +339,7 @@ def mo_phong(cd: CaiDat) -> dict:
         if e["quat_dn_hong"] and "E7" not in ghi.get("_e7", []):
             ghi.setdefault("_e7", []).append("E7")
             sk(t, "Dàn nóng", "E7 – động cơ quạt mô-đun 1 lỗi: mô-đun 1 bị khóa, chạy dự phòng bằng mô-đun 2", "alarm")
-        co_tai = (nhu_cau_l + nhu_cau_s) > 0 or hoi_dau or xa_da
+        co_tai = ((nhu_cau_l + nhu_cau_s) > 0 or hoi_dau or xa_da) and not dang_doi
         if loi_he:
             co_tai = False
         chay = [i for i in range(2) if nen[i]["chay"]]
@@ -284,45 +347,16 @@ def mo_phong(cd: CaiDat) -> dict:
             if i not in kha_dung:
                 nen[i].update(chay=False, t_doi=t)
         chay = [i for i in range(2) if nen[i]["chay"]]
-        # vai trò dàn nóng
-        if xa_da:
-            vai_moi = "ngung"
-        elif vai_sau_xa_da:
-            vai_moi = vai_sau_xa_da if nhu_cau_s > 0 else "ngung"     # trở lại vai trò trước khi xả đá
-            vai_sau_xa_da = None
-        elif nhu_cau_s == 0:
-            vai_moi = "ngung"
-        elif nhu_cau_l == 0:
-            vai_moi = "bay_hoi"
-        else:
-            vai_moi = vai_tro
-            if not chay:
-                # nhiệt máy nén cũng thải ra phía ngưng: chỉ để dàn nóng bay hơi khi tải sưởi lớn hơn hẳn
-                vai_moi = "bay_hoi" if nhu_cau_s > 1.3 * nhu_cau_l + 12.0 else "ngung"
-            elif vai_tro == "bay_hoi" and Tc_do > cd.tc_dat + 3 and f <= F_MIN + 0.5 and u_dn <= 0.02:
-                # tần số tối thiểu, quạt dàn nóng dừng mà vẫn thừa nhiệt: dàn nóng phải chuyển làm dàn ngưng
-                t_dao_vai += 3 * DT
-            elif vai_tro == "ngung" and u_dn <= 0.02 and Tc_do < cd.tc_dat - 4 and nhu_cau_s > nhu_cau_l:
-                t_dao_vai += DT
-            elif vai_tro == "bay_hoi" and u_dn <= 0.02 and Te_do < cd.te_dat - 4:
-                t_dao_vai += DT
-            else:
-                t_dao_vai = 0.0
-            if t_dao_vai >= 300:
-                vai_moi = "bay_hoi" if vai_tro == "ngung" else "ngung"
-                t_dao_vai = 0.0
-        if vai_moi != vai_tro and not xa_da:
-            if nhu_cau_l > 0 and nhu_cau_s > 0:
-                sk(t, "Dàn nóng", "Thu hồi nhiệt: " + ("tải sưởi chiếm ưu thế – dàn nóng chuyển làm DÀN BAY HƠI"
-                                                       if vai_moi == "bay_hoi" else
-                                                       "tải lạnh chiếm ưu thế – dàn nóng chuyển làm DÀN NGƯNG"))
-            else:
-                sk(t, "Dàn nóng", "Dàn nóng làm " + ("DÀN BAY HƠI (sưởi)" if vai_moi == "bay_hoi" else "DÀN NGƯNG (làm lạnh)"))
-            # dàn nóng đổi vai trò khi có cả tải lạnh và sưởi: quạt bắt đầu từ thấp để áp suất không vọt
-            u_dn = (0.0 if vai_moi == "bay_hoi" else 0.4) if (nhu_cau_l > 0 and nhu_cau_s > 0) else 0.9
-            if chay:
-                f = max(F_MIN, 0.6 * f)                 # đổi chiều dòng môi chất dàn nóng: giảm tần số
+        # vai trò dàn nóng: làm lạnh – dàn ngưng; sưởi – dàn bay hơi; xả đá – dàn ngưng
+        vai_moi = "ngung" if (xa_da or he == "lanh") else "bay_hoi"
+        if vai_moi != vai_tro:
+            u_dn = 0.9 if vai_moi == "ngung" else 1.0
+            if chay and not xa_da:
+                f = max(F_MIN, 0.6 * f)
         vai_tro = vai_moi
+        # van 4 ngả kẹt ở vị trí làm lạnh: bộ điều khiển chạy sưởi nhưng chu trình thực vẫn là làm lạnh
+        dao_hong = e["van4"] and he == "suoi" and not xa_da
+        vai_thuc = "ngung" if dao_hong else vai_tro
         # mục tiêu
         te_muc = cd.te_dat
         if cd.vrt and nhu_cau_l > 0:
@@ -330,7 +364,7 @@ def mo_phong(cd: CaiDat) -> dict:
             sai_max = max([phong[p.so]["T"] - cai[p.so]["t_dat"] for p in PHONG
                            if phong[p.so]["mode"] == "lanh" and phong[p.so]["thermo"] and not p.kieu_dan.gio_tuoi] or [0.0])
             te_muc = min(11.0, cd.te_dat + 5.0 * min(1.0, max(0.0, (2.0 - sai_max) / 2.0)))
-        tc_muc = cd.tc_dat if nhu_cau_s > 0 else 40.0
+        tc_muc = cd.tc_dat if he == "suoi" else 40.0
         # khởi động / dừng máy nén
         if co_tai and not chay and t >= t_cho_lai:
             ung = sorted((i for i in kha_dung if t - nen[i]["t_doi"] >= T_NGHI_NEN), key=lambda i: nen[i]["gio"])
@@ -339,14 +373,17 @@ def mo_phong(cd: CaiDat) -> dict:
                 f = 25.0
                 tong_yc = nhu_cau_l + nhu_cau_s
                 bp = BP_MAX if tong_yc < 8 else (0.5 if tong_yc < 25 else 0.0)
+                if he == "suoi":
+                    bp = max(bp, 0.6)       # sưởi: các dàn đang khởi động nóng (quạt dừng) – khởi động êm
                 u_dn = 0.75 if vai_tro == "ngung" else 1.0
                 t_kd = t
-                sk(t, "Dàn nóng", f"Máy nén mô-đun {ung[0] + 1} khởi động ({'làm lạnh' if vai_tro == 'ngung' else 'sưởi'})")
+                sk(t, "Dàn nóng", f"Máy nén mô-đun {ung[0] + 1} khởi động ({'làm lạnh' if he == 'lanh' else 'sưởi'})")
         elif not co_tai and chay:
             for i in chay:
                 nen[i].update(chay=False, t_doi=t)
             bp = 0.0
-            sk(t, "Dàn nóng", "Các dàn lạnh đều đạt nhiệt độ / tắt – máy nén dừng")
+            if not dang_doi:
+                sk(t, "Dàn nóng", "Các dàn lạnh đều đạt nhiệt độ / tắt – máy nén dừng")
         chay = [i for i in range(2) if nen[i]["chay"]]
         gioi_han = ""
         if chay:
@@ -417,12 +454,13 @@ def mo_phong(cd: CaiDat) -> dict:
                 if Tc_do > 52:
                     u_dn += 0.12                        # áp suất cao: quạt dàn nóng tăng nhanh
             else:
-                if nhu_cau_l > 0:
-                    u_dn -= 0.008 * min(6.0, max(-6.0, Te_do - te_muc))
-                    if Te_do < -12:
-                        u_dn += 0.12
+                if f <= F_MIN + 0.5 and Tc_do > tc_muc + 2:
+                    # sưởi tải nhỏ: tần số tối thiểu vẫn thừa nhiệt – giảm quạt dàn nóng để hạ năng suất nhận nhiệt
+                    u_dn -= 0.01 * min(6.0, Tc_do - tc_muc - 2)
                 else:
-                    u_dn = 1.0
+                    u_dn += 0.05
+                if Te_do < -12:
+                    u_dn += 0.12
             u_dn = min(max(u_dn, 0.0), 1.0)
         quat_dn = 0.0 if xa_da else Q_MIN_DN * (1 / Q_MIN_DN) ** u_dn
         # ================= 3. Phía môi chất =================
@@ -435,10 +473,12 @@ def mo_phong(cd: CaiDat) -> dict:
             sc_p = sc_dan_on and p.so == dan_sc
             m_hs = 0.04 if (sc_p and cd.su_co == "eev_ket_dong") else 1.0
             ep = 0.5 if (sc_p and cd.su_co == "eev_ket_mo") else 0.0
-            co_nong = not (sc_p and cd.su_co == "bs_van")
             loc = (1 - cd.muc / 100) if (sc_p and cd.su_co == "loc_ban") else 1.0
-            if t - r["t_chuyen"] < T_CHUYEN_BS:
-                r.update(tt=5, quat="L" if r["mode"] == "lanh" else "LL")
+            if r["xung_dot"]:
+                r.update(tt=5, quat="L")             # khác chế độ hệ thống: chỉ chạy quạt
+                continue
+            if dang_doi:
+                r.update(tt=11, quat="L" if r["mode"] == "lanh" else "0", hot=0.0)
                 continue
             q_yc = None
             if p.kieu_dan.gio_tuoi:
@@ -464,6 +504,15 @@ def mo_phong(cd: CaiDat) -> dict:
                     r["quat"] = "0"; r["tt"] = 8; r["hot"] = 0.0
                     dan[p.so] = TrangThaiDan("lanh_nghi", T_vao, 0.12, m_max_hs=1.0, eev_mo_cuong_buc=0.4)
                     continue
+                if r["thermo"] and dao_hong:
+                    # van 4 ngả kẹt: dàn không nóng lên, khởi động nóng không kết thúc; dàn thực chất đang bay hơi
+                    r["quat"] = "0"; r["tt"] = 9; r["hot"] = 0.0
+                    dan[p.so] = TrangThaiDan("lanh", T_vao, 0.03 * loc, m_max_hs=m_hs)
+                    continue
+                if dao_hong:
+                    r["hot"] = 0.0; r["quat"] = "LL"; r["tt"] = 4
+                    dan[p.so] = TrangThaiDan("lanh_nghi", T_vao, 0.3 * loc, m_max_hs=m_hs)
+                    continue
                 if r["thermo"]:
                     r["hot"] += DT
                     if r["hot"] < 90:
@@ -478,18 +527,19 @@ def mo_phong(cd: CaiDat) -> dict:
                     r["quat"] = "LL" if not p.kieu_dan.gio_tuoi else "H"
                     vt = "suoi_nghi"
                     r["tt"] = 7 if p.kieu_dan.gio_tuoi else 4
-                dan[p.so] = TrangThaiDan(vt, T_vao, max(QUAT[r["quat"]], 0.08) * loc, q_yc=q_yc, m_max_hs=m_hs,
-                                         co_hoi_nong=co_nong)
+                # khởi động nóng: quạt dừng nhưng dàn vẫn nhả nhiệt (đối lưu tự nhiên + tích nhiệt vỏ dàn)
+                quat_mh = 0.3 if r["tt"] == 9 else max(QUAT[r["quat"]], 0.08)
+                dan[p.so] = TrangThaiDan(vt, T_vao, quat_mh * loc, q_yc=q_yc, m_max_hs=m_hs)
         kq_moi = None
         if chay:
             x_them = max(0.0, (e["thieu"] - 0.08)) * 1.5
             for lan in range(3):
-                dk = DieuKienHe(f=tuple(f if nen[i]["chay"] else 0.0 for i in range(2)), vai_tro_dn=vai_tro,
+                dk = DieuKienHe(f=tuple(f if nen[i]["chay"] else 0.0 for i in range(2)), vai_tro_dn=vai_thuc,
                                 quat_dn=0.3 if xa_da else quat_dn, dan_dn=(0 if e["quat_dn_hong"] else 1, 1),
                                 T_ngoai=4.0 if xa_da else Tn, dan=dan,
                                 k_ban_dn=1 - e["ban_dn"], x_long_them=x_them,
-                                sc_dn_them=40 * e["du"] if vai_tro == "ngung" else 0.0,
-                                k_dn_ngap=(1 - 1.2 * e["du"]) if vai_tro == "ngung" else 1.0,
+                                sc_dn_them=40 * e["du"] if vai_thuc == "ngung" else 0.0,
+                                k_dn_ngap=(1 - 1.2 * e["du"]) if vai_thuc == "ngung" else 1.0,
                                 bang=min(1.0, bang), hs_lanh=hs_lanh, hs_suoi=hs_suoi, bypass=bp)
                 kq_moi, z_moi = giai(dk, z)
                 if kq_moi is None or not kq_moi["hoi_tu"] or lan == 2:
@@ -573,11 +623,10 @@ def mo_phong(cd: CaiDat) -> dict:
             gio_nen = 0.0
             so_hoi_dau += 1
             sk(t, "Dàn nóng", "Bắt đầu HỒI DẦU: tăng tần số, mở EEV các dàn lạnh làm lạnh để kéo dầu về máy nén (6 phút)")
-        if kq is not None and vai_tro == "bay_hoi" and not xa_da and Tn < 7.0 and kq["Te"] < -1.0:
+        if kq is not None and vai_thuc == "bay_hoi" and not xa_da and Tn < 7.0 and kq["Te"] < -1.0:
             bang += (-1.0 - kq["Te"]) * (abs(kq["Q_dn"]) / 60.0) * DT / (3600 * 6)
         if bang >= 1.0 and not xa_da and chay:
             t_xa_da_den = t + 300 + 300 * min(1.0, bang - 1.0)
-            vai_sau_xa_da = vai_tro
             so_xa_da += 1
             sk(t, "Dàn nóng", "XẢ ĐÁ dàn nóng: dàn nóng chuyển làm dàn ngưng, quạt dàn nóng dừng, "
                               "các dàn đang sưởi dừng quạt (remote hiện XẢ ĐÁ)")
@@ -630,8 +679,6 @@ def mo_phong(cd: CaiDat) -> dict:
         tong["E"] += (kq["W"] if kq else 0.0) * DT / 3600
         tong["Ql"] += Ql * DT / 3600
         tong["Qs"] += Qs * DT / 3600
-        if Ql > 0 and Qs > 0:
-            tong["Q_thu_hoi"] += min(Ql, Qs) * DT / 3600
         if chay:
             tong["gio"] += DT / 3600
 
@@ -657,9 +704,13 @@ def mo_phong(cd: CaiDat) -> dict:
             bd |= 1 << BIT["HOI_DAU"]
         if sc_dan_on and cd.su_co == "loc_ban" and t - cd.t_su_co * 3600 > 1800:
             bd |= 1 << BIT["LOC"]
+        if dang_doi:
+            bd |= 1 << BIT["DOI"]
+        if any(phong[p.so]["xung_dot"] for p in PHONG):
+            bd |= 1 << BIT["XUNG_DOT"]
         if bd != bd_truoc:
             for b, (ma, ten) in enumerate(BAO_DONG):
-                if bd & (1 << b) and not bd_truoc & (1 << b) and ma not in ("XA_DA", "HOI_DAU"):
+                if bd & (1 << b) and not bd_truoc & (1 << b) and ma not in ("XA_DA", "HOI_DAU", "DOI", "XUNG_DOT"):
                     sk(t, "Báo động", "⚠ " + ten, "alarm")
             bd_truoc = bd
 
@@ -667,7 +718,8 @@ def mo_phong(cd: CaiDat) -> dict:
         if buoc % buoc_ghi == 0:
             on = kq is not None
             R = lambda v, n=1: None if v is None else round(float(v), n)
-            g("t", t); g("Tn", R(Tn)); g("vai", 1 if vai_tro == "ngung" else 2); g("quat_dn", R(quat_dn * 100, 0))
+            g("t", t); g("Tn", R(Tn)); g("vai", 1 if vai_thuc == "ngung" else 2); g("he", 1 if he == "lanh" else 2)
+            g("doi", int(dang_doi)); g("quat_dn", R(quat_dn * 100, 0))
             g("nen", [int(nen[i]["chay"]) * (1 if i in kha_dung else 0) + (2 if i not in kha_dung else 0) for i in range(2)])
             g("f", R(f if chay else 0, 0)); g("loi", loi_he); g("u0", int(u0)); g("bd", bd)
             g("hd", int(hoi_dau)); g("bp", R(bp * 100 if chay else 0, 0)); g("xd", int(xa_da)); g("bang", R(bang, 2)); g("gh", gioi_han)
@@ -686,12 +738,12 @@ def mo_phong(cd: CaiDat) -> dict:
                     hr = kq["ngung"][p.so][2]
                 d.append([R(r["T"]), r["tt"], R(r["Q"], 2), r["quat"], round(r["eev"] * 2000) if r["eev"] else 0,
                           R(r["sh"]), R(r["sc"]), r["ma"], R(hr, 1),
-                          {"lanh": 1, "suoi": 2}.get(r["mode"], 0)])
+                          {"lanh": 1, "suoi": 2}.get(r["muon"] if r["xung_dot"] else r["mode"], 0)])
             g("dan", d)
 
     tk_out = dict(tong)
     tk_out.update(COP=(tong["Ql"] + tong["Qs"]) / tong["E"] if tong["E"] > 0.1 else None, so_xa_da=so_xa_da,
-                  so_hoi_dau=so_hoi_dau, nen=[dict(gio=nen[i]["gio"], so_kd=nen[i]["so_kd"]) for i in range(2)],
+                  so_hoi_dau=so_hoi_dau, so_doi=so_doi, nen=[dict(gio=nen[i]["gio"], so_kd=nen[i]["so_kd"]) for i in range(2)],
                   thiet_ke=tk)
     ghi.pop("_e5", None); ghi.pop("_e7", None)
     return dict(ghi=ghi, su_kien=su_kien, thong_ke=tk_out, kc_ghi=kc, cai_dat=cd, cai_phong=cai)

@@ -247,7 +247,7 @@ for (const t of [3,2,1]){
     if (j === n-1 && p.huong !== "ngoài") el("rect",{x:xR-5,y:yC+30,width:6,height:60,fill:"#74c0fc",opacity:0.5}, LN);
     const dx = (p.hinh === "datsan" || p.hinh === "datsangiau") ? 44 : 0;
     chu(xL+6+dx, yF-24, `${p.so}. ${p.ten}`, {class:"so"});
-    chu(xL+6+dx, yF-10, `${p.kieu} ${p.chi_so} · ${p.bs}`, {class:"nho"});
+    chu(xL+6+dx, yF-10, `${p.kieu} ${p.chi_so} · ${p.nhanh}`, {class:"nho"});
     o.tPhong = chu(xR-8, yF-52, "", {class:"lon","text-anchor":"end"});
     // remote điều khiển (LCD)
     const rx = xR - 80, ry = yF - 44;
@@ -351,22 +351,21 @@ function veDan(o){
 PH.forEach(p => veDan(PHONG[p.so]));
 
 /* ------------------------------------------------------------------ *
- *  HỘP BS, ỐNG NHÁNH, ỐNG ĐỨNG
+ *  REFNET HEADER, ỐNG NHÁNH, ỐNG ĐỨNG (hệ 2 ống: ống gas + ống lỏng)
  * ------------------------------------------------------------------ */
-const XG = 40, XS = 56, XLQ = 72;      // ống gas cao/hạ áp, ống hút, ống lỏng trong trục
+const XG = 46, XLQ = 68;      // ống gas, ống lỏng trong trục
 const RONG_C = 6, RONG_N = 3.6;
-const BSO = {};
+const HDR = {};
 for (const t of [3,2,1]){
   const y0 = Y0[t], ds = theoTang[t], n = ds.length;
-  const ten = Object.keys(D.bs).find(k => D.bs[k][2] === t);
-  // nhánh từ ống đứng vào hộp BS
-  const ng = ong(`M${XG},${y0+20} H112`, RONG_C), ns = ong(`M${XS},${y0+30} H112`, RONG_C), nl = ong(`M${XLQ},${y0+40} H112`, RONG_C-1.5);
+  const ten = Object.keys(D.nhanh).find(k => D.nhanh[k][2] === t);
+  // nhánh từ ống đứng vào REFNET header của tầng
+  const ng = ong(`M${XG},${y0+22} H112`, RONG_C), nl = ong(`M${XLQ},${y0+38} H112`, RONG_C-1.5);
   el("rect",{x:110,y:y0+12,width:56,height:40,rx:3,fill:"var(--hop)",stroke:"var(--dan-vien)","stroke-width":1.4});
-  chu(138, y0+28, ten, {class:"so","text-anchor":"middle"});
-  chu(138, y0+42, D.bs[ten][0], {class:"nho","text-anchor":"middle"});
-  const vanBS = {};
-  BSO[t] = {ng, ns, nl, ten};
-  // ống 2 ống từ hộp BS tới từng dàn (dàn gần đi thấp, dàn xa đi cao để không cắt nhau)
+  chu(138, y0+28, "REFNET", {class:"nho","text-anchor":"middle"});
+  chu(138, y0+44, ten, {class:"so","text-anchor":"middle"});
+  HDR[t] = {ng, nl, ten};
+  // 2 ống từ header tới từng dàn (dàn gần đi thấp, dàn xa đi cao để không cắt nhau)
   ds.forEach((p, j) => {
     const o = PHONG[p.so];
     const yg = y0 + 13 + (n-1-j)*8.5, yl = yg + 4.2;
@@ -378,17 +377,16 @@ for (const t of [3,2,1]){
 }
 // ống đứng: đoạn mái -> tầng 3 -> tầng 2 -> tầng 1
 const DUNG = {};
-const yMai = 196;
-DUNG.g = [ong(`M${XG},${yMai} V${Y0[3]+20}`, RONG_C), ong(`M${XG},${Y0[3]+20} V${Y0[2]+20}`, RONG_C), ong(`M${XG},${Y0[2]+20} V${Y0[1]+20}`, RONG_C)];
-DUNG.s = [ong(`M${XS},${yMai+10} V${Y0[3]+30}`, RONG_C), ong(`M${XS},${Y0[3]+30} V${Y0[2]+30}`, RONG_C), ong(`M${XS},${Y0[2]+30} V${Y0[1]+30}`, RONG_C)];
-DUNG.l = [ong(`M${XLQ},${yMai+20} V${Y0[3]+40}`, RONG_C-1.5), ong(`M${XLQ},${Y0[3]+40} V${Y0[2]+40}`, RONG_C-1.5), ong(`M${XLQ},${Y0[2]+40} V${Y0[1]+40}`, RONG_C-1.5)];
+const yMai = 200;
+DUNG.g = [ong(`M${XG},${yMai} V${Y0[3]+22}`, RONG_C), ong(`M${XG},${Y0[3]+22} V${Y0[2]+22}`, RONG_C), ong(`M${XG},${Y0[2]+22} V${Y0[1]+22}`, RONG_C)];
+DUNG.l = [ong(`M${XLQ},${yMai+14} V${Y0[3]+38}`, RONG_C-1.5), ong(`M${XLQ},${Y0[3]+38} V${Y0[2]+38}`, RONG_C-1.5), ong(`M${XLQ},${Y0[2]+38} V${Y0[1]+38}`, RONG_C-1.5)];
 // trên mái: từ dàn nóng tới đầu trục
-const ongMai = {g:ong(`M110,${yMai} H${XG}`, RONG_C), s:ong(`M110,${yMai+10} H${XS}`, RONG_C), l:ong(`M110,${yMai+20} H${XLQ}`, RONG_C-1.5)};
-[["Gas cao/hạ áp", "var(--V_H)"], ["Hút", "var(--V_L)"], ["Lỏng", "var(--L_H)"]].forEach(([t, m], k) => {
+const ongMai = {g:ong(`M110,${yMai} H${XG}`, RONG_C), l:ong(`M110,${yMai+14} H${XLQ}`, RONG_C-1.5)};
+[["Gas – lạnh", "var(--V_L)"], ["Gas – sưởi", "var(--V_H)"], ["Lỏng", "var(--L_H)"]].forEach(([t, m], k) => {
   el("line",{x1:16,y1:92+k*18,x2:30,y2:92+k*18,stroke:m,"stroke-width":4});
   chu(34, 96+k*18, t, {class:"nho"});
 });
-chu(16, 76, "3 ỐNG CHÍNH", {class:"nho"});
+chu(16, 76, "2 ỐNG CHÍNH", {class:"nho"});
 
 /* ------------------------------------------------------------------ *
  *  DÀN NÓNG (2 mô-đun) TRÊN MÁI
@@ -415,12 +413,16 @@ MD.forEach((m, j) => {
   m.khiVao = [luongKhi(`M${x-22},${y+100} H${x}`, "vao"), luongKhi(`M${x+146},${y+100} H${x+124}`, "vao")];
 });
 chu(16, 22, "DÀN NÓNG VRV", {class:"tieude"});
-chu(16, 38, "THU HỒI NHIỆT", {class:"tieude"});
+chu(16, 38, "BƠM NHIỆT", {class:"tieude"});
 chu(16, 54, "30 HP · R410A", {class:"so"});
 // van bypass gas nóng (biểu tượng)
 el("rect",{x:400,y:166,width:30,height:16,rx:3,fill:"var(--hop)",stroke:"var(--dan-vien)"});
 chu(415, 178, "BP", {class:"nho","text-anchor":"middle"});
 const tBP = chu(436, 178, "", {class:"nho"});
+// van đảo chiều 4 ngả (vị trí theo lệnh của bộ điều khiển)
+const v4 = el("rect",{x:400,y:190,width:30,height:16,rx:3,fill:"var(--hop)",stroke:"var(--dan-vien)"});
+chu(415, 202, "V4", {class:"nho","text-anchor":"middle"});
+const tV4 = chu(436, 202, "", {class:"nho"});
 
 /* Đồng hồ áp suất */
 const kimDH = [];
@@ -503,7 +505,7 @@ function capNhat(i){
       else {
         const ki = mode === 1 ? "❄" : mode === 2 ? "☀" : "~";
         l1 = p.gio_tuoi ? `${ki} GIÓ TƯƠI` : `${ki} ${f0(dat)}°C ${q !== "0" ? q : ""}`;
-        l2 = tt === 8 ? "XẢ ĐÁ" : tt === 10 ? "HỒI DẦU" : tt === 9 ? "KĐ NÓNG" : tt === 5 ? "CHỜ BS" :
+        l2 = tt === 8 ? "XẢ ĐÁ" : tt === 10 ? "HỒI DẦU" : tt === 9 ? "KĐ NÓNG" : tt === 5 ? "XUNG ĐỘT" : tt === 11 ? "ĐỔI C.ĐỘ" :
              tt === 2 || tt === 4 ? "ĐẠT N.ĐỘ" : tt === 7 ? "QUẠT" : mode === 1 ? "LÀM LẠNH" : "SƯỞI";
       }
     }
@@ -511,27 +513,30 @@ function capNhat(i){
     o.lcdNen.setAttribute("fill", ma ? "#ffc9c9" : "var(--lcd)");
     o.chon.setAttribute("opacity", p.so === chon ? 1 : 0);
   });
-  // ---- hộp BS + ống đứng
-  const tongL = {}, tongS = {};
+  // ---- header + ống đứng (ống gas: hơi hạ áp đi lên khi làm lạnh, hơi cao áp đi xuống khi sưởi)
+  const ongGas = (o, l, s_, k) => {
+    if (s_ > 0.05) o.dat("V_H", 0.4 + s_/k, 1);
+    else if (l > 0.05) o.dat("V_L", 0.4 + l/k, -1);
+    else o.dat("OFF", 0);
+  };
   for (const t of [3,2,1]){
-    const b = BSO[t], h = tangHeat[t];
-    b.ng.dat(h.s > 0.05 ? "V_H" : "OFF", 0.4 + h.s/20, 1);
-    b.ns.dat(h.l > 0.05 ? "V_L" : "OFF", 0.4 + h.l/20, -1);
-    const ll = h.l - h.s;     // lỏng: vào tầng khi làm lạnh nhiều hơn
+    const b = HDR[t], h = tangHeat[t];
+    ongGas(b.ng, h.l, h.s, 20);
+    const ll = h.l - h.s;     // lỏng: vào tầng khi làm lạnh, ra khỏi tầng khi sưởi
     b.nl.dat(h.a > 0.05 ? "L_H" : "OFF", 0.4 + Math.abs(ll)/20, ll >= 0 ? 1 : -1);
   }
   const tg = [3,2,1];
   for (let k=0;k<3;k++){
-    let s=0, l=0;
-    for (const t of tg.slice(k)){ s += tangHeat[t].s; l += tangHeat[t].l; }
-    DUNG.g[k].dat(s > 0.05 ? "V_H" : "OFF", 0.4 + s/30, 1);
-    DUNG.s[k].dat(l > 0.05 ? "V_L" : "OFF", 0.4 + l/30, -1);
-    const ll = l - s;
-    DUNG.l[k].dat(on && (l > 0.05 || s > 0.05) ? "L_H" : "OFF", 0.4 + Math.abs(ll)/30, ll >= 0 ? 1 : -1);
+    let s_=0, l=0;
+    for (const t of tg.slice(k)){ s_ += tangHeat[t].s; l += tangHeat[t].l; }
+    ongGas(DUNG.g[k], l, s_, 30);
+    const ll = l - s_;
+    DUNG.l[k].dat(on && (l > 0.05 || s_ > 0.05) ? "L_H" : "OFF", 0.4 + Math.abs(ll)/30, ll >= 0 ? 1 : -1);
   }
   const Ql = g("Q_lanh") || 0, Qs = g("Q_suoi") || 0, Qdn = g("Q_dn") || 0, W = g("W") || 0;
-  ongMai.g.dat(Qs > 0.05 ? "V_H" : "OFF", 0.4 + Qs/30, -1);
-  ongMai.s.dat(on && (Ql > 0.05 || vai === 2) ? "V_L" : "OFF", 0.4 + Ql/30, 1);
+  if (Qs > 0.05) ongMai.g.dat("V_H", 0.4 + Qs/30, -1);
+  else if (on) ongMai.g.dat("V_L", 0.4 + Ql/30, 1);
+  else ongMai.g.dat("OFF", 0);
   ongMai.l.dat(on ? "L_H" : "OFF", 0.4 + Math.abs(Ql - Qs)/30, vai === 1 ? -1 : 1);
   // ---- dàn nóng
   const nen = g("nen"), f = g("f"), qdn = (g("quat_dn") || 0)/100;
@@ -555,21 +560,24 @@ function capNhat(i){
     else { m.mn.setAttribute("stroke","#9fb0c0"); m.mn.removeAttribute("filter"); }
   });
   tBP.textContent = `bypass gas nóng ${f0(g("bp"))} %`;
+  tV4.textContent = `van 4 ngả: ${g("doi") ? "đang đảo chiều" : g("he") === 1 || g("xd") ? "vị trí LÀM LẠNH" : "vị trí SƯỞI"}`;
+  v4.setAttribute("fill", g("doi") ? "var(--cam)" : g("he") === 1 || g("xd") ? "#1c5ea8" : "#c92a2a");
   // đồng hồ
   dhThap.gtri = Math.max(0, Math.min(2, g("Pe") || 0)); dhCao.gtri = Math.max(0, Math.min(5, g("Pc") || 0));
   tThap.textContent = `${fP(g("Pe"))} · ${on ? f1(g("Te")) + " °C" : "–"}`;
   tCao.textContent = `${fP(g("Pc"))} · ${on ? f1(g("Tc")) + " °C" : "–"}`;
   // điều khiển dàn nóng
   const coL = Ql > 0.05, coS = Qs > 0.05;
-  const cheDo = !on ? "DỪNG" : xd ? "XẢ ĐÁ DÀN NÓNG" : hd ? "HỒI DẦU" : coL && coS ? (vai === 1 ? "THU HỒI NHIỆT – LẠNH CHÍNH" : "THU HỒI NHIỆT – SƯỞI CHÍNH")
-    : coS ? "SƯỞI" : "LÀM LẠNH";
+  const he = g("he"), doi = g("doi");
+  const cheDo = (he === 1 ? "HỆ LÀM LẠNH" : "HỆ SƯỞI") + (doi ? " · ĐANG ĐẢO VAN 4 NGẢ" : !on ? " · máy nén dừng" :
+    xd ? " · XẢ ĐÁ DÀN NÓNG" : hd ? " · HỒI DẦU" : "");
   DK[0].textContent = "BỘ ĐIỀU KHIỂN DÀN NÓNG";
-  DK[1].textContent = cheDo + (on ? (xd ? "" : vai === 1 ? " · dàn nóng = DÀN NGƯNG" : " · dàn nóng = DÀN BAY HƠI") : "");
-  DK[1].setAttribute("style", `fill:${!on ? "var(--chu-mo)" : xd ? "var(--tim)" : vai === 1 ? "var(--gio-lanh)" : "var(--gio-nong)"}`);
-  DK[2].textContent = vai === 1 ? `Máy nén bám Te: đo ${on ? f1(g("Te")) : "–"} °C · mục tiêu ${f1(g("te_muc"))} °C${D.cd.vrt ? " (VRT)" : ""}`
+  DK[1].textContent = cheDo;
+  DK[1].setAttribute("style", `fill:${doi ? "var(--cam)" : xd ? "var(--tim)" : he === 1 ? "var(--gio-lanh)" : "var(--gio-nong)"}`);
+  DK[2].textContent = he === 1 ? `Máy nén bám Te: đo ${on ? f1(g("Te")) : "–"} °C · mục tiêu ${f1(g("te_muc"))} °C${D.cd.vrt ? " (VRT)" : ""}`
                                 : `Máy nén bám Tc: đo ${on ? f1(g("Tc")) : "–"} °C · mục tiêu ${f1(g("tc_muc"))} °C`;
-  DK[3].textContent = vai === 1 ? `Quạt dàn nóng bám Tc: ${on ? f1(g("Tc")) : "–"} / ${f1(g("tc_muc"))} °C · quạt ${f0(g("quat_dn"))} %`
-                                : `Quạt dàn nóng bám Te: ${on ? f1(g("Te")) : "–"} / ${f1(g("te_muc"))} °C · quạt ${f0(g("quat_dn"))} %`;
+  DK[3].textContent = he === 1 ? `Quạt dàn nóng bám Tc: ${on ? f1(g("Tc")) : "–"} / ${f1(g("tc_muc"))} °C · quạt ${f0(g("quat_dn"))} %`
+                                : `Dàn nóng = dàn bay hơi · quạt ${f0(g("quat_dn"))} % · Te ${on ? f1(g("Te")) : "–"} °C`;
   DK[4].textContent = `Tần số ${f0(f)} Hz · mô-đun chạy ${nen.filter(x => x === 1).length}/2 · bypass ${f0(g("bp"))} %`;
   DK[5].textContent = on ? `Hơi hút ${f1(g("T_hut"))} °C · đầu đẩy ${f1(g("T2"))} °C · ${f1(W)} kW điện` : "Máy nén dừng";
   DK[6].textContent = g("gh") ? `Giới hạn: ${g("gh")}` : (hd ? "Đang hồi dầu: tăng tần số, mở EEV các dàn lạnh" : "");
@@ -580,7 +588,7 @@ function capNhat(i){
   const tl = v => Math.min(110, Math.abs(v)/100*110);
   [[Ql],[Qs],[Qdn],[W]].forEach(([v], k) => { thanh[k].r.setAttribute("width", tl(v)); thanh[k].t.textContent = f1(v) + " kW"; });
   thanh[2].t.textContent = on ? (Qdn >= 0 ? `${f1(Qdn)} kW thải` : `${f1(-Qdn)} kW nhận`) : "0 kW";
-  tThuHoi.textContent = coL && coS ? `Nhiệt thu hồi: ${f1(Math.min(Ql, Qs))} kW` : "";
+  tThuHoi.textContent = `Chọn chế độ hệ: ${D.che_do_he}`;
   tNgoai.textContent = `${D.mua} · ngoài trời ${f1(g("Tn"))} °C`;
   mt.setAttribute("opacity", 0);
   const bd = g("bd");
@@ -597,7 +605,7 @@ function capNhat(i){
 function chiTiet(i){
   const k = IDX[chon], p = PH[k], d = G.dan[i][k];
   const [T, tt, Q, q, eev, sh, sc, ma, hra, mode] = d;
-  $("ctTieuDe").textContent = `Chi tiết dàn ${p.so} – ${p.ten} (tầng ${p.tang}, ${p.bs})`;
+  $("ctTieuDe").textContent = `Chi tiết dàn ${p.so} – ${p.ten} (tầng ${p.tang}, header ${p.nhanh})`;
   const lich = p.lich[0] === 0 && p.lich[1] >= 24 ? "chạy suốt 24 h" : `${p.lich[0]}h – ${p.lich[1]}h`;
   const dong = [
     ["Kiểu dàn", `${p.kieu} – ${p.kieu_ten}`], ["Lắp đặt", p.thoi], ["Chỉ số công suất", `${p.chi_so} (lạnh ${f1(p.q_lanh)} / sưởi ${f1(p.q_suoi)} kW)`],
@@ -605,7 +613,8 @@ function chiTiet(i){
     ["Lịch chạy", lich], ["Trạng thái", ma ? `LỖI ${ma}` : TT[tt]], [p.gio_tuoi ? "Nhiệt độ gió cấp" : "Nhiệt độ phòng", f1(T) + " °C"],
     ["Quạt dàn lạnh", q === "0" ? "dừng" : q], ["Năng suất", Q < -0.05 ? `${f1(-Q)} kW lạnh` : Q > 0.05 ? `${f1(Q)} kW sưởi` : "0"],
     ["Độ mở EEV", `${f0(eev)} / 2000 xung`], [mode === 2 ? "Độ quá lạnh SC" : "Độ quá nhiệt SH", mode === 2 ? (sc === null ? "–" : f1(sc) + " K") : (sh === null ? "–" : f1(sh) + " K")],
-    ["Van hộp BS", mode === 1 ? "nối ống hút" : mode === 2 ? "nối ống gas cao áp" : "đóng"],
+    ["Chế độ", tt === 5 ? `đặt ${mode === 1 ? "LẠNH" : "SƯỞI"} – khác chế độ hệ thống, chỉ chạy quạt` :
+                tt === 11 ? "chờ hệ thống đảo van 4 ngả" : mode === 1 ? "LÀM LẠNH (theo hệ thống)" : mode === 2 ? "SƯỞI (theo hệ thống)" : "–"],
   ];
   $("chiTiet").innerHTML = dong.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("");
 }
@@ -687,7 +696,7 @@ const nhomChon = el("g",{}, XH);
 const YV0 = 214, YV1 = 206;
 for (let i=0;i<NF;i++){
   const on = G.Te[i] !== null; if (!on) continue;
-  const mau = G.xd[i] ? "#b197fc" : G.vai[i] === 1 ? "#4dabf7" : "#ff8787";
+  const mau = G.xd[i] ? "#b197fc" : G.he[i] === 1 ? "#4dabf7" : "#ff8787";
   el("rect",{x:xx(G.t[i]),y:YV1,width:Math.max(1, (XX1-XX0)/NF+0.5),height:YV0-YV1,fill:mau}, XH);
 }
 chu(XX1+4, YV0, "DN", {class:"nho"}, XH);
@@ -706,7 +715,7 @@ chu(XX1+4, YF1+10, "Hz", {class:"nho",style:"fill:var(--cam)"}, XH);
 chu(XX1+4, YF0-16, "mô-đun", {class:"nho",style:"fill:var(--tim)"}, XH);
 chu(XX1+4, yy(G.Tn[0])+4, "ngoài", {class:"nho",style:"fill:var(--cam)"}, XH);
 const tChonXH = chu(XX0+4, XY1+12, "", {class:"nho"}, XH);
-chu(XX0+4, YV1-4, "dải DN: xanh = dàn ngưng · đỏ = dàn bay hơi · tím = xả đá", {class:"nho"}, XH);
+chu(XX0+4, YV1-4, "dải chế độ hệ thống: xanh = làm lạnh · đỏ = sưởi · tím = xả đá", {class:"nho"}, XH);
 const ctXH = el("line",{x1:XX0,y1:XY1,x2:XX0,y2:YF0,stroke:"var(--chu)","stroke-width":1.3}, XH);
 let chonVe = null;
 function conTroXH(i){

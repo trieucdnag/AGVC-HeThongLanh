@@ -37,7 +37,7 @@ APPS = {
     "MoPhong":  ("AGVC_MoPhong",  8505, "Mô phỏng hoạt động máy điều hoà không khí"),
     "MoPhongKhoLanh": ("AGVC_MoPhongKhoLanh", 8506, "Mô phỏng hệ thống lạnh kho mát – kho đông"),
     "MoPhongHapThu":  ("AGVC_MoPhongHapThu",  8507, "Mô phỏng chiller hấp thụ LiBr – nước hai cấp"),
-    "MoPhongVRV":     ("AGVC_MoPhongVRV",     8508, "Mô phỏng điều hòa trung tâm VRV thu hồi nhiệt"),
+    "MoPhongVRV":     ("AGVC_MoPhongVRV",     8508, "Mô phỏng điều hòa trung tâm VRV bơm nhiệt"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 

@@ -1,4 +1,4 @@
-"""Danh mục sự cố của hệ VRV thu hồi nhiệt: cơ chế mô phỏng, dấu hiệu nhận biết, cách kiểm tra – khắc phục."""
+"""Danh mục sự cố của hệ VRV bơm nhiệt 2 ống: cơ chế mô phỏng, dấu hiệu nhận biết, cách kiểm tra – khắc phục."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -33,7 +33,7 @@ SU_CO: dict[str, SuCo] = {
         ("Các phòng dao động quanh nhiệt độ đặt ±0,5 K",
          "Te ≈ 6–11 °C khi làm lạnh (VRT nâng Te khi tải nhỏ), Tc ≈ 44–48 °C khi sưởi",
          "Độ quá nhiệt dàn lạnh 4–6 K, độ quá lạnh dàn sưởi ≈ 5 K",
-         "Mùa chuyển tiếp: dàn nóng chỉ thải/nhận phần chênh lệch giữa tải lạnh và tải sưởi"), "—"),
+         "Mọi dàn chạy cùng một chế độ của hệ thống; đổi chế độ thì máy nén dừng 3 phút để đảo van 4 ngả"), "—"),
     # ------------------------------------------------------------------ hệ thống
     "thieu_gas": SuCo(
         "Thiếu gas (rò rỉ môi chất)", "Môi chất",
@@ -43,7 +43,7 @@ SU_CO: dict[str, SuCo] = {
          "Nhiệt độ hơi hút và nhiệt độ đầu đẩy tăng",
          "Năng suất lạnh giảm, các phòng không đạt nhiệt độ lúc tải đỉnh",
          "Bộ điều khiển dàn nóng báo U0 – thiếu môi chất"),
-        "Chạy chế độ kiểm tra lượng gas (refrigerant check) của dàn nóng; dò rò rỉ ở rắc-co, REFNET, hộp BS; "
+        "Chạy chế độ kiểm tra lượng gas (refrigerant check) của dàn nóng; dò rò rỉ ở rắc-co, REFNET, header; "
         "sửa chỗ rò, thử kín bằng N2 (4,0 MPa), hút chân không, nạp lại theo khối lượng đã tính.",
         MucDo("Lượng gas bị mất", 10, 50, 40, 5, "% lượng nạp"), mua="he", ma="U0"),
     "du_gas": SuCo(
@@ -73,6 +73,18 @@ SU_CO: dict[str, SuCo] = {
          "Lúc tải đỉnh một số phòng không đạt nhiệt độ"),
         "Kiểm tra cánh quạt, đo điện trở cuộn dây và bo mạch điều khiển quạt (fan inverter); thay động cơ.",
         mua="he", ma="E7"),
+    "van_4_nga": SuCo(
+        "Van 4 ngả kẹt ở vị trí làm lạnh", "Dàn nóng",
+        "Van đảo chiều 4 ngả của dàn nóng không chuyển được (cuộn dây hỏng, piston kẹt, chênh áp không đủ). Khi hệ "
+        "thống chuyển sang SƯỞI, chu trình thực vẫn là làm lạnh: dàn nóng vẫn ngưng tụ, các dàn trong phòng vẫn bay hơi.",
+        ("Chỉ thấy khi hệ thống ở chế độ SƯỞI (chọn mùa chuyển tiếp hoặc mùa đông)",
+         "Remote báo SƯỞI nhưng dàn lạnh ở trạng thái khởi động nóng kéo dài, quạt không chạy, phòng không ấm",
+         "Áp suất cao thấp, Tc gần nhiệt độ ngoài trời; áp suất hút thấp, máy nén tăng tần số tối đa",
+         "Gió thổi qua dàn nóng là gió ẤM (dàn nóng đang thải nhiệt) thay vì gió lạnh",
+         "Nặng: bảo vệ áp suất thấp tác động nhiều lần"),
+        "Kiểm tra điện áp cấp cho cuộn dây van 4 ngả khi chuyển sang sưởi, đo điện trở cuộn dây; sờ nhiệt độ 4 ống nối "
+        "van; thay cuộn dây hoặc thân van (hàn, thử kín, hút chân không, nạp lại gas).",
+        mua="dong"),
     "may_nen": SuCo(
         "Máy nén inverter mô-đun 2 bị kẹt", "Dàn nóng",
         "Máy nén không quay được khi khởi động (kẹt cơ, thiếu dầu). Bộ điều khiển khóa mô-đun 2, chạy dự phòng "
@@ -138,15 +150,6 @@ SU_CO: dict[str, SuCo] = {
          "Nguy cơ hút lỏng về máy nén, nhiệt độ đầu đẩy thấp"),
         "Kiểm tra EEV bằng chế độ kiểm tra, đo nhiệt độ ống trước/sau dàn khi dàn tắt; thay EEV.",
         dan=12, mua="he"),
-    "bs_van": SuCo(
-        "Van điện từ hộp BS kẹt (không cấp được gas nóng)", "Hộp BS",
-        "Van điện từ phía ống gas cao áp trong hộp BS của một dàn không mở được: dàn đó không nhận được hơi nóng "
-        "khi chuyển sang sưởi (làm lạnh vẫn bình thường).",
-        ("Chỉ thấy khi dàn ở chế độ SƯỞI: dàn không ấm, quạt chạy gió lạnh",
-         "Các dàn khác sưởi bình thường",
-         "Nên chọn mùa đông hoặc mùa chuyển tiếp để thấy rõ"),
-        "Đo điện áp cấp cho cuộn dây van, đo điện trở cuộn dây, kiểm tra bo mạch hộp BS; thay cuộn dây/van.",
-        dan=1, mua="dong"),
     "loc_ban": SuCo(
         "Lưới lọc gió dàn lạnh bẩn", "Dàn lạnh",
         "Lưới lọc bám bụi làm giảm lưu lượng gió qua dàn, giảm năng suất trao đổi nhiệt.",
@@ -157,4 +160,4 @@ SU_CO: dict[str, SuCo] = {
         MucDo("Mức giảm lưu lượng gió", 20, 80, 70, 5, "%"), dan=3, mua="he"),
 }
 
-NHOM_HE = ("thieu_gas", "du_gas", "ban_dn", "quat_dn", "may_nen")
+NHOM_HE = ("thieu_gas", "du_gas", "ban_dn", "quat_dn", "may_nen", "van_4_nga")

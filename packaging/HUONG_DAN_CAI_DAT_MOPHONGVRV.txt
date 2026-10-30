@@ -2,10 +2,11 @@ AGVC – MÔ PHỎNG HỆ THỐNG ĐIỀU HÒA KHÔNG KHÍ TRUNG TÂM VRV
 Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
 Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
 
-Phần mềm mô phỏng theo thời gian (12–48 giờ) hệ thống điều hòa không khí trung tâm VRV kiểu Daikin thu hồi nhiệt
-(3 ống + hộp BS), dàn nóng 30 HP hai mô-đun, 14 dàn lạnh – đủ các kiểu dàn lạnh, R410A, tòa nhà 3 tầng: sơ đồ hoạt cảnh
-phát lại, đồ thị lgP-h, điều khiển VRV (VRT, ghép mô-đun, bypass, hồi dầu, xả đá), mã lỗi kiểu Daikin, 15 sự cố,
-chế độ kiểm tra và kiểm tra thiết kế đường ống – lượng gas nạp bổ sung. Không cần Internet hay MQTT.
+Phần mềm mô phỏng theo thời gian (12–48 giờ) hệ thống điều hòa không khí trung tâm VRV kiểu Daikin bơm nhiệt
+(hệ 2 ống, REFNET header), dàn nóng 30 HP hai mô-đun, 14 dàn lạnh – đủ các kiểu dàn lạnh, R410A, tòa nhà 3 tầng: sơ đồ
+hoạt cảnh phát lại, đồ thị lgP-h, chọn chế độ hệ thống (tự động / dàn chủ / công tắc), đảo van 4 ngả, xung đột chế độ,
+điều khiển VRV (VRT, ghép mô-đun, bypass, hồi dầu, xả đá), mã lỗi kiểu Daikin, 15 sự cố, chế độ kiểm tra và kiểm tra
+thiết kế đường ống – lượng gas nạp bổ sung. Không cần Internet hay MQTT.
 
 CÁCH DÙNG
 - Windows: mở biểu tượng "AGVC - Mô phỏng VRV" trên Desktop hoặc Start Menu.

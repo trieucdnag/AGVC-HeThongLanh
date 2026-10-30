@@ -1,6 +1,6 @@
 """
-AGVC – MÔ PHỎNG HOẠT ĐỘNG HỆ THỐNG ĐIỀU HÒA KHÔNG KHÍ TRUNG TÂM VRV (KIỂU DAIKIN VRV IV – THU HỒI NHIỆT)
-Dàn nóng 30 HP (2 mô-đun), 3 ống + hộp BS, 14 dàn lạnh – mỗi kiểu dàn lạnh một dàn, R410A.
+AGVC – MÔ PHỎNG HOẠT ĐỘNG HỆ THỐNG ĐIỀU HÒA KHÔNG KHÍ TRUNG TÂM VRV (KIỂU DAIKIN VRV IV – BƠM NHIỆT)
+Dàn nóng 30 HP (2 mô-đun), hệ 2 ống, 14 dàn lạnh – mỗi kiểu dàn lạnh một dàn, R410A.
 Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
 Chạy:  streamlit run app.py
@@ -17,11 +17,11 @@ import streamlit.components.v1 as components
 from plotly.subplots import make_subplots
 
 from core.mo_hinh import F_MIN, F_MAX, BP_MAX, TS
-from core.mo_phong import (CaiDat, mo_phong, BAO_DONG, MUA, DT, T_CHUYEN_BS, T_NGHI_NEN, CHU_KY_HOI_DAU,
+from core.mo_phong import (CaiDat, mo_phong, BAO_DONG, MUA, DT, T_DAO_VAN, T_GIU_CHE_DO, CHE_DO_HE, T_NGHI_NEN, CHU_KY_HOI_DAU,
                            T_HOI_DAU, TT_DAN)
 from core.so_do import tao_html
 from core.su_co import SU_CO, NHOM_HE
-from core.thiet_bi import (PHONG, KIEU, DAN_NONG, BS, CHIEU_DAI_MAC_DINH, GIOI_HAN, GAS_M, kiem_tra_thiet_ke)
+from core.thiet_bi import (PHONG, KIEU, DAN_NONG, NHANH, CHIEU_DAI_MAC_DINH, GIOI_HAN, GAS_M, kiem_tra_thiet_ke)
 
 # ---- Thông tin đơn vị, tác giả (thống nhất với bộ ứng dụng AGVC) ----
 TRUONG = "Trường Cao đẳng nghề An Giang"
@@ -77,7 +77,7 @@ DAN_THUONG = [p.so for p in PHONG if not p.kieu_dan.gio_tuoi]
 
 def bang_phong_mac_dinh() -> pd.DataFrame:
     return pd.DataFrame([{
-        "Dàn": p.so, "Phòng": p.ten, "Tầng": p.tang, "Kiểu dàn": f"{p.kieu} {p.chi_so}", "Hộp BS": p.bs,
+        "Dàn": p.so, "Phòng": p.ten, "Tầng": p.tang, "Kiểu dàn": f"{p.kieu} {p.chi_so}", "Header": p.nhanh,
         "Bật": True, "Chế độ": "Gió tươi" if p.kieu_dan.gio_tuoi else p.che_do, "Nhiệt độ đặt (°C)": p.t_dat,
         "Giờ bật": int(p.lich[0]), "Giờ tắt": int(p.lich[1]),
     } for p in PHONG])
@@ -88,8 +88,8 @@ def bang_ong_mac_dinh() -> pd.DataFrame:
     hang = [("chinh", "Dàn nóng → REFNET tầng 3 (ống chính)", d["chinh"]),
             ("dung_23", "Ống đứng tầng 3 → tầng 2", d["dung_23"]),
             ("dung_12", "Ống đứng tầng 2 → tầng 1", d["dung_12"])]
-    hang += [(f"bs:{b}", f"REFNET → hộp {b}", d["nhanh_bs"][b]) for b in ("BS3", "BS2", "BS1")]
-    hang += [(f"dl:{p.so}", f"{p.bs} → dàn {p.so} {p.kieu} ({p.ten})", float(d["bs_dl"][p.so])) for p in PHONG]
+    hang += [(f"nh:{b}", f"REFNET → header {b} (tầng {NHANH[b][2]})", d["nhanh_tang"][b]) for b in ("H3", "H2", "H1")]
+    hang += [(f"dl:{p.so}", f"Header {p.nhanh} → dàn {p.so} {p.kieu} ({p.ten})", float(d["nhanh_dl"][p.so])) for p in PHONG]
     hang += [("cao_dn", "Chênh cao dàn nóng – dàn lạnh thấp nhất (m)", d["cao_dn"])]
     return pd.DataFrame([{"Mã": k, "Đoạn ống": t, "Chiều dài (m)": float(v)} for k, t, v in hang])
 
@@ -100,7 +100,7 @@ def bang_ong_mac_dinh() -> pd.DataFrame:
 MD = CaiDat()
 MAC_DINH = dict(
     thoi_gian=24, mua=MD.mua, lech_ngoai=0.0, tai=100, te_dat=MD.te_dat, tc_dat=MD.tc_dat, vrt=True,
-    dn_tren=True, su_co="binh_thuong", muc=0.0, dan_sc=0, t_su_co=9.0,
+    dn_tren=True, che_do_he="auto", dan_chu=1, su_co="binh_thuong", muc=0.0, dan_sc=0, t_su_co=9.0,
     che_do_kt=False, dap_an=None, an_muc=0.0, an_t=9.0, an_dan=0, ket_qua_kt=None,
 )
 for k, v in MAC_DINH.items():
@@ -121,7 +121,7 @@ def chon_su_co():
 
 
 def tao_su_co_ngau_nhien():
-    ds = [k for k in SU_CO if k != "binh_thuong" and not (k == "bs_van" and ss.mua == "he")]
+    ds = [k for k in SU_CO if k != "binh_thuong" and not (k == "van_4_nga" and ss.mua == "he")]
     key = random.choice(ds)
     s = SU_CO[key]
     muc = 0.0
@@ -184,12 +184,20 @@ sb.markdown("### 🕒 Mô phỏng")
 sb.select_slider("Thời gian mô phỏng (giờ)", [12, 24, 48], key="thoi_gian",
                  help="Bắt đầu lúc 0 giờ. Mỗi phòng bật/tắt theo lịch riêng (bảng cài đặt dàn lạnh).")
 sb.radio("Thời tiết", list(MUA), key="mua", format_func=lambda k: MUA[k][0],
-         help="Mùa hè: chỉ làm lạnh. Mùa chuyển tiếp: sáng sưởi – trưa lạnh, có thu hồi nhiệt. "
-              "Mùa đông: chủ yếu sưởi, phòng máy chủ vẫn làm lạnh quanh năm.")
+         help="Mùa hè: chỉ làm lạnh. Mùa chuyển tiếp: đêm và sáng sớm sưởi, trưa – chiều làm lạnh, hệ thống đổi "
+              "chế độ trong ngày. Mùa đông: sưởi.")
 sb.slider("Hiệu chỉnh nhiệt độ ngoài trời (K)", -12.0, 5.0, step=1.0, key="lech_ngoai", format="%+.0f",
           help="Cộng thêm vào biểu đồ nhiệt độ ngày của mùa đã chọn. Âm nhiều về mùa đông để thấy xả đá dàn nóng.")
 sb.slider("Nhiệt tỏa bên trong các phòng (%)", 50, 130, step=10, key="tai",
           help="Người, đèn, thiết bị – 100 % là giá trị thiết kế.")
+
+sb.markdown("### 🔀 Chế độ hệ thống")
+sb.radio("Chọn chế độ LẠNH / SƯỞI cho cả hệ", list(CHE_DO_HE), key="che_do_he", format_func=CHE_DO_HE.get,
+         help="Hệ VRV bơm nhiệt 2 ống: mọi dàn lạnh chạy cùng một chế độ. Dàn đặt chế độ khác chế độ hệ thống "
+              "chỉ chạy quạt (xung đột chế độ). Đổi chế độ: máy nén dừng 3 phút để đảo van 4 ngả.")
+if ss.che_do_he == "chu":
+    sb.selectbox("Dàn chủ (remote có quyền chọn chế độ)", [p.so for p in PHONG if not p.kieu_dan.gio_tuoi],
+                 key="dan_chu", format_func=lambda so: TEN_PHONG[so])
 
 with sb.expander("🏭 Dàn nóng – bộ điều khiển", expanded=False):
     st.slider("Te mục tiêu khi làm lạnh (°C)", 3.0, 10.0, step=0.5, key="te_dat", format="%.1f",
@@ -206,7 +214,7 @@ if not kt:
     sb.selectbox("Kịch bản", list(SU_CO), key="su_co", format_func=ten_ds.get, on_change=chon_su_co)
     sc = SU_CO[ss.su_co]
     if sc.dan:
-        if ss.dan_sc not in DAN_THUONG + [5]:
+        if ss.dan_sc not in [p.so for p in PHONG]:
             ss.dan_sc = sc.dan
         sb.selectbox("Dàn lạnh bị sự cố", [p.so for p in PHONG], key="dan_sc", format_func=TEN_PHONG.get)
     if sc.muc:
@@ -229,15 +237,16 @@ else:
 # Tiêu đề + cài đặt dàn lạnh
 # --------------------------------------------------------------------------
 st.title("❄️ Mô phỏng hoạt động hệ thống điều hòa không khí trung tâm VRV")
-st.caption(f"Kiểu Daikin VRV IV thu hồi nhiệt · dàn nóng 30 HP (mô-đun 14 HP + 16 HP) · hệ 3 ống + hộp BS · "
+st.caption(f"Kiểu Daikin VRV IV bơm nhiệt · dàn nóng 30 HP (mô-đun 14 HP + 16 HP) · hệ 2 ống, REFNET header · "
            f"14 dàn lạnh – mỗi kiểu dàn lạnh một dàn · R410A · mô phỏng {ss.thoi_gian} giờ, bước tính {DT:.0f} s")
 
 with st.expander("🎛️ Cài đặt dàn lạnh (remote từng phòng) – bật/tắt, chế độ, nhiệt độ đặt, lịch chạy", expanded=False):
-    st.caption("Chế độ **Auto**: dàn tự chọn LẠNH/SƯỞI theo nhiệt độ phòng và tự chuyển khi lệch quá 2 K trong 10 phút. "
-               "Dàn xử lý gió tươi tự chọn chế độ theo nhiệt độ ngoài trời. Giờ tắt nhỏ hơn giờ bật nghĩa là chạy qua đêm.")
+    st.caption("Chế độ **Auto**: dàn chạy theo chế độ của hệ thống và tham gia «bỏ phiếu» khi hệ tự chọn chế độ; "
+               "đặt **Lạnh** hoặc **Sưởi** khác chế độ hệ thống thì dàn chỉ chạy quạt (xung đột chế độ). "
+               "Dàn xử lý gió tươi luôn theo chế độ hệ thống. Giờ tắt nhỏ hơn giờ bật nghĩa là chạy qua đêm.")
     bang = st.data_editor(
         ss.bang_phong, key="ed_phong", hide_index=True, width="stretch",
-        disabled=["Dàn", "Phòng", "Tầng", "Kiểu dàn", "Hộp BS"],
+        disabled=["Dàn", "Phòng", "Tầng", "Kiểu dàn", "Header"],
         column_config={
             "Bật": st.column_config.CheckboxColumn(width="small"),
             "Chế độ": st.column_config.SelectboxColumn(options=["Auto", "Lạnh", "Sưởi", "Gió tươi"], required=True),
@@ -259,13 +268,13 @@ for _, r in bang.iterrows():
 
 ong = ss.bang_ong
 dai = dict(CHIEU_DAI_MAC_DINH)
-dai["nhanh_bs"] = dict(dai["nhanh_bs"]); dai["bs_dl"] = dict(dai["bs_dl"])
+dai["nhanh_tang"] = dict(dai["nhanh_tang"]); dai["nhanh_dl"] = dict(dai["nhanh_dl"])
 for _, r in ong.iterrows():
     k, v = str(r["Mã"]), float(r["Chiều dài (m)"]) if pd.notna(r["Chiều dài (m)"]) else 0.0
-    if k.startswith("bs:"):
-        dai["nhanh_bs"][k[3:]] = v
+    if k.startswith("nh:"):
+        dai["nhanh_tang"][k[3:]] = v
     elif k.startswith("dl:"):
-        dai["bs_dl"][int(k[3:])] = v
+        dai["nhanh_dl"][int(k[3:])] = v
     else:
         dai[k] = v
 dai["cao_dn_tren"] = bool(ss.dn_tren)
@@ -280,7 +289,8 @@ else:
     su_co, muc, t_sc = ss.su_co, float(ss.muc), float(ss.t_su_co)
     dan_sc = int(ss.dan_sc) if SU_CO[su_co].dan else 0
 cd = CaiDat(thoi_gian=float(ss.thoi_gian), mua=ss.mua, lech_ngoai=float(ss.lech_ngoai), tai=float(ss.tai),
-            te_dat=float(ss.te_dat), tc_dat=float(ss.tc_dat), vrt=bool(ss.vrt), phong=tuple(phong_cd), dai=dai_tuple,
+            te_dat=float(ss.te_dat), tc_dat=float(ss.tc_dat), vrt=bool(ss.vrt), che_do_he=ss.che_do_he,
+            dan_chu=int(ss.dan_chu), phong=tuple(phong_cd), dai=dai_tuple,
             su_co=su_co, muc=float(muc), dan_sc=int(dan_sc), t_su_co=min(float(t_sc), float(ss.thoi_gian) - 0.5))
 with st.spinner(f"Đang mô phỏng {ss.thoi_gian} giờ vận hành của 14 dàn lạnh…"):
     kq = chay_mo_phong(cd)
@@ -314,13 +324,14 @@ ty_le_dat = float(np.mean(dat_tl)) * 100 if dat_tl else 0.0
 bd_tong = 0
 for b in G["bd"]:
     bd_tong |= b
-so_bd = sum(1 for b, (ma, _) in enumerate(BAO_DONG) if bd_tong & (1 << b) and ma not in ("XA_DA", "HOI_DAU"))
+so_bd = sum(1 for b, (ma, _) in enumerate(BAO_DONG) if bd_tong & (1 << b) and ma not in ("XA_DA", "HOI_DAU", "DOI"))
 c = st.columns(6)
 c[0].metric("Ngoài trời (min…max)", f"{fmt(min(G['Tn']))} … {fmt(max(G['Tn']))} °C", MUA[cd.mua][0], delta_color="off")
 c[1].metric("Phòng đạt nhiệt độ (±1,5 K)", f"{ty_le_dat:.0f} %", "trong giờ chạy, sau 1 giờ khởi động", delta_color="off")
 c[2].metric("Điện năng dàn nóng", f"{fmt(tk['E'], 0)} kWh", f"{fmt(tk['E'] / ss.thoi_gian * 24, 0)} kWh/ngày", delta_color="off")
 c[3].metric("COP hệ thống", fmt(tk["COP"], 2), f"lạnh {fmt(tk['Ql'], 0)} + sưởi {fmt(tk['Qs'], 0)} kWh", delta_color="off")
-c[4].metric("Nhiệt thu hồi", f"{fmt(tk['Q_thu_hoi'], 1)} kWh", "lạnh và sưởi cùng lúc", delta_color="off")
+c[4].metric("Số lần đổi chế độ hệ", f"{tk['so_doi']}", f"xung đột chế độ {fmt(tk['gio_xung_dot'], 1)} giờ·dàn",
+            delta_color="off")
 c[5].metric("Loại báo động / mã lỗi", f"{so_bd}", "xem nhật ký" if so_bd else "không có",
             delta_color="inverse" if so_bd else "off")
 if any(not ok for *_, ok in tkk["kiem"]):
@@ -422,7 +433,7 @@ with tabs[1]:
         c = cai_p[p.so]
         q = Q_ph[:, k]
         hang.append({
-            "Dàn": TEN_PHONG[p.so], "Tầng / BS": f"{p.tang} / {p.bs}",
+            "Dàn": TEN_PHONG[p.so], "Tầng / header": f"{p.tang} / {p.nhanh}",
             "Chế độ đặt": "Gió tươi" if p.kieu_dan.gio_tuoi else c["che_do"],
             "Đặt (°C)": "–" if p.kieu_dan.gio_tuoi else fmt(c["t_dat"]),
             "T min / TB / max (°C)": f"{fmt(np.nanmin(T_ph[:, k]))} / {fmt(np.nanmean(T_ph[:, k]))} / {fmt(np.nanmax(T_ph[:, k]))}",
@@ -445,7 +456,8 @@ with tabs[1]:
         ("Số lần xả đá dàn nóng", f"{tk['so_xa_da']}"), ("Số lần hồi dầu", f"{tk['so_hoi_dau']}"),
         ("Điện năng – năng suất lạnh – năng suất sưởi", f"{fmt(tk['E'], 1)} – {fmt(tk['Ql'], 1)} – {fmt(tk['Qs'], 1)} kWh"),
         ("COP hệ thống (lạnh + sưởi) / điện", fmt(tk["COP"], 2)),
-        ("Nhiệt thu hồi (lạnh và sưởi đồng thời)", f"{fmt(tk['Q_thu_hoi'], 1)} kWh"),
+        ("Số lần đổi chế độ hệ thống (đảo van 4 ngả)", f"{tk['so_doi']}"),
+        ("Tổng thời gian các dàn bị xung đột chế độ", f"{fmt(tk['gio_xung_dot'], 1)} giờ·dàn"),
         ("Đầu đẩy cao nhất · Tc cao nhất", f"{fmt(np.nanmax(cot('T2')))} °C · {fmt(np.nanmax(cot('Tc')))} °C"),
     ]
     st.dataframe(pd.DataFrame(dong, columns=["Chỉ tiêu", "Giá trị"]), hide_index=True, width="stretch")
@@ -488,13 +500,13 @@ with tabs[2]:
     st.markdown("##### Kích thước ống và lượng gas bổ sung từng đoạn")
     st.dataframe(pd.DataFrame([{
         "Đoạn ống": o["doan"], "Dài (m)": fmt(o["dai"]), "Tổng chỉ số phía sau": o["chi_so"],
-        "Ống hút / gas (mm)": fmt(o["hut"]), "Ống gas cao/hạ áp (mm)": fmt(o["cao_ha"]) if o["cao_ha"] else "–",
+        "Ống gas (mm)": fmt(o["gas_ong"]),
         "Ống lỏng (mm)": fmt(o["long"]), "Gas bổ sung (kg)": fmt(o["gas"], 3)} for o in tkk["doan"]]),
         hide_index=True, width="stretch", height=520)
-    st.markdown("##### Chỉ số công suất của các dàn trên từng hộp BS")
-    st.dataframe(pd.DataFrame([{"Hộp BS": b, "Kiểu": BS[b][0], "Số cổng": BS[b][1], "Tầng": BS[b][2],
-                                "Số dàn nối": sum(1 for p in PHONG if p.bs == b), "Tổng chỉ số": tkk["chi_so_bs"][b]}
-                               for b in BS]), hide_index=True, width="stretch")
+    st.markdown("##### Chỉ số công suất của các dàn trên từng REFNET header")
+    st.dataframe(pd.DataFrame([{"Header": b, "Kiểu": NHANH[b][0], "Số nhánh tối đa": NHANH[b][1], "Tầng": NHANH[b][2],
+                                "Số dàn nối": sum(1 for p in PHONG if p.nhanh == b), "Tổng chỉ số": tkk["chi_so_nhanh"][b]}
+                               for b in NHANH]), hide_index=True, width="stretch")
     st.markdown("**Cách tính lượng gas nạp bổ sung (R410A):** R = Σ (chiều dài ống lỏng × khối lượng gas trên 1 m theo "
                 "đường kính) – " + ", ".join(f"Ø{fmt(k)}: {fmt(v, 3)} kg/m" for k, v in GAS_M.items()) + ".")
     st.caption("Các giới hạn, bảng chọn ống và hệ số kg/m là giá trị tham khảo cho giảng dạy theo tài liệu kỹ thuật VRV "
@@ -547,41 +559,46 @@ with tabs[4]:
 
 with tabs[5]:
     st.markdown(f"""
-**1. Hệ thu hồi nhiệt 3 ống + hộp BS**
-- Ba ống chính từ dàn nóng: **ống lỏng**, **ống hút** (hơi hạ áp) và **ống gas cao/hạ áp** (hơi nóng cao áp khi có dàn sưởi).
-- Mỗi tầng một **hộp BS** (Branch Selector) nhiều cổng; từ hộp BS tới mỗi dàn lạnh chỉ 2 ống (gas + lỏng).
-  Van điện từ trong hộp BS nối ống gas của dàn với **ống hút** (dàn làm lạnh) hoặc với **ống gas cao áp** (dàn sưởi).
-- Khi một dàn đổi chế độ, hộp BS cân bằng áp suất rồi mới chuyển van – mô phỏng mất {T_CHUYEN_BS // 60} phút, remote hiện «CHỜ BS».
-- Thu hồi nhiệt: dàn đang làm lạnh nhận nhiệt của phòng, môi chất mang nhiệt đó (cộng điện năng máy nén) tới dàn đang sưởi.
-  Dàn nóng chỉ thải hoặc nhận phần **chênh lệch** giữa tải lạnh và tải sưởi.
+**1. Hệ VRV bơm nhiệt 2 ống**
+- Hai ống chính từ dàn nóng: **ống gas** và **ống lỏng**; mỗi tầng một **REFNET header** chia cho các dàn lạnh.
+- Mọi dàn lạnh chạy **cùng một chế độ** – chế độ của hệ thống:
+  - **Làm lạnh**: van 4 ngả nối đầu đẩy máy nén với dàn nóng – dàn nóng là **dàn ngưng**, các dàn lạnh là dàn bay hơi;
+    ống gas chứa hơi hạ áp đi về máy nén, ống lỏng đưa lỏng cao áp tới các dàn.
+  - **Sưởi**: van 4 ngả đảo chiều – hơi nóng cao áp theo ống gas tới các dàn lạnh (dàn ngưng), lỏng theo ống lỏng về
+    dàn nóng (dàn bay hơi).
 
-**2. Vai trò dàn trao đổi nhiệt của dàn nóng**
-- Chỉ có tải lạnh hoặc tải lạnh lớn hơn: dàn nóng làm **dàn ngưng** («lạnh chính»).
-- Chỉ có tải sưởi hoặc tải sưởi lớn hơn hẳn: dàn nóng làm **dàn bay hơi** («sưởi chính»).
-- Khi có cả hai, bộ điều khiển đổi vai trò nếu quạt dàn nóng đã về tối thiểu (dàn bị cô lập) mà áp suất vẫn lệch mục tiêu
-  quá 4 K trong 5 phút; khi đổi vai trò tần số máy nén giảm 40 % và quạt khởi động lại từ thấp.
+**2. Chọn chế độ hệ thống – đang đặt: {CHE_DO_HE[cd.che_do_he]}{f" (dàn {cd.dan_chu})" if cd.che_do_he == "chu" else ""}**
+- **Công tắc chọn chế độ** (cool/heat selector): cả hệ cố định LẠNH hoặc SƯỞI.
+- **Theo remote dàn chủ**: chỉ remote dàn chủ được chọn chế độ (Auto theo nhiệt độ phòng của dàn chủ); dàn chủ đổi chế độ
+  sau 5 phút thì cả hệ đổi theo.
+- **Tự động theo nhu cầu** (bộ điều khiển trung tâm): mỗi dàn ở chế độ Auto «bỏ phiếu» theo độ lệch nhiệt độ phòng so với
+  nhiệt độ đặt (trọng số theo năng suất); dàn đặt cố định Lạnh/Sưởi cũng được tính. Hệ chỉ đổi khi nhu cầu chế độ kia lớn
+  hơn 1,5 lần + 1 kW, kéo dài 10 phút và đã giữ chế độ cũ ít nhất {T_GIU_CHE_DO // 60} phút. Dàn gió tươi không tham gia.
+- **Đổi chế độ**: máy nén dừng, đảo van 4 ngả, cân bằng áp suất {T_DAO_VAN // 60} phút (remote «ĐỔI C.ĐỘ»), rồi khởi động lại.
+- **Xung đột chế độ**: dàn đặt cố định LẠNH (hoặc SƯỞI) khác chế độ hệ thống chỉ chạy quạt (remote «XUNG ĐỘT»). Phòng cần
+  làm lạnh quanh năm (phòng máy chủ) nên dùng hệ riêng hoặc hệ VRV thu hồi nhiệt.
 
 **3. Máy nén inverter và quạt dàn nóng**
-- Lạnh chính: máy nén bám **Te mục tiêu** ({fmt(cd.te_dat)} °C{", có VRT nâng tới +5 K khi các phòng gần đạt" if cd.vrt else ""}),
-  quạt dàn nóng bám **Tc** (40 °C, hoặc {fmt(cd.tc_dat)} °C khi có dàn sưởi).
-- Sưởi chính: máy nén bám **Tc mục tiêu** ({fmt(cd.tc_dat)} °C), quạt dàn nóng bám Te (khi có dàn lạnh) hoặc chạy 100 %.
+- Làm lạnh: máy nén bám **Te mục tiêu** ({fmt(cd.te_dat)} °C{", có VRT nâng tới +5 K khi các phòng gần đạt" if cd.vrt else ""}),
+  quạt dàn nóng bám **Tc** 40 °C.
+- Sưởi: máy nén bám **Tc mục tiêu** ({fmt(cd.tc_dat)} °C); quạt dàn nóng chạy 100 %, chỉ giảm khi tải sưởi rất nhỏ.
 - Tần số {F_MIN:.0f}–{F_MAX:.0f} Hz. Ghép mô-đun khi một mô-đun chạy ≥ 95 Hz quá 3 phút; bớt mô-đun khi ≤ 30 Hz quá 5 phút;
   ưu tiên mô-đun ít giờ chạy. Chống khởi động lại trong {T_NGHI_NEN // 60} phút.
-- Tải rất nhỏ (ví dụ chỉ còn phòng máy chủ ban đêm): ở tần số tối thiểu bộ điều khiển mở **van bypass gas nóng**
+- Tải rất nhỏ (ví dụ chỉ còn 1–2 phòng chạy ban đêm): ở tần số tối thiểu bộ điều khiển mở **van bypass gas nóng**
   (tối đa {BP_MAX * 100:.0f} % lưu lượng, kèm phun lỏng làm mát đường hút); vẫn thừa thì máy nén dừng tạm.
 
 **4. Dàn lạnh**
 - Thermostat ±0,5 K quanh nhiệt độ đặt; quạt H/M/L theo độ lệch nhiệt độ; thermo-off làm lạnh: quạt L, EEV đóng.
 - Làm lạnh: EEV giữ **độ quá nhiệt SH ≈ 5 K**. Sưởi: EEV giữ **độ quá lạnh SC ≈ 5 K**; thermo-off sưởi: quạt LL, EEV hé mở.
 - Sưởi – **khởi động nóng**: quạt chưa chạy cho tới khi dàn đủ nóng (≈ 90 s) để không thổi gió lạnh.
-- Chế độ **Auto**: chuyển LẠNH ↔ SƯỞI khi nhiệt độ phòng lệch nhiệt độ đặt quá 2 K liên tục 10 phút.
+- Chế độ **Auto** trên remote: dàn chạy theo chế độ hệ thống; muốn LẠNH khi phòng cao hơn đặt 1 K, muốn SƯỞI khi thấp hơn 1 K.
 - Dàn **xử lý gió tươi** (FXMQ-MF): 100 % gió ngoài, điều chỉnh để gió cấp ≈ 18 °C (lạnh) / 25 °C (sưởi).
 
 **5. Hồi dầu và xả đá**
 - **Hồi dầu**: sau mỗi {CHU_KY_HOI_DAU // 3600} giờ máy nén chạy, tăng tần số, đóng bớt bypass, mở EEV các dàn đang làm lạnh
   trong {T_HOI_DAU // 60} phút để kéo dầu đọng trong ống về máy nén (remote hiện «HỒI DẦU»).
-- **Xả đá dàn nóng** (khi dàn nóng làm dàn bay hơi, trời lạnh, Te < −1 °C): băng bám dần theo thời gian; đủ ngưỡng thì
-  đảo chu trình – dàn nóng làm dàn ngưng, quạt dừng, dàn sưởi dừng quạt (remote «XẢ ĐÁ»), 5–10 phút; xong thì khởi động nóng lại.
+- **Xả đá dàn nóng** (khi sưởi, trời lạnh, Te < −1 °C): băng bám dần theo thời gian; đủ ngưỡng thì van 4 ngả đảo về
+  vị trí làm lạnh – dàn nóng làm dàn ngưng, quạt dừng, các dàn sưởi dừng quạt (remote «XẢ ĐÁ»), 5–10 phút; xong thì khởi động nóng lại.
 
 **6. Bảo vệ và mã lỗi**
 - Giới hạn tần số khi Tc > 57 °C, đầu đẩy > 108 °C, Te < −1 °C (chống đóng băng dàn lạnh); điều khiển bảo vệ nhanh
