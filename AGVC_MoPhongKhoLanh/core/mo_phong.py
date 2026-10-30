@@ -51,12 +51,7 @@ class CaiDat:
     thoi_gian: float = 24.0             # giờ mô phỏng
     khoi_dong: str = "dat"              # "dat": kho đang vận hành ổn định | "nong": khởi động kho trống từ nhiệt độ môi trường
     T_mt: float = 32.0                  # nhiệt độ môi trường (dàn ngưng và xung quanh kho)
-    van: str = "TXV"
-    sh_txv: float = 5.0
-    che_do_eev: str = "Auto"
-    sh_eev: float = 6.0
-    mo_eev_mat: float = 45.0
-    mo_eev_dong: float = 45.0
+    sh_txv: float = 5.0                 # độ quá nhiệt tĩnh của van tiết lưu nhiệt TXV
     # kho mát
     mat_dat: float = 2.0
     mat_vs: float = 2.0
@@ -327,9 +322,7 @@ def mo_phong(cd: CaiDat) -> dict:
 
         # ================= 3. Phía môi chất =================
         vao = {i: VaoDan(T_kk=k["T_kk"], quat=k["quat"], da=k["da"], mo_van_dt=k["van_dt"],
-                         ro_van_dt=e["ro_mat"] if i == "mat" else 0.0, M_du=k["M_du"], van=cd.van,
-                         che_do_eev=cd.che_do_eev, sh_dat=cd.sh_txv if cd.van == "TXV" else cd.sh_eev,
-                         mo_eev=cd.mo_eev_mat if i == "mat" else cd.mo_eev_dong,
+                         ro_van_dt=e["ro_mat"] if i == "mat" else 0.0, M_du=k["M_du"], sh_tinh=cd.sh_txv,
                          lech_bau=e["lech_bau"] if i == "dong" else 0.0)
                for i, k in kho.items()}
         if n > 0:

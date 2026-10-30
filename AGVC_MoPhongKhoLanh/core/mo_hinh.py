@@ -2,8 +2,8 @@
 
 Sơ đồ: cụm 3 máy nén piston nửa kín ghép song song (tối đa 2 máy chạy, 1 máy dự phòng) – ống góp đẩy –
 bình tách dầu – dàn ngưng giải nhiệt gió 2 quạt – bình chứa cao áp – phin lọc – mắt ga – ống góp lỏng – 2 nhánh:
-  • Kho mát: van điện từ – van tiết lưu (TXV/EEV) – dàn lạnh – van điều áp bay hơi EPR – ống góp hút
-  • Kho đông: van điện từ – van tiết lưu (TXV/EEV) – dàn lạnh – van một chiều – ống góp hút
+  • Kho mát: van điện từ – van tiết lưu nhiệt TXV – dàn lạnh – van điều áp bay hơi EPR – ống góp hút
+  • Kho đông: van điện từ – van tiết lưu nhiệt TXV – dàn lạnh – van một chiều – ống góp hút
 Môi chất R404A. Đơn vị: nhiệt độ °C, công suất kW, lưu lượng kg/s, entanpi kJ/kg, áp suất Pa tuyệt đối.
 """
 from __future__ import annotations
@@ -58,18 +58,17 @@ class Kho:
     M_nua: float        # kg đá làm UA giảm một nửa
     M_tac: float        # kg đá làm tắc gió
     q_dm: float         # kW, năng suất lạnh định mức (để tính tỉ lệ đóng băng)
-    m_txv: float        # kg/s, năng suất van TXV tại ΔP định mức
-    m_eev: float        # kg/s, năng suất van EEV mở 100 % tại ΔP định mức
+    m_txv: float        # kg/s, năng suất van TXV mở hết tại ΔP định mức
     dP_dm: float        # Pa
 
 
 KHO = {
     "mat": Kho("Kho mát", UA_vo=0.070, q_trong=0.45, C_kk=1800, C_hang=7200, UA_hang=0.25,
                UA_dan=1.20, C_gio=1.20, q_quat=0.25, p_dien_tro=2.0, C_dan=25, am=0.25,
-               M_nua=4.0, M_tac=8.0, q_dm=5.5, m_txv=0.085, m_eev=0.13, dP_dm=14.0e5),
+               M_nua=4.0, M_tac=8.0, q_dm=5.5, m_txv=0.085, dP_dm=14.0e5),
     "dong": Kho("Kho đông", UA_vo=0.055, q_trong=0.30, C_kk=1500, C_hang=4750, UA_hang=0.20,
                 UA_dan=1.40, C_gio=1.30, q_quat=0.25, p_dien_tro=3.0, C_dan=25, am=0.30,
-                M_nua=2.5, M_tac=5.0, q_dm=4.8, m_txv=0.085, m_eev=0.13, dP_dm=16.5e5),
+                M_nua=2.5, M_tac=5.0, q_dm=4.8, m_txv=0.085, dP_dm=16.5e5),
 }
 
 
@@ -109,11 +108,8 @@ class VaoDan:
     mo_van_dt: bool       # van điện từ mở (cấp lỏng)
     ro_van_dt: float      # 0–1, tỉ lệ rò khi van điện từ đóng
     M_du: float           # kg lỏng còn lại trong dàn (sau khi van điện từ đóng)
-    van: str              # "TXV" | "EEV"
-    che_do_eev: str       # "Auto" | "Manual"
-    sh_dat: float         # K, SH đặt (TXV: SH tĩnh; EEV Auto: SH mục tiêu)
-    mo_eev: float         # %, độ mở EEV Manual
-    lech_bau: float       # K, sai lệch bầu cảm biến (TXV) / cảm biến ống hút (EEV)
+    sh_tinh: float        # K, độ quá nhiệt tĩnh đặt của TXV
+    lech_bau: float       # K, sai lệch nhiệt độ bầu cảm biến TXV (tiếp xúc kém: bầu nóng hơn ống hút)
 
 
 def nang_suat_khong_khi(k: Kho, v: VaoDan) -> tuple[float, float]:
@@ -156,29 +152,22 @@ def tinh_dan(k: Kho, v: VaoDan, te: float, pc: float, hin: float, x_vao: float, 
     pe = tc.p_sat(te)
     dP = max(pc - pe, 1e4)
     he_so = math.sqrt(dP / k.dP_dm) * (1 - x_vao) ** 2 * (1 - nghet)
-    m_txv = k.m_txv * he_so
-    m_eev = k.m_eev * he_so
+    m_cap = k.m_txv * he_so        # năng suất van TXV mở hết ở điều kiện hiện tại
 
     if not v.mo_van_dt:
         # van điện từ đóng: lỏng còn lại sôi hết (pump-down) + lỏng rò qua van
-        m_ro = v.ro_van_dt * (m_txv if v.van == "TXV" else m_eev * 0.5)
+        m_ro = v.ro_van_dt * m_cap
         Q_du = 0.8 * Q0 * min(1.0, v.M_du / M_DAN_LANH["mat" if k is KHO["mat"] else "dong"])
         m_du = Q_du / max(hv - tc.h_l(te), 50.0)
         m = m_du + m_ro
         if m <= 1e-7:
             return dict(m=0.0, Q=0.0, h=hv + cp * min(dT, 15) * 0.5, SH=max(0.0, dT * 0.5), x=1.0, mo=0.0,
-                        m_du=0.0, m_cap=m_txv if v.van == "TXV" else m_eev)
+                        m_du=0.0, m_cap=m_cap)
         Q = Q_du + m_ro * dh0
-        return dict(m=m, Q=Q, h=hv, SH=0.0, x=1.0, mo=0.0, m_du=m_du,
-                    m_cap=m_txv if v.van == "TXV" else m_eev)
+        return dict(m=m, Q=Q, h=hv, SH=0.0, x=1.0, mo=0.0, m_du=m_du, m_cap=m_cap)
 
-    if v.van == "EEV" and v.che_do_eev == "Manual":
-        m_van = m_eev * v.mo_eev / 100
-        m, Q, h, sh, x = _trang_thai_theo_m(m_van, Q0, dT, dh0, cp, hin, te)
-        return dict(m=m, Q=Q, h=h, SH=sh, x=x, mo=v.mo_eev, m_du=0.0, m_cap=m_eev)
-
-    m_cap = m_txv if v.van == "TXV" else m_eev
-    sh_t = (v.sh_dat + 1.0 if v.van == "TXV" else v.sh_dat) - v.lech_bau
+    # TXV: độ quá nhiệt làm việc ≈ độ quá nhiệt tĩnh + 1 K (độ mở cần để thắng lò xo)
+    sh_t = v.sh_tinh + 1.0 - v.lech_bau
     if Q0 <= 0:
         return dict(m=0.0, Q=0.0, h=hv, SH=0.0, x=1.0, mo=0.0, m_du=0.0, m_cap=m_cap)
     if sh_t <= 0.2:

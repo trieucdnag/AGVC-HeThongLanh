@@ -1,6 +1,6 @@
 """
 AGVC – MÔ PHỎNG HOẠT ĐỘNG HỆ THỐNG LẠNH KHO MÁT – KHO ĐÔNG
-Cụm 3 máy nén ghép song song (2 chạy – 1 dự phòng), R404A, van tiết lưu TXV/EEV.
+Cụm 3 máy nén ghép song song (2 chạy – 1 dự phòng), R404A, van tiết lưu nhiệt TXV.
 Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
 Chạy:  streamlit run app.py
@@ -20,14 +20,14 @@ from plotly.subplots import make_subplots
 from core.mo_hinh import (KHO, HP_NGAT, TD_NGAT, V_MAY_NEN, UA_NGUNG, C_QUAT_NGUNG, M_NAP, M_BINH_CHUA)
 from core.mo_phong import CaiDat, mo_phong, BAO_DONG, T_CHAY_MIN, T_DUNG_MIN, T_TRE_TANG, T_TRE_GIAM, DT
 from core.so_do import tao_html
-from core.su_co import SU_CO, ten_su_co
+from core.su_co import SU_CO
 
 # ---- Thông tin đơn vị, tác giả (thống nhất với bộ ứng dụng AGVC) ----
 TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "1.1"
+PHIEN_BAN = "1.2"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Mô phỏng kho lạnh", layout="wide",
@@ -75,8 +75,7 @@ def logo_base64() -> str:
 # --------------------------------------------------------------------------
 MD = CaiDat()
 MAC_DINH = dict(
-    thoi_gian=24, khoi_dong="dat", T_mt=MD.T_mt, van=MD.van, sh_txv=MD.sh_txv, che_do_eev=MD.che_do_eev,
-    sh_eev=MD.sh_eev, mo_eev_mat=int(MD.mo_eev_mat), mo_eev_dong=int(MD.mo_eev_dong),
+    thoi_gian=24, khoi_dong="dat", T_mt=MD.T_mt, sh_txv=MD.sh_txv,
     mat_dat=MD.mat_dat, mat_vs=MD.mat_vs, mat_chu_ky=MD.mat_chu_ky, mat_xd_max=int(MD.mat_xd_max),
     mat_kt=MD.mat_kt, mat_nho_giot=int(MD.mat_nho_giot), te_epr=MD.te_epr,
     dong_dat=MD.dong_dat, dong_vs=MD.dong_vs, dong_chu_ky=MD.dong_chu_ky, dong_xd_max=int(MD.dong_xd_max),
@@ -136,20 +135,9 @@ with sb:
 kt = ss.che_do_kt
 sb.markdown("### ⚙️ Cấu hình")
 sb.caption("Môi chất **R404A** · cụm 3 máy nén piston nửa kín 30 m³/h ghép song song · 1 kho mát + 1 kho đông")
-sb.radio("Van tiết lưu", ["TXV", "EEV"], horizontal=True, key="van",
-         format_func=lambda v: "Nhiệt (TXV)" if v == "TXV" else "Điện tử (EEV)")
-if ss.van == "TXV":
-    sb.slider("Độ quá nhiệt tĩnh TXV (K)", 2.0, 10.0, step=0.5, key="sh_txv", format="%.1f",
-              help="Chỉnh bằng vít điều chỉnh lò xo. Độ quá nhiệt làm việc lớn hơn độ quá nhiệt tĩnh khoảng 1 K.")
-else:
-    sb.radio("Điều khiển EEV", ["Auto", "Manual"], horizontal=True, key="che_do_eev",
-             help="Auto: bộ điều khiển giữ độ quá nhiệt mục tiêu theo cảm biến áp suất/nhiệt độ ống hút. "
-                  "Manual: người vận hành đặt độ mở cố định.")
-    if ss.che_do_eev == "Auto":
-        sb.slider("Độ quá nhiệt mục tiêu (K)", 2.0, 10.0, step=0.5, key="sh_eev", format="%.1f")
-    else:
-        sb.slider("Độ mở EEV kho mát (%)", 5, 100, key="mo_eev_mat")
-        sb.slider("Độ mở EEV kho đông (%)", 5, 100, key="mo_eev_dong")
+sb.slider("Độ quá nhiệt tĩnh van tiết lưu nhiệt TXV (K)", 2.0, 10.0, step=0.5, key="sh_txv", format="%.1f",
+          help="Chỉnh bằng vít điều chỉnh lò xo của van. Độ quá nhiệt làm việc lớn hơn độ quá nhiệt tĩnh khoảng 1 K. "
+               "Hai van TXV (kho mát, kho đông) cùng giá trị đặt.")
 don_vi = sb.selectbox("Đơn vị áp suất", ["bar", "psi", "kgf", "MPa"],
                       format_func={"bar": "bar (dư)", "psi": "psi (dư)", "kgf": "kgf/cm² (dư)",
                                    "MPa": "MPa (tuyệt đối)"}.get)
@@ -194,7 +182,7 @@ with sb.expander("🏭 Cụm máy nén", expanded=False):
     c1, c2, c3 = st.columns(3)
     c1.checkbox("MN1", key="bt1"); c2.checkbox("MN2", key="bt2"); c3.checkbox("MN3", key="bt3")
 
-ten_ds = {k: ten_su_co(k, ss.van) for k in SU_CO}
+ten_ds = {k: s.ten for k, s in SU_CO.items()}
 if not kt:
     sb.markdown("### 🛠️ Sự cố")
     sb.selectbox("Kịch bản", list(SU_CO), key="su_co", format_func=ten_ds.get, on_change=chon_su_co)
@@ -223,9 +211,8 @@ if ss.te_dong <= ss.te_dat + ss.vung_tt / 2:
     loi_cd.append("ngưỡng đóng pump-down phải cao hơn cận trên vùng trung tính")
 su_co, muc, t_sc = (ss.dap_an, ss.an_muc, ss.an_t) if kt else (ss.su_co, float(ss.muc), float(ss.t_su_co))
 cd = CaiDat(
-    thoi_gian=float(ss.thoi_gian), khoi_dong=ss.khoi_dong, T_mt=float(ss.T_mt), van=ss.van,
-    sh_txv=float(ss.sh_txv), che_do_eev=ss.che_do_eev, sh_eev=float(ss.sh_eev),
-    mo_eev_mat=float(ss.mo_eev_mat), mo_eev_dong=float(ss.mo_eev_dong),
+    thoi_gian=float(ss.thoi_gian), khoi_dong=ss.khoi_dong, T_mt=float(ss.T_mt),
+    sh_txv=float(ss.sh_txv),
     mat_dat=float(ss.mat_dat), mat_vs=float(ss.mat_vs), mat_chu_ky=float(ss.mat_chu_ky),
     mat_xd_max=float(ss.mat_xd_max), mat_kt=float(ss.mat_kt), mat_nho_giot=float(ss.mat_nho_giot),
     dong_dat=float(ss.dong_dat), dong_vs=float(ss.dong_vs), dong_chu_ky=float(ss.dong_chu_ky),
@@ -247,7 +234,7 @@ su_kien = [e for e in kq["su_kien"] if not (kt and e[3] == "an")]
 # --------------------------------------------------------------------------
 st.title("❄️ Mô phỏng hoạt động hệ thống lạnh kho mát – kho đông")
 st.caption(f"Cụm 3 máy nén ghép song song (tối đa 2 máy chạy, 1 máy dự phòng) · R404A · "
-           f"van tiết lưu {'nhiệt TXV' if cd.van == 'TXV' else 'điện tử EEV ' + cd.che_do_eev} · "
+           f"van tiết lưu nhiệt TXV (độ quá nhiệt tĩnh {fmt(cd.sh_txv)} K) · "
            f"mô phỏng {ss.thoi_gian} giờ, bước tính {DT:.0f} s")
 if loi_cd:
     st.warning("Cài đặt cụm máy nén chưa hợp lý: " + "; ".join(loi_cd) + ".", icon="⚠️")
@@ -398,7 +385,7 @@ with tab4:
     for key, s in SU_CO.items():
         if key == "binh_thuong":
             continue
-        tieu_de = f"{'▶ ' if key == hien_tai else ''}{ten_su_co(key, cd.van)}  ·  _{s.nhom}_"
+        tieu_de = f"{'▶ ' if key == hien_tai else ''}{s.ten}  ·  _{s.nhom}_"
         with st.expander(tieu_de, expanded=key == hien_tai):
             st.markdown(f"**Cơ chế:** {s.co_che}")
             st.markdown("**Dấu hiệu nhận biết:**\n" + "\n".join(f"- {d}" for d in s.dau_hieu))
@@ -432,9 +419,11 @@ with tab5:
 - Nhỏ giọt {cd.dong_nho_giot:.0f} phút (kho đông) → mở van điện từ, quạt chờ tới khi dàn ≤ {fmt(cd.dong_t_quat, 0)} °C
   (tối đa {cd.dong_tre_quat:.0f} phút) để không thổi hơi nước và hơi nóng vào kho.
 
-**5. Van tiết lưu**
-- TXV: bầu cảm biến trên ống hút ra dàn, giữ độ quá nhiệt ≈ độ quá nhiệt tĩnh + 1 K; khi van mở hết vẫn thiếu lỏng thì độ quá nhiệt tăng.
-- EEV Auto: giữ độ quá nhiệt mục tiêu; EEV Manual: độ mở cố định – mở quá lớn gây ngập lỏng, quá nhỏ gây thiếu lỏng.
+**5. Van tiết lưu nhiệt TXV**
+- Bầu cảm biến kẹp trên ống hút ra dàn: áp suất hơi trong bầu (theo nhiệt độ ống hút) đẩy màng mở van, áp suất bay hơi và lò xo đẩy đóng van.
+- Van giữ độ quá nhiệt làm việc ≈ độ quá nhiệt tĩnh ({fmt(cd.sh_txv)} K) + 1 K; tải tăng → độ quá nhiệt tăng → van mở thêm.
+- Khi van đã mở hết vẫn thiếu lỏng (thiếu gas, nghẹt phin, hơi lẫn đường lỏng) thì độ quá nhiệt tăng cao.
+- Bầu cảm biến tiếp xúc kém (nóng hơn ống hút) → van mở quá mức, độ quá nhiệt ≈ 0, hơi hút ẩm về máy nén.
 
 **6. Bảo vệ**
 - Rơ-le áp suất cao ngắt cả cụm khi áp suất đẩy > {fmt(HP_NGAT, 0)} bar, tự phục hồi khi < 19 bar sau 5 phút.

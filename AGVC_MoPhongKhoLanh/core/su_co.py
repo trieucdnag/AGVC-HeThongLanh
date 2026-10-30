@@ -22,7 +22,6 @@ class SuCo:
     dau_hieu: tuple
     kiem_tra: str
     muc: MucDo | None = None
-    ten_eev: str | None = None       # tên hiển thị khi dùng van EEV
 
 
 SU_CO: dict[str, SuCo] = {
@@ -119,15 +118,14 @@ SU_CO: dict[str, SuCo] = {
         "Đo áp suất trước và sau EPR, chỉnh lại vít đặt; vệ sinh hoặc thay van.", None),
     "lech_bau": SuCo(
         "Bầu cảm biến TXV kho đông tiếp xúc kém", "Van tiết lưu",
-        "Bầu cảm biến lỏng đai, không áp sát ống hút (hoặc cảm biến ống hút EEV lệch): van cảm nhận nhiệt độ "
-        "cao hơn thực tế nên mở quá mức.",
+        "Bầu cảm biến lỏng đai, không áp sát ống hút (hoặc nằm sai vị trí, không bọc cách nhiệt): van cảm nhận "
+        "nhiệt độ cao hơn thực tế nên mở quá mức.",
         ("Độ quá nhiệt kho đông ≈ 0 K, ống hút đóng tuyết đến tận máy nén",
          "Nhiệt độ đầu đẩy thấp bất thường",
          "Báo động hơi hút ẩm – nguy cơ va đập thủy lực, hỏng van máy nén",
          "Kho vẫn đạt nhiệt độ"),
-        "Bắt chặt bầu cảm biến đúng vị trí (giờ 4 hoặc 8 trên ống nằm ngang), bọc cách nhiệt; hiệu chỉnh cảm biến EEV.",
-        MucDo("Sai lệch nhiệt độ cảm biến", 3, 15, 8, 1, "K"),
-        ten_eev="Cảm biến ống hút EEV kho đông lệch"),
+        "Bắt chặt bầu cảm biến đúng vị trí (giờ 4 hoặc 8 trên ống nằm ngang), bọc cách nhiệt; chỉnh lại độ quá nhiệt tĩnh nếu cần.",
+        MucDo("Sai lệch nhiệt độ bầu cảm biến", 3, 15, 8, 1, "K")),
     "mn_hong": SuCo(
         "Máy nén bị lỗi – bảo vệ quá tải tác động", "Máy nén",
         "Một máy nén bị lỗi (quá dòng, mất pha, bảo vệ động cơ tác động) và bị khóa khỏi cụm.",
@@ -146,7 +144,3 @@ SU_CO: dict[str, SuCo] = {
         MucDo("Nhiệt xâm nhập thêm", 0.5, 3.0, 1.5, 0.25, "kW")),
 }
 
-
-def ten_su_co(key: str, van: str) -> str:
-    s = SU_CO[key]
-    return s.ten_eev if van == "EEV" and s.ten_eev else s.ten

@@ -6,7 +6,7 @@ Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, T
 
 Ứng dụng mô phỏng **theo thời gian (6–48 giờ)** một hệ thống lạnh dùng **cụm 3 máy nén piston nửa kín ghép song song**
 (tối đa 2 máy chạy, 1 máy dự phòng), môi chất **R404A**, cấp lạnh cho **1 kho mát** (≈ +2 °C, có van điều áp bay hơi EPR)
-và **1 kho đông** (≈ −20 °C, có van một chiều). Van tiết lưu chọn được **TXV** hoặc **EEV (Auto/Manual)**.
+và **1 kho đông** (≈ −20 °C, có van một chiều). Van tiết lưu nhiệt **TXV** (chỉnh độ quá nhiệt tĩnh).
 
 Kết quả được phát lại trên sơ đồ hoạt cảnh (nút ▶, tua, tăng tốc ×60…×3600, nhảy tới sự kiện kế tiếp), kèm đồ thị lgP-h
 tại thời điểm đang xem, biểu đồ diễn biến, thống kê giờ chạy, nhật ký sự kiện, 13 sự cố và chế độ kiểm tra.
@@ -49,7 +49,7 @@ Không dùng MQTT, không cần `config.json` hay Secrets. Python 3.12.
 
 Thiếu gas (rò rỉ dần), dư gas, dàn ngưng bẩn, hỏng quạt dàn ngưng, nghẹt phin lọc, đứt điện trở xả đá kho đông,
 hỏng quạt dàn lạnh kho đông, van điện từ kho mát rò, van điện từ kho đông không mở, EPR kẹt mở, bầu cảm biến TXV
-(hoặc cảm biến EEV) kho đông tiếp xúc kém, máy nén lỗi (máy dự phòng thay thế), cửa kho mát hở.
+kho đông tiếp xúc kém, máy nén lỗi (máy dự phòng thay thế), cửa kho mát hở.
 Chọn mức độ và **thời điểm xuất hiện** để quan sát hệ thống chuyển từ bình thường sang sự cố.
 
 ## Cấu trúc mã
