@@ -18,6 +18,7 @@ và **Streamlit Community Cloud**.
 | [`AGVC_GhepTang`](AGVC_GhepTang) | Ghép tầng (cascade), 2 môi chất | 8504 | `AGVC/HTLGT/data` |
 | [`AGVC_ESP32_GiaLap`](AGVC_ESP32_GiaLap) | Sketch ESP32 giả lập dữ liệu cho cả 4 ứng dụng, có chế độ sự cố | – | cả 4 topic |
 | [`AGVC_MoPhong`](AGVC_MoPhong) | **Mô phỏng hoạt cảnh** hệ thống một cấp: đường ống, dòng gas, máy nén, quạt, van EEV 0–450 xung, 8 sự cố, chế độ kiểm tra | 8501 | không dùng |
+| [`AGVC_MoPhongKhoLanh`](AGVC_MoPhongKhoLanh) | **Mô phỏng theo thời gian** kho mát – kho đông: cụm 3 máy nén song song (2 chạy – 1 dự phòng), R404A, TXV/EEV, thermostat – pump-down, xả đá điện trở, 13 sự cố, chế độ kiểm tra | 8501 | không dùng |
 
 | Một cấp nén | Kho đông – kho mát |
 |---|---|
@@ -28,6 +29,10 @@ và **Streamlit Community Cloud**.
 **Mô phỏng hoạt động hệ thống (AGVC_MoPhong)**
 
 ![](docs/images/sodo_mophong.png)
+
+**Mô phỏng hệ thống lạnh kho mát – kho đông (AGVC_MoPhongKhoLanh)**
+
+![](docs/images/sodo_mophong_kholanh.png)
 
 ## Chức năng chính
 - Sơ đồ nguyên lý, đồ thị lgP-h có chú thích điểm nút, chi tiết công thức, bảng điểm nút, kiểm tra cân bằng năng lượng.
