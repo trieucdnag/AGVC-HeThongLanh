@@ -3,6 +3,21 @@ Bình trung gian có ống xoắn, làm mát trung gian hoàn toàn. Môi chất
 Chạy trên **Windows** và **macOS**: `http://localhost:8503`
 (chạy song song được với AGVC_Motcap – cổng 8501 và AGVC_KhoLanh – cổng 8502).
 
+## Sơ đồ mô phỏng hoạt động (phiên bản 1.2)
+Mục **🧭 Sơ đồ mô phỏng hoạt động** thay cho hình sơ đồ nguyên lý tĩnh. Sơ đồ được vẽ lại mỗi khi thay đổi thông số
+nhập tay và mỗi lần làm mới dữ liệu MQTT (chu kỳ «Làm mới (s)»):
+- **Màu đường ống** theo trạng thái môi chất tại điểm nút: hơi cao áp, đang ngưng tụ, lỏng, hơi ẩm (đang sôi), hơi hút, hơi trung áp.
+  Khi quá nhiệt hơi hút ≈ 0, ống hút chuyển màu hơi ẩm và nhấp nháy, máy nén có vòng cảnh báo (lỏng về máy nén).
+- **Vạch trắng chạy** theo chiều dòng môi chất, tốc độ theo lưu lượng thể tích: đường hơi hút chạy nhanh, đường lỏng chạy chậm.
+- **Dàn trao đổi nhiệt chia vùng** theo tỉ lệ độ biến đổi entanpi (làm mát hơi – ngưng tụ – quá lạnh; sôi – quá nhiệt);
+  vạch đứt là các điểm bão hòa (4', 5', 1').
+- **Đồng hồ áp suất** kèm nhiệt độ bão hòa, **bảng chỉ số vận hành**, **đèn trạng thái** và cảnh báo ngắn.
+- **Thẻ cảm biến** đặt đúng vị trí lắp: ● xanh = giá trị đang nhận từ MQTT, ○ xám = giá trị nhập tay. Rê chuột vào thẻ để xem
+  tên khóa JSON; rê chuột vào điểm nút để xem t, P, h. Góc trên bên phải ghi nguồn dữ liệu và thời điểm nhận gói tin cuối.
+- Hai máy nén, dàn ngưng, **bình trung gian có mức lỏng và bọt hơi sục** từ ống đẩy máy nén hạ áp, ống xoắn ngập lỏng 5 → 7, van tiết lưu phụ và chính; ba đồng hồ P0 – Ptg – Pk; cảnh báo khi Ptg lệch tối ưu > 25 %, ống xoắn không quá lạnh lỏng.
+
+Phần **📖 Nguyên lý làm việc** (mở rộng ngay dưới sơ đồ) giữ nội dung giải thích các quá trình.
+
 ## 1. Cài đặt và chạy
 Giống hai phần mềm trước:
 - **Windows:** `1_CaiDat.bat` (một lần) → `2_ChayPhanMem.bat`; webapp cho lớp: `3_ChayWebappLAN.bat`; đóng gói .exe: `5_DongGoiEXE.bat`.

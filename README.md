@@ -28,6 +28,14 @@ và **Streamlit Community Cloud**.
 | **Hai cấp nén** | **Ghép tầng (tầng thấp)** |
 | ![](docs/images/dothi_haicap.png) | ![](docs/images/dothi_gheptang_thap.png) |
 
+**Sơ đồ mô phỏng hoạt động trong 4 ứng dụng lgP-h** (cập nhật theo dữ liệu nhập tay / MQTT)
+
+| Một cấp nén | Kho đông – kho mát |
+|---|---|
+| ![](docs/images/sodo_motcap.png) | ![](docs/images/sodo_kholanh.png) |
+| **Hai cấp nén** | **Ghép tầng** |
+| ![](docs/images/sodo_haicap.png) | ![](docs/images/sodo_gheptang.png) |
+
 **Mô phỏng hoạt động hệ thống (AGVC_MoPhong)**
 
 ![](docs/images/sodo_mophong.png)
@@ -45,7 +53,8 @@ và **Streamlit Community Cloud**.
 ![](docs/images/sodo_mophong_vrv.png)
 
 ## Chức năng chính
-- Sơ đồ nguyên lý, đồ thị lgP-h có chú thích điểm nút, chi tiết công thức, bảng điểm nút, kiểm tra cân bằng năng lượng.
+- **Sơ đồ mô phỏng hoạt động** vẽ lại theo dữ liệu nhập tay hoặc MQTT: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, dàn chia vùng theo entanpi, đồng hồ áp suất, thẻ cảm biến (đánh dấu giá trị nhận từ MQTT), đèn cảnh báo.
+- Đồ thị lgP-h có chú thích điểm nút, chi tiết công thức, bảng điểm nút, kiểm tra cân bằng năng lượng.
 - Hai nguồn dữ liệu: **Nhập tay** / **MQTT – HiveMQ**; chọn chế độ mặc định bằng `che_do_mac_dinh`.
 - Cảnh báo kỹ thuật và gợi ý chẩn đoán (quá nhiệt, quá lạnh, Δt ghép tầng, ống xoắn…).
 - Đồ thị diễn biến theo thời gian, xuất CSV.

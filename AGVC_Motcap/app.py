@@ -301,53 +301,434 @@ VI_TRI = {"1": "Hơi hút vào máy nén (quá nhiệt)", "2": "Hơi đầu đ�
           "1'": "Hơi bão hòa khô ở P0 (bắt đầu quá nhiệt)", "2'": "Hơi bão hòa khô ở Pk (bắt đầu ngưng tụ)",
           "3'": "Lỏng bão hòa ở Pk (bắt đầu quá lạnh)", "4'": "Sau tiết lưu nếu không quá lạnh (so sánh)"}
 
-SCHEMATIC_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 430" font-family="Arial, sans-serif" font-size="13">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
-<rect width="820" height="430" fill="#ffffff"/>
-<g fill="none" stroke-width="2.4">
- <path d="M150,180 V60 H298" stroke="#c0392b" marker-end="url(#a)"/>
- <path d="M522,60 H700 V178" stroke="#8e44ad" marker-end="url(#a)"/>
- <path d="M700,242 V340 H612" stroke="#8e44ad" marker-end="url(#a)"/>
- <path d="M568,340 H522" stroke="#2471a3" marker-end="url(#a)"/>
- <path d="M298,340 H150 V282" stroke="#16a085" marker-end="url(#a)"/>
-</g>
-<!-- dàn ngưng -->
-<rect x="298" y="32" width="224" height="56" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
-<path d="M312,64 h14 l7,-12 l14,24 l14,-24 l14,24 l14,-24 l14,24 l14,-24 l14,24 l14,-24 l14,24 l14,-24 l7,12 h16" fill="none" stroke="#c0392b"/>
-<text x="410" y="24" text-anchor="middle" font-weight="bold">Dàn ngưng tụ (dàn nóng)</text>
-<text x="410" y="108" text-anchor="middle" font-size="11" fill="#555">2→2' làm mát hơi · 2'→3' ngưng tụ · 3'→3 quá lạnh</text>
-<!-- bình chứa cao áp -->
-<rect x="680" y="178" width="40" height="64" rx="16" fill="#f5eef8" stroke="#8e44ad" stroke-width="2"/>
-<text x="732" y="206" font-size="12" fill="#555">Bình chứa</text><text x="732" y="221" font-size="12" fill="#555">cao áp</text>
-<!-- máy nén -->
-<circle cx="150" cy="231" r="48" fill="#f4f6f7" stroke="#333" stroke-width="2.2"/>
-<text x="150" y="228" text-anchor="middle" font-weight="bold">Máy nén</text>
-<text x="150" y="246" text-anchor="middle" font-size="12">1 → 2</text>
-<!-- van tiết lưu -->
-<path d="M568,328 L612,352 L612,328 L568,352 z" fill="#fff" stroke="#333" stroke-width="2"/>
-<text x="590" y="320" text-anchor="middle" font-size="12">Van tiết lưu</text>
-<!-- dàn bay hơi -->
-<rect x="298" y="312" width="224" height="56" rx="6" fill="#eaf2f8" stroke="#2471a3" stroke-width="2"/>
-<path d="M312,340 h14 l7,-12 l14,24 l14,-24 l14,24 l14,-24 l14,24 l14,-24 l14,24 l14,-24 l14,24 l14,-24 l7,12 h16" fill="none" stroke="#2471a3"/>
-<text x="410" y="390" text-anchor="middle" font-weight="bold">Dàn bay hơi (dàn lạnh)</text>
-<text x="410" y="406" text-anchor="middle" font-size="11" fill="#555">4→1' bay hơi · 1'→1 quá nhiệt</text>
-<!-- cảm biến -->
-<g font-size="11" font-weight="bold">
- <circle cx="150" cy="120" r="11" fill="#fff" stroke="#c0392b" stroke-width="1.6"/><text x="150" y="124" text-anchor="middle" fill="#c0392b">P</text>
- <circle cx="178" cy="120" r="11" fill="#fff" stroke="#c0392b" stroke-width="1.6"/><text x="178" y="124" text-anchor="middle" fill="#c0392b">T</text>
- <circle cx="660" cy="340" r="11" fill="#fff" stroke="#8e44ad" stroke-width="1.6"/><text x="660" y="344" text-anchor="middle" fill="#8e44ad">T</text>
- <circle cx="230" cy="340" r="11" fill="#fff" stroke="#16a085" stroke-width="1.6"/><text x="230" y="344" text-anchor="middle" fill="#16a085">P</text>
- <circle cx="258" cy="340" r="11" fill="#fff" stroke="#16a085" stroke-width="1.6"/><text x="258" y="344" text-anchor="middle" fill="#16a085">T</text>
-</g>
-<g font-size="11" fill="#555">
- <text x="196" y="116">P_high, T2</text><text x="618" y="372">T3</text><text x="190" y="372">P_low, T1</text>
-</g>
-<g font-weight="bold" font-size="16" fill="#b03a2e">
- <text x="128" y="90">2</text><text x="560" y="52">3'</text><text x="712" y="300">3</text>
- <text x="540" y="332">4</text><text x="282" y="332">1'</text><text x="122" y="315">1</text>
-</g>
-<text x="20" y="424" font-size="11" fill="#555">Đỏ: hơi cao áp · Tím: lỏng cao áp · Xanh dương: hỗn hợp hạ áp · Xanh lục: hơi hút quá nhiệt · P, T: vị trí đặt cảm biến</text>
-</svg>"""
+# =====================================================================
+# SƠ ĐỒ MÔ PHỎNG HOẠT ĐỘNG (SVG + CSS) – vẽ lại mỗi lần có dữ liệu mới (nhập tay hoặc MQTT)
+#   màu ống theo trạng thái môi chất · vạch chạy theo chiều dòng, tốc độ theo lưu lượng thể tích
+#   đồng hồ áp suất · thẻ cảm biến (● xanh: giá trị nhận từ MQTT) · đèn cảnh báo
+# =====================================================================
+import time as _time
+from html import escape as _esc
+
+MAU_DONG = {"hoi_cao": "#ff5f5f", "hoi_tg": "#ff7ad9", "hoi_ha": "#3ae0a1", "ngung": "#ff9a3c",
+            "long": "#ffcd3c", "am": "#58b8ff"}
+TEN_DONG = {"hoi_cao": "Hơi cao áp", "hoi_tg": "Hơi trung áp", "hoi_ha": "Hơi hạ áp (hơi hút)",
+            "ngung": "Đang ngưng tụ", "long": "Lỏng", "am": "Hơi ẩm – đang sôi"}
+_VACH = {"hoi": "10 14", "long": "18 6", "am": "0.1 11.9"}
+_CSS_SD = ("<style>.agvs text{font-family:Arial,Helvetica,sans-serif;fill:#d6e0ea}"
+           ".agvs .on{fill:none;stroke-linecap:round;stroke-linejoin:round}"
+           ".agvs .od{fill:none;stroke:#fff;stroke-opacity:.85;stroke-linecap:round;stroke-linejoin:round;"
+           "animation:agvs_d 1s linear infinite}"
+           ".agvs .gio{fill:none;stroke-linecap:round;stroke-width:2.4;stroke-dasharray:5 19;"
+           "animation:agvs_d 1.1s linear infinite}"
+           "@keyframes agvs_d{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}"
+           ".agvs .quay{transform-box:fill-box;transform-origin:50% 50%;animation:agvs_q .8s linear infinite}"
+           "@keyframes agvs_q{to{transform:rotate(360deg)}}"
+           ".agvs .nhay{animation:agvs_n 1.1s linear infinite}"
+           "@keyframes agvs_n{0%,49%{opacity:1}50%,100%{opacity:.18}}"
+           ".agvs .bot{animation:agvs_b 1.6s linear infinite}"
+           "@keyframes agvs_b{from{transform:translateY(0);opacity:.95}to{transform:translateY(-58px);opacity:0}}"
+           ".agvs .nhiet{animation:agvs_h 1.4s linear infinite}"
+           "@keyframes agvs_h{from{transform:translateY(0);opacity:1}to{transform:translateY(22px);opacity:.1}}"
+           "</style>")
+
+
+def _so(x, n=1):
+    """Số kiểu Việt Nam: dấu phẩy thập phân."""
+    return f"{x:.{n}f}".replace("-", "−").replace(".", ",")
+
+
+def _t(x, y, s, c=None, sz=12, a="start", b=False):
+    st_ = f"font-size:{sz}px" + (f";fill:{c}" if c else "") + (";font-weight:bold" if b else "")
+    return f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{a}" style="{st_}">{_esc(str(s))}</text>'
+
+
+def _pha(fluid, pt):
+    """Trạng thái pha tại điểm nút: 'hoi' / 'long' / 'am'."""
+    try:
+        xv = float(pt.get("x"))
+        return "long" if xv <= 0.02 else ("hoi" if xv >= 0.98 else "am")
+    except (TypeError, ValueError):
+        pass
+    try:
+        ts = PropsSI('T', 'P', pt["P (bar)"] * 1e5, 'Q', 0, fluid) - 273.15
+    except Exception:
+        return "hoi"
+    return "hoi" if pt["T (°C)"] > ts else "long"
+
+
+def _tdmax(fluid, mac_dinh):
+    """Giới hạn nhiệt độ đầu đẩy để cảnh báo (NH3 có nhiệt độ đẩy cao hơn các freon)."""
+    return 140 if fluid == "R717" else mac_dinh
+
+
+def _toc(G, v, ref):
+    """Chu kỳ vạch chạy (s): lưu lượng thể tích G·v lớn → chạy nhanh. 0 = đứng yên."""
+    if G <= 0 or ref <= 0:
+        return 0.0
+    return round(2.0 - 1.6 * min(1.0, (G * v / ref) ** 0.35), 2)
+
+
+def _ong(d, mau, ph, toc, w=7.0, nhay=False):
+    """Đường ống: viền tối + màu trạng thái + vạch trắng chạy theo chiều dòng."""
+    s = (f'<path d="{d}" class="on" stroke="#03070c" stroke-width="{w + 4:.1f}"/>'
+         f'<path d="{d}" class="on{" nhay" if nhay else ""}" stroke="{mau}" stroke-width="{w:.1f}"/>')
+    if toc > 0:
+        s += (f'<path d="{d}" class="od" stroke-width="{w * (0.62 if ph == "am" else 0.36):.1f}" '
+              f'stroke-dasharray="{_VACH[ph]}" style="animation-duration:{toc:.2f}s;'
+              f'animation-delay:{-(_time.time() % toc):.2f}s"/>')
+    return s
+
+
+def _ong_pt(d, fluid, pt, muc, toc, w=7.0, ep=None):
+    """Ống mang trạng thái của điểm nút pt; muc = 'cao' / 'tg' / 'ha'; ep: ép pha (vd. 'am' khi ngập lỏng)."""
+    ph = ep or _pha(fluid, pt)
+    mau = MAU_DONG["hoi_" + muc] if ph == "hoi" else MAU_DONG[ph]
+    return _ong(d, mau, ph, toc, w, nhay=bool(ep))
+
+
+def _dan(x, y, w, h, vung, chieu=1, n=4, toc=0.8, doc=False, nhan=True):
+    """
+    Dàn trao đổi nhiệt kiểu ống cánh, n ống song song nối hai ống góp.
+    vung: [(tỉ lệ, màu, nhãn, tên điểm cuối vùng)] theo chiều môi chất – chiều dài vùng tỉ lệ với độ biến đổi entanpi.
+    chieu = 1: trái → phải (dọc: trên → dưới); −1: ngược lại.  Trả về (svg, (x_vào, y_vào), (x_ra, y_ra)).
+    """
+    s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#111d2b" stroke="#3a4d63" stroke-width="1.5"/>'
+    hb = h - (18 if (nhan and not doc) else 0)            # phần ống (chừa dải nhãn phía dưới)
+    L = h if doc else w
+    if doc:
+        s += '<path d="' + "".join(f"M{x + 3},{yy:.0f}H{x + w - 3}" for yy in range(y + 5, y + h - 2, 5)) + \
+             '" stroke="#24364a" stroke-width="1"/>'
+        tr = [x + w * (i + 0.5) / n for i in range(n)]
+    else:
+        s += '<path d="' + "".join(f"M{xx:.0f},{y + 3}V{y + hb - 3}" for xx in range(x + 5, x + w - 2, 5)) + \
+             '" stroke="#24364a" stroke-width="1"/>'
+        tr = [y + hb * (i + 0.5) / n for i in range(n)]
+    tong = sum(max(v[0], 0) for v in vung) or 1.0
+    pos = 0.0
+    for tl, mau, ten, diem in vung:
+        dl = L * max(tl, 0) / tong
+        a, b_ = (pos, pos + dl) if chieu == 1 else (L - pos - dl, L - pos)
+        if dl > 0.5:
+            if doc:
+                s += f'<rect x="{x + 1}" y="{y + a:.1f}" width="{w - 2}" height="{dl:.1f}" fill="{mau}" fill-opacity=".13"/>'
+                s += "".join(f'<path d="M{t:.1f},{y + a:.1f}V{y + b_:.1f}" stroke="{mau}" stroke-width="4"/>' for t in tr)
+            else:
+                s += f'<rect x="{x + a:.1f}" y="{y + 1}" width="{dl:.1f}" height="{h - 2}" fill="{mau}" fill-opacity=".13"/>'
+                s += "".join(f'<path d="M{x + a:.1f},{t:.1f}H{x + b_:.1f}" stroke="{mau}" stroke-width="4"/>' for t in tr)
+                if nhan and ten:
+                    nh = ten[0] if dl >= 9 * len(ten[0]) else (ten[1] if dl >= 7.2 * len(ten[1]) else "")
+                    if nh:
+                        s += _t(x + (a + b_) / 2, y + h - 5, nh, mau, 11, "middle", True)
+        pos += dl
+        if diem and 2 < pos < L - 2:                      # vạch ranh giới vùng (điểm bão hòa)
+            g = pos if chieu == 1 else L - pos
+            if doc:
+                s += f'<path d="M{x - 4},{y + g:.1f}H{x + w + 4}" stroke="#e8eef5" stroke-width="1.2" stroke-dasharray="3 3"/>'
+                s += _t(x - 7, y + g + 4, diem, "#e8eef5", 11, "end", True)
+            else:
+                s += f'<path d="M{x + g:.1f},{y - 4}V{y + hb + 2}" stroke="#e8eef5" stroke-width="1.2" stroke-dasharray="3 3"/>'
+                s += _t(x + g, y - 7, diem, "#e8eef5", 11, "middle", True)
+    if toc > 0:                                           # dòng chảy trong ống
+        dl_ = -(_time.time() % toc)
+        for t in tr:
+            d = (f"M{t:.1f},{y}V{y + h}" if chieu == 1 else f"M{t:.1f},{y + h}V{y}") if doc else \
+                (f"M{x},{t:.1f}H{x + w}" if chieu == 1 else f"M{x + w},{t:.1f}H{x}")
+            s += (f'<path d="{d}" class="od" stroke-width="1.6" stroke-dasharray="10 14" '
+                  f'style="animation-duration:{toc:.2f}s;animation-delay:{dl_:.2f}s"/>')
+    # ống góp hai đầu
+    if doc:
+        yv, yr = (y - 8, y + h + 8) if chieu == 1 else (y + h + 8, y - 8)
+        for yy in (y - 8, y + h + 2):
+            s += f'<rect x="{x + 4}" y="{yy}" width="{w - 8}" height="6" rx="3" fill="#7d8fa3"/>'
+        return s, (x + w / 2, yv), (x + w / 2, yr)
+    for xx in (x - 8, x + w + 2):
+        s += f'<rect x="{xx}" y="{y + 4}" width="6" height="{hb - 8}" rx="3" fill="#7d8fa3"/>'
+    ym = y + hb / 2
+    return s, ((x - 8, ym) if chieu == 1 else (x + w + 8, ym)), ((x + w + 8, ym) if chieu == 1 else (x - 8, ym))
+
+
+def _quat(cx, cy, r, chay=True, toc=0.6):
+    s = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#0b141f" stroke="#5f7489" stroke-width="2"/>'
+    canh = "".join(f'<ellipse cx="{cx}" cy="{cy - r * 0.47:.1f}" rx="{r * 0.2:.1f}" ry="{r * 0.43:.1f}" '
+                   f'fill="#9fb3c8" transform="rotate({a} {cx} {cy})"/>' for a in (0, 90, 180, 270))
+    canh += f'<circle cx="{cx}" cy="{cy}" r="{r * 0.92:.1f}" fill="none" stroke="none"/>'
+    if chay:
+        s += f'<g class="quay" style="animation-duration:{toc}s">{canh}</g>'
+    else:
+        s += f"<g>{canh}</g>"
+    return s + f'<circle cx="{cx}" cy="{cy}" r="{r * 0.16:.1f}" fill="#d6e0ea"/>'
+
+
+def _gio(pts, mau, toc=1.1):
+    """Mũi tên gió: pts = [(x1, y1, x2, y2)] – thân mờ, đầu mũi tên, vạch chạy theo chiều gió."""
+    import math
+    s = ""
+    for x1, y1, x2, y2 in pts:
+        g = math.atan2(y2 - y1, x2 - x1)
+        a1 = (x2 - 7 * math.cos(g - 0.5), y2 - 7 * math.sin(g - 0.5))
+        a2 = (x2 - 7 * math.cos(g + 0.5), y2 - 7 * math.sin(g + 0.5))
+        s += (f'<path d="M{x1},{y1}L{x2},{y2}" stroke="{mau}" stroke-opacity=".3" stroke-width="2.4" stroke-linecap="round"/>'
+              f'<path d="M{a1[0]:.1f},{a1[1]:.1f}L{x2},{y2}L{a2[0]:.1f},{a2[1]:.1f}" fill="none" stroke="{mau}" '
+              f'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+              f'<path d="M{x1},{y1}L{x2},{y2}" class="gio" stroke="{mau}" '
+              f'style="animation-duration:{toc}s;animation-delay:{-(_time.time() % toc):.2f}s"/>')
+    return s
+
+
+def _may_nen(cx, cy, r, ten, phu="", chay=True, canh_bao=False, toc=0.45):
+    s = ""
+    if canh_bao:
+        s += f'<circle cx="{cx}" cy="{cy}" r="{r + 7}" fill="none" stroke="#ff4d4d" stroke-width="4" class="nhay"/>'
+    s += (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#1a2939" stroke="#9fb3c8" stroke-width="3"/>'
+          f'<path d="M{cx - r * 0.72:.1f},{cy + r * 0.69:.1f}L{cx + r * 0.72:.1f},{cy + r * 0.3:.1f}'
+          f'M{cx - r * 0.72:.1f},{cy - r * 0.69:.1f}L{cx + r * 0.72:.1f},{cy - r * 0.3:.1f}" stroke="#5f7489" stroke-width="2"/>')
+    rot = "".join(f'<path d="M{cx},{cy}L{cx},{cy - r * 0.55:.1f}" stroke="#d6e0ea" stroke-width="5" '
+                  f'stroke-linecap="round" transform="rotate({a} {cx} {cy})"/>' for a in (0, 120, 240))
+    rot += f'<circle cx="{cx}" cy="{cy}" r="{r * 0.6:.1f}" fill="none" stroke="none"/>'
+    s += (f'<g class="quay" style="animation-duration:{toc}s">{rot}</g>' if chay else f"<g>{rot}</g>")
+    s += f'<circle cx="{cx}" cy="{cy}" r="{r * 0.17:.1f}" fill="#9fb3c8"/>'
+    s += f'<circle cx="{cx + r * 0.78:.1f}" cy="{cy - r * 0.78:.1f}" r="6" fill="{"#2ee66b" if chay else "#5f7489"}" stroke="#03070c"/>'
+    s += _t(cx, cy + r + 17, ten, "#ffffff", 13, "middle", True)
+    if phu:
+        s += _t(cx, cy + r + 32, phu, "#9fb0c2", 11, "middle")
+    return s
+
+
+def _van(cx, cy, ten="", doc=False, a="middle", dx=0, dy=-18, mau="#e8eef5"):
+    """Van tiết lưu (ký hiệu nơ) có màng điều khiển."""
+    if doc:
+        g = (f'<path d="M{cx - 9},{cy - 13}L{cx + 9},{cy + 13}L{cx - 9},{cy + 13}L{cx + 9},{cy - 13}Z" '
+             f'fill="#0e1621" stroke="{mau}" stroke-width="2"/>'
+             f'<path d="M{cx},{cy}H{cx + 16}" stroke="{mau}" stroke-width="2"/>'
+             f'<path d="M{cx + 16},{cy - 9}A9,9 0 0 1 {cx + 16},{cy + 9}Z" fill="#0e1621" stroke="{mau}" stroke-width="2"/>')
+    else:
+        g = (f'<path d="M{cx - 13},{cy - 9}L{cx + 13},{cy + 9}L{cx + 13},{cy - 9}L{cx - 13},{cy + 9}Z" '
+             f'fill="#0e1621" stroke="{mau}" stroke-width="2"/>'
+             f'<path d="M{cx},{cy}V{cy - 16}" stroke="{mau}" stroke-width="2"/>'
+             f'<path d="M{cx - 9},{cy - 16}A9,9 0 0 1 {cx + 9},{cy - 16}Z" fill="#0e1621" stroke="{mau}" stroke-width="2"/>')
+    return g + (_t(cx + dx, cy + dy, ten, "#c3cfdb", 11, a) if ten else "")
+
+
+def _binh(x, y, w, h, muc=0.55, mau_long=None, ten="", bot=False):
+    """Bình chứa đứng, mức lỏng muc (0..1)."""
+    rr = min(w / 2, 22)
+    ml = mau_long or MAU_DONG["long"]
+    yl = y + h * (1 - muc)
+    s = (f'<clipPath id="agvs_b{x}_{y}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rr}"/></clipPath>'
+         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rr}" fill="#14202e"/>'
+         f'<rect x="{x}" y="{yl:.1f}" width="{w}" height="{y + h - yl:.1f}" fill="{ml}" fill-opacity=".45" '
+         f'clip-path="url(#agvs_b{x}_{y})"/>'
+         f'<path d="M{x + 3},{yl:.1f}H{x + w - 3}" stroke="{ml}" stroke-width="1.5"/>')
+    if bot:
+        for i, xx in enumerate((0.3, 0.55, 0.75, 0.42)):
+            s += (f'<circle cx="{x + w * xx:.1f}" cy="{y + h - 8:.1f}" r="2.6" fill="#e8f4ff" class="bot" '
+                  f'style="animation-delay:{-0.4 * i:.1f}s"/>')
+    s += f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rr}" fill="none" stroke="#9fb3c8" stroke-width="2"/>'
+    return s
+
+
+def _dong_ho(cx, cy, r, P, ten, mau, t_bh=None):
+    """Đồng hồ áp suất (bar tuyệt đối), thang 270°."""
+    import math
+    pmax = next((v for v in (1, 2, 3, 4, 6, 10, 16, 25, 40, 60, 100, 160) if v >= P * 1.15), 250)
+    f = max(0.0, min(1.0, P / pmax))
+    pt = lambda g, rr: (cx + rr * math.sin(math.radians(g)), cy - rr * math.cos(math.radians(g)))
+    s = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#0a121c" stroke="#4a5d72" stroke-width="3"/>'
+    a0, a1 = pt(-135, r * 0.84), pt(135, r * 0.84)
+    s += (f'<path d="M{a0[0]:.1f},{a0[1]:.1f}A{r * 0.84:.1f},{r * 0.84:.1f} 0 1 1 {a1[0]:.1f},{a1[1]:.1f}" '
+          f'fill="none" stroke="{mau}" stroke-opacity=".35" stroke-width="5"/>')
+    ag = pt(-135 + 270 * f, r * 0.84)
+    s += (f'<path d="M{a0[0]:.1f},{a0[1]:.1f}A{r * 0.84:.1f},{r * 0.84:.1f} 0 {1 if f > 2 / 3 else 0} 1 '
+          f'{ag[0]:.1f},{ag[1]:.1f}" fill="none" stroke="{mau}" stroke-width="5"/>')
+    for i in range(6):
+        g = -135 + 270 * i / 5
+        p1_, p2_, p3_ = pt(g, r * 0.7), pt(g, r * 0.78), pt(g, r * 0.56)
+        s += f'<path d="M{p1_[0]:.1f},{p1_[1]:.1f}L{p2_[0]:.1f},{p2_[1]:.1f}" stroke="#9fb0c2" stroke-width="1.5"/>'
+        s += _t(p3_[0], p3_[1] + 3.5, f"{pmax * i / 5:g}".replace(".", ","), "#8a9bb0", 9, "middle")
+    kim = pt(-135 + 270 * f, r * 0.72)
+    s += (f'<path d="M{cx},{cy}L{kim[0]:.1f},{kim[1]:.1f}" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="4" fill="#ffffff"/>')
+    s += _t(cx, cy + r * 0.42, _so(P, 2), "#ffffff", 13, "middle", True)
+    s += _t(cx, cy + r * 0.42 + 11, "bar", "#8a9bb0", 9, "middle")
+    s += _t(cx, cy - r - 7, ten, mau, 12, "middle", True)
+    if t_bh is not None:
+        s += _t(cx, cy + r + 15, f"t bão hòa {_so(t_bh)} °C", "#c3cfdb", 11, "middle")
+    return s
+
+
+def _cb(x, y, ten, gia, tu_mqtt=False, a="start", khoa=None):
+    """Thẻ cảm biến: ● xanh = giá trị nhận từ MQTT; ○ xám = nhập tay / tính toán. khoa: tên khóa JSON (rê chuột)."""
+    nd = f"{ten}  {gia}"
+    w = 22 + 6.4 * len(nd)
+    x0 = x if a == "start" else (x - w if a == "end" else x - w / 2)
+    vien = "#2ee66b" if tu_mqtt else "#4a5d72"
+    tip = f"<title>{_esc(f'Khóa MQTT: {khoa}' + (' – đang nhận từ cảm biến' if tu_mqtt else ' – chưa nhận, dùng giá trị nhập tay'))}</title>" if khoa else ""
+    return (f'<g>{tip}<rect x="{x0:.1f}" y="{y - 13}" width="{w:.1f}" height="19" rx="4" fill="#07101a" stroke="{vien}"/>'
+            f'<circle cx="{x0 + 9:.1f}" cy="{y - 3.5}" r="4" fill="{"#2ee66b" if tu_mqtt else "none"}" '
+            f'stroke="{vien}" stroke-width="1.5"/>' + _t(x0 + 18, y + 1, nd, "#e8eef5", 11.5) + "</g>")
+
+
+def _nut(x, y, so, pt, mau="#e8eef5", nhan=None, dx=14, dy=4, a="start"):
+    """Điểm nút chu trình (rê chuột để xem t, P, h)."""
+    tip = (f"Điểm {so}: t = {_so(pt['T (°C)'])} °C · P = {_so(pt['P (bar)'], 2)} bar · "
+           f"h = {_so(pt['h (kJ/kg)'])} kJ/kg")
+    s = (f'<g><title>{_esc(tip)}</title><circle cx="{x}" cy="{y}" r="10.5" fill="#0e1621" stroke="{mau}" '
+         f'stroke-width="2"/>{_t(x, y + 4, so, mau, 11, "middle", True)}</g>')
+    if nhan:
+        s += _t(x + dx, y + dy, nhan, "#c3cfdb", 11, a)
+    return s
+
+
+def _bang(x, y, w, tieu_de, dong, mau="#7fb3e6"):
+    """Bảng chỉ số: dong = [(nhãn, giá trị[, màu giá trị])]."""
+    h = 28 + 19 * len(dong)
+    s = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#0a131e" stroke="#2c3d52"/>'
+         + _t(x + 10, y + 18, tieu_de, mau, 12, "start", True))
+    for i, d in enumerate(dong):
+        yy = y + 38 + 19 * i
+        s += _t(x + 10, yy, d[0], "#9fb0c2", 11.5) + _t(x + w - 10, yy, d[1], d[2] if len(d) > 2 else "#ffffff",
+                                                         12, "end", True)
+    return s
+
+
+def _trang_thai(x, y, w, canh_bao, toi_da=3):
+    """Đèn trạng thái + danh sách cảnh báo ngắn."""
+    n = min(len(canh_bao), toi_da)
+    h = 30 + 17 * n
+    if not canh_bao:
+        return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#0b1a14" stroke="#1f6b44"/>'
+                f'<circle cx="{x + 16}" cy="{y + 15}" r="7" fill="#2ee66b"/>'
+                + _t(x + 30, y + 20, "VẬN HÀNH BÌNH THƯỜNG", "#2ee66b", 12.5, "start", True))
+    s = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#1f1608" stroke="#a8741a"/>'
+         f'<circle cx="{x + 16}" cy="{y + 15}" r="7" fill="#ffb020" class="nhay"/>'
+         + _t(x + 30, y + 20, f"CẢNH BÁO ({len(canh_bao)})", "#ffb020", 12.5, "start", True))
+    for i, c in enumerate(canh_bao[:n]):
+        s += _t(x + 12, y + 38 + 17 * i, "▸ " + c, "#ffd27a", 11)
+    return s
+
+
+def _nguon(live, last_time, status):
+    """Nhãn nguồn dữ liệu cho đầu sơ đồ: (chữ, màu, nhấp nháy?)."""
+    if not live:
+        return "NGUỒN: NHẬP TAY", "#8fb3d9", False
+    if last_time is None:
+        return "NGUỒN: MQTT – chưa có dữ liệu, đang dùng thông số nhập tay", "#ffb020", True
+    age = (datetime.now() - last_time).total_seconds()
+    mau = "#2ee66b" if age < 10 else ("#ffb020" if age < 60 else "#ff4d4d")
+    return f"NGUỒN: MQTT · dữ liệu lúc {last_time:%H:%M:%S} ({age:.0f} s trước)", mau, age >= 60
+
+
+def _khung(W, H, tieu_de, nguon, body, chu_giai=("hoi_cao", "ngung", "long", "am", "hoi_ha")):
+    chu, mau, nh = nguon
+    s = (f'<rect x="0" y="0" width="{W}" height="{H}" rx="10" fill="#0e1621"/>'
+         f'<rect x="0" y="0" width="{W}" height="40" rx="10" fill="#0a111a"/>'
+         + _t(16, 26, tieu_de, "#ffffff", 15, "start", True)
+         + f'<circle cx="{W - 20}" cy="21" r="6" fill="{mau}" class="{"nhay" if nh else ""}"/>'
+         + _t(W - 34, 25, chu, mau, 12.5, "end", True))
+    # chú giải dưới đáy
+    yl = H - 13
+    xx = 16
+    for k in chu_giai:
+        s += (f'<path d="M{xx},{yl - 4}H{xx + 26}" stroke="{MAU_DONG[k]}" stroke-width="6" stroke-linecap="round"/>'
+              + _t(xx + 32, yl, TEN_DONG[k], "#aebdcc", 11))
+        xx += 44 + 6.2 * len(TEN_DONG[k])
+    s += (f'<circle cx="{xx + 6}" cy="{yl - 4}" r="4" fill="#2ee66b"/>' + _t(xx + 14, yl, "cảm biến MQTT", "#aebdcc", 11)
+          + f'<circle cx="{xx + 112}" cy="{yl - 4}" r="4" fill="none" stroke="#6b7c8f" stroke-width="1.5"/>'
+          + _t(xx + 120, yl, "nhập tay / tính", "#aebdcc", 11))
+    return (f'<div class="agvs" style="margin:4px 0 10px">'
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" style="width:100%;height:auto;display:block">'
+            f"{_CSS_SD}{s}{body}</svg></div>")
+
+
+def so_do_mot_cap(fluid, P, m, v, used, nguon, kq):
+    """Sơ đồ hoạt động hệ thống lạnh một cấp nén (máy nén – dàn ngưng – bình chứa – van TL nhiệt – dàn bay hơi)."""
+    H_ = "h (kJ/kg)"
+    p1, p2, p3, p4, p1p, p2p, p3p = P["p1"], P["p2"], P["p3"], P["p4"], P["p1p"], P["p2p"], P["p3p"]
+    SH, SC, pi = kq["SH"], kq["SC"], kq["pi"]
+    cb = lambda k: k in used
+    cw = []
+    if SH < 3:
+        cw.append(f"SH = {_so(SH)} K thấp – nguy cơ lỏng về máy nén")
+    elif SH > 15:
+        cw.append(f"SH = {_so(SH)} K cao – thiếu gas / van TL nghẹt / tải lớn")
+    if SC < 2:
+        cw.append(f"SC = {_so(SC)} K thấp – thiếu gas / giải nhiệt dàn nóng kém")
+    elif SC > 12:
+        cw.append(f"SC = {_so(SC)} K cao – thừa gas / tắc đường lỏng")
+    if p2["T (°C)"] > _tdmax(fluid, 110):
+        cw.append(f"T đẩy {_so(p2['T (°C)'])} °C quá cao")
+    if pi > 10:
+        cw.append(f"Tỷ số nén π = {_so(pi, 2)} lớn")
+    vv = lambda q: q["v (m3/kg)"]
+    ref = m * max(vv(p1), vv(p2), vv(p3), vv(p4))
+    tc = lambda q: _toc(m, vv(q), ref)
+    W, H = 1200, 700
+    s = ""
+    # ---- dàn ngưng tụ ----
+    dn, vao_n, ra_n = _dan(380, 96, 420, 78, [
+        (p2[H_] - p2p[H_], MAU_DONG["hoi_cao"], ("Làm mát hơi 2→2'", "2→2'"), "2'"),
+        (p2p[H_] - p3p[H_], MAU_DONG["ngung"], ("Ngưng tụ 2'→3'", "NT"), "3'"),
+        (p3p[H_] - p3[H_], MAU_DONG["long"], ("Quá lạnh 3'→3", "QL"), None)], 1, 4, tc(p2p))
+    s += _quat(520, 68, 19) + _quat(660, 68, 19)
+    s += _t(830, 76, "DÀN NGƯNG TỤ", "#ffffff", 13, "start", True)
+    s += _t(830, 92, f"tk = {_so(kq['tk'])} °C · Qk = {_so(kq['Qk'], 2)} kW", "#ff9b9b", 11.5, "start")
+    s += _gio([(x, 208, x, 182) for x in range(600, 790, 40)], "#c8d3de")
+    s += _cb(390, 202, "Gió vào dàn nóng", f"{_so(v['T_air_cond'])} °C", cb("T_air_cond"), khoa="T_air_cond")
+    # ---- đường ống ----
+    s += _ong_pt(f"M150,308V126H{vao_n[0]}", fluid, p2, "cao", tc(p2))
+    s += _ong_pt(f"M{ra_n[0]},{ra_n[1]}H1000V250", fluid, p3, "cao", tc(p3))
+    s += _ong_pt("M1000,360V550H873", fluid, p3, "cao", tc(p3))
+    # ---- dàn bay hơi ----
+    db, vao_b, ra_b = _dan(380, 520, 420, 78, [
+        (p1p[H_] - p4[H_], MAU_DONG["am"], ("Sôi 4→1'", "Sôi"), "1'"),
+        (p1[H_] - p1p[H_], MAU_DONG["hoi_ha"], ("Quá nhiệt 1'→1", "QN"), None)], -1, 4, tc(p4))
+    s += _ong_pt(f"M847,550H{vao_b[0]}", fluid, p4, "ha", tc(p4))
+    s += _ong_pt(f"M{ra_b[0]},{ra_b[1]}H60V360H96", fluid, p1, "ha", tc(p1), ep="am" if SH < 1 else None)
+    s += dn + db
+    s += _t(808, 621, "DÀN BAY HƠI", "#ffffff", 13, "end", True)
+    s += _t(808, 637, f"t0 = {_so(kq['t0'])} °C · Q0 = {_so(kq['Q0'], 2)} kW", "#9fd4ff", 11.5, "end")
+    s += _gio([(x, 486, x, 512) for x in range(600, 790, 40)], "#c8d3de")
+    s += _cb(390, 500, "Gió vào dàn lạnh", f"{_so(v['T_air_evap'])} °C", cb("T_air_evap"), khoa="T_air_evap")
+    s += _gio([(x, 606, x, 640) for x in range(420, 560, 40)], "#8fd3ff")
+    # ---- bình chứa, phin lọc, mắt ga, van tiết lưu, bầu cảm biến ----
+    s += _binh(975, 250, 50, 110, 0.5)
+    s += _t(1036, 296, "Bình chứa", "#c3cfdb", 11.5) + _t(1036, 311, "cao áp", "#c3cfdb", 11.5)
+    s += '<rect x="991" y="392" width="18" height="30" rx="4" fill="#3b4d63" stroke="#9fb3c8" stroke-width="1.5"/>'
+    s += _t(1018, 411, "Phin lọc", "#c3cfdb", 11.5)
+    bot = SC < 1.0
+    s += (f'<circle cx="1000" cy="455" r="11" fill="{MAU_DONG["long"]}" fill-opacity=".55" stroke="#e8eef5" stroke-width="2"/>')
+    if bot:
+        s += "".join(f'<circle cx="{1000 + dx}" cy="{455 + dy}" r="2.4" fill="#ffffff" class="nhay" '
+                     f'style="animation-delay:{-0.3 * i:.1f}s"/>' for i, (dx, dy) in enumerate(((-4, -3), (3, 2), (-1, 5), (4, -4))))
+    s += _t(1018, 459, "Mắt ga: " + ("có bọt" if bot else "đầy lỏng"), "#ffb020" if bot else "#c3cfdb", 11.5)
+    s += _van(860, 550, "Van TL nhiệt", dy=-28)
+    s += '<path d="M860,559V656H322V556" fill="none" stroke="#8a9bb0" stroke-width="1.3" stroke-dasharray="4 3"/>'
+    s += '<rect x="312" y="543" width="20" height="14" rx="3" fill="#8a9bb0"/>'
+    s += _t(336, 672, "ống mao + bầu cảm biến (giữ SH ≈ 5 ÷ 8 K)", "#8a9bb0", 10.5)
+    # ---- máy nén ----
+    s += _may_nen(150, 360, 52, "MÁY NÉN", f"π = {_so(pi, 2)} · N = {_so(kq['N'], 2)} kW",
+                  canh_bao=(SH < 1 or p2["T (°C)"] > _tdmax(fluid, 110)))
+    s += _cb(214, 368, "m", f"{_so(m, 3)} kg/s", cb("m_dot"), khoa="m_dot")
+    # ---- cảm biến, điểm nút ----
+    s += _cb(168, 170, "P_high", f"{_so(p2['P (bar)'], 2)} bar", cb("P_high"), khoa="P_high")
+    s += _cb(168, 194, "T2", f"{_so(p2['T (°C)'])} °C", cb("T2"), khoa="T2")
+    s += _cb(80, 584, "P_low", f"{_so(p1['P (bar)'], 2)} bar", cb("P_low"), khoa="P_low")
+    s += _cb(80, 608, "T1", f"{_so(p1['T (°C)'])} °C", cb("T1"), khoa="T1")
+    s += _cb(1016, 506, "T3", f"{_so(p3['T (°C)'])} °C", cb("T3"), khoa="T3")
+    s += _nut(150, 232, "2", p2) + _nut(60, 470, "1", p1) + _nut(1000, 506, "3", p3)
+    s += _nut(828, 550, "4", p4, nhan=f"x4 = {p4['x']}".replace(".", ","), dx=0, dy=30, a="middle")
+    # ---- bảng điều khiển giữa ----
+    s += _dong_ho(420, 318, 60, p1["P (bar)"], "ÁP SUẤT HÚT", MAU_DONG["am"], kq["t0"])
+    s += _dong_ho(575, 318, 60, p2["P (bar)"], "ÁP SUẤT ĐẨY", MAU_DONG["hoi_cao"], kq["tk"])
+    s += _bang(668, 222, 190, "CHỈ SỐ VẬN HÀNH", [
+        ("Năng suất lạnh Q0", f"{_so(kq['Q0'], 2)} kW"), ("Nhiệt thải Qk", f"{_so(kq['Qk'], 2)} kW"),
+        ("Công nén N", f"{_so(kq['N'], 2)} kW"), ("Hệ số lạnh ε", _so(kq["eps"], 2)),
+        ("Quá nhiệt SH", f"{_so(SH)} K", "#ffb020" if (SH < 3 or SH > 15) else "#ffffff"),
+        ("Quá lạnh SC", f"{_so(SC)} K", "#ffb020" if (SC < 2 or SC > 12) else "#ffffff"),
+        ("Tỷ số nén π", _so(pi, 2))])
+    s += _trang_thai(340, 408, 518, cw, 2)
+    return _khung(W, H, f"MÔ PHỎNG HOẠT ĐỘNG – HỆ THỐNG LẠNH MỘT CẤP NÉN · {fluid}", nguon, s)
+
 
 
 # =====================================================================
@@ -358,7 +739,7 @@ TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "1.1"
+PHIEN_BAN = "1.2"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 
@@ -530,7 +911,7 @@ def dashboard():
                  f"{PropsSI('Tcrit', fluid) - 273.15:.0f} °C) hoặc áp suất âm.")
         return
     v = dict(manual, m_dot=m_dot_in, T_air_evap=t_air_evap_in, T_air_cond=t_air_cond_in)
-    history = []
+    history, used, last_time = [], [], None
     if live:
         raw, last_time, history = get_feed().snapshot()
         conv = PRESSURE_UNITS[p_unit]
@@ -601,10 +982,11 @@ def dashboard():
         for col, (lab, val) in zip(st.columns(4), res[i:i + 4]):
             col.metric(lab, val)
 
-    with st.expander("🧭 Sơ đồ nguyên lý hệ thống lạnh một cấp nén", expanded=True):
-        cs, ct = st.columns([1.6, 1])
-        cs.image(SCHEMATIC_SVG, width="stretch")
-        ct.markdown("""
+    st.subheader("🧭 Sơ đồ mô phỏng hoạt động hệ thống lạnh một cấp nén")
+    st.markdown(so_do_mot_cap(fluid, P, m, v, used, _nguon(live, last_time, ""), dict(SH=SH, SC=SC, pi=pi, t0=t0, tk=tk, Q0=Q0, Qk=Qk, N=N, eps=eps)), unsafe_allow_html=True)
+    st.caption("Sơ đồ vẽ lại theo dữ liệu nhập tay hoặc dữ liệu MQTT (mỗi lần làm mới). Màu ống: trạng thái môi chất; vạch trắng chạy theo chiều dòng, nhanh khi lưu lượng thể tích lớn; vùng màu trong dàn tỉ lệ với độ biến đổi entanpi (làm mát hơi – ngưng tụ – quá lạnh, sôi – quá nhiệt); thẻ ● xanh: giá trị nhận từ cảm biến MQTT. Rê chuột vào điểm nút hoặc thẻ cảm biến để xem chi tiết.")
+    with st.expander("📖 Nguyên lý làm việc", expanded=False):
+        st.markdown("""
 **Nguyên lý làm việc**
 - **1 → 2:** máy nén hút hơi quá nhiệt ở P0, nén lên Pk.
 - **2 → 2':** trong dàn ngưng, hơi quá nhiệt được làm mát đến hơi bão hòa khô.

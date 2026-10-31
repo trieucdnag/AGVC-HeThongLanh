@@ -3,6 +3,21 @@ Một máy nén, hai nhiệt độ bay hơi; môi chất mặc định R404A; d�
 Chạy trên **Windows** và **macOS**, không cần Hugging Face. Địa chỉ: `http://localhost:8502`
 (cổng 8502 để chạy song song với phần mềm lgP-h một cấp nén ở cổng 8501).
 
+## Sơ đồ mô phỏng hoạt động (phiên bản 1.2)
+Mục **🧭 Sơ đồ mô phỏng hoạt động** thay cho hình sơ đồ nguyên lý tĩnh. Sơ đồ được vẽ lại mỗi khi thay đổi thông số
+nhập tay và mỗi lần làm mới dữ liệu MQTT (chu kỳ «Làm mới (s)»):
+- **Màu đường ống** theo trạng thái môi chất tại điểm nút: hơi cao áp, đang ngưng tụ, lỏng, hơi ẩm (đang sôi), hơi hút, hơi trung áp.
+  Khi quá nhiệt hơi hút ≈ 0, ống hút chuyển màu hơi ẩm và nhấp nháy, máy nén có vòng cảnh báo (lỏng về máy nén).
+- **Vạch trắng chạy** theo chiều dòng môi chất, tốc độ theo lưu lượng thể tích: đường hơi hút chạy nhanh, đường lỏng chạy chậm.
+- **Dàn trao đổi nhiệt chia vùng** theo tỉ lệ độ biến đổi entanpi (làm mát hơi – ngưng tụ – quá lạnh; sôi – quá nhiệt);
+  vạch đứt là các điểm bão hòa (2', 3', 1', 4').
+- **Đồng hồ áp suất** kèm nhiệt độ bão hòa, **bảng chỉ số vận hành**, **đèn trạng thái** và cảnh báo ngắn.
+- **Thẻ cảm biến** đặt đúng vị trí lắp: ● xanh = giá trị đang nhận từ MQTT, ○ xám = giá trị nhập tay. Rê chuột vào thẻ để xem
+  tên khóa JSON; rê chuột vào điểm nút để xem t, P, h. Góc trên bên phải ghi nguồn dữ liệu và thời điểm nhận gói tin cuối.
+- Hai buồng **KHO ĐÔNG** và **KHO MÁT** có dàn lạnh, quạt, gió lạnh; hai van tiết lưu, **van EPR** sau dàn kho mát, **van một chiều** sau dàn kho đông, điểm hòa trộn 8; ba đồng hồ P đông – P mát – P nén; lưu lượng môi chất qua từng dàn.
+
+Phần **📖 Nguyên lý làm việc** (mở rộng ngay dưới sơ đồ) giữ nội dung giải thích các quá trình.
+
 ## 1. Thành phần thư mục
 
 | File | Chức năng |

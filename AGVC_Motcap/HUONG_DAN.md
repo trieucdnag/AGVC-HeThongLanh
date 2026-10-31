@@ -6,10 +6,25 @@ Bản chạy độc lập trên **Windows** và **macOS** (offline hoặc webapp
   3' lỏng bão hòa Pk · 3 lỏng quá lạnh · 4 sau tiết lưu · 4' tiết lưu khi không quá lạnh (so sánh).
 - Đồ thị tô màu riêng: làm mát hơi 2–2', ngưng tụ 2'–3', **quá lạnh 3'–3**, tiết lưu, bay hơi 4–1', **quá nhiệt 1'–1**;
   chú thích SH, SC, Δq0 ngay trên đồ thị.
-- Sơ đồ nguyên lý có vị trí cảm biến (P_low, T1, P_high, T2, T3).
+- Sơ đồ mô phỏng hoạt động có vị trí cảm biến (P_low, T1, P_high, T2, T3, m, nhiệt độ gió) – xem mục dưới.
 - Hai cách nhập tay: **Áp suất & nhiệt độ đo** (chọn được đơn vị bar dư/tuyệt đối, MPa, kPa, psi) hoặc
   **Nhiệt độ bão hòa & SH/SC** (t0, tk, SH, SC, ηi – cho bài tập, đổi môi chất không cần đổi áp suất).
 - Gợi ý chẩn đoán theo SH (< 3 K hoặc > 15 K) và SC (< 2 K hoặc > 12 K); kiểm tra cân bằng Qk = Q0 + N.
+
+## Sơ đồ mô phỏng hoạt động (phiên bản 1.2)
+Mục **🧭 Sơ đồ mô phỏng hoạt động** thay cho hình sơ đồ nguyên lý tĩnh. Sơ đồ được vẽ lại mỗi khi thay đổi thông số
+nhập tay và mỗi lần làm mới dữ liệu MQTT (chu kỳ «Làm mới (s)»):
+- **Màu đường ống** theo trạng thái môi chất tại điểm nút: hơi cao áp, đang ngưng tụ, lỏng, hơi ẩm (đang sôi), hơi hút.
+  Khi quá nhiệt hơi hút ≈ 0, ống hút chuyển màu hơi ẩm và nhấp nháy, máy nén có vòng cảnh báo (lỏng về máy nén).
+- **Vạch trắng chạy** theo chiều dòng môi chất, tốc độ theo lưu lượng thể tích: đường hơi hút chạy nhanh, đường lỏng chạy chậm.
+- **Dàn trao đổi nhiệt chia vùng** theo tỉ lệ độ biến đổi entanpi (làm mát hơi – ngưng tụ – quá lạnh; sôi – quá nhiệt);
+  vạch đứt là các điểm bão hòa (2', 3', 1').
+- **Đồng hồ áp suất** kèm nhiệt độ bão hòa, **bảng chỉ số vận hành**, **đèn trạng thái** và cảnh báo ngắn.
+- **Thẻ cảm biến** đặt đúng vị trí lắp: ● xanh = giá trị đang nhận từ MQTT, ○ xám = giá trị nhập tay. Rê chuột vào thẻ để xem
+  tên khóa JSON; rê chuột vào điểm nút để xem t, P, h. Góc trên bên phải ghi nguồn dữ liệu và thời điểm nhận gói tin cuối.
+- Máy nén, quạt dàn ngưng quay; bình chứa cao áp, phin lọc, **mắt ga có bọt khi độ quá lạnh ≈ 0**; van tiết lưu nhiệt có ống mao và bầu cảm biến trên đường hút; mũi tên gió vào dàn nóng, dàn lạnh ghi nhiệt độ không khí đo được.
+
+Phần **📖 Nguyên lý làm việc** (mở rộng ngay dưới sơ đồ) giữ nội dung giải thích các quá trình.
 
 ## Nguồn dữ liệu (chung cho cả 4 phần mềm AGVC)
 Thanh bên trái → **Nguồn dữ liệu**: `Nhập tay` hoặc `MQTT – HiveMQ`. Chế độ mở mặc định đặt trong `config.json`:

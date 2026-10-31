@@ -3,6 +3,21 @@ Hai vòng tuần hoàn độc lập, hai môi chất, nối qua thiết bị ng�
 Chạy trên **Windows** và **macOS**: `http://localhost:8504`
 (chạy song song được với AGVC_Motcap – 8501, AGVC_KhoLanh – 8502, AGVC_HaiCap – 8503).
 
+## Sơ đồ mô phỏng hoạt động (phiên bản 1.2)
+Mục **🧭 Sơ đồ mô phỏng hoạt động** thay cho hình sơ đồ nguyên lý tĩnh. Sơ đồ được vẽ lại mỗi khi thay đổi thông số
+nhập tay và mỗi lần làm mới dữ liệu MQTT (chu kỳ «Làm mới (s)»):
+- **Màu đường ống** theo trạng thái môi chất tại điểm nút: hơi cao áp, đang ngưng tụ, lỏng, hơi ẩm (đang sôi), hơi hút.
+  Khi quá nhiệt hơi hút ≈ 0, ống hút chuyển màu hơi ẩm và nhấp nháy, máy nén có vòng cảnh báo (lỏng về máy nén).
+- **Vạch trắng chạy** theo chiều dòng môi chất, tốc độ theo lưu lượng thể tích: đường hơi hút chạy nhanh, đường lỏng chạy chậm.
+- **Dàn trao đổi nhiệt chia vùng** theo tỉ lệ độ biến đổi entanpi (làm mát hơi – ngưng tụ – quá lạnh; sôi – quá nhiệt);
+  vạch đứt là các điểm bão hòa (2', 3', 5', 1', 6', 7').
+- **Đồng hồ áp suất** kèm nhiệt độ bão hòa, **bảng chỉ số vận hành**, **đèn trạng thái** và cảnh báo ngắn.
+- **Thẻ cảm biến** đặt đúng vị trí lắp: ● xanh = giá trị đang nhận từ MQTT, ○ xám = giá trị nhập tay. Rê chuột vào thẻ để xem
+  tên khóa JSON; rê chuột vào điểm nút để xem t, P, h. Góc trên bên phải ghi nguồn dữ liệu và thời điểm nhận gói tin cuối.
+- Hai vòng tuần hoàn với hai môi chất; **thiết bị ngưng tụ – bay hơi** vẽ hai cụm ống (tầng thấp ngưng tụ, tầng cao bay hơi) và mũi tên nhiệt Q cascade, Δt; bình giãn nở trên đường hút tầng thấp; bốn đồng hồ áp suất; bảng chỉ số riêng từng tầng và toàn hệ thống.
+
+Phần **📖 Nguyên lý làm việc** (mở rộng ngay dưới sơ đồ) giữ nội dung giải thích các quá trình.
+
 ## 1. Cài đặt và chạy
 - **Windows:** `1_CaiDat.bat` (một lần) → `2_ChayPhanMem.bat`; webapp cho lớp: `3_ChayWebappLAN.bat`; đóng gói .exe: `5_DongGoiEXE.bat`.
 - **macOS:** Terminal → `cd` vào thư mục → `xattr -dr com.apple.quarantine .` → `bash macos/1_CaiDat_mac.command`; sau đó nhấp đúp `macos/2_ChayPhanMem_mac.command`.
