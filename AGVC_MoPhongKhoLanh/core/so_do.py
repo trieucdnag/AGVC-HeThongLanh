@@ -13,7 +13,7 @@ from .tinh_chat import vom_bao_hoa
 _TEMPLATE = (Path(__file__).parent / "so_do_template.html").read_text(encoding="utf-8")
 
 
-def tao_html(kq: dict, an: bool = False, nen: str = "den", don_vi: str = "bar", bat_dau: float = 0.0) -> str:
+def tao_html(kq: dict, an: bool = False, nen: str = "trang", don_vi: str = "bar", bat_dau: float = 0.0) -> str:
     """kq: kết quả mo_phong(); an=True: chế độ kiểm tra, ẩn tên và thời điểm sự cố."""
     cd = kq["cai_dat"]
     h, P = vom_bao_hoa()

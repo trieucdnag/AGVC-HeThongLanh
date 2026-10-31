@@ -141,7 +141,7 @@ sb.slider("Độ quá nhiệt tĩnh van tiết lưu nhiệt TXV (K)", 2.0, 10.0,
 don_vi = sb.selectbox("Đơn vị áp suất", ["bar", "psi", "kgf", "MPa"],
                       format_func={"bar": "bar (dư)", "psi": "psi (dư)", "kgf": "kgf/cm² (dư)",
                                    "MPa": "MPa (tuyệt đối)"}.get)
-nen = sb.radio("Nền sơ đồ", ["den", "trang"], horizontal=True, key="nen_so_do",
+nen = sb.radio("Nền sơ đồ", ["trang", "den"], horizontal=True, key="nen_so_do",
                format_func=lambda v: "⬛ Đen" if v == "den" else "⬜ Trắng")
 
 sb.markdown("### 🕒 Mô phỏng")

@@ -126,7 +126,7 @@ sb.markdown("### ⚙️ Cấu hình")
 sb.caption(f"Chiller hấp thụ LiBr – nước **hai cấp**, gia nhiệt bằng **hơi {P_HOI_DM:.0f} bar**, sơ đồ nối tiếp · "
            f"**{Q_DM / 3.517:.0f} RT** ({fmt(Q_DM, 0)} kW) · nước lạnh {T_LANH_VAO:.0f}/{T_LANH_RA:.0f} °C · "
            f"nước giải nhiệt vào {T_GN_VAO:.0f} °C")
-nen = sb.radio("Nền sơ đồ", ["den", "trang"], horizontal=True, key="nen_so_do",
+nen = sb.radio("Nền sơ đồ", ["trang", "den"], horizontal=True, key="nen_so_do",
                format_func=lambda v: "⬛ Đen" if v == "den" else "⬜ Trắng")
 
 sb.markdown("### 🕒 Mô phỏng")

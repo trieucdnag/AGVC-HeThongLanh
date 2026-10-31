@@ -653,7 +653,7 @@ def _nguon(live, last_time, status):
 
 def _khung(W, H, tieu_de, nguon, body, chu_giai=("hoi_cao", "ngung", "long", "am", "hoi_ha")):
     chu, mau, nh = nguon
-    s = (f'<rect x="0" y="0" width="{W}" height="{H}" rx="10" fill="#0e1621"/>'
+    s = (f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="10" fill="#0e1621" stroke="#263445"/>'
          f'<rect x="0" y="0" width="{W}" height="40" rx="10" fill="#0a111a"/>'
          + _t(16, 26, tieu_de, "#ffffff", 15, "start", True)
          + f'<circle cx="{W - 20}" cy="21" r="6" fill="{mau}" class="{"nhay" if nh else ""}"/>'
@@ -671,6 +671,17 @@ def _khung(W, H, tieu_de, nguon, body, chu_giai=("hoi_cao", "ngung", "long", "am
     return (f'<div class="agvs" style="margin:4px 0 10px">'
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" style="width:100%;height:auto;display:block">'
             f"{_CSS_SD}{s}{body}</svg></div>")
+
+
+_NEN_TRANG = {"#0e1621": "#ffffff", "#0a111a": "#eef3f8", "#111d2b": "#f3f7fb", "#24364a": "#d5dee8", "#3a4d63": "#8fa1b4", "#0b141f": "#f1f5f9", "#1a2939": "#e9eff5", "#14202e": "#f4f7fa", "#0a121c": "#fbfcfd", "#07101a": "#ffffff", "#0a131e": "#f7f9fc", "#2c3d52": "#c5d0dc", "#0b1a14": "#e9f9ef", "#1f6b44": "#7cc79a", "#1f1608": "#fff6e5", "#a8741a": "#e0a43a", "#0d1826": "#f3f7fb", "#0b1a2e": "#e8f1fb", "#2f5f8f": "#6f9ccc", "#0a2426": "#e6f6f4", "#2f7f7a": "#6cb9b2", "#03070c": "#44515e", "#3b4d63": "#8fa1b4", "#263445": "#c5d0dc", "#ffffff": "#14212e", "#d6e0ea": "#1f2d3a", "#e8eef5": "#2b3a4a", "#c3cfdb": "#44556a", "#9fb3c8": "#6a7f95", "#9fb0c2": "#52657a", "#aebdcc": "#3f5063", "#8a9bb0": "#66788c", "#5f7489": "#6a7f95", "#4a5d72": "#9aaabb", "#6b7c8f": "#7d8fa3", "#8fb3d9": "#3b6fa5", "#c8d3de": "#8496a8", "#8fd3ff": "#2f8fd6", "#8ff0d8": "#1c9c86", "#9fd4ff": "#1971c2", "#7fc8ff": "#1971c2", "#7fb3e6": "#1f5f9e", "#ff9b9b": "#c92a2a", "#ffb020": "#e67700", "#ffd27a": "#b8650a", "#ff4d4d": "#e03131", "#2ee66b": "#2f9e44", "#e8f4ff": "#8fb8de", "#ffd9f3": "#e599c7", "#ffb3ea": "#c2255c", "#ff9fe6": "#c2255c", "#ff5f5f": "#e03131", "#ff7ad9": "#d6336c", "#3ae0a1": "#0ca678", "#ff9a3c": "#f76707", "#ffcd3c": "#f0a400", "#58b8ff": "#1c7ed6"}
+
+
+def _doi_nen(html, nen):
+    """Đổi bảng màu sơ đồ sang nền trắng (mặc định) – giữ nguyên bố cục, chỉ thay mã màu."""
+    if nen != "trang":
+        return html
+    import re as _re
+    return _re.sub(r"#[0-9a-fA-F]{6}\b", lambda m: _NEN_TRANG.get(m.group(0).lower(), m.group(0)), html)
 
 
 def so_do_hai_cap(fluid, P, G1, G3, used, nguon, kq):
@@ -887,6 +898,8 @@ manual = dict(P_bayhoi=p0_in, P_trunggian=(p0_in * pk_in) ** 0.5 if ptg_auto els
 # =====================================================================
 with st.sidebar:
     show_callout = st.checkbox("🏷️ Hiện chú thích điểm nút trên đồ thị", value=True)
+    nen_sd = st.radio("Nền sơ đồ mô phỏng", ["trang", "den"], horizontal=True, key="nen_so_do",
+                      format_func=lambda v: "⬜ Trắng" if v == "trang" else "⬛ Đen")
 
 
 def add_callouts(fig, items):
@@ -998,7 +1011,7 @@ def dashboard():
             col.metric(lab, val)
 
     st.subheader("🧭 Sơ đồ mô phỏng hoạt động hệ thống lạnh hai cấp nén, bình trung gian có ống xoắn")
-    st.markdown(so_do_hai_cap(fluid, P, G1, G3, used, _nguon(live, last_time, ""), dict(Q0=Q0_in, N1=N1, N2=N2, Qk=Qk, eps=eps, ptg=ptg, ptg_opt=ptg_opt, pi1=pi1, pi2=pi2)), unsafe_allow_html=True)
+    st.markdown(_doi_nen(so_do_hai_cap(fluid, P, G1, G3, used, _nguon(live, last_time, ""), dict(Q0=Q0_in, N1=N1, N2=N2, Qk=Qk, eps=eps, ptg=ptg, ptg_opt=ptg_opt, pi1=pi1, pi2=pi2)), nen_sd), unsafe_allow_html=True)
     st.caption("Sơ đồ vẽ lại theo dữ liệu nhập tay hoặc dữ liệu MQTT (mỗi lần làm mới). Màu ống: trạng thái môi chất; vạch trắng chạy theo chiều dòng, nhanh khi lưu lượng thể tích lớn; vùng màu trong dàn tỉ lệ với độ biến đổi entanpi (làm mát hơi – ngưng tụ – quá lạnh, sôi – quá nhiệt); thẻ ● xanh: giá trị nhận từ cảm biến MQTT. Rê chuột vào điểm nút hoặc thẻ cảm biến để xem chi tiết.")
     with st.expander("📖 Nguyên lý làm việc", expanded=False):
         st.markdown("""

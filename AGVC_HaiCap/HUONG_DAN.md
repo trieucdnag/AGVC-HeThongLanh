@@ -17,6 +17,7 @@ nhập tay và mỗi lần làm mới dữ liệu MQTT (chu kỳ «Làm mới (s
 - Hai máy nén, dàn ngưng, **bình trung gian có mức lỏng và bọt hơi sục** từ ống đẩy máy nén hạ áp, ống xoắn ngập lỏng 5 → 7, van tiết lưu phụ và chính; ba đồng hồ P0 – Ptg – Pk; cảnh báo khi Ptg lệch tối ưu > 25 %, ống xoắn không quá lạnh lỏng.
 
 Phần **📖 Nguyên lý làm việc** (mở rộng ngay dưới sơ đồ) giữ nội dung giải thích các quá trình.
+Thanh bên → **Nền sơ đồ mô phỏng**: ⬜ Trắng (mặc định khi mở app) hoặc ⬛ Đen (phù hợp máy chiếu phòng tối).
 
 ## 1. Cài đặt và chạy
 Giống hai phần mềm trước:

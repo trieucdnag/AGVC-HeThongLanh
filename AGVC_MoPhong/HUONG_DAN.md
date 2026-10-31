@@ -45,7 +45,7 @@ Nên dùng Python 3.12. Trình chiếu cho sinh viên trong mạng LAN: thêm `-
 
 | Nhóm | Thông số |
 |---|---|
-| Cấu hình | Môi chất R32 / R410A / R22; năng suất 9.000–24.000 BTU/h; đơn vị áp suất; nền sơ đồ đen hoặc trắng |
+| Cấu hình | Môi chất R32 / R410A / R22; năng suất 9.000–24.000 BTU/h; đơn vị áp suất; nền sơ đồ trắng (mặc định) hoặc đen |
 | Vận hành – Manual | Chạy/dừng máy nén, tần số 15–100 Hz, tốc độ quạt dàn nóng, quạt dàn lạnh, nhiệt độ phòng, ngoài trời |
 | Vận hành – Auto | Như điều khiển bằng remote: bật/tắt, nhiệt độ phòng cài đặt (mặc định 24 °C), nhiệt độ trong phòng – gió hồi, nhiệt độ ngoài trời. Bộ điều khiển chọn tần số máy nén theo Δt = phòng − cài đặt (Δt ≤ 0: 20 Hz giữ nhiệt; tăng tuyến tính đến 100 Hz khi Δt ≥ 4 K; Δt ≤ −1 K: thermo-OFF), quạt dàn lạnh 60–100 % theo Δt, quạt dàn nóng theo tần số và nhiệt độ ngoài trời, EEV Auto |
 | Cảm biến | TH dàn (giữa dàn lạnh), TH hút (ống hút), TH lỏng (gas lỏng trước van tiết lưu), TD (đầu đẩy), nhiệt độ phòng (gió hồi) |

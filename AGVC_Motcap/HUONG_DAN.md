@@ -25,6 +25,7 @@ nhập tay và mỗi lần làm mới dữ liệu MQTT (chu kỳ «Làm mới (s
 - Máy nén, quạt dàn ngưng quay; bình chứa cao áp, phin lọc, **mắt ga có bọt khi độ quá lạnh ≈ 0**; van tiết lưu nhiệt có ống mao và bầu cảm biến trên đường hút; mũi tên gió vào dàn nóng, dàn lạnh ghi nhiệt độ không khí đo được.
 
 Phần **📖 Nguyên lý làm việc** (mở rộng ngay dưới sơ đồ) giữ nội dung giải thích các quá trình.
+Thanh bên → **Nền sơ đồ mô phỏng**: ⬜ Trắng (mặc định khi mở app) hoặc ⬛ Đen (phù hợp máy chiếu phòng tối).
 
 ## Nguồn dữ liệu (chung cho cả 4 phần mềm AGVC)
 Thanh bên trái → **Nguồn dữ liệu**: `Nhập tay` hoặc `MQTT – HiveMQ`. Chế độ mở mặc định đặt trong `config.json`:

@@ -177,7 +177,7 @@ sb.markdown("### ⚙️ Hiển thị")
 don_vi = sb.selectbox("Đơn vị áp suất (đồng hồ)", ["MPa", "bar", "psi", "kgf"],
                       format_func={"MPa": "MPa (dư)", "bar": "bar (dư)", "psi": "psi (dư)",
                                    "kgf": "kgf/cm² (dư)"}.get)
-nen = sb.radio("Nền sơ đồ", ["den", "trang"], horizontal=True, key="nen_so_do",
+nen = sb.radio("Nền sơ đồ", ["trang", "den"], horizontal=True, key="nen_so_do",
                format_func=lambda v: "⬛ Đen" if v == "den" else "⬜ Trắng")
 
 sb.markdown("### 🕒 Mô phỏng")

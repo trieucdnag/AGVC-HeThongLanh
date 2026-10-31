@@ -17,6 +17,7 @@ nhập tay và mỗi lần làm mới dữ liệu MQTT (chu kỳ «Làm mới (s
 - Hai buồng **KHO ĐÔNG** và **KHO MÁT** có dàn lạnh, quạt, gió lạnh; hai van tiết lưu, **van EPR** sau dàn kho mát, **van một chiều** sau dàn kho đông, điểm hòa trộn 8; ba đồng hồ P đông – P mát – P nén; lưu lượng môi chất qua từng dàn.
 
 Phần **📖 Nguyên lý làm việc** (mở rộng ngay dưới sơ đồ) giữ nội dung giải thích các quá trình.
+Thanh bên → **Nền sơ đồ mô phỏng**: ⬜ Trắng (mặc định khi mở app) hoặc ⬛ Đen (phù hợp máy chiếu phòng tối).
 
 ## 1. Thành phần thư mục
 

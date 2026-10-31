@@ -17,6 +17,7 @@ nhập tay và mỗi lần làm mới dữ liệu MQTT (chu kỳ «Làm mới (s
 - Hai vòng tuần hoàn với hai môi chất; **thiết bị ngưng tụ – bay hơi** vẽ hai cụm ống (tầng thấp ngưng tụ, tầng cao bay hơi) và mũi tên nhiệt Q cascade, Δt; bình giãn nở trên đường hút tầng thấp; bốn đồng hồ áp suất; bảng chỉ số riêng từng tầng và toàn hệ thống.
 
 Phần **📖 Nguyên lý làm việc** (mở rộng ngay dưới sơ đồ) giữ nội dung giải thích các quá trình.
+Thanh bên → **Nền sơ đồ mô phỏng**: ⬜ Trắng (mặc định khi mở app) hoặc ⬛ Đen (phù hợp máy chiếu phòng tối).
 
 ## 1. Cài đặt và chạy
 - **Windows:** `1_CaiDat.bat` (một lần) → `2_ChayPhanMem.bat`; webapp cho lớp: `3_ChayWebappLAN.bat`; đóng gói .exe: `5_DongGoiEXE.bat`.

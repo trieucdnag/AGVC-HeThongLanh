@@ -168,7 +168,7 @@ moi_chat = sb.selectbox("Môi chất lạnh", list(MOI_CHAT), index=0)
 cong_suat = sb.selectbox("Năng suất lạnh định mức", [9000, 12000, 18000, 24000], index=1,
                          format_func=lambda v: f"{v:,} BTU/h ({v * 0.000293071:.1f} kW)".replace(",", "."))
 don_vi = sb.selectbox("Đơn vị áp suất hiển thị", ["bar (dư)", "psi (dư)", "kgf/cm² (dư)", "MPa (tuyệt đối)"])
-nen_so_do = sb.radio("Nền sơ đồ mô phỏng", ["den", "trang"], horizontal=True, key="nen_so_do",
+nen_so_do = sb.radio("Nền sơ đồ mô phỏng", ["trang", "den"], horizontal=True, key="nen_so_do",
                      format_func=lambda v: "⬛ Đen" if v == "den" else "⬜ Trắng")
 
 sb.markdown("### 🎛️ Chế độ vận hành")

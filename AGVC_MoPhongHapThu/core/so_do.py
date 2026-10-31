@@ -18,7 +18,7 @@ def _dinh_muc():
     return mr, 0.53 * mr
 
 
-def tao_html(kq: dict, an: bool = False, nen: str = "den", bat_dau: float = 0.0) -> str:
+def tao_html(kq: dict, an: bool = False, nen: str = "trang", bat_dau: float = 0.0) -> str:
     cd = kq["cai_dat"]
     mr, mv1 = _dinh_muc()
     su_kien = [e for e in kq["su_kien"] if not (an and e[3] == "an")]
