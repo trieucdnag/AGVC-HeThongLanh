@@ -5,6 +5,7 @@ Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Tr�
 
 Chạy:  streamlit run app.py
 """
+import copy
 import io
 import random
 from pathlib import Path
@@ -19,7 +20,8 @@ from plotly.subplots import make_subplots
 from core.mo_hinh import F_MIN, F_MAX, BP_MAX, TS
 from core.mo_phong import (CaiDat, mo_phong, BAO_DONG, MUA, DT, T_DAO_VAN, T_GIU_CHE_DO, CHE_DO_HE, T_NGHI_NEN, CHU_KY_HOI_DAU,
                            T_HOI_DAU, TT_DAN, LOAI_LENH, mo_ta_lenh, LP_DAT, LP_QUEN, W_DINH_MUC)
-from core.trung_tam import phan_bo_dien, lich_su_loi, chi_so_khung
+from core.trung_tam import (phan_bo_dien, lich_su_loi, chi_so_khung, lich_thanh_lenh, lien_dong_thanh_lenh, LIEN_DONG)
+from core import dcs
 from core.so_do import tao_html
 from core.su_co import SU_CO, NHOM_HE
 from core.thiet_bi import (PHONG, KIEU, DAN_NONG, NHANH, CHIEU_DAI_MAC_DINH, GIOI_HAN, GAS_M, kiem_tra_thiet_ke)
@@ -80,6 +82,8 @@ def logo_base64() -> str:
     return base64.b64encode(LOGO.read_bytes()).decode() if LOGO.exists() else ""
 
 
+DCS = (st.components.v2.component("agvc_dcs", html="<div></div>", css=dcs.CSS, js=dcs.JS)
+       if hasattr(st, "components") and hasattr(st.components, "v2") else None)
 TEN_PHONG = {p.so: f"{p.so}. {p.ten} – {p.kieu} {p.chi_so}" for p in PHONG}
 DAN_THUONG = [p.so for p in PHONG if not p.kieu_dan.gio_tuoi]
 
@@ -111,8 +115,7 @@ MAC_DINH = dict(
     thoi_gian=24, mua=MD.mua, lech_ngoai=0.0, tai=100, te_dat=MD.te_dat, tc_dat=MD.tc_dat, vrt=True,
     dn_tren=True, che_do_he="auto", dan_chu=1, su_co="binh_thuong", muc=0.0, dan_sc=0, t_su_co=9.0,
     che_do_kt=False, dap_an=None, an_muc=0.0, an_t=9.0, an_dan=0, ket_qua_kt=None,
-    hanh_vi="dung", t_tt=480, lenh=[], xn_t=-1, tt_doi="tat_ca", tt_chon=[], tt_che_do="Auto", tt_t_dat=24.0,
-    tt_khoa=[], tt_gh_on=True, tt_gh_l=25.0, tt_gh_s=22.0, tt_sb_l=28.0, tt_sb_s=16.0, tt_cs=70, tt_don_gia=2500,
+    hanh_vi="dung", t_tt=480, lenh=[], lich=copy.deepcopy(dcs.LICH_MAC_DINH), ld_bat={}, vao=[], cb_tt={}, don_gia=2500,
 )
 for k, v in MAC_DINH.items():
     st.session_state.setdefault(k, v)
@@ -304,10 +307,13 @@ if kt:
 else:
     su_co, muc, t_sc = ss.su_co, float(ss.muc), float(ss.t_su_co)
     dan_sc = int(ss.dan_sc) if SU_CO[su_co].dan else 0
+LENH_NGUON = ([(*l, "Trung tâm") for l in ss.lenh]
+              + [(*l, "Lịch vận hành") for l in lich_thanh_lenh(ss.lich, float(ss.thoi_gian))]
+              + [(*l, "Liên động") for l in lien_dong_thanh_lenh(ss.ld_bat, ss.vao)])
 cd = CaiDat(thoi_gian=float(ss.thoi_gian), mua=ss.mua, lech_ngoai=float(ss.lech_ngoai), tai=float(ss.tai),
             te_dat=float(ss.te_dat), tc_dat=float(ss.tc_dat), vrt=bool(ss.vrt), che_do_he=ss.che_do_he,
             dan_chu=int(ss.dan_chu), phong=tuple(phong_cd), dai=dai_tuple, hanh_vi=ss.hanh_vi,
-            lenh=tuple(sorted(ss.lenh, key=lambda x: x[0])),
+            lenh=tuple(sorted((x[:4] for x in LENH_NGUON), key=lambda x: x[0])),
             su_co=su_co, muc=float(muc), dan_sc=int(dan_sc), t_su_co=min(float(t_sc), float(ss.thoi_gian) - 0.5))
 with st.spinner(f"Đang mô phỏng {ss.thoi_gian} giờ vận hành của 14 dàn lạnh…"):
     kq = chay_mo_phong(cd)
@@ -355,328 +361,108 @@ if any(not ok for *_, ok in tkk["kiem"]):
     st.warning("Thiết kế đường ống/kết nối có hạng mục **không đạt** – xem thẻ «📐 Kiểm tra thiết kế».", icon="⚠️")
 
 # --------------------------------------------------------------------------
-# Bộ điều khiển trung tâm (kiểu intelligent Touch Manager)
+# Bộ điều khiển trung tâm – giao diện kiểu Daikin Cloud Service (component hai chiều)
 # --------------------------------------------------------------------------
 T_MAX_PH = int(ss.thoi_gian * 60)
 if ss.t_tt > T_MAX_PH:
     ss.t_tt = T_MAX_PH
-i_tt = chi_so_khung(G, ss.t_tt * 60)
-d_tt = G["dan"][i_tt]
-kc_s = kq["kc_ghi"]
-ls_loi = lich_su_loi(G, kc_s, su_kien)
-TANG = {3: "Tầng 3", 2: "Tầng 2", 1: "Tầng 1"}
-DOI_TUONG = {"tat_ca": "Tất cả", "t3": "Tầng 3", "t2": "Tầng 2", "t1": "Tầng 1", "chon": "Chọn dàn"}
 
 
-def doi_tuong_hien_tai() -> tuple:
-    k = ss.tt_doi
-    if k == "tat_ca":
-        return ()
-    if k in ("t1", "t2", "t3"):
-        return tuple(p.so for p in PHONG if p.tang == int(k[1]))
-    return tuple(sorted(int(x) for x in ss.tt_chon))
-
-
-def gui_lenh(loai: str):
-    """Thêm một lệnh tại thời điểm trên đồng hồ bộ điều khiển; mô phỏng tính lại từ thời điểm đó."""
-    dt_ = () if loai in ("khan", "huy_khan", "cs") else doi_tuong_hien_tai()
-    if ss.tt_doi == "chon" and not dt_ and loai not in ("khan", "huy_khan", "cs"):
-        ss.tt_bao = ("warning", "Chưa chọn dàn nào – chọn dàn trong ô «Dàn được chọn».")
+def xu_ly_dcs():
+    """Nhận thao tác từ giao diện bộ điều khiển trung tâm (chạy trước lần chạy lại script)."""
+    c = (ss.get("dcs") or {}).get("cmd")
+    if not c:
         return
-    gt = None
-    if loai == "che_do":
-        gt = ss.tt_che_do
-    elif loai == "t_dat":
-        gt = float(ss.tt_t_dat)
-    elif loai == "khoa":
-        gt = frozenset({"Bật/tắt": "onoff", "Chế độ": "mode", "Nhiệt độ": "temp"}[x] for x in ss.tt_khoa)
-    elif loai == "gioi_han":
-        gt = (float(ss.tt_gh_l), float(ss.tt_gh_s)) if ss.tt_gh_on else (None, None)
-    elif loai == "setback":
-        gt = (float(ss.tt_sb_l), float(ss.tt_sb_s))
-    elif loai == "bo_setback":
-        loai, gt = "setback", None
-    elif loai == "khan":
-        gt = True
-    elif loai == "huy_khan":
-        loai, gt = "khan", False
-    elif loai == "cs":
-        gt = float(ss.tt_cs)
-    ss.lenh = ss.lenh + [(ss.t_tt * 60, loai, dt_, gt)]
-    pv = "tất cả dàn" if not dt_ else "dàn " + ", ".join(map(str, dt_))
-    ss.tt_bao = ("success", f"Đã gửi lệnh lúc **{hhmm(ss.t_tt)}** – {pv}: {mo_ta_lenh(loai, gt)}. "
-                            "Mô phỏng tính lại từ thời điểm này; sơ đồ phát tiếp từ đồng hồ bộ điều khiển.")
-
-
-def doi_gio(phut: int):
-    ss.t_tt = int(min(T_MAX_PH, max(0, ss.t_tt + phut)))
-
-
-def huy_lenh_cuoi():
-    if ss.lenh:
+    k, t = c.get("k"), ss.t_tt * 60
+    if k == "gio":
+        ss.t_tt = int(min(T_MAX_PH, max(0, round(float(c["v"]) / 5) * 5)))
+    elif k in ("lenh", "nhieu"):
+        ds = [c] if k == "lenh" else c.get("ds", [])
+        ss.lenh = ss.lenh + [(t, x["loai"], tuple(sorted(int(s) for s in (x.get("dt") or []))),
+                              dcs.chuyen_gt(x["loai"], x.get("gt"))) for x in ds]
+    elif k == "lich_luu":
+        pr = dict(c["pr"])
+        pr.update(gio=int(pr.get("gio", 0)) % 24, phut=int(pr.get("phut", 0)) % 60, thu=sorted(int(x) for x in pr.get("thu", [])),
+                  dt=sorted(int(x) for x in pr.get("dt", [])), bat=bool(pr.get("bat", True)),
+                  t_dat=None if pr.get("t_dat") in (None, "") else float(pr["t_dat"]), ten=str(pr.get("ten") or "Chương trình"))
+        if pr.get("id") in (None, ""):
+            pr["id"] = max([int(x["id"]) for x in ss.lich] + [0]) + 1
+            ss.lich = ss.lich + [pr]
+        else:
+            ss.lich = [pr if str(x["id"]) == str(pr["id"]) else x for x in ss.lich]
+    elif k == "lich_xoa":
+        ss.lich = [x for x in ss.lich if str(x["id"]) != str(c["id"])]
+    elif k == "lich_bat":
+        ss.lich = [dict(x, bat=not x["bat"]) if str(x["id"]) == str(c["id"]) else x for x in ss.lich]
+    elif k == "ld_bat":
+        mac = next(l["mac_dinh"] for l in LIEN_DONG if l["id"] == c["id"])
+        ss.ld_bat = dict(ss.ld_bat, **{c["id"]: not ss.ld_bat.get(c["id"], mac)})
+    elif k == "vao":
+        ss.vao = ss.vao + [(t, c["vao"], bool(c["tt"]))]
+    elif k == "cb_tt":
+        ss.cb_tt = dict(ss.cb_tt, **{int(c["id"]): c["tt"]})
+    elif k == "huy_lenh" and ss.lenh:
         ss.lenh = ss.lenh[:-1]
+    elif k == "xoa_lenh":
+        ss.lenh = []
 
 
-def xoa_lenh():
-    ss.lenh = []
+st.markdown("### 🖥️ Bộ điều khiển trung tâm")
+st.caption("Giao diện mô phỏng theo bố cục **Daikin Cloud Service** (tài liệu 4P529062-1G): danh sách thiết bị theo vùng, bảng "
+           "điều khiển chung, giới hạn nhiệt độ đặt, hạn chế thao tác remote, lịch vận hành, liên động, theo dõi nhiệt độ, "
+           "điện năng, lịch sử cảnh báo. **Giờ hệ thống** (thanh trên cùng) là thời điểm đang xem và ra lệnh; mỗi thao tác "
+           "được ghi kèm thời điểm, mô phỏng tính lại (vài giây) và sơ đồ bên dưới phát tiếp từ giờ hệ thống.")
+if DCS is None:
+    st.warning("Bộ điều khiển trung tâm cần Streamlit 1.51 trở lên. Cập nhật: `pip install -U streamlit`.")
+else:
+    du_dcs = dcs.du_lieu(kq, ss.t_tt, T_MAX_PH, LENH_NGUON, ss.lich, ss.ld_bat, ss.vao, ss.cb_tt, su_kien, ss.don_gia,
+                         MUA[cd.mua][0], f"{TAC_GIA} – {TRUONG}", kt)
+    DCS(key="dcs", data=du_dcs, on_cmd_change=xu_ly_dcs)
 
-
-def o_dan(p, d) -> str:
-    """Ô trạng thái một dàn lạnh trên màn hình giám sát."""
-    T, tt, Q, q, eev, sh, sc, ma, hr, mode = d[:10]
-    tdat, khoa, cdo, bat, sbm = (d[10:15] + [None] * 5)[:5]
-    if ma:
-        lop, dong = "loi", f"LỖI {ma}"
-    elif tt == 12:
-        lop, dong = "khan", "DỪNG KHẨN"
-    elif mode:
-        lop = "chay"
-        dong = TT_DAN[tt] if tt not in (1, 3) else ("LÀM LẠNH" if tt == 1 else "SƯỞI")
-        if sbm:
-            dong = "SETBACK – " + dong
-    else:
-        lop, dong = "tat", "TẮT"
-    ki = "❄" if mode == 1 else ("☀" if mode == 2 else "·")
-    cd_txt = {0: "Auto", 1: "Lạnh", 2: "Sưởi", 3: "Gió tươi"}.get(cdo, "")
-    khoa_txt = " 🔒" if khoa else ""
-    dat_txt = "" if p.kieu_dan.gio_tuoi else f"đặt {fmt(tdat)} °C · "
-    return (f"<div class='itm-o itm-{lop}' title='{p.ten} – {p.kieu} {p.chi_so}'>"
-            f"<div class='itm-ten'><b>{p.so}</b> {p.ten}{khoa_txt}</div>"
-            f"<div class='itm-T'>{fmt(T)}<span> °C</span></div>"
-            f"<div class='itm-cd'>{ki} {dat_txt}{cd_txt}</div><div class='itm-st'>{dong}</div></div>")
-
-
-CSS_ITM = """<style>
-.itm-tang{display:flex;gap:8px;align-items:stretch;margin:4px 0}
-.itm-nhan{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.78rem;font-weight:700;color:#5c6b7a;
-  text-align:center;padding:2px}
-.itm-hang{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;flex:1}
-.itm-o{border-radius:8px;padding:6px 9px;border:1.5px solid #ced4da;background:#f8f9fa;color:#212529;line-height:1.25}
-.itm-ten{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.itm-T{font-size:1.35rem;font-weight:700}.itm-T span{font-size:.8rem;font-weight:400}
-.itm-cd{font-size:.76rem;color:#495057}.itm-st{font-size:.74rem;font-weight:700;margin-top:2px}
-.itm-chay{background:#e6f7ec;border-color:#40c057}.itm-chay .itm-st{color:#2b8a3e}
-.itm-tat{background:#f1f3f5;border-color:#ced4da;color:#868e96}.itm-tat .itm-st{color:#868e96}
-.itm-loi{background:#fff0f0;border-color:#fa5252}.itm-loi .itm-st{color:#e03131}
-.itm-khan{background:#fff4e6;border-color:#fd7e14}.itm-khan .itm-st{color:#e8590c}
-</style>"""
-
-with st.container(border=True):
-    st.markdown("### 🖥️ Bộ điều khiển trung tâm")
-    st.caption("Mô phỏng màn hình điều khiển trung tâm trên máy tính (kiểu Daikin intelligent Touch Manager): giám sát "
-               "14 dàn, ra lệnh theo dàn / tầng / toàn bộ tại thời điểm trên **đồng hồ bộ điều khiển**, khóa và giới hạn "
-               "remote, setback, dừng khẩn cấp, hạn chế công suất, phân bổ điện năng từng dàn, lịch sử lỗi.")
-    if "tt_bao" in ss:
-        loai_bao, nd_bao = ss.pop("tt_bao")
-        (st.success if loai_bao == "success" else st.warning)(nd_bao)
-    c1, c2, c3, c4, c5 = st.columns([5, 1, 1, 1, 1])
-    c1.select_slider("🕒 Đồng hồ bộ điều khiển (thời điểm đang xem và ra lệnh)", list(range(0, T_MAX_PH + 1, 5)),
-                     key="t_tt", format_func=hhmm)
-    c2.button("⏪ −15 phút", on_click=doi_gio, args=(-15,), width="stretch")
-    c3.button("⏩ +15 phút", on_click=doi_gio, args=(15,), width="stretch")
-    c4.button("⏩ +1 giờ", on_click=doi_gio, args=(60,), width="stretch")
-    c5.button("⏩ +3 giờ", on_click=doi_gio, args=(180,), width="stretch")
-
-    # ---- tóm tắt tại thời điểm đồng hồ
-    W_now = G["W"][i_tt] or 0.0
-    E_den = sum((x or 0.0) for x in G["W"][:i_tt + 1]) * kc_s / 3600
-    so_chay = sum(1 for d in d_tt if d[9] and not d[7])
-    loi_dang = [r for r in ls_loi if r[5] == "Lỗi" and r[0] <= ss.t_tt * 60 and (r[1] is None or r[1] > ss.t_tt * 60)]
-    khan_now, cs_now = G["khan"][i_tt], G["cs"][i_tt]
-    m = st.columns(6)
-    m[0].metric("Thời điểm", hhmm(ss.t_tt), f"ngoài trời {fmt(G['Tn'][i_tt])} °C", delta_color="off")
-    m[1].metric("Dàn đang chạy", f"{so_chay} / {len(PHONG)}",
-                "HỆ LÀM LẠNH" if G["he"][i_tt] == 1 else "HỆ SƯỞI", delta_color="off")
-    m[2].metric("Điện dàn nóng lúc này", f"{fmt(W_now)} kW", f"tần số {fmt(G['f'][i_tt], 0)} Hz", delta_color="off")
-    m[3].metric("Điện năng từ 0 giờ", f"{fmt(E_den, 1)} kWh", f"cả {ss.thoi_gian} giờ: {fmt(tk['E'], 0)} kWh",
-                delta_color="off")
-    m[4].metric("Lỗi đang tồn tại", f"{len(loi_dang)}", ", ".join(sorted({r[3] for r in loi_dang})) or "không có",
-                delta_color="inverse" if loi_dang else "off")
-    m[5].metric("Trạng thái hệ", "DỪNG KHẨN" if khan_now else ("HẠN CHẾ CS" if cs_now < 100 else "Bình thường"),
-                f"giới hạn {cs_now} % ({fmt(cs_now / 100 * W_DINH_MUC)} kW)" if cs_now < 100 else "không hạn chế công suất",
-                delta_color="inverse" if (khan_now or cs_now < 100) else "off")
-    if loi_dang and ss.xn_t < ss.t_tt * 60:
-        cc1, cc2 = st.columns([5, 1])
-        cc1.error("🔔 **Thông báo lỗi:** " + "; ".join(f"{r[2]} – {r[4]} (từ {gio_phut(r[0])[:5]})" for r in loi_dang))
-        cc2.button("✔ Xác nhận", on_click=lambda: ss.update(xn_t=ss.t_tt * 60), width="stretch",
-                   help="Xác nhận đã biết lỗi – tắt chuông thông báo (lỗi vẫn hiện trong lịch sử cho tới khi khắc phục).")
-    if khan_now:
-        st.error("🚨 **DỪNG KHẨN CẤP** đang tác động: mọi dàn lạnh dừng, remote bị vô hiệu. Bấm «Hủy dừng khẩn» rồi bật lại.")
-
-    tab_gs, tab_dien, tab_loi, tab_lenh = st.tabs(["🏢 Giám sát & ra lệnh", "⚡ Điện năng từng dàn",
-                                                   "🚨 Lỗi & thông báo", "📋 Nhật ký lệnh"])
-    with tab_gs:
-        html = CSS_ITM
-        for tg in (3, 2, 1):
-            o = "".join(o_dan(p, d) for p, d in zip(PHONG, d_tt) if p.tang == tg)
-            html += f"<div class='itm-tang'><div class='itm-nhan'>{TANG[tg].upper()}</div><div class='itm-hang'>{o}</div></div>"
-        st.markdown(html, unsafe_allow_html=True)
-        st.caption("Xanh: đang chạy · xám: tắt · đỏ: lỗi · cam: dừng khẩn cấp · 🔒 remote bị khóa từ trung tâm.")
-
-        st.markdown("##### Ra lệnh")
-        a1, a2 = st.columns([2, 3])
-        a1.radio("Đối tượng", list(DOI_TUONG), key="tt_doi", horizontal=True, format_func=DOI_TUONG.get)
-        if ss.tt_doi == "chon":
-            a2.multiselect("Dàn được chọn", [p.so for p in PHONG], key="tt_chon", format_func=TEN_PHONG.get)
-        else:
-            dt_ = doi_tuong_hien_tai()
-            a2.caption("Áp dụng cho: " + ("tất cả 14 dàn" if not dt_ else ", ".join(TEN_PHONG[s_].split(" – ")[0] for s_ in dt_)))
-        b = st.columns(4)
-        with b[0]:
-            st.markdown("**Vận hành**")
-            x1, x2 = st.columns(2)
-            x1.button("▶ BẬT", on_click=gui_lenh, args=("bat",), width="stretch", type="primary")
-            x2.button("⏹ TẮT", on_click=gui_lenh, args=("tat",), width="stretch")
-            st.selectbox("Chế độ", ["Auto", "Lạnh", "Sưởi"], key="tt_che_do")
-            st.button("Đặt chế độ", on_click=gui_lenh, args=("che_do",), width="stretch")
-            st.number_input("Nhiệt độ đặt (°C)", 16.0, 32.0, step=0.5, key="tt_t_dat", format="%.1f")
-            st.button("Đặt nhiệt độ", on_click=gui_lenh, args=("t_dat",), width="stretch")
-        with b[1]:
-            st.markdown("**Khóa remote**")
-            st.multiselect("Khóa thao tác", ["Bật/tắt", "Chế độ", "Nhiệt độ"], key="tt_khoa",
-                           help="Thao tác bị khóa trên remote sẽ bị bỏ qua (ghi trong nhật ký). Để trống rồi bấm Áp dụng = mở khóa.")
-            st.button("Áp dụng khóa", on_click=gui_lenh, args=("khoa",), width="stretch")
-            st.markdown("**Giới hạn nhiệt độ đặt**")
-            st.checkbox("Bật giới hạn", key="tt_gh_on")
-            y1, y2 = st.columns(2)
-            y1.number_input("Lạnh ≥ (°C)", 18.0, 30.0, step=0.5, key="tt_gh_l", format="%.1f")
-            y2.number_input("Sưởi ≤ (°C)", 16.0, 30.0, step=0.5, key="tt_gh_s", format="%.1f")
-            st.button("Áp dụng giới hạn", on_click=gui_lenh, args=("gioi_han",), width="stretch")
-        with b[2]:
-            st.markdown("**Setback (ngoài giờ)**")
-            z1, z2 = st.columns(2)
-            z1.number_input("Chạy khi phòng > (°C)", 26.0, 35.0, step=1.0, key="tt_sb_l", format="%.0f")
-            z2.number_input("Chạy khi phòng < (°C)", 10.0, 20.0, step=1.0, key="tt_sb_s", format="%.0f")
-            st.button("Bật setback", on_click=gui_lenh, args=("setback",), width="stretch",
-                      help="Dàn đang TẮT sẽ tự chạy khi nhiệt độ phòng vượt ngưỡng (bảo vệ đồ đạc, chống nồm), "
-                           "dừng khi về cách ngưỡng 2 K.")
-            st.button("Tắt setback", on_click=gui_lenh, args=("bo_setback",), width="stretch")
-        with b[3]:
-            st.markdown("**Toàn hệ thống**")
-            st.selectbox("Hạn chế công suất dàn nóng", [100, 70, 40], key="tt_cs",
-                         format_func=lambda v: "Không hạn chế" if v == 100 else f"{v} % (≤ {fmt(v / 100 * W_DINH_MUC)} kW)")
-            st.button("Áp dụng công suất", on_click=gui_lenh, args=("cs",), width="stretch")
-            st.button("🚨 DỪNG KHẨN CẤP", on_click=gui_lenh, args=("khan",), width="stretch", type="primary",
-                      help="Mô phỏng tín hiệu báo cháy / nút dừng khẩn: tất cả dàn dừng, remote bị vô hiệu.")
-            st.button("Hủy dừng khẩn", on_click=gui_lenh, args=("huy_khan",), width="stretch")
-
-    with tab_dien:
-        pb = phan_bo_dien(G, kc_s)
-        e1, e2 = st.columns([1, 2])
-        pham_vi = e1.radio("Khoảng thời gian", ["den_tt", "ca"], horizontal=True,
-                           format_func={"den_tt": f"0 giờ → {hhmm(ss.t_tt)}", "ca": f"Cả {ss.thoi_gian} giờ"}.get)
-        don_gia = e2.number_input("Đơn giá điện (đ/kWh)", 500, 10000, step=100, key="tt_don_gia")
-        n_cat = i_tt + 1 if pham_vi == "den_tt" else len(G["t"])
-        h_kc = kc_s / 3600
-        E_n = pb["nen"][:n_cat].sum(0) * h_kc
-        E_q = pb["quat"][:n_cat].sum(0) * h_kc
-        Q_arr = np.array([[d[2] or 0.0 for d in r] for r in G["dan"][:n_cat]])
-        tong_E = E_n.sum() + E_q.sum()
-        hang = []
-        for k, p in enumerate(PHONG):
-            e_ = E_n[k] + E_q[k]
-            hang.append({"Dàn": p.so, "Phòng": p.ten, "Tầng": p.tang, "Kiểu": f"{p.kieu} {p.chi_so}",
-                         "Giờ chạy (thermo-on)": round(float((np.abs(Q_arr[:, k]) > 0.05).sum() * h_kc), 2),
-                         "Lạnh cấp (kWh)": round(float(-Q_arr[:, k][Q_arr[:, k] < 0].sum() * h_kc), 1),
-                         "Sưởi cấp (kWh)": round(float(Q_arr[:, k][Q_arr[:, k] > 0].sum() * h_kc), 1),
-                         "Điện dàn nóng phân bổ (kWh)": round(float(E_n[k]), 2),
-                         "Điện quạt dàn lạnh (kWh)": round(float(E_q[k]), 2),
-                         "Tổng điện (kWh)": round(float(e_), 2),
-                         "Tỉ lệ (%)": round(float(e_ / tong_E * 100), 1) if tong_E > 0 else 0.0,
-                         "Tiền điện (đ)": int(round(e_ * don_gia, -2))})
-        df_dien = pd.DataFrame(hang)
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Tổng điện năng", f"{fmt(tong_E, 1)} kWh", f"dàn nóng {fmt(E_n.sum(), 1)} + quạt {fmt(E_q.sum(), 1)}",
-                  delta_color="off")
-        k2.metric("Tiền điện", f"{fmt(tong_E * don_gia, 0)} đ", f"đơn giá {fmt(don_gia, 0)} đ/kWh", delta_color="off")
-        dmax = df_dien.loc[df_dien["Tổng điện (kWh)"].idxmax()]
-        k3.metric("Dàn dùng điện nhiều nhất", f"Dàn {dmax['Dàn']}", f"{dmax['Phòng']} · {fmt(dmax['Tỉ lệ (%)'], 1)} %",
-                  delta_color="off")
-        tang_e = df_dien.groupby("Tầng")["Tổng điện (kWh)"].sum()
-        k4.metric("Theo tầng (1 / 2 / 3)", " / ".join(fmt(tang_e.get(i_, 0), 0) for i_ in (1, 2, 3)) + " kWh",
-                  delta_color="off")
-        g1, g2 = st.columns([3, 2])
-        fig_e = go.Figure()
-        ten_x = [f"{p.so}. {p.ten}" for p in PHONG]
-        fig_e.add_bar(x=ten_x, y=df_dien["Điện dàn nóng phân bổ (kWh)"], name="Dàn nóng (phân bổ)", marker_color="#4c6ef5")
-        fig_e.add_bar(x=ten_x, y=df_dien["Điện quạt dàn lạnh (kWh)"], name="Quạt dàn lạnh", marker_color="#ffa94d")
-        fig_e.update_layout(barmode="stack", height=380, margin=dict(l=10, r=10, t=30, b=10),
-                            legend=dict(orientation="h", y=1.08, x=0), yaxis_title="kWh")
-        g1.markdown("**Điện năng từng dàn**")
-        g1.plotly_chart(fig_e, width="stretch")
-        gio_k = (np.arange(n_cat) * kc_s / 3600).astype(int)
-        theo_gio = pd.DataFrame({"gio": gio_k})
-        for tg in (1, 2, 3):
-            idx = [k for k, p in enumerate(PHONG) if p.tang == tg]
-            theo_gio[TANG[tg]] = (pb["nen"][:n_cat, idx].sum(1) + pb["quat"][:n_cat, idx].sum(1)) * h_kc
-        theo_gio = theo_gio.groupby("gio").sum()
-        fig_h = go.Figure()
-        for tg, mau_ in ((1, "#74c0fc"), (2, "#63e6be"), (3, "#ffa8a8")):
-            fig_h.add_bar(x=theo_gio.index, y=theo_gio[TANG[tg]], name=TANG[tg], marker_color=mau_)
-        fig_h.update_layout(barmode="stack", height=380, margin=dict(l=10, r=10, t=30, b=10), xaxis_title="Giờ",
-                            yaxis_title="kWh", legend=dict(orientation="h", y=1.08, x=0))
-        g2.markdown("**Điện năng theo giờ và theo tầng**")
-        g2.plotly_chart(fig_h, width="stretch")
-        st.dataframe(df_dien, hide_index=True, width="stretch")
-        st.caption("Điện dàn nóng được phân bổ cho từng dàn theo tỉ lệ nhiệt lượng trao đổi của dàn trong mỗi phút "
-                   "(tương tự chức năng phân bổ điện năng PPD của bộ điều khiển trung tâm); khi không dàn nào trao đổi "
-                   "nhiệt (hồi dầu, xả đá) thì chia theo năng suất định mức các dàn đang bật. Điện quạt dàn lạnh ước tính "
-                   "theo tốc độ quạt. Kết quả dùng cho giảng dạy, không thay công tơ đo thực.")
-        d1, d2 = st.columns(2)
-        d1.download_button("⬇️ Báo cáo điện năng (CSV)", df_dien.to_csv(index=False).encode("utf-8-sig"),
-                           file_name="dien_nang_tung_dan.csv", mime="text/csv", width="stretch")
-        try:
-            buf_x = io.BytesIO()
-            with pd.ExcelWriter(buf_x, engine="openpyxl") as wx:
-                df_dien.to_excel(wx, sheet_name="Từng dàn", index=False)
-                theo_gio.reset_index().rename(columns={"gio": "Giờ"}).to_excel(wx, sheet_name="Theo giờ", index=False)
-                pd.DataFrame([{"Lệnh lúc": hhmm(int(l_[0] // 60)), "Đối tượng": "Tất cả" if not l_[2] else ", ".join(map(str, l_[2])),
-                               "Lệnh": mo_ta_lenh(l_[1], l_[3])} for l_ in sorted(ss.lenh, key=lambda x: x[0])]
-                             or [{"Lệnh lúc": "", "Đối tượng": "", "Lệnh": "Không có lệnh trung tâm"}]).to_excel(
-                    wx, sheet_name="Lệnh trung tâm", index=False)
-            d2.download_button("⬇️ Báo cáo điện năng (Excel)", buf_x.getvalue(), file_name="dien_nang_tung_dan.xlsx",
-                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
-        except ImportError:
-            d2.caption("Cài thêm gói openpyxl để xuất Excel.")
-
-    with tab_loi:
-        t_now = ss.t_tt * 60
-        hang_loi = []
-        for t0_, t1_, tb, ma_, nd, loai_ in ls_loi:
-            if t0_ > t_now:
-                continue
-            con = t1_ is None or t1_ > t_now
-            ket = None if con else t1_
-            hang_loi.append({"Phát sinh": gio_phut(t0_), "Khôi phục": "–" if ket is None else gio_phut(ket),
-                             "Thời lượng (phút)": round(((t_now if ket is None else ket) - t0_) / 60),
-                             "Thiết bị": tb, "Mã": ma_, "Nội dung": nd, "Loại": loai_,
-                             "Trạng thái": ("ĐANG TỒN TẠI" if con else "Đã khôi phục") if loai_ != "Bảo vệ" else "Tự phục hồi"})
-        if hang_loi:
-            df_loi = pd.DataFrame(hang_loi)
-            st.dataframe(df_loi, hide_index=True, width="stretch", height=min(480, 38 + 35 * len(df_loi)))
-            st.download_button("⬇️ Lịch sử lỗi (CSV)", df_loi.to_csv(index=False).encode("utf-8-sig"),
-                               file_name="lich_su_loi_vrv.csv", mime="text/csv")
-        else:
-            st.success(f"Không có lỗi hoặc thông báo nào từ 0 giờ đến {hhmm(ss.t_tt)}.")
-        st.caption("Lịch sử chỉ gồm các sự kiện đã xảy ra tới thời điểm trên đồng hồ bộ điều khiển. Mã lỗi theo kiểu Daikin – "
-                   "xem thẻ «🔍 Dấu hiệu nhận biết sự cố» phía dưới để tra ý nghĩa và cách xử lý.")
-
-    with tab_lenh:
-        if ss.lenh:
-            st.dataframe(pd.DataFrame([{"Thời điểm": hhmm(int(l_[0] // 60)),
-                                        "Đối tượng": "Tất cả" if not l_[2] else ", ".join(map(str, l_[2])),
-                                        "Lệnh": mo_ta_lenh(l_[1], l_[3])} for l_ in sorted(ss.lenh, key=lambda x: x[0])]),
-                         hide_index=True, width="stretch")
-        else:
-            st.info("Chưa có lệnh nào. Chọn thời điểm trên đồng hồ, chọn đối tượng rồi bấm lệnh ở thẻ «Giám sát & ra lệnh».")
-        n1, n2 = st.columns(2)
-        n1.button("↶ Hủy lệnh vừa gửi", on_click=huy_lenh_cuoi, disabled=not ss.lenh, width="stretch")
-        n2.button("🗑 Xóa tất cả lệnh", on_click=xoa_lenh, disabled=not ss.lenh, width="stretch")
-        ph = [e for e in su_kien if e[3] == "tt" and e[0] <= ss.t_tt * 60]
-        if ph:
-            st.markdown("##### Phản hồi của hệ thống và thao tác remote của người dùng")
-            st.dataframe(pd.DataFrame([{"Thời điểm": gio_phut(e[0]), "Nơi": e[1], "Nội dung": e[2]} for e in ph]),
-                         hide_index=True, width="stretch", height=min(360, 38 + 35 * len(ph)))
+with st.expander("⬇️ Xuất báo cáo: điện năng từng dàn, lịch sử cảnh báo, nhật ký lệnh", expanded=False):
+    e1, e2 = st.columns([1, 3])
+    e1.number_input("Đơn giá điện (đ/kWh)", 500, 10000, step=100, key="don_gia")
+    kc_s = kq["kc_ghi"]
+    i_tt = chi_so_khung(G, ss.t_tt * 60)
+    pb = phan_bo_dien(G, kc_s)
+    n_cat = i_tt + 1
+    h_kc = kc_s / 3600
+    E_n = pb["nen"][:n_cat].sum(0) * h_kc
+    E_q = pb["quat"][:n_cat].sum(0) * h_kc
+    Q_arr = np.array([[d[2] or 0.0 for d in r] for r in G["dan"][:n_cat]])
+    df_dien = pd.DataFrame([{
+        "Dàn": p.so, "Phòng": p.ten, "Tầng": p.tang, "Kiểu": f"{p.kieu} {p.chi_so}",
+        "Giờ chạy (thermo-on)": round(float((np.abs(Q_arr[:, k]) > 0.05).sum() * h_kc), 2),
+        "Lạnh cấp (kWh)": round(float(-Q_arr[:, k][Q_arr[:, k] < 0].sum() * h_kc), 1),
+        "Sưởi cấp (kWh)": round(float(Q_arr[:, k][Q_arr[:, k] > 0].sum() * h_kc), 1),
+        "Điện dàn nóng phân bổ (kWh)": round(float(E_n[k]), 2), "Điện quạt dàn lạnh (kWh)": round(float(E_q[k]), 2),
+        "Tổng điện (kWh)": round(float(E_n[k] + E_q[k]), 2),
+        "Tiền điện (đ)": int(round((E_n[k] + E_q[k]) * ss.don_gia, -2))} for k, p in enumerate(PHONG)])
+    e2.caption(f"Số liệu từ 0 giờ đến giờ hệ thống **{hhmm(ss.t_tt)}** · tổng {fmt(df_dien['Tổng điện (kWh)'].sum(), 1)} kWh · "
+               f"{fmt(df_dien['Tiền điện (đ)'].sum(), 0)} đ.")
+    df_cb = pd.DataFrame([{"Phát sinh": gio_phut(r[0]), "Khôi phục": "đang tồn tại" if (r[1] is None or r[1] > ss.t_tt * 60) else gio_phut(r[1]),
+                           "Thiết bị": r[2], "Mã": r[3], "Nội dung": r[4], "Loại": r[5],
+                           "Trạng thái xử lý": ss.cb_tt.get(k, "Mở")}
+                          for k, r in enumerate(lich_su_loi(G, kc_s, su_kien)) if r[0] <= ss.t_tt * 60])
+    df_lenh = pd.DataFrame([{"Thời điểm": gio_phut(l[0]), "Nguồn": l[4], "Đối tượng": "Toàn bộ" if not l[2] else ", ".join(map(str, l[2])),
+                             "Lệnh": mo_ta_lenh(l[1], l[3])} for l in sorted(LENH_NGUON, key=lambda x: x[0])])
+    d1, d2, d3, d4 = st.columns(4)
+    d1.download_button("Điện năng (CSV)", df_dien.to_csv(index=False).encode("utf-8-sig"), file_name="dien_nang_tung_dan.csv",
+                       mime="text/csv", width="stretch")
+    try:
+        buf_x = io.BytesIO()
+        with pd.ExcelWriter(buf_x, engine="openpyxl") as wx:
+            df_dien.to_excel(wx, sheet_name="Điện năng từng dàn", index=False)
+            (df_cb if len(df_cb) else pd.DataFrame([{"Ghi chú": "Không có cảnh báo"}])).to_excel(wx, sheet_name="Cảnh báo", index=False)
+            (df_lenh if len(df_lenh) else pd.DataFrame([{"Ghi chú": "Không có lệnh"}])).to_excel(wx, sheet_name="Lệnh", index=False)
+        d2.download_button("Báo cáo tổng hợp (Excel)", buf_x.getvalue(), file_name="bao_cao_trung_tam_vrv.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
+    except ImportError:
+        d2.caption("Cài gói openpyxl để xuất Excel.")
+    d3.download_button("Lịch sử cảnh báo (CSV)", df_cb.to_csv(index=False).encode("utf-8-sig"), file_name="lich_su_canh_bao.csv",
+                       mime="text/csv", width="stretch", disabled=not len(df_cb))
+    d4.download_button("Nhật ký lệnh (CSV)", df_lenh.to_csv(index=False).encode("utf-8-sig"), file_name="nhat_ky_lenh.csv",
+                       mime="text/csv", width="stretch", disabled=not len(df_lenh))
 
 chon_mac_dinh = dan_sc if (dan_sc and not kt) else 10
 st.caption(f"▶ Sơ đồ phát lại từ **{hhmm(ss.t_tt)}** – thời điểm trên đồng hồ bộ điều khiển trung tâm "
@@ -955,7 +741,9 @@ with tabs[5]:
 **7. Bộ điều khiển trung tâm**
 - Lệnh trung tâm (bật/tắt, chế độ, nhiệt độ đặt) ghi đè cài đặt remote; người dùng vẫn bấm remote theo lịch của phòng
   (bật lúc giờ bật, tắt lúc giờ tắt) trừ khi thao tác đó bị **khóa** từ trung tâm.
-- **Giới hạn nhiệt độ đặt** áp theo chế độ hệ thống: làm lạnh không cho đặt thấp hơn giới hạn, sưởi không cho đặt cao hơn.
+- **Giới hạn nhiệt độ đặt** theo dải, áp theo chế độ hệ thống (dải làm lạnh khi hệ làm lạnh, dải sưởi khi hệ sưởi).
+- **Hạn chế remote**: bật/tắt (cấm hoặc chỉ cho tắt), nhiệt độ đặt, chế độ.
+- **Lịch vận hành** và **liên động** (báo cháy, báo trộm, tiếp điểm cửa) sinh lệnh tự động vào đúng thời điểm.
 - **Setback**: dàn đang tắt tự chạy khi nhiệt độ phòng vượt ngưỡng, dừng khi về cách ngưỡng 2 K.
 - **Dừng khẩn cấp**: tất cả dàn dừng, mọi lệnh bật bị từ chối cho tới khi hủy; sau khi hủy các dàn vẫn tắt, phải bật lại.
 - **Hạn chế công suất**: công suất điện dàn nóng không vượt mức đặt (70 % hoặc 40 %) × {fmt(W_DINH_MUC)} kW (định mức) – bộ điều khiển giảm tần số;

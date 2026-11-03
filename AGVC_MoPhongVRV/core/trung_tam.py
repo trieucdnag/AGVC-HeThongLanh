@@ -94,3 +94,84 @@ def lich_su_loi(G: dict, kc_s: float, su_kien: list) -> list:
 def chi_so_khung(G: dict, t_s: float) -> int:
     kc = (G["t"][1] - G["t"][0]) if len(G["t"]) > 1 else 60
     return int(min(len(G["t"]) - 1, max(0, round(t_s / kc))))
+
+
+# ---------------------------------------------------------------------------
+# Lịch vận hành (chương trình theo giờ, theo thứ) và liên động (interlocking) → lệnh có thời điểm
+# ---------------------------------------------------------------------------
+THU = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]      # ngày mô phỏng thứ nhất là Thứ Hai
+
+LIEN_DONG = [
+    dict(id="chay", vao="bao_chay", ten="Báo cháy → DỪNG KHẨN CẤP toàn bộ dàn lạnh",
+         mo_ta="Ngõ vào số từ tủ báo cháy. Khi tác động: mọi dàn dừng, remote vô hiệu; khi phục hồi: hủy dừng khẩn "
+               "(các dàn vẫn tắt, phải bật lại).", vao_ten="Tủ báo cháy", on="Có cháy", off="Bình thường", mac_dinh=True),
+    dict(id="trom", vao="bao_trom", ten="Báo trộm BẬT (tòa nhà không người) → TẮT tất cả dàn lạnh",
+         mo_ta="Hệ thống báo trộm được bật khi nhân viên đã về hết – không cần chạy điều hòa.",
+         vao_ten="Hệ thống báo trộm", on="Đã bật", off="Đã tắt", mac_dinh=False),
+    dict(id="cua", vao="cua_hop", ten="Cửa phòng họp MỞ → TẮT dàn 7; ĐÓNG → BẬT lại dàn 7",
+         mo_ta="Tiếp điểm cửa (công tắc từ). Mở cửa lâu thì dừng dàn để tránh lãng phí.",
+         vao_ten="Tiếp điểm cửa phòng họp", on="Mở", off="Đóng", mac_dinh=True),
+]
+
+
+def lich_thanh_lenh(lich: list, thoi_gian_h: float) -> list:
+    """Chương trình lịch → lệnh: {id, ten, bat, gio, phut, thu[0..6], onoff 'bat'|'tat'|'', t_dat|None, che_do|'', dt[]}."""
+    out = []
+    so_ngay = int(np.ceil(thoi_gian_h / 24))
+    for pr in lich:
+        if not pr.get("bat", True):
+            continue
+        for d in range(so_ngay):
+            if (d % 7) not in pr.get("thu", []):
+                continue
+            t = d * 86400 + int(pr.get("gio", 0)) * 3600 + int(pr.get("phut", 0)) * 60
+            if t > thoi_gian_h * 3600:
+                continue
+            dt = tuple(sorted(int(x) for x in pr.get("dt", [])))
+            if pr.get("onoff") in ("bat", "tat"):
+                out.append((t, pr["onoff"], dt, None))
+            if pr.get("che_do"):
+                out.append((t, "che_do", dt, pr["che_do"]))
+            if pr.get("t_dat") not in (None, ""):
+                out.append((t, "t_dat", dt, float(pr["t_dat"])))
+    return out
+
+
+def lien_dong_thanh_lenh(bat: dict, vao: list) -> list:
+    """Sự kiện ngõ vào [(t, ma_vao, trang_thai)] + liên động đang bật → lệnh."""
+    out = []
+    for t, ma, tt in vao:
+        for ld in LIEN_DONG:
+            if ld["vao"] != ma or not bat.get(ld["id"], ld["mac_dinh"]):
+                continue
+            if ld["id"] == "chay":
+                out.append((t, "khan", (), bool(tt)))
+            elif ld["id"] == "trom" and tt:
+                out.append((t, "tat", (), None))
+            elif ld["id"] == "cua":
+                out.append((t, "tat" if tt else "bat", (7,), None))
+    return out
+
+
+def cai_dat_tai(lenh: list, t_s: float) -> dict:
+    """Các cài đặt trung tâm hiệu lực tại thời điểm t_s (phát lại danh sách lệnh)."""
+    from .mo_phong import gh4
+    dv = {p.so: dict(gh=(None, None, None, None), khoa=frozenset(), sb=None) for p in PHONG}
+    he = dict(cs=100.0, khan=False)
+    for t, loai, dt, gt in sorted(lenh, key=lambda x: x[0]):
+        if t > t_s + 1e-6:
+            break
+        if loai == "cs":
+            he["cs"] = float(gt)
+            continue
+        if loai == "khan":
+            he["khan"] = bool(gt)
+            continue
+        for so in (dt or dv.keys()):
+            if loai == "gioi_han":
+                dv[so]["gh"] = gh4(gt)
+            elif loai == "khoa":
+                dv[so]["khoa"] = frozenset(gt)
+            elif loai == "setback":
+                dv[so]["sb"] = tuple(gt) if gt else None
+    return dict(dan=dv, **he)

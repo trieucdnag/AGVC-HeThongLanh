@@ -1,0 +1,598 @@
+<style>
+/* Bộ điều khiển trung tâm – giao diện mô phỏng theo bố cục Daikin Cloud Service (tài liệu 4P529062-1G) */
+:host{all:initial}
+.dcs{--nav:#2f353b;--nav2:#262b30;--xanh:#0097e0;--cam:#f39200;--do:#e2001a;--xam:#6c757d;--nen:#ececec;--the:#fff;
+  --chu:#3c4148;--mo:#8a9099;--vien:#d5d8dc;font:13px/1.35 "Segoe UI",Roboto,Arial,sans-serif;color:var(--chu);
+  display:flex;height:860px;border:1px solid #c9cdd2;border-radius:6px;overflow:hidden;background:var(--nen);position:relative}
+.dcs *{box-sizing:border-box}
+.nav{width:184px;flex:0 0 184px;background:var(--nav);color:#c9ced4;display:flex;flex-direction:column}
+.logo{padding:14px 16px 12px;background:var(--nav2);color:#fff;line-height:1.1}
+.logo b{font-size:20px;letter-spacing:1px;font-style:italic}.logo span{font-size:13px;color:#7fd0ff;letter-spacing:2px}
+.logo small{display:block;color:#9aa3ab;font-size:10.5px;margin-top:4px;letter-spacing:.5px}
+.mnu{flex:1;overflow:auto;padding:6px 0}
+.mnu a,.mnu .grp{display:block;padding:9px 16px;font-size:11.5px;font-weight:600;letter-spacing:.4px;cursor:pointer;color:#c9ced4;
+  text-decoration:none;border-left:3px solid transparent}
+.mnu .grp{cursor:default;color:#e9ecef;border-top:1px solid #3c434a;margin-top:2px}
+.mnu a.sub{padding:8px 16px 8px 30px;background:#3a4148;color:#cfd4da;font-weight:600}
+.mnu a:hover{background:#454d55}.mnu a.on{background:var(--xanh);color:#fff;border-left-color:#7fd0ff}
+.foot{padding:10px 14px;font-size:10px;color:#80878e;border-top:1px solid #3c434a;line-height:1.4}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:stretch;background:#fff;border-bottom:1px solid var(--vien);min-height:58px}
+.site{padding:8px 14px;border-right:1px solid var(--vien);min-width:190px}
+.site small{color:var(--xanh);font-size:11px;font-weight:600}.site div{font-size:13px;border-bottom:1px solid #b8bec4;padding:2px 0}
+.clock{flex:1;display:flex;align-items:center;gap:6px;padding:0 14px;flex-wrap:wrap}
+.clock .gio{font-size:20px;font-weight:700;color:var(--xanh);min-width:72px;text-align:center}
+.clock button,.btn{border:1px solid #b9c0c7;background:#fff;color:var(--chu);border-radius:3px;padding:4px 9px;font-size:12px;cursor:pointer}
+.clock button:hover,.btn:hover{border-color:var(--xanh);color:var(--xanh)}
+.clock input[type=range]{flex:1;min-width:140px;accent-color:var(--xanh)}
+.clock .nho{font-size:11px;color:var(--mo)}
+.user{background:var(--xanh);color:#fff;padding:9px 14px;min-width:160px;display:flex;align-items:center;gap:10px}
+.user .av{width:30px;height:30px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px}
+.user b{font-size:12px;display:block}.user small{font-size:10.5px;opacity:.9}
+.crumb{background:#bfc3c7;color:#fff;padding:7px 16px;font-size:12px}
+.crumb b{letter-spacing:.5px}
+.alert{background:var(--do);color:#fff;padding:7px 16px;display:flex;align-items:center;gap:12px;font-weight:600}
+.alert button{background:transparent;color:#fff;border:1px solid #fff;border-radius:3px;padding:2px 8px;cursor:pointer}
+.alert.khan{background:#8b0000}
+.content{flex:1;overflow:auto;padding:12px;position:relative}
+.busy{position:absolute;inset:0;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:var(--xanh);font-size:15px;z-index:9}
+h3{margin:0 0 10px;font-size:13px;letter-spacing:.6px;color:#5b636b;font-weight:700}
+.card{background:var(--the);border:1px solid var(--vien);border-radius:2px;padding:12px}
+.cardh{background:#bfc3c7;color:#fff;font-size:11px;font-weight:700;letter-spacing:.6px;padding:5px 10px;margin:-12px -12px 10px}
+/* danh sách thiết bị */
+.tb{display:flex;gap:12px;align-items:flex-start}
+.cay{width:168px;flex:0 0 168px;background:#fff;border-left:4px solid var(--xanh);padding:10px 10px 12px}
+.cay label{display:flex;justify-content:space-between;align-items:center;padding:3px 0;cursor:pointer;font-size:12px}
+.cay .c1{padding-left:12px;color:var(--xanh)}.cay .c2{padding-left:26px;color:#4a5158;font-size:11.5px}
+.ck{width:16px;height:16px;border-radius:50%;border:1.5px solid #9aa3ab;display:inline-flex;align-items:center;justify-content:center;
+  font-size:10px;color:#fff;flex:0 0 16px}
+.ck.on{background:var(--xanh);border-color:var(--xanh)}.ck.nua{background:#9fd6f3;border-color:var(--xanh)}
+.luoi{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;align-content:start;min-width:0}
+.o{background:#fff;display:flex;min-height:74px;border:1px solid #e1e4e7;cursor:pointer;position:relative}
+.o:hover{box-shadow:0 0 0 2px #9fd6f3}.o.chon{box-shadow:0 0 0 2px var(--xanh)}
+.o .bar{width:6px;flex:0 0 6px;background:var(--xam)}
+.o .than{flex:1;min-width:0;display:flex;flex-direction:column}
+.o .hang1{flex:1;display:flex;min-width:0}
+.o .l{flex:1;padding:2px 8px 6px;min-width:0}
+.o .ten{font-size:11.5px;color:var(--xanh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 8px 0}
+.o .tt{font-size:11px;font-weight:700;margin-top:1px}.o .ic{margin-top:4px;font-size:13px;color:#5b636b;display:flex;gap:6px;align-items:center}
+.o .hinh{width:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:center}
+.o .r{width:56px;flex:0 0 56px;border-left:1px solid #e1e4e7;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.o .dat{font-size:19px;font-weight:600}.o .ph{font-size:10px;color:var(--mo)}
+.o.lanh .bar{background:var(--xanh)}.o.lanh .tt,.o.lanh .dat{color:var(--xanh)}
+.o.suoi .bar{background:var(--cam)}.o.suoi .tt,.o.suoi .dat{color:var(--cam)}
+.o.tat .tt{color:#444}.o.tat .dat{color:#555}
+.o.quat .bar{background:#20c997}.o.quat .tt{color:#12906d}
+.o.loi .bar{background:var(--do)}.o.loi .tt{color:var(--do)}.o.loi .r{background:var(--do);color:#fff}
+.o.khan .bar{background:#8b0000}.o.khan .tt{color:#8b0000}
+.khoa{font-size:11px}.sb{font-size:9.5px;border:1px solid #9aa3ab;border-radius:2px;padding:0 3px;color:#5b636b}
+/* bảng điều khiển chung */
+.gcp{width:256px;flex:0 0 256px;background:#d4d7da;padding:8px}
+.gcp .tde{font-size:12px;color:#7d848b;font-weight:700;letter-spacing:.5px;padding:2px 2px 8px;display:flex;justify-content:space-between}
+.gcp .tde span{color:var(--xanh);cursor:pointer}
+.hang{display:grid;gap:4px;margin-bottom:4px}.h2{grid-template-columns:76px 1fr}.h3{grid-template-columns:1fr 1fr 1fr}
+.o2{background:#fff;padding:7px;text-align:center;font-size:10.5px;color:var(--xanh);font-weight:700;letter-spacing:.3px;min-height:64px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;user-select:none}
+.o2.tat{color:#adb5bd;cursor:not-allowed}.o2 .bt{font-size:22px;line-height:1}
+.sw{width:46px;height:22px;border-radius:3px;background:#adb5bd;position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:2px;transition:.15s}
+.sw.on{background:var(--xanh)}.sw.on::after{left:27px}
+.st{background:#fff;padding:7px 9px}.st .h{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;
+  color:var(--xanh);font-weight:700}.st .h b{font-size:22px;font-weight:500}
+input[type=range]{width:100%;accent-color:var(--xanh)}
+.thang{display:flex;justify-content:space-between;font-size:9px;color:var(--mo)}
+.mode{background:#fff;padding:7px;display:flex;justify-content:space-around;gap:4px;margin-bottom:4px}
+.mode span{font-size:20px;cursor:pointer;color:#c3c8cd;padding:2px 4px;border-radius:3px}
+.mode span.on{color:var(--xanh);background:#e6f5fd}.mode span.dis{cursor:not-allowed;opacity:.45}
+.adv{background:#fff;padding:8px 9px;margin-bottom:4px;font-size:11.5px}
+.adv .tl{font-weight:700;font-size:10.5px;letter-spacing:.3px;margin-bottom:4px}
+.adv .lanh{color:var(--xanh)}.adv .suoi{color:var(--cam)}
+.adv label{display:inline-flex;align-items:center;gap:3px;margin-right:9px;cursor:pointer}
+.adv .rg{display:flex;align-items:center;gap:6px}.adv .rg b{font-size:15px;min-width:44px}
+.adv input[type=number]{width:52px;padding:2px 4px;border:1px solid #c3c8cd;border-radius:2px}
+.adv .rc{display:grid;grid-template-columns:1fr;gap:3px;margin-top:4px}
+.btnx{background:var(--xanh);color:#fff;border:0;border-radius:3px;padding:6px 10px;cursor:pointer;font-weight:600;font-size:12px;width:100%}
+.btnx.do{background:var(--do)}.btnx.xam{background:#8a9099}
+.ghi{font-size:10.5px;color:#6c757d;margin:4px 2px}
+/* tổng quan */
+.g2{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+.so{font-size:26px;font-weight:600;color:var(--xanh)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:12.5px}.kv span{color:var(--mo)}.kv b{text-align:right}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:var(--xam)}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:12px}
+th{background:#8a9099;color:#fff;text-align:left;padding:6px 8px;font-weight:600;font-size:11.5px;position:sticky;top:0}
+td{padding:5px 8px;border-bottom:1px solid #e3e6e9;vertical-align:top}
+tr:hover td{background:#f3f9fd}
+.badge{padding:1px 7px;border-radius:2px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.b-mo{background:var(--do)}.b-xn{background:var(--cam)}.b-dong{background:#28a745}.b-tt{background:#8a9099}
+.loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;background:#fff;padding:8px;border:1px solid var(--vien)}
+.loc select,.loc input,.form select,.form input{padding:4px 6px;border:1px solid #c3c8cd;border-radius:2px;font-size:12px}
+.tab2 span{padding:5px 10px;border:1px solid var(--xanh);color:var(--xanh);cursor:pointer;font-size:11.5px;font-weight:600}
+.tab2 span.on{background:var(--xanh);color:#fff}
+.form{background:#fff;border:1px solid var(--vien);padding:12px;margin:10px 0;display:grid;grid-template-columns:150px 1fr;gap:8px 12px;
+  align-items:center;font-size:12.5px}
+.ngay span{display:inline-block;width:32px;text-align:center;padding:3px 0;border:1px solid #c3c8cd;margin-right:3px;cursor:pointer;font-size:11px}
+.ngay span.on{background:var(--xanh);color:#fff;border-color:var(--xanh)}
+.chondan{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px 10px}
+.chondan label{display:flex;gap:4px;align-items:center;font-size:11.5px;cursor:pointer}
+.sw2{width:34px;height:16px;border-radius:8px;background:#c3c8cd;position:relative;cursor:pointer;display:inline-block;vertical-align:middle}
+.sw2::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#fff;border-radius:50%}
+.sw2.on{background:var(--xanh)}.sw2.on::after{left:20px}
+.leg span{cursor:pointer;margin-right:12px;font-size:11.5px;user-select:none}.leg span.an{opacity:.35;text-decoration:line-through}
+.hint{font-size:11.5px;color:var(--mo);margin:6px 0}
+.chitiet{position:absolute;right:16px;top:14px;width:330px;background:#fff;border:1px solid #9aa3ab;box-shadow:0 6px 18px rgba(0,0,0,.18);
+  padding:12px;z-index:5;font-size:12px}
+</style>
+<script>
+export default function (component) {
+  const { data: D, setTriggerValue, parentElement } = component;
+  let root = parentElement.querySelector(".dcs");
+  if (!root) {
+    root = document.createElement("div");
+    root.className = "dcs";
+    parentElement.appendChild(root);
+    root._ui = { p: "tb", chon: null, mo: null, adv: false, form: null, cbv: "nhom", cbloc: {}, ndso: null, ndan: {}, cbmo: null };
+    root.addEventListener("click", e => onClick(root, e));
+    root.addEventListener("change", e => onChange(root, e));
+    root.addEventListener("input", e => onInput(root, e));
+  }
+  root._D = D;
+  root._send = o => { root._ui.busy = true; render(root); setTriggerValue("cmd", Object.assign({ n: Date.now() + Math.random() }, o)); };
+  root._ui.busy = false;
+  if (!root._ui.chon) root._ui.chon = new Set(D.units.map(u => u.so));
+  render(root);
+}
+
+/* ------------------------------------------------------------------ tiện ích */
+const f1 = v => v === null || v === undefined ? "–" : (Math.round(v * 10) / 10).toFixed(1).replace(".", ",");
+const f0 = v => v === null || v === undefined ? "–" : Math.round(v).toLocaleString("vi-VN");
+const hhmm = m => { const n = Math.floor(m / 1440), r = m % 1440; if (n && !r) return `${24 * n}:00`;
+  return (n ? "N2 " : "") + String(Math.floor(r / 60)).padStart(2, "0") + ":" + String(r % 60).padStart(2, "0"); };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ICON_CD = { 0: "Ⓐ", 1: "❄", 2: "☀", 3: "✇" };
+const TEN_TRANG = { p_tq: ["Bảng tổng quan", "BẢNG TỔNG QUAN"], tb: ["Giám sát & điều khiển", "DANH SÁCH THIẾT BỊ"],
+  lich: ["Giám sát & điều khiển", "LỊCH VẬN HÀNH"], ld: ["Giám sát & điều khiển", "LIÊN ĐỘNG"],
+  nd: ["Quản lý năng lượng", "THEO DÕI NHIỆT ĐỘ"], dn: ["Quản lý năng lượng", "ĐIỆN NĂNG TÒA NHÀ"],
+  cb: ["Chẩn đoán từ xa", "LỊCH SỬ CẢNH BÁO"], nk: ["Chẩn đoán từ xa", "NHẬT KÝ LỆNH"] };
+
+function hinhDan(h) {
+  const S = (c) => `<svg width="48" height="30" viewBox="0 0 56 34" fill="none" stroke="#8a9099" stroke-width="1.4">${c}</svg>`;
+  if (h.startsWith("cassette") || h === "goc") return S(`<path d="M6 8 L50 8 L44 26 L12 26 Z" fill="#f1f3f5"/><rect x="20" y="13" width="16" height="8" fill="#fff"/><path d="M10 11h8M38 11h8M14 23h8M34 23h8"/>`);
+  if (h.startsWith("aptran")) return S(`<rect x="4" y="10" width="48" height="12" rx="2" fill="#f1f3f5"/><path d="M8 22 l4 5 M48 22 l-4 5 M14 18h28"/>`);
+  if (h.startsWith("ong")) return S(`<rect x="6" y="9" width="44" height="16" fill="#e9ecef"/><path d="M10 13v8M14 13v8M18 13v8M22 13v8M26 13v8M30 13v8M34 13v8M38 13v8M42 13v8M46 13v8"/>`);
+  if (h === "treotuong") return S(`<rect x="5" y="9" width="46" height="15" rx="6" fill="#f8f9fa"/><path d="M10 20h36"/>`);
+  if (h.startsWith("datsan")) return S(`<rect x="16" y="3" width="24" height="28" rx="2" fill="#f1f3f5"/><path d="M20 7h16M20 10h16M20 13h16"/>`);
+  if (h === "giotuoi") return S(`<rect x="5" y="6" width="46" height="22" fill="#eef7f5"/><circle cx="28" cy="17" r="7"/><path d="M28 10v14M21 17h14"/>`);
+  return S(`<rect x="6" y="8" width="44" height="18" fill="#f1f3f5"/>`);
+}
+
+function lopDan(u) {
+  if (u.ma) return ["loi", `LỖI ${u.ma}`];
+  if (u.tt === 12) return ["khan", "DỪNG KHẨN CẤP"];
+  if (u.tt === 5) return ["quat", "ON · XUNG ĐỘT – QUẠT"];
+  if (u.mode === 1) return ["lanh", "ON" + ({ 2: " · ĐẠT N.ĐỘ", 10: " · HỒI DẦU", 11: " · ĐỔI C.ĐỘ", 7: " · QUẠT" }[u.tt] || "") + (u.sb ? " · SETBACK" : "")];
+  if (u.mode === 2) return ["suoi", "ON" + ({ 4: " · ĐẠT N.ĐỘ", 8: " · XẢ ĐÁ", 9: " · KĐ NÓNG", 11: " · ĐỔI C.ĐỘ", 7: " · QUẠT" }[u.tt] || "") + (u.sb ? " · SETBACK" : "")];
+  return ["tat", "OFF"];
+}
+
+/* ------------------------------------------------------------------ khung chính */
+function render(root) {
+  const D = root._D, U = root._ui;
+  const loiMo = D.canh_bao.filter(a => a.dang && a.loai === "Lỗi");
+  const [nhom, trang] = TEN_TRANG[U.p] || TEN_TRANG.tb;
+  const nav = (p, t, sub = true) => `<a class="${sub ? "sub" : ""} ${U.p === p ? "on" : ""}" data-p="${p}">${t}</a>`;
+  root.innerHTML = `
+  <aside class="nav">
+    <div class="logo"><b>AGVC</b> <span>CLOUD</span><small>BỘ ĐIỀU KHIỂN TRUNG TÂM VRV</small></div>
+    <div class="mnu">
+      ${nav("p_tq", "▦ &nbsp;BẢNG TỔNG QUAN", false)}
+      <div class="grp">⌂ &nbsp;GIÁM SÁT & ĐIỀU KHIỂN</div>
+      ${nav("tb", "DANH SÁCH THIẾT BỊ")}${nav("lich", "LỊCH VẬN HÀNH")}${nav("ld", "LIÊN ĐỘNG")}
+      <div class="grp">ϟ &nbsp;QUẢN LÝ NĂNG LƯỢNG</div>
+      ${nav("nd", "THEO DÕI NHIỆT ĐỘ")}${nav("dn", "ĐIỆN NĂNG TÒA NHÀ")}
+      <div class="grp">✚ &nbsp;CHẨN ĐOÁN TỪ XA</div>
+      ${nav("cb", "LỊCH SỬ CẢNH BÁO" + (loiMo.length ? ` <span class="chip" style="background:var(--do)">${loiMo.length}</span>` : ""))}
+      ${nav("nk", "NHẬT KÝ LỆNH")}
+    </div>
+    <div class="foot">Giao diện mô phỏng theo bố cục Daikin Cloud Service (tài liệu 4P529062-1G) – dùng cho giảng dạy, không phải phần mềm của hãng.<br>${esc(D.tac_gia)}</div>
+  </aside>
+  <main>
+    <header class="top">
+      <div class="site"><small>Chọn tòa nhà</small><div>${esc(D.site)} ▾</div></div>
+      <div class="clock">
+        <span class="nho">GIỜ HỆ THỐNG</span><span class="gio">${hhmm(D.t)}</span>
+        <button data-g="-15">−15′</button><button data-g="15">+15′</button><button data-g="60">+1 h</button><button data-g="180">+3 h</button>
+        <input type="range" min="0" max="${D.tmax}" step="5" value="${D.t}" data-act="gio">
+        <span class="nho">${f1(D.Tn)} °C ngoài trời · ${D.he === 1 ? "hệ LÀM LẠNH" : "hệ SƯỞI"}</span>
+      </div>
+      <div class="user"><div class="av">👤</div><div><b>${esc(D.nguoi)}</b><small>QUẢN TRỊ TÒA NHÀ</small></div></div>
+    </header>
+    <div class="crumb">${nhom} &nbsp;›&nbsp; <b>${trang}</b></div>
+    ${D.dn.khan ? `<div class="alert khan">🚨 DỪNG KHẨN CẤP đang tác động – mọi dàn lạnh dừng, remote bị vô hiệu <button data-p="ld">Liên động</button></div>`
+      : loiMo.length ? `<div class="alert">⚠ Có ${loiMo.length} thiết bị cần chú ý <button data-p="cb">Xem chi tiết</button></div>` : ""}
+    <section class="content">${trangNoiDung(root)}${U.busy ? `<div class="busy">Đang gửi lệnh – mô phỏng tính lại…</div>` : ""}</section>
+  </main>`;
+}
+
+function trangNoiDung(root) {
+  const p = root._ui.p;
+  if (p === "p_tq") return trangTongQuan(root);
+  if (p === "lich") return trangLich(root);
+  if (p === "ld") return trangLienDong(root);
+  if (p === "nd") return trangNhietDo(root);
+  if (p === "dn") return trangDienNang(root);
+  if (p === "cb") return trangCanhBao(root);
+  if (p === "nk") return trangNhatKy(root);
+  return trangThietBi(root);
+}
+
+/* ------------------------------------------------------------------ danh sách thiết bị */
+function trangThietBi(root) {
+  const D = root._D, U = root._ui, chon = U.chon;
+  const tang = [3, 2, 1];
+  const ck = (on, nua) => `<span class="ck ${on ? "on" : nua ? "nua" : ""}">${on ? "✓" : ""}</span>`;
+  const tatCa = D.units.every(u => chon.has(u.so)), mot = D.units.some(u => chon.has(u.so));
+  let cay = `<label data-z="all"><b>${esc(D.site_ngan)}</b>${ck(tatCa, mot)}</label>`;
+  for (const t of tang) {
+    const ds = D.units.filter(u => u.tang === t);
+    const on = ds.every(u => chon.has(u.so)), nua = ds.some(u => chon.has(u.so));
+    cay += `<label class="c1" data-z="t${t}">Tầng ${t}${ck(on, nua)}</label>`;
+    for (const u of ds) cay += `<label class="c2" data-z="u${u.so}">${u.so}. ${esc(u.ten)}${ck(chon.has(u.so))}</label>`;
+  }
+  const luoi = D.units.filter(u => chon.has(u.so)).map(u => {
+    const [lop, tt] = lopDan(u);
+    return `<div class="o ${lop} ${U.mo === u.so ? "chon" : ""}" data-u="${u.so}" title="${esc(u.kieu_ten)}">
+      <div class="bar"></div><div class="than"><div class="ten">${u.dc} ${esc(u.ten)}</div><div class="hang1">
+      <div class="l"><div class="tt">${tt}</div>
+        <div class="ic"><span>${ICON_CD[u.cdo] || ""}</span>${u.khoa ? `<span class="khoa" title="Remote bị hạn chế từ trung tâm">🔒</span>` : ""}
+        ${u.sbv ? `<span class="sb" title="Setback">SB</span>` : ""}${u.gh_on ? `<span class="sb" title="Giới hạn nhiệt độ đặt">↕</span>` : ""}</div></div>
+      <div class="hinh">${u.ma ? `<span style="font-size:26px;color:var(--do)">⚠</span>` : hinhDan(u.hinh)}</div></div></div>
+      <div class="r">${u.gio_tuoi ? `<div class="dat" style="font-size:13px">GIÓ<br>TƯƠI</div>` : `<div class="dat">${f1(u.tdat).replace(",0", "")}°</div>`}
+        <div class="ph">phòng ${f1(u.T)}°</div></div></div>`;
+  }).join("") || `<div class="hint">Chưa chọn vùng nào – đánh dấu tòa nhà, tầng hoặc dàn ở cột bên trái.</div>`;
+  return `<div class="tb"><div class="cay">${cay}<div class="hint" style="margin-top:10px">Chọn vùng để giám sát và điều khiển nhóm dàn. Bấm vào ô dàn để điều khiển riêng.</div></div>
+    <div class="luoi">${luoi}</div>${U.mo ? panelDan(root) : panelChung(root)}</div>`;
+}
+
+function dsChon(root) { const D = root._D, c = root._ui.chon; return D.units.filter(u => c.has(u.so)); }
+function dtChon(root) { const D = root._D, c = root._ui.chon; return D.units.every(u => c.has(u.so)) ? [] : [...c].sort((a, b) => a - b); }
+
+function khoiDieuKhien(root, ds, rieng) {
+  const U = root._ui;
+  const thuong = ds.filter(u => !u.gio_tuoi);
+  const on = ds.filter(u => u.bat).length * 2 >= ds.length && ds.length > 0;
+  const tdat = thuong.length ? thuong.reduce((a, u) => a + u.tdat, 0) / thuong.length : 24;
+  const cdo = thuong.length ? thuong[0].cdo : 0;
+  const ref = rieng || thuong[0] || ds[0] || {};
+  const gh = ref.gh || [null, null, null, null], kh = ref.khoa || 0, sbv = ref.sbv;
+  U.adv_tam = U.adv_tam || {};
+  const mode = (k, ic, ten, dis) => `<span class="${cdo === k && !dis ? "on" : ""} ${dis ? "dis" : ""}" ${dis ? "" : `data-cd="${ten}"`} title="${ten}${dis ? " – không có trong mô phỏng" : ""}">${ic}</span>`;
+  const radio = (ten, gt, nhan, hien) => `<label><input type="radio" name="${ten}" value="${gt}" ${hien ? "checked" : ""}>${nhan}</label>`;
+  const rg = (lop, ten, a, b, mac) => `<div class="adv"><div class="tl ${lop}">${ten}</div>
+      ${radio(lop + "_en", "0", "Tắt", a === null && b === null)}${radio(lop + "_en", "1", "Bật", !(a === null && b === null))}
+      <div class="rg"><input type="number" min="16" max="32" step="0.5" value="${a ?? mac[0]}" data-f="${lop}_lo"> –
+      <input type="number" min="16" max="32" step="0.5" value="${b ?? mac[1]}" data-f="${lop}_hi"> °C</div></div>`;
+  const adv = !U.adv ? "" : `
+    ${rg("lanh", "GIỚI HẠN NHIỆT ĐỘ ĐẶT – LÀM LẠNH", gh[0], gh[1], [23, 32])}
+    ${rg("suoi", "GIỚI HẠN NHIỆT ĐỘ ĐẶT – SƯỞI", gh[2], gh[3], [16, 23])}
+    <div class="adv"><div class="tl">HẠN CHẾ THAO TÁC TRÊN REMOTE</div>
+      <div style="color:var(--xanh);font-size:10.5px;font-weight:700">BẬT / TẮT</div>
+      ${radio("r_onoff", "cho", "Cho phép", !(kh & 1) && !(kh & 8))}${radio("r_onoff", "cam", "Cấm", kh & 1)}${radio("r_onoff", "chitat", "Chỉ cho tắt", kh & 8)}
+      <div style="color:var(--xanh);font-size:10.5px;font-weight:700;margin-top:4px">NHIỆT ĐỘ ĐẶT</div>
+      ${radio("r_temp", "cho", "Cho phép", !(kh & 4))}${radio("r_temp", "cam", "Cấm", kh & 4)}
+      <div style="color:var(--xanh);font-size:10.5px;font-weight:700;margin-top:4px">CHẾ ĐỘ</div>
+      ${radio("r_mode", "cho", "Cho phép", !(kh & 2))}${radio("r_mode", "cam", "Cấm", kh & 2)}</div>
+    <div class="adv"><div class="tl">SETBACK NGOÀI GIỜ (khi dàn đang tắt)</div>
+      ${radio("sb_en", "0", "Tắt", !sbv)}${radio("sb_en", "1", "Bật", !!sbv)}
+      <div class="rg">chạy khi phòng &gt; <input type="number" min="26" max="35" step="1" value="${sbv ? sbv[0] : 28}" data-f="sb_l"> hoặc &lt;
+      <input type="number" min="10" max="20" step="1" value="${sbv ? sbv[1] : 16}" data-f="sb_s"> °C</div></div>
+    <button class="btnx" data-act="adv">Áp dụng cài đặt nâng cao</button>
+    <div class="ghi">Daikin khuyến nghị giới hạn tối đa làm lạnh và sưởi 23 °C để tránh cài đặt cực đoan, tốn điện.</div>`;
+  return `
+    <div class="hang h2"><div class="o2" data-act="onoff" data-v="${on ? "tat" : "bat"}"><div class="sw ${on ? "on" : ""}"></div>${on ? "ĐANG BẬT" : "ĐANG TẮT"}</div>
+      <div class="st"><div class="h">NHIỆT ĐỘ ĐẶT <b id="lbt">${f1(tdat).replace(",0", "")}°C</b></div>
+        <input type="range" min="16" max="32" step="0.5" value="${tdat}" data-act="t_dat"><div class="thang"><span>16</span><span>20</span><span>24</span><span>28</span><span>32</span></div></div></div>
+    <div class="ghi" style="margin:2px 2px 4px">CHẾ ĐỘ</div>
+    <div class="mode">${mode(-1, "✇", "Quạt", true)}${mode(2, "☀", "Sưởi")}${mode(1, "❄", "Lạnh")}${mode(-2, "💧", "Khô", true)}${mode(0, "Ⓐ", "Auto")}</div>
+    <div class="hang h3"><div class="o2 tat">TỐC ĐỘ QUẠT<span class="bt">▂▄▆</span>tự động</div>
+      <div class="o2 tat">HƯỚNG GIÓ<span class="bt">≋</span>đảo gió</div>
+      <div class="o2" data-act="advt">NÂNG CAO<span class="bt">⚙</span>${U.adv ? "▲" : "▼"}</div></div>
+    ${adv}`;
+}
+
+function panelChung(root) {
+  const D = root._D, ds = dsChon(root);
+  return `<div class="gcp"><div class="tde">BẢNG ĐIỀU KHIỂN CHUNG <span title="Số dàn đang chọn">${ds.length} dàn</span></div>
+    ${ds.length ? khoiDieuKhien(root, ds, null) : `<div class="hint">Chọn ít nhất một dàn.</div>`}
+    <div class="ghi">Lệnh áp dụng ngay cho ${ds.length === D.units.length ? "toàn bộ tòa nhà" : ds.length + " dàn đang chọn"} tại ${hhmm(D.t)}; mô phỏng tính lại từ thời điểm này.</div></div>`;
+}
+
+function panelDan(root) {
+  const D = root._D, u = D.units.find(x => x.so === root._ui.mo);
+  if (!u) { root._ui.mo = null; return panelChung(root); }
+  return `<div class="gcp"><div class="tde">DÀN ${u.dc} · ${esc(u.ten).toUpperCase()} <span data-act="dong">✕ đóng</span></div>
+    <div class="hang h3" style="grid-template-columns:1fr 1fr"><div class="o2" style="cursor:default">NHIỆT ĐỘ PHÒNG<span class="bt" style="font-size:20px;color:var(--chu)">${f1(u.T)}°</span></div>
+      <div class="o2" style="cursor:default">${esc(u.kieu)} ${u.chi_so}<span class="bt">${hinhDan(u.hinh)}</span>${u.loc ? `<span style="color:var(--cam)">Báo vệ sinh lọc</span>` : ""}</div></div>
+    ${khoiDieuKhien(root, [u], u)}
+    <div class="ghi">${esc(u.kieu_ten)} · tầng ${u.tang} · ${u.ma ? "LỖI " + u.ma : (u.Q > 0.05 ? "đang sưởi " + f1(u.Q) + " kW" : u.Q < -0.05 ? "đang làm lạnh " + f1(-u.Q) + " kW" : "không trao đổi nhiệt")}. Cài đặt riêng của dàn ghi đè cài đặt chung.</div></div>`;
+}
+
+/* ------------------------------------------------------------------ tổng quan */
+function bieuDoCot(ds, opt) {
+  const W = opt.W || 560, H = opt.H || 200, P = { l: 34, r: opt.r2 ? 34 : 8, t: 10, b: 24 };
+  const n = ds.x.length, maxY = Math.max(1e-6, ...ds.series.map(s => 0).concat(ds.x.map((_, i) => ds.series.reduce((a, s) => a + (s.y[i] || 0), 0)))) * 1.12;
+  const bw = (W - P.l - P.r) / n;
+  let s = `<svg width="100%" viewBox="0 0 ${W} ${H}" style="font-size:9px;font-family:Segoe UI,Arial">`;
+  for (let k = 0; k <= 4; k++) { const y = P.t + (H - P.t - P.b) * k / 4, v = maxY * (1 - k / 4);
+    s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="#e3e6e9"/><text x="${P.l - 4}" y="${y + 3}" text-anchor="end" fill="#8a9099">${v.toFixed(v < 10 ? 1 : 0)}</text>`; }
+  ds.x.forEach((xl, i) => { let y0 = H - P.b;
+    ds.series.forEach(se => { const v = se.y[i] || 0; if (v <= 0) return; const h = (H - P.t - P.b) * v / maxY;
+      s += `<rect x="${P.l + i * bw + bw * .15}" y="${y0 - h}" width="${bw * .7}" height="${h}" fill="${se.c}"><title>${xl}: ${se.ten} ${v.toFixed(2)} ${opt.dv || ""}</title></rect>`; y0 -= h; });
+    if (n <= 30 || i % 2 === 0) s += `<text x="${P.l + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle" fill="#8a9099">${xl}</text>`; });
+  if (opt.line) { const L = opt.line, mn = Math.min(...L.y.filter(v => v !== null)) - 2, mx = Math.max(...L.y.filter(v => v !== null)) + 2;
+    const pts = L.y.map((v, i) => v === null ? null : `${P.l + i * bw + bw / 2},${P.t + (H - P.t - P.b) * (1 - (v - mn) / (mx - mn))}`).filter(Boolean);
+    s += `<polyline points="${pts.join(" ")}" fill="none" stroke="${L.c}" stroke-width="2"/>`;
+    for (let k = 0; k <= 2; k++) s += `<text x="${W - P.r + 4}" y="${P.t + (H - P.t - P.b) * k / 2 + 3}" fill="${L.c}">${(mx - (mx - mn) * k / 2).toFixed(0)}°</text>`; }
+  return s + "</svg>";
+}
+
+function trangTongQuan(root) {
+  const D = root._D, dn = D.dn, dm = D.diem;
+  const bong = (x, y, r, n, ten, c) => `<circle cx="${x}" cy="${y}" r="${r + 9}" fill="${c}" opacity=".12"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>
+      <text x="${x}" y="${y + 5}" text-anchor="middle" fill="#fff" font-size="${r > 22 ? 18 : 13}" font-weight="700">${n}</text>
+      <text x="${x}" y="${y + r + 22}" text-anchor="middle" fill="#7d848b" font-size="12">${ten}</text>`;
+  const ve = [[90, 52, "loc", "Bảo trì lọc", "#f39200"], [430, 52, "loi", "Lỗi", "#e2001a"], [60, 150, "lanh", "Làm lạnh", "#0097e0"],
+    [460, 150, "gio", "Thông gió", "#f7b500"], [150, 215, "quat", "Chỉ quạt", "#9fd6f3"], [260, 225, "suoi", "Sưởi", "#e8590c"], [370, 215, "tat", "Tắt", "#8a9099"]];
+  let sv = `<svg width="100%" viewBox="0 0 520 285" style="font-family:Segoe UI,Arial"><path d="M0 200 Q260 120 520 200 L520 285 L0 285Z" fill="#f4f5f6"/>`;
+  ve.forEach(v => sv += `<line x1="260" y1="125" x2="${v[0]}" y2="${v[1]}" stroke="#ced4da"/>`);
+  ve.forEach(v => sv += bong(v[0], v[1], 18, dm[v[2]] || 0, v[3], v[4]));
+  sv += bong(260, 125, 34, D.units.length, "", "#0097e0") + `</svg>`;
+  const tt = dn.khan ? "DỪNG KHẨN CẤP" : dn.f > 0 ? "MÁY NÉN CHẠY" : "MÁY NÉN DỪNG";
+  const csBtn = v => `<button class="btn" data-cs="${v}" style="${dn.cs === v ? "background:var(--xanh);color:#fff;border-color:var(--xanh)" : ""}">${v === 100 ? "Không hạn chế" : v + " %"}</button>`;
+  return `<div class="g2">
+    <div class="card"><div class="cardh">ĐIỆN NĂNG HÔM NAY THEO GIỜ (kWh) · TỔNG ${f1(D.e_tong)} kWh</div>
+      ${bieuDoCot({ x: D.e_gio.x, series: [{ ten: "Điện năng", c: "#f39200", y: D.e_gio.tong }] }, { W: 620, H: 230, dv: "kWh" })}</div>
+    <div class="card"><div class="cardh">DÀN NÓNG 30 HP – TRẠNG THÁI LÚC ${hhmm(D.t)}</div>
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:8px"><div class="so">${f1(dn.W)} kW</div>
+        <span class="chip" style="background:${dn.khan ? "#8b0000" : dn.f > 0 ? "#28a745" : "#8a9099"}">${tt}</span>
+        <span class="chip" style="background:${D.he === 1 ? "var(--xanh)" : "var(--cam)"}">${D.he === 1 ? "LÀM LẠNH" : "SƯỞI"}</span></div>
+      <div class="kv"><span>Tần số máy nén</span><b>${f0(dn.f)} Hz · ${dn.so_md} mô-đun</b><span>Nhiệt độ bay hơi / ngưng tụ</span><b>${f1(dn.Te)} / ${f1(dn.Tc)} °C</b>
+        <span>Ngoài trời</span><b>${f1(D.Tn)} °C</b><span>Dàn đang chạy</span><b>${D.units.filter(u => u.bat).length} / ${D.units.length}</b>
+        <span>Điện năng từ 0 giờ</span><b>${f1(D.e_tong)} kWh · ${f0(D.e_tong * D.don_gia)} đ</b></div>
+      <div style="margin-top:10px;font-size:11px;font-weight:700;color:#7d848b">HẠN CHẾ CÔNG SUẤT DÀN NÓNG (demand control)</div>
+      <div style="display:flex;gap:6px;margin-top:5px">${csBtn(100)}${csBtn(70)}${csBtn(40)}</div>
+      <div class="ghi">Giới hạn công suất điện ${dn.cs < 100 ? "đang ở " + dn.cs + " % (≤ " + f1(dn.cs / 100 * D.w_dm) + " kW)" : "không áp dụng"} – định mức ${f1(D.w_dm)} kW.</div></div>
+    <div class="card"><div class="cardh">ĐIỂM QUẢN LÝ (${D.units.length} DÀN LẠNH)</div>${sv}</div>
+    <div class="card"><div class="cardh">THỜI TIẾT & TÒA NHÀ</div>
+      <div style="display:flex;gap:16px;align-items:center"><div style="font-size:44px;color:var(--cam)">${D.Tn > 26 ? "☀" : D.Tn > 16 ? "⛅" : "❄"}</div>
+        <div><div class="so" style="color:var(--chu)">${f1(D.Tn)} °C</div><div class="hint">${esc(D.mua)} · ${hhmm(D.t)}</div></div></div>
+      <div class="kv" style="margin-top:10px">${[3, 2, 1].map(t => { const ds = D.units.filter(u => u.tang === t);
+        return `<span>Tầng ${t}</span><b>${ds.filter(u => u.bat).length}/${ds.length} dàn chạy · ${f1(ds.reduce((a, u) => a + u.T, 0) / ds.length)} °C</b>`; }).join("")}</div>
+      <div class="ghi" style="margin-top:8px">Bấm vào «Danh sách thiết bị» để điều khiển; «Liên động» để mô phỏng tín hiệu báo cháy, báo trộm, tiếp điểm cửa.</div></div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ lịch vận hành */
+const THU = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+function trangLich(root) {
+  const D = root._D, U = root._ui;
+  const moTa = pr => [pr.onoff === "bat" ? "BẬT" : pr.onoff === "tat" ? "TẮT" : "", pr.che_do ? "chế độ " + pr.che_do : "",
+    pr.t_dat !== null && pr.t_dat !== "" && pr.t_dat !== undefined ? "đặt " + f1(+pr.t_dat) + " °C" : ""].filter(Boolean).join(" · ");
+  const dsDan = pr => !pr.dt.length ? "Toàn bộ tòa nhà" : pr.dt.map(s => "dàn " + s).join(", ");
+  const hang = D.lich.map(pr => `<tr><td><span class="sw2 ${pr.bat ? "on" : ""}" data-lb="${pr.id}"></span></td><td><b>${esc(pr.ten)}</b></td>
+     <td>${String(pr.gio).padStart(2, "0")}:${String(pr.phut).padStart(2, "0")}</td><td>${THU.map((t, i) => pr.thu.includes(i) ? `<b>${t}</b>` : `<span style="color:#ced4da">${t}</span>`).join(" ")}</td>
+     <td>${moTa(pr)}</td><td style="max-width:260px">${dsDan(pr)}</td>
+     <td style="white-space:nowrap"><button class="btn" data-le="${pr.id}">✎</button> <button class="btn" data-lx="${pr.id}">✕</button></td></tr>`).join("");
+  let form = "";
+  if (U.form) {
+    const F = U.form;
+    form = `<div class="form"><b>Tên chương trình</b><input data-ff="ten" value="${esc(F.ten)}" style="width:280px">
+      <b>Thời điểm</b><span><input type="time" data-ff="gio_phut" value="${String(F.gio).padStart(2, "0")}:${String(F.phut).padStart(2, "0")}" step="300"></span>
+      <b>Ngày trong tuần</b><span class="ngay">${THU.map((t, i) => `<span class="${F.thu.includes(i) ? "on" : ""}" data-fthu="${i}">${t}</span>`).join("")}</span>
+      <b>Bật / tắt</b><span>${[["", "Giữ nguyên"], ["bat", "BẬT"], ["tat", "TẮT"]].map(([v, t]) => `<label><input type="radio" name="f_onoff" value="${v}" ${F.onoff === v ? "checked" : ""}> ${t}</label> &nbsp;`).join("")}</span>
+      <b>Chế độ</b><select data-ff="che_do">${[["", "Giữ nguyên"], ["Auto", "Auto"], ["Lạnh", "Lạnh"], ["Sưởi", "Sưởi"]].map(([v, t]) => `<option value="${v}" ${F.che_do === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <b>Nhiệt độ đặt (°C)</b><span><input type="number" data-ff="t_dat" min="16" max="32" step="0.5" value="${F.t_dat ?? ""}" placeholder="giữ nguyên" style="width:100px"></span>
+      <b>Áp dụng cho</b><div><label style="font-size:12px"><input type="checkbox" data-fall ${!F.dt.length ? "checked" : ""}> Toàn bộ tòa nhà</label>
+        <div class="chondan" style="margin-top:4px">${D.units.map(u => `<label><input type="checkbox" data-fdan="${u.so}" ${F.dt.includes(u.so) ? "checked" : ""} ${!F.dt.length ? "disabled" : ""}> ${u.so}. ${esc(u.ten)}</label>`).join("")}</div></div>
+      <span></span><span><button class="btnx" style="width:auto" data-act="lich_luu">✔ Lưu chương trình</button> <button class="btn" data-act="lich_huy">Hủy</button></span></div>`;
+  }
+  return `<div class="card"><div class="cardh">LỊCH VẬN HÀNH – CÁC CHƯƠNG TRÌNH</div>
+    <div class="hint">Mô phỏng bắt đầu lúc 0:00 Thứ Hai. Mỗi chương trình phát lệnh vào giờ đã đặt các ngày đã chọn. Lệnh trực tiếp trên dàn hoặc từ trung tâm sau đó ghi đè lịch.</div>
+    <table><tr><th>Bật</th><th>Tên</th><th>Giờ</th><th>Ngày</th><th>Hành động</th><th>Dàn</th><th></th></tr>${hang || `<tr><td colspan="7" class="hint">Chưa có chương trình.</td></tr>`}</table>
+    ${form || `<div style="margin-top:10px"><button class="btnx" style="width:auto" data-act="lich_moi">＋ Thêm chương trình</button></div>`}</div>`;
+}
+
+/* ------------------------------------------------------------------ liên động */
+function trangLienDong(root) {
+  const D = root._D;
+  const the = D.lien_dong.map(l => `<div class="card" style="margin-bottom:10px;display:grid;grid-template-columns:44px 1fr 250px;gap:12px;align-items:center">
+     <span class="sw2 ${l.bat ? "on" : ""}" data-ld="${l.id}" title="Bật / tắt liên động"></span>
+     <div><b>${esc(l.ten)}</b><div class="hint" style="margin:3px 0 0">${esc(l.mo_ta)}</div></div>
+     <div style="text-align:right"><div class="hint" style="margin:0 0 4px">${esc(l.vao_ten)}: <b style="color:${l.vao_tt ? "var(--do)" : "#28a745"}">${l.vao_tt ? esc(l.on) : esc(l.off)}</b></div>
+       <button class="btn" data-vao="${l.vao}" data-tt="${l.vao_tt ? 0 : 1}">${l.vao_tt ? "↺ " + esc(l.off) : "⚡ " + esc(l.on)} lúc ${hhmm(D.t)}</button></div></div>`).join("");
+  const sk = D.vao_ls.map(v => `<tr><td>${v.t}</td><td>${esc(v.ten)}</td><td>${esc(v.tt)}</td><td>${esc(v.kq)}</td></tr>`).join("");
+  return `<h3>LIÊN KẾT SỰ KIỆN VỚI HÀNH ĐỘNG ĐÁP ỨNG</h3>${the}
+    <div class="card"><div class="cardh">TÍN HIỆU NGÕ VÀO ĐÃ MÔ PHỎNG</div>
+    <table><tr><th>Thời điểm</th><th>Ngõ vào</th><th>Trạng thái</th><th>Hành động đáp ứng</th></tr>${sk || `<tr><td colspan="4" class="hint">Chưa có – bấm nút ở từng liên động để mô phỏng tín hiệu tại giờ hệ thống.</td></tr>`}</table></div>`;
+}
+
+/* ------------------------------------------------------------------ theo dõi nhiệt độ */
+function trangNhietDo(root) {
+  const D = root._D, U = root._ui, N = D.nhiet;
+  const so = U.ndso || 6;
+  const d = N.dan[so] || N.dan[String(so)];
+  const an = U.ndan;
+  const W = 900, H = 300, P = { l: 40, r: 12, t: 12, b: 28 };
+  const vals = [...N.Tn, ...d.T, ...d.dat.filter(v => v !== null)].filter(v => v !== null);
+  const mn = Math.floor(Math.min(...vals) - 1), mx = Math.ceil(Math.max(...vals) + 1);
+  const tmax = Math.max(D.tmax, 60);
+  const X = m => P.l + (W - P.l - P.r) * m / tmax, Y = v => P.t + (H - P.t - P.b) * (1 - (v - mn) / (mx - mn));
+  const duong = (y, c, dash) => { let s = "", di = false; y.forEach((v, i) => { if (v === null) { di = false; return; } s += (di ? "L" : "M") + X(N.t[i]).toFixed(1) + "," + Y(v).toFixed(1); di = true; });
+    return `<path d="${s}" fill="none" stroke="${c}" stroke-width="1.8" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`; };
+  let sv = `<svg width="100%" viewBox="0 0 ${W} ${H}" style="font-size:10px;font-family:Segoe UI,Arial;background:#fff">`;
+  for (let v = mn; v <= mx; v += Math.max(1, Math.round((mx - mn) / 6))) sv += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f2"/><text x="${P.l - 5}" y="${Y(v) + 3}" text-anchor="end" fill="#8a9099">${v}</text>`;
+  for (let h = 0; h <= tmax / 60; h += tmax > 1500 ? 4 : 2) sv += `<text x="${X(h * 60)}" y="${H - 9}" text-anchor="middle" fill="#8a9099">${h}h</text>`;
+  if (!an.tn) sv += duong(N.Tn, "#f7b500", "5 4");
+  if (!an.t) sv += duong(d.T, "#0097e0");
+  if (!an.dat) sv += duong(d.dat, "#28a745", "2 3");
+  sv += `<line x1="${X(D.t)}" x2="${X(D.t)}" y1="${P.t}" y2="${H - P.b}" stroke="#e2001a" stroke-dasharray="3 3"/><text x="${X(D.t) + 3}" y="${P.t + 10}" fill="#e2001a">${hhmm(D.t)}</text></svg>`;
+  return `<div class="card"><div class="cardh" style="background:var(--xanh)">NHIỆT ĐỘ – DÀN ${so}</div>
+    <div class="loc" style="border:0;padding:0 0 8px"><span>Dàn lạnh</span><select data-act="ndso">${D.units.map(u => `<option value="${u.so}" ${u.so === so ? "selected" : ""}>${u.so}. ${esc(u.ten)}</option>`).join("")}</select>
+      <span class="leg"><span data-nd="tn" class="${an.tn ? "an" : ""}" style="color:#d39e00">┅ Ngoài trời</span><span data-nd="t" class="${an.t ? "an" : ""}" style="color:#0097e0">━ Nhiệt độ phòng</span>
+      <span data-nd="dat" class="${an.dat ? "an" : ""}" style="color:#28a745">┈ Nhiệt độ đặt (khi dàn bật)</span></span></div>${sv}
+    <div class="hint">Số liệu từ 0 giờ đến giờ hệ thống ${hhmm(D.t)}. Đường nhiệt độ đặt chỉ có khi dàn bật (đoạn trống: dàn tắt). Bấm chú giải để ẩn / hiện.</div></div>`;
+}
+
+/* ------------------------------------------------------------------ điện năng */
+function trangDienNang(root) {
+  const D = root._D, E = D.e_gio;
+  const ds = D.units.map((u, i) => ({ u, e: D.e_dan[i] })).sort((a, b) => b.e - a.e);
+  const mx = Math.max(1e-6, ...ds.map(x => x.e));
+  const thanh = ds.map(x => `<tr><td>${x.u.so}. ${esc(x.u.ten)}</td><td style="width:45%"><div style="background:#0097e0;height:12px;width:${100 * x.e / mx}%"></div></td>
+      <td style="text-align:right">${f1(x.e)} kWh</td><td style="text-align:right">${D.e_tong > 0 ? f1(100 * x.e / D.e_tong) : "0"} %</td><td style="text-align:right">${f0(x.e * D.don_gia)} đ</td></tr>`).join("");
+  return `<div class="card" style="margin-bottom:12px"><div class="cardh" style="background:var(--xanh)">ĐIỆN NĂNG TIÊU THỤ THEO GIỜ · LÀM LẠNH ${f1(E.lanh.reduce((a, b) => a + b, 0))} kWh · SƯỞI ${f1(E.suoi.reduce((a, b) => a + b, 0))} kWh</div>
+      <div class="leg"><span style="color:#0097e0">■ Làm lạnh</span><span style="color:#e2001a">■ Sưởi</span><span style="color:#d39e00">━ Nhiệt độ ngoài trời TB (°C)</span></div>
+      ${bieuDoCot({ x: E.x, series: [{ ten: "Làm lạnh", c: "#0097e0", y: E.lanh }, { ten: "Sưởi", c: "#e2001a", y: E.suoi }] }, { W: 900, H: 260, dv: "kWh", r2: true, line: { y: E.Tn, c: "#f7b500" } })}</div>
+    <div class="card"><div class="cardh">PHÂN BỔ ĐIỆN NĂNG TỪNG DÀN (0 giờ → ${hhmm(D.t)}) · TỔNG ${f1(D.e_tong)} kWh · ${f0(D.e_tong * D.don_gia)} đ</div>
+      <table><tr><th>Dàn</th><th>Điện năng</th><th style="text-align:right">kWh</th><th style="text-align:right">Tỉ lệ</th><th style="text-align:right">Tiền điện</th></tr>${thanh}</table>
+      <div class="hint">Điện dàn nóng chia theo nhiệt lượng trao đổi của từng dàn (tương tự PPD) + điện quạt dàn lạnh; đơn giá ${f0(D.don_gia)} đ/kWh. Xuất CSV / Excel ở khung bên dưới.</div></div>`;
+}
+
+/* ------------------------------------------------------------------ lịch sử cảnh báo */
+function trangCanhBao(root) {
+  const D = root._D, U = root._ui, L = U.cbloc;
+  let ds = D.canh_bao.slice().reverse();
+  if (L.tb) ds = ds.filter(a => a.tb === L.tb);
+  if (L.ma) ds = ds.filter(a => (a.ma || "").toUpperCase().includes(L.ma.toUpperCase()));
+  if (L.tt) ds = ds.filter(a => a.tt === L.tt);
+  const badge = tt => `<span class="badge ${tt === "Mở" ? "b-mo" : tt === "Đã xác nhận" ? "b-xn" : tt === "Đã đóng" ? "b-dong" : "b-tt"}">${tt}</span>`;
+  let rows;
+  if (U.cbv === "nhom") {
+    const g = new Map();
+    ds.forEach(a => { const k = a.tb + "|" + a.ma + "|" + a.nd; if (!g.has(k)) g.set(k, Object.assign({}, a, { lap: 0 })); g.get(k).lap += 1; });
+    rows = [...g.values()].map(a => `<tr><td>${a.bd}</td><td>${esc(a.tb)}</td><td><b>${esc(a.ma)}</b></td><td>${esc(a.nd)}</td><td>${esc(a.loai)}</td>
+       <td style="text-align:center">${a.lap}</td><td>${a.dang ? `<b style="color:var(--do)">đang tồn tại</b>` : esc(a.kt)}</td><td>${badge(a.tt)}</td>
+       <td><button class="btn" data-cbx="${a.id}">👁</button></td></tr>`);
+  } else {
+    rows = ds.map(a => `<tr><td>${a.bd}</td><td>${esc(a.tb)}</td><td><b>${esc(a.ma)}</b></td><td>${esc(a.nd)}</td><td>${esc(a.loai)}</td><td>${a.tg}</td>
+       <td>${a.dang ? `<b style="color:var(--do)">đang tồn tại</b>` : esc(a.kt)}</td><td>${badge(a.tt)}</td><td><button class="btn" data-cbx="${a.id}">👁</button></td></tr>`);
+  }
+  const tbs = [...new Set(D.canh_bao.map(a => a.tb))];
+  let ct = "";
+  const a = D.canh_bao.find(x => x.id === U.cbmo);
+  if (a) {
+    const lich = D.canh_bao.filter(x => x.tb === a.tb && x.ma === a.ma && x.nd === a.nd);
+    ct = `<div class="chitiet"><div style="display:flex;justify-content:space-between"><b>CHI TIẾT CẢNH BÁO</b><span style="cursor:pointer;color:var(--xanh)" data-act="cbdong">✕</span></div>
+      <div class="kv" style="margin:8px 0"><span>Tòa nhà</span><b>${esc(D.site_ngan)}</b><span>Thiết bị</span><b>${esc(a.tb)}</b><span>Mã</span><b>${esc(a.ma)}</b>
+        <span>Nội dung</span><b style="text-align:left">${esc(a.nd)}</b><span>Loại</span><b>${esc(a.loai)}</b></div>
+      <div style="font-size:11px;font-weight:700;color:#7d848b">TRẠNG THÁI XỬ LÝ</div>
+      <div style="display:flex;gap:5px;margin:5px 0 10px">${["Mở", "Đã xác nhận", "Đã đóng"].map(t => `<button class="btn" data-cbtt="${t}" data-id="${a.id}" style="${a.tt === t ? "background:var(--xanh);color:#fff" : ""}">${t}</button>`).join("")}</div>
+      <div style="font-size:11px;font-weight:700;color:#7d848b">LỊCH SỬ PHÁT SINH</div>
+      <table style="font-size:11px"><tr><th>Phát sinh</th><th>Khôi phục</th></tr>${lich.map(x => `<tr><td>${x.bd}</td><td>${x.dang ? "đang tồn tại" : x.kt}</td></tr>`).join("")}</table>
+      <div class="hint">Đổi trạng thái xử lý không làm hết lỗi trên thiết bị – lỗi chỉ hết khi được khắc phục.</div></div>`;
+  }
+  return `<div class="loc"><span class="tab2"><span data-cbv="nhom" class="${U.cbv === "nhom" ? "on" : ""}">Nhóm theo mã</span><span data-cbv="ds" class="${U.cbv !== "nhom" ? "on" : ""}">Danh sách</span></span>
+      <select data-cbl="tb"><option value="">Mọi thiết bị</option>${tbs.map(t => `<option ${L.tb === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+      <input data-cbl="ma" placeholder="Mã lỗi" value="${esc(L.ma || "")}" style="width:80px">
+      <select data-cbl="tt"><option value="">Mọi trạng thái</option>${["Mở", "Đã xác nhận", "Đã đóng"].map(t => `<option ${L.tt === t ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <button class="btn" data-act="cbxoa">✕ Bỏ lọc</button><span class="hint" style="margin:0">Từ 0 giờ đến ${hhmm(D.t)} · ${ds.length} bản ghi</span></div>
+    <table><tr><th>Phát sinh</th><th>Thiết bị</th><th>Mã</th><th>Nội dung</th><th>Loại</th><th>${U.cbv === "nhom" ? "Số lần" : "Thời lượng"}</th><th>Khôi phục</th><th>Xử lý</th><th></th></tr>
+    ${rows.join("") || `<tr><td colspan="9" class="hint">Không có cảnh báo.</td></tr>`}</table>${ct}`;
+}
+
+/* ------------------------------------------------------------------ nhật ký lệnh */
+function trangNhatKy(root) {
+  const D = root._D;
+  const l = D.lenh.map(x => `<tr><td>${x.t}</td><td>${esc(x.nguon)}</td><td>${esc(x.dt)}</td><td>${esc(x.nd)}</td></tr>`).join("");
+  const p = D.phan_hoi.map(x => `<tr><td>${x.t}</td><td>${esc(x.noi)}</td><td>${esc(x.nd)}</td></tr>`).join("");
+  return `<div class="card" style="margin-bottom:12px"><div class="cardh">LỆNH ĐÃ PHÁT (TRUNG TÂM, LỊCH, LIÊN ĐỘNG)</div>
+      <table><tr><th>Thời điểm</th><th>Nguồn</th><th>Đối tượng</th><th>Lệnh</th></tr>${l || `<tr><td colspan="4" class="hint">Chưa có lệnh.</td></tr>`}</table>
+      <div style="display:flex;gap:6px;margin-top:8px"><button class="btn" data-act="huy_lenh">↶ Hủy lệnh trung tâm vừa gửi</button><button class="btn" data-act="xoa_lenh">🗑 Xóa mọi lệnh trung tâm</button></div></div>
+    <div class="card"><div class="cardh">PHẢN HỒI CỦA HỆ THỐNG VÀ THAO TÁC REMOTE CỦA NGƯỜI DÙNG</div>
+      <table><tr><th>Thời điểm</th><th>Nơi</th><th>Nội dung</th></tr>${p || `<tr><td colspan="3" class="hint">Chưa có.</td></tr>`}</table></div>`;
+}
+
+/* ------------------------------------------------------------------ sự kiện */
+function onClick(root, e) {
+  const D = root._D, U = root._ui, el = e.target.closest("[data-p],[data-g],[data-z],[data-u],[data-act],[data-cd],[data-cs],[data-lb],[data-le],[data-lx],[data-fthu],[data-ld],[data-vao],[data-nd],[data-cbv],[data-cbx],[data-cbtt]");
+  if (!el || U.busy) return;
+  const ds = el.dataset, rr = () => render(root);
+  if (ds.p) { U.p = ds.p; U.mo = null; return rr(); }
+  if (ds.g) { const t = Math.min(D.tmax, Math.max(0, D.t + +ds.g)); if (t !== D.t) root._send({ k: "gio", v: t }); return; }
+  if (ds.z) {
+    const c = U.chon, nhom = ds.z === "all" ? D.units : ds.z[0] === "t" ? D.units.filter(u => u.tang === +ds.z.slice(1)) : D.units.filter(u => u.so === +ds.z.slice(1));
+    const het = nhom.every(u => c.has(u.so));
+    nhom.forEach(u => het ? c.delete(u.so) : c.add(u.so)); U.mo = null; return rr();
+  }
+  if (ds.u) { U.mo = U.mo === +ds.u ? null : +ds.u; U.adv = false; return rr(); }
+  const dt = U.mo ? [U.mo] : dtChon(root);
+  if (ds.cd) return root._send({ k: "lenh", loai: "che_do", dt, gt: ds.cd });
+  if (ds.cs) return root._send({ k: "lenh", loai: "cs", dt: [], gt: +ds.cs });
+  if (ds.lb) return root._send({ k: "lich_bat", id: ds.lb });
+  if (ds.lx) return root._send({ k: "lich_xoa", id: ds.lx });
+  if (ds.le) { const pr = D.lich.find(x => String(x.id) === ds.le); U.form = JSON.parse(JSON.stringify(pr)); return rr(); }
+  if (ds.fthu !== undefined) { luuForm(root); const i = +ds.fthu, t = U.form.thu; U.form.thu = t.includes(i) ? t.filter(x => x !== i) : t.concat([i]).sort(); return rr(); }
+  if (ds.ld) return root._send({ k: "ld_bat", id: ds.ld });
+  if (ds.vao) return root._send({ k: "vao", vao: ds.vao, tt: +ds.tt });
+  if (ds.nd) { U.ndan[ds.nd] = !U.ndan[ds.nd]; return rr(); }
+  if (ds.cbv) { U.cbv = ds.cbv; return rr(); }
+  if (ds.cbx) { U.cbmo = +ds.cbx; return rr(); }
+  if (ds.cbtt) return root._send({ k: "cb_tt", id: +ds.id, tt: ds.cbtt });
+  const act = ds.act;
+  if (act === "onoff") return root._send({ k: "lenh", loai: ds.v, dt, gt: null });
+  if (act === "advt") { U.adv = !U.adv; return rr(); }
+  if (act === "dong") { U.mo = null; U.adv = false; return rr(); }
+  if (act === "adv") return root._send({ k: "nhieu", ds: docNangCao(root, dt) });
+  if (act === "lich_moi") { U.form = { id: null, ten: "Chương trình mới", gio: 7, phut: 0, thu: [0, 1, 2, 3, 4], onoff: "bat", che_do: "", t_dat: null, dt: [], bat: true }; return rr(); }
+  if (act === "lich_huy") { U.form = null; return rr(); }
+  if (act === "lich_luu") { luuForm(root); const F = U.form; U.form = null; return root._send({ k: "lich_luu", pr: F }); }
+  if (act === "cbdong") { U.cbmo = null; return rr(); }
+  if (act === "cbxoa") { U.cbloc = {}; return rr(); }
+  if (act === "huy_lenh") return root._send({ k: "huy_lenh" });
+  if (act === "xoa_lenh") return root._send({ k: "xoa_lenh" });
+}
+
+function onInput(root, e) {
+  const el = e.target;
+  if (el.dataset.act === "t_dat") { const l = root.querySelector("#lbt"); if (l) l.textContent = (+el.value).toFixed(1).replace(".", ",").replace(",0", "") + "°C"; }
+  if (el.dataset.act === "gio") { const g = root.querySelector(".clock .gio"); if (g) g.textContent = hhmm(+el.value); }
+}
+
+function onChange(root, e) {
+  const D = root._D, U = root._ui, el = e.target, ds = el.dataset;
+  if (U.busy) return;
+  const dt = U.mo ? [U.mo] : dtChon(root);
+  if (ds.act === "t_dat") return root._send({ k: "lenh", loai: "t_dat", dt, gt: +el.value });
+  if (ds.act === "gio") return root._send({ k: "gio", v: +el.value });
+  if (ds.act === "ndso") { U.ndso = +el.value; return render(root); }
+  if (ds.cbl) { U.cbloc[ds.cbl] = el.value; return render(root); }
+  if (ds.fall !== undefined) { luuForm(root); U.form.dt = el.checked ? [] : D.units.map(u => u.so); return render(root); }
+}
+
+function luuForm(root) {
+  const F = root._ui.form; if (!F) return;
+  const q = s => root.querySelector(s);
+  if (q('[data-ff="ten"]')) F.ten = q('[data-ff="ten"]').value || "Chương trình";
+  const gp = q('[data-ff="gio_phut"]'); if (gp && gp.value) { const [h, m] = gp.value.split(":"); F.gio = +h; F.phut = +m; }
+  const r = q('input[name="f_onoff"]:checked'); if (r) F.onoff = r.value;
+  if (q('[data-ff="che_do"]')) F.che_do = q('[data-ff="che_do"]').value;
+  const td = q('[data-ff="t_dat"]'); if (td) F.t_dat = td.value === "" ? null : +td.value;
+  const all = q("[data-fall]");
+  if (all && !all.checked) F.dt = [...root.querySelectorAll("[data-fdan]:checked")].map(x => +x.dataset.fdan);
+  else if (all) F.dt = [];
+}
+
+function docNangCao(root, dt) {
+  const q = s => root.querySelector(s), v = n => { const r = q(`input[name="${n}"]:checked`); return r ? r.value : null; };
+  const so = k => +q(`[data-f="${k}"]`).value;
+  const l_en = v("lanh_en") === "1", s_en = v("suoi_en") === "1";
+  const gh = [l_en ? Math.min(so("lanh_lo"), so("lanh_hi")) : null, l_en ? Math.max(so("lanh_lo"), so("lanh_hi")) : null,
+    s_en ? Math.min(so("suoi_lo"), so("suoi_hi")) : null, s_en ? Math.max(so("suoi_lo"), so("suoi_hi")) : null];
+  const khoa = [];
+  if (v("r_onoff") === "cam") khoa.push("onoff"); if (v("r_onoff") === "chitat") khoa.push("chi_tat");
+  if (v("r_temp") === "cam") khoa.push("temp"); if (v("r_mode") === "cam") khoa.push("mode");
+  return [{ loai: "gioi_han", dt, gt: gh }, { loai: "khoa", dt, gt: khoa },
+    { loai: "setback", dt, gt: v("sb_en") === "1" ? [so("sb_l"), so("sb_s")] : null }];
+}
+</script>

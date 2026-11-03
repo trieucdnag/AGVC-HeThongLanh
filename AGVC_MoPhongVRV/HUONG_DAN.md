@@ -72,23 +72,32 @@ Tổng chỉ số 738 / 750 → tỉ lệ kết nối 98,4 % (giới hạn 50–
 | Xả đá dàn nóng | Khi sưởi trời lạnh: đảo chu trình 5–10 phút, dàn sưởi dừng quạt, khởi động nóng lại |
 | Bảo vệ | Giới hạn tần số theo Tc, đầu đẩy, chống đóng băng dàn lạnh; E3, F3, E4 tự phục hồi, 3 lần/60 phút thì khóa |
 
-## Bộ điều khiển trung tâm (kiểu intelligent Touch Manager)
+## Bộ điều khiển trung tâm (giao diện kiểu Daikin Cloud Service)
 
-Khung **🖥️ Bộ điều khiển trung tâm** (trên sơ đồ) mô phỏng màn hình điều khiển trung tâm trên máy tính. **Đồng hồ bộ điều
-khiển** chọn thời điểm đang xem và ra lệnh (nút −15 phút, +15 phút, +1 giờ, +3 giờ). Mỗi lệnh được ghi kèm thời điểm, mô phỏng
-tính lại và sơ đồ phát tiếp từ đúng thời điểm đó – như đang vận hành hệ thống thật.
+Khung **🖥️ Bộ điều khiển trung tâm** (trên sơ đồ) mô phỏng giao diện web điều khiển trung tâm theo bố cục **Daikin Cloud
+Service** (tài liệu hướng dẫn 4P529062-1G): khung điều hướng bên trái, thanh chọn tòa nhà và **giờ hệ thống** phía trên,
+đường dẫn (breadcrumb), thanh cảnh báo đỏ khi có thiết bị cần chú ý. Giờ hệ thống (−15′, +15′, +1 h, +3 h hoặc kéo thanh)
+là thời điểm đang xem và ra lệnh; mỗi thao tác được ghi kèm thời điểm, mô phỏng tính lại và sơ đồ phát tiếp từ giờ đó.
+Giao diện chỉ mô phỏng bố cục để giảng dạy, không phải phần mềm của hãng. Cần Streamlit 1.51 trở lên.
 
-| Thẻ | Chức năng |
+| Trang | Chức năng |
 |---|---|
-| Giám sát & ra lệnh | Ô trạng thái 14 dàn theo tầng (nhiệt độ phòng, nhiệt độ đặt, chế độ, đang chạy / tắt / lỗi / dừng khẩn, 🔒 remote bị khóa). Đối tượng: tất cả, từng tầng hoặc chọn dàn. Lệnh: **BẬT, TẮT, chế độ, nhiệt độ đặt**; **khóa remote** (bật/tắt, chế độ, nhiệt độ); **giới hạn nhiệt độ đặt** (làm lạnh ≥, sưởi ≤); **setback** ngoài giờ (dàn đang tắt tự chạy khi phòng vượt ngưỡng); **hạn chế công suất** dàn nóng 70 % / 40 % công suất điện định mức; **DỪNG KHẨN CẤP** (tín hiệu báo cháy – mọi dàn dừng, remote vô hiệu) và hủy dừng khẩn |
-| Điện năng từng dàn | Phân bổ điện dàn nóng cho từng dàn theo nhiệt lượng trao đổi (tương tự PPD) + điện quạt dàn lạnh; tiền điện theo đơn giá; biểu đồ theo dàn, theo giờ và tầng; xuất CSV, Excel |
-| Lỗi & thông báo | Lịch sử lỗi tới thời điểm đồng hồ (phát sinh, khôi phục, thời lượng, thiết bị, mã), chuông thông báo lỗi đang tồn tại, nút xác nhận |
-| Nhật ký lệnh | Danh sách lệnh đã gửi, hủy lệnh vừa gửi, xóa tất cả; phản hồi của hệ thống và thao tác remote của người dùng (kể cả thao tác bị khóa) |
+| Bảng tổng quan | Điện năng theo giờ, trạng thái dàn nóng (công suất, tần số, Te/Tc), **hạn chế công suất** 70 % / 40 %, sơ đồ **điểm quản lý** (làm lạnh, sưởi, chỉ quạt, thông gió, tắt, lỗi, bảo trì lọc), thời tiết và tình trạng từng tầng |
+| Danh sách thiết bị | Cây vùng (tòa nhà → tầng → dàn) để chọn nhóm; ô thiết bị (thanh màu: xanh làm lạnh, cam sưởi, xám tắt, đỏ lỗi), nhiệt độ đặt, nhiệt độ phòng, 🔒 remote bị hạn chế, ↕ giới hạn nhiệt độ, SB setback. **Bảng điều khiển chung**: bật/tắt, thanh nhiệt độ đặt 16–32 °C, chế độ (Sưởi, Lạnh, Auto), mục **Nâng cao**: giới hạn nhiệt độ đặt theo dải cho làm lạnh và sưởi, hạn chế remote (Bật/tắt: cho phép / cấm / chỉ cho tắt; Nhiệt độ đặt, Chế độ: cho phép / cấm), setback. Bấm một ô để điều khiển riêng dàn đó (ghi đè cài đặt chung) |
+| Lịch vận hành | Chương trình theo giờ và thứ trong tuần (mô phỏng bắt đầu Thứ Hai 0:00): bật/tắt, chế độ, nhiệt độ đặt cho toàn bộ hoặc từng dàn; bật/tắt, sửa, xóa chương trình |
+| Liên động | Liên kết tín hiệu với hành động: báo cháy → dừng khẩn cấp; báo trộm bật → tắt tất cả; cửa phòng họp mở → tắt dàn 7, đóng → bật lại. Bấm nút để mô phỏng tín hiệu tại giờ hệ thống; tắt liên động thì tín hiệu không gây đáp ứng |
+| Theo dõi nhiệt độ | Đồ thị nhiệt độ ngoài trời, nhiệt độ phòng, nhiệt độ đặt (khi dàn bật) của từng dàn; bấm chú giải để ẩn/hiện |
+| Điện năng tòa nhà | Điện năng theo giờ (làm lạnh / sưởi) kèm nhiệt độ ngoài trời; phân bổ điện năng từng dàn (tương tự PPD) và tiền điện |
+| Lịch sử cảnh báo | Xem theo nhóm mã hoặc danh sách, lọc theo thiết bị, mã, trạng thái; chi tiết cảnh báo, đổi trạng thái xử lý Mở / Đã xác nhận / Đã đóng |
+| Nhật ký lệnh | Lệnh đã phát (trung tâm, lịch, liên động), hủy lệnh vừa gửi, phản hồi của hệ thống và thao tác remote của người dùng |
+
+Khung **⬇️ Xuất báo cáo** dưới bộ điều khiển: đơn giá điện, tải điện năng từng dàn (CSV), báo cáo tổng hợp (Excel),
+lịch sử cảnh báo, nhật ký lệnh.
 
 Thanh bên → **Người dùng remote**: «Đặt hợp lý, tắt đúng giờ» hoặc «Lãng phí» – sau khi bật 30 phút, người dùng dàn 6, 8, 9, 14
 đặt 20–21 °C (làm lạnh) / 28 °C (sưởi), dàn 7, 12 quên tắt khi hết giờ. Bài thực hành gợi ý: chạy mùa hè ở chế độ «Lãng phí»,
-ghi điện năng; sau đó dùng trung tâm khóa nhiệt độ remote, giới hạn làm lạnh ≥ 25 °C lúc 0 giờ và TẮT tất cả lúc 19 giờ – so
-sánh điện năng (≈ 186 → 125 kWh/ngày).
+ghi điện năng; sau đó đặt giới hạn làm lạnh 25–32 °C, cấm chỉnh nhiệt độ trên remote, bật chương trình lịch «Tắt toàn bộ cuối
+giờ làm việc» 19:00 – so sánh điện năng (≈ 186 → 125 kWh/ngày).
 
 ## Sự cố (15 kịch bản) và mã lỗi
 
