@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .mo_phong import BAO_DONG, TT_DAN, MUA
 from .su_co import SU_CO
-from .thiet_bi import PHONG, DAN_NONG, NHANH
+from .thiet_bi import PHONG, DAN_NONG
 from .tinh_chat import vom_bao_hoa
 
 _TEMPLATE = (Path(__file__).parent / "so_do_template.html").read_text(encoding="utf-8")
@@ -31,13 +31,13 @@ def tao_html(kq: dict, an: bool = False, nen: str = "trang", don_vi: str = "MPa"
     for p in PHONG:
         c = cai.get(p.so, {})
         phong.append(dict(so=p.so, ten=p.ten, tang=p.tang, kieu=p.kieu, kieu_ten=p.kieu_dan.ten, hinh=p.kieu_dan.hinh,
-                          thoi=p.kieu_dan.thoi, chi_so=p.chi_so, q_lanh=p.q_lanh, q_suoi=p.q_suoi, nhanh=p.nhanh,
+                          thoi=p.kieu_dan.thoi, chi_so=p.chi_so, q_lanh=p.q_lanh, q_suoi=p.q_suoi, bo_chia=p.bo_chia,
                           huong=p.huong, t_dat=c.get("t_dat", p.t_dat), che_do=c.get("che_do", p.che_do),
                           lich=list(c.get("lich", p.lich)), bat=c.get("bat", True), gio_tuoi=p.kieu_dan.gio_tuoi))
     sc = SU_CO[cd.su_co]
     du = dict(
         g=kq["ghi"], ev=su_kien, kc=kq["kc_ghi"], vom=dict(h=h, P=P), cd=_cd_json(cd),
-        phong=phong, nhanh={k: list(v) for k, v in NHANH.items()}, dn=dict(ten=DAN_NONG.ten, hp=DAN_NONG.hp),
+        phong=phong, dn=dict(ten=DAN_NONG.ten, hp=DAN_NONG.hp),
         tt=TT_DAN, mua=MUA[cd.mua][0], che_do_he={"auto": "tự động theo nhu cầu", "chu": f"theo dàn chủ {cd.dan_chu}",
                                                    "lanh": "công tắc – LẠNH", "suoi": "công tắc – SƯỞI"}[cd.che_do_he],
         su_co=cd.su_co, ten_su_co=sc.ten, dan_sc=cd.dan_sc if sc.dan else 0, t_su_co=cd.t_su_co,

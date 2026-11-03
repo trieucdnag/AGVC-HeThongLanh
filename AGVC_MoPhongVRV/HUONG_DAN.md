@@ -6,7 +6,7 @@ Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, T
 
 Ứng dụng mô phỏng **theo thời gian (12–48 giờ)** một hệ **VRV kiểu Daikin VRV IV bơm nhiệt** phục vụ tòa nhà 3 tầng:
 dàn nóng **30 HP** (mô-đun 14 HP + 16 HP, máy nén inverter), hệ **2 ống** (ống gas + ống lỏng) chia cho mỗi tầng bằng một
-**REFNET header**, **14 dàn lạnh – mỗi kiểu dàn lạnh một dàn**, môi chất **R410A**. Mọi dàn chạy cùng một chế độ của hệ thống. Mỗi dàn lạnh có remote riêng (bật/tắt, Auto/Lạnh/Sưởi,
+**bộ chia gas REFNET chữ Y** (R3, R2 trên trục đứng, Y1.x – Y3.x trên tuyến ống mỗi tầng), **14 dàn lạnh – mỗi kiểu dàn lạnh một dàn**, môi chất **R410A**. Mọi dàn chạy cùng một chế độ của hệ thống. Mỗi dàn lạnh có remote riêng (bật/tắt, Auto/Lạnh/Sưởi,
 nhiệt độ đặt, lịch chạy).
 
 Kết quả được phát lại trên sơ đồ mặt cắt tòa nhà (nút ▶, tua, tăng tốc ×60…×3600, nhảy tới sự kiện kế tiếp): dòng môi chất
@@ -113,12 +113,13 @@ sinh viên phát lại diễn biến, quan sát rồi chọn chẩn đoán và b
 
 ## Kiểm tra thiết kế
 
-Thẻ «📐 Kiểm tra thiết kế» cho sửa chiều dài từng đoạn ống (ống chính, ống đứng, nhánh tới REFNET header, header → dàn lạnh)
+Thẻ «📐 Kiểm tra thiết kế» cho sửa chiều dài từng đoạn ống (ống chính, trục đứng, đầu tuyến tầng, đoạn giữa các bộ chia REFNET chữ Y, bộ chia → dàn lạnh)
 và chênh cao. Chương trình:
 
 - chọn kích thước ống gas và ống lỏng theo tổng chỉ số dàn lạnh phía sau mỗi đoạn, ống tới từng dàn theo chỉ số dàn;
-- kiểm tra tỉ lệ kết nối, công suất dàn gió tươi, chiều dài thực / tương đương ống xa nhất, tổng chiều dài, REFNET đầu tiên →
-  dàn xa nhất, chênh cao dàn nóng – dàn lạnh và giữa các dàn lạnh, số nhánh mỗi header;
+- kiểm tra tỉ lệ kết nối, công suất dàn gió tươi, chiều dài thực / tương đương ống xa nhất, tổng chiều dài, bộ chia REFNET đầu tiên →
+  dàn xa nhất, bộ chia gần nhất → dàn lạnh, chênh cao dàn nóng – dàn lạnh và giữa các dàn lạnh, số bộ chia;
+- chọn kiểu bộ chia REFNET chữ Y theo tổng chỉ số dàn lạnh phía sau;
 - tính **lượng gas nạp bổ sung** theo chiều dài ống lỏng (kg/m theo đường kính) và tổng lượng gas;
 - tính hệ số giảm năng suất theo chiều dài tương đương – đưa vào mô phỏng.
 
@@ -127,7 +128,7 @@ và chênh cao. Chương trình:
 | File | Nội dung |
 |---|---|
 | `app.py` | Giao diện Streamlit: thanh bên, bảng cài đặt dàn lạnh, chỉ số, sơ đồ, các thẻ |
-| `core/thiet_bi.py` | Danh mục kiểu dàn, phòng, REFNET header, dàn nóng, bảng chọn ống, kiểm tra thiết kế |
+| `core/thiet_bi.py` | Danh mục kiểu dàn, phòng, bộ chia REFNET chữ Y, dàn nóng, bảng chọn ống, kiểm tra thiết kế |
 | `core/tinh_chat.py` | Tính chất R410A (CoolProp → đa thức) |
 | `core/mo_hinh.py` | Mô hình máy nén, dàn lạnh (bay hơi/ngưng tụ), dàn nóng, giải cân bằng Te – Tc |
 | `core/mo_phong.py` | Vòng mô phỏng theo thời gian, bộ điều khiển VRV, bảo vệ, mã lỗi, nhiệt độ phòng |

@@ -8,7 +8,7 @@
     --V_H:#ff5a5f; --M_H:#ff9f43; --L_H:#ffd43b; --M_L:#4c8dff; --V_L:#5ad1e6; --OFF:#4a5866;
     --vien-ong:#05090d; --be-tong:#3b4652; --tran:#24313e; --phong:#111d29; --tuong:#5c7a96;
     --dan:#e9eef3; --dan-vien:#9fb0c0; --dan-toi:#34495e; --hop:#2b3a49; --mai:#1a2530;
-    --gio-nong:#ff8787; --gio-lanh:#74c0fc; --gio-vao:#9aa8b5;
+    --gio-nong:#ff8787; --gio-lanh:#74c0fc; --gio-vao:#9aa8b5; --gio-hoi:#ffc078;
     --do:#ff6b6b; --xanh:#51cf66; --cam:#ffa94d; --vang:#ffd43b; --tim:#b197fc; --nut:#1f2d3a; --chon:#ffd43b;
     --lcd:#a9d18e; --lcd-chu:#13240c;
   }
@@ -17,7 +17,7 @@
     --V_H:#f03e3e; --M_H:#fd7e14; --L_H:#f2b705; --M_L:#3b6fe0; --V_L:#15aabf; --OFF:#c3cad1;
     --vien-ong:#343a40; --be-tong:#adb5bd; --tran:#e9ecef; --phong:#fbfdff; --tuong:#7a95ad;
     --dan:#ffffff; --dan-vien:#868e96; --dan-toi:#ced4da; --hop:#dee2e6; --mai:#f1f3f5;
-    --gio-nong:#e03131; --gio-lanh:#1971c2; --gio-vao:#868e96;
+    --gio-nong:#e03131; --gio-lanh:#1971c2; --gio-vao:#868e96; --gio-hoi:#e8590c;
     --do:#e03131; --xanh:#2f9e44; --cam:#e8590c; --vang:#e6a700; --tim:#7048e8; --nut:#e9ecef; --chon:#e8590c;
     --lcd:#c5e1a5; --lcd-chu:#1b3a0f;
   }
@@ -89,6 +89,8 @@
         <path d="M0,0 L10,5 L0,10 z" fill="var(--gio-lanh)"/></marker>
       <marker id="mui-vao" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 z" fill="var(--gio-vao)"/></marker>
+      <marker id="mui-hoi" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--gio-hoi)"/></marker>
       <filter id="phat-sang" x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="4" result="b"/>
         <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -177,15 +179,15 @@ function ong(d, rong, lop){
 }
 const khi = [];
 function luongKhi(d, loai, lop){
-  const mau = loai === "lanh" ? "var(--gio-lanh)" : loai === "nong" ? "var(--gio-nong)" : "var(--gio-vao)";
-  const mui = loai === "lanh" ? "mui-lanh" : loai === "nong" ? "mui-nong" : "mui-vao";
+  const mau = `var(--gio-${loai === "lanh" || loai === "nong" || loai === "hoi" ? loai : "vao"})`;
+  const mui = `mui-${loai === "lanh" || loai === "nong" || loai === "hoi" ? loai : "vao"}`;
   const p = el("path", {d, fill:"none", stroke:mau, "stroke-width":2, "stroke-dasharray":"6 8",
     "stroke-linecap":"round", opacity:0.85, "marker-end":"url(#"+mui+")"}, lop || $("lop-khi"));
   const o = {e:p, v:0, off:0, loai};
   o.dat = (loai2, v) => {
     if (loai2 !== o.loai){ o.loai = loai2;
-      p.setAttribute("stroke", loai2 === "lanh" ? "var(--gio-lanh)" : loai2 === "nong" ? "var(--gio-nong)" : "var(--gio-vao)");
-      p.setAttribute("marker-end", "url(#" + (loai2 === "lanh" ? "mui-lanh" : loai2 === "nong" ? "mui-nong" : "mui-vao") + ")"); }
+      const kk = loai2 === "lanh" || loai2 === "nong" || loai2 === "hoi" ? loai2 : "vao";
+      p.setAttribute("stroke", `var(--gio-${kk})`); p.setAttribute("marker-end", `url(#mui-${kk})`); }
     o.v = v;
   };
   khi.push(o); return o;
@@ -247,7 +249,7 @@ for (const t of [3,2,1]){
     if (j === n-1 && p.huong !== "ngoài") el("rect",{x:xR-5,y:yC+30,width:6,height:60,fill:"#74c0fc",opacity:0.5}, LN);
     const dx = (p.hinh === "datsan" || p.hinh === "datsangiau") ? 44 : 0;
     chu(xL+6+dx, yF-24, `${p.so}. ${p.ten}`, {class:"so"});
-    chu(xL+6+dx, yF-10, `${p.kieu} ${p.chi_so} · ${p.nhanh}`, {class:"nho"});
+    chu(xL+6+dx, yF-10, `${p.kieu} ${p.chi_so} · bộ chia ${p.bo_chia}`, {class:"nho"});
     o.tPhong = chu(xR-8, yF-52, "", {class:"lon","text-anchor":"end"});
     // remote điều khiển (LCD)
     const rx = xR - 80, ry = yF - 44;
@@ -307,21 +309,28 @@ function veDan(o){
       hop(x0, yC+10, 26, 46, {rx:6}); khe(x0+22, yC+44, 4, 10);
       L(`M${x0+28},${yC+52} q30,8 50,40`); L(`M${x0+28},${yC+50} q48,0 70,20`);
       n = {x:x0+14, y:yC+10}; break; }
-    case "ongmong": case "ongtb": case "ongcao": {      // nối ống gió
-      const dai = p.hinh === "ongcao" ? 150 : p.hinh === "ongtb" ? 110 : 70;
-      const x0 = xL + 10;
-      el("rect",{x:x0-4,y:yC,width:62,height:26,fill:"var(--tran)",stroke:"var(--chu-mo)","stroke-dasharray":"4 3"});   // hộp trần giả
-      hop(x0, yC+2, 52, 20); khe(x0+48, yC+5, 4, 14);
-      el("rect",{x:x0+52,y:yC+4,width:dai,height:14,fill:"#8fa3b6",opacity:0.55,stroke:"var(--dan-vien)"});   // ống gió
+    case "ongmong": case "ongtb": case "ongcao": {      // nối ống gió – giấu trong trần
+      const dai = p.hinh === "ongcao" ? 110 : p.hinh === "ongtb" ? 85 : 55;
       const so = p.hinh === "ongcao" ? 3 : p.hinh === "ongtb" ? 2 : 1;
+      const x0 = xL + 40, yU = yC - 26;
+      // đường gió hồi: miệng gió hồi trên trần → hộp/ống gió hồi → phin lọc → cửa hút phía sau dàn
+      el("rect",{x:xL+8,y:yC-22,width:x0-xL-8,height:19,fill:"#b9c4ce",opacity:0.55,stroke:"var(--dan-vien)"});   // hộp gió hồi
+      for (let i=0;i<5;i++) el("line",{x1:xL+9+i*5,y1:yC-3,x2:xL+12+i*5,y2:yC+2,stroke:"var(--dan-toi)","stroke-width":1.6});
+      el("rect",{x:xL+7,y:yC-3,width:28,height:5,fill:"none",stroke:"var(--dan-vien)"});
+      hop(x0, yU, 52, 22);
+      el("line",{x1:x0+3,y1:yU+2,x2:x0+3,y2:yU+20,stroke:"var(--dan-toi)","stroke-width":2,"stroke-dasharray":"2 2"});   // phin lọc
+      khe(x0+48, yU+4, 4, 14);
+      // ống gió cấp + miệng gió cấp
+      el("rect",{x:x0+52,y:yU+5,width:dai,height:12,fill:"#8fa3b6",opacity:0.55,stroke:"var(--dan-vien)"});
       for (let i=0;i<so;i++){
-        const xm = x0 + 52 + dai*(i+0.7)/so;
-        el("rect",{x:xm-10,y:yC+17,width:20,height:5,fill:"var(--dan-toi)"});
-        L(`M${xm},${yC+24} v56`);
+        const xm = x0 + 52 + dai*(i+0.6)/so;
+        el("rect",{x:xm-3,y:yU+17,width:6,height:12,fill:"#8fa3b6",opacity:0.55});
+        el("rect",{x:xm-10,y:yC-2,width:20,height:5,fill:"var(--dan-toi)"});
+        L(`M${xm},${yC+6} v52`);
       }
-      // miệng gió hồi
-      el("rect",{x:x0+4,y:yC+22,width:30,height:4,fill:"var(--dan-toi)",opacity:0.6});
-      n = {x:x0+12, y:yC+2}; break; }
+      const kh = luongKhi(`M${xL+21},${yC+50} V${yC-13} H${x0-3}`, "hoi"); kh.hoi = true; k.push(kh);
+      chu(xL+28, yC+16, "↑ gió hồi về dàn", {class:"nho",style:"fill:var(--gio-hoi)"});
+      n = {x:x0+30, y:yU}; break; }
     case "datsan": {
       const x0 = xL + 6;
       hop(x0, yF-62, 30, 62); khe(x0+4, yF-60, 22, 4); khe(x0+4, yF-12, 22, 6);
@@ -351,35 +360,52 @@ function veDan(o){
 PH.forEach(p => veDan(PHONG[p.so]));
 
 /* ------------------------------------------------------------------ *
- *  REFNET HEADER, ỐNG NHÁNH, ỐNG ĐỨNG (hệ 2 ống: ống gas + ống lỏng)
+ *  BỘ CHIA GAS REFNET CHỮ Y, TUYẾN ỐNG TẦNG, ỐNG ĐỨNG (hệ 2 ống: ống gas + ống lỏng)
  * ------------------------------------------------------------------ */
 const XG = 46, XLQ = 68;      // ống gas, ống lỏng trong trục
 const RONG_C = 6, RONG_N = 3.6;
-const HDR = {};
+const DY_G = 15, DY_L = 23;   // cao độ tuyến ống gas / lỏng trong trần (tính từ đỉnh tầng)
+const TUYEN = {};
+function boChia(x, yg, yl, w, nhan, nx, ny){
+  el("rect",{x:x-w/2,y:yg-6,width:w,height:yl-yg+12,rx:3,fill:"var(--hop)",stroke:"var(--dan-vien)","stroke-width":1.3});
+  el("path",{d:`M${x-w/2+3},${(yg+yl)/2} h${w/2-3} l${w/2-4},-4 M${x},${(yg+yl)/2} l${w/2-4},4`,fill:"none",stroke:"var(--chu-mo)","stroke-width":1.3});
+  chu(nx, ny, nhan, {class:"nho","text-anchor":"middle",style:"font-size:9px;font-weight:700"});
+}
 for (const t of [3,2,1]){
   const y0 = Y0[t], ds = theoTang[t], n = ds.length;
-  const ten = Object.keys(D.nhanh).find(k => D.nhanh[k][2] === t);
-  // nhánh từ ống đứng vào REFNET header của tầng
-  const ng = ong(`M${XG},${y0+22} H112`, RONG_C), nl = ong(`M${XLQ},${y0+38} H112`, RONG_C-1.5);
-  el("rect",{x:110,y:y0+12,width:56,height:40,rx:3,fill:"var(--hop)",stroke:"var(--dan-vien)","stroke-width":1.4});
-  chu(138, y0+28, "REFNET", {class:"nho","text-anchor":"middle"});
-  chu(138, y0+44, ten, {class:"so","text-anchor":"middle"});
-  HDR[t] = {ng, nl, ten};
-  // 2 ống từ header tới từng dàn (dàn gần đi thấp, dàn xa đi cao để không cắt nhau)
+  const yg = y0 + DY_G, yl = y0 + DY_L;
+  const xs = ds.map(p => PHONG[p.so].noi.x);
+  const seg = [];
+  // tuyến ống chính của tầng: trục đứng → Y t.1 → … → Y t.(n-1)
+  for (let k=1; k<=n-1; k++){
+    const xa = k === 1 ? XG : xs[k-2], xla = k === 1 ? XLQ : xs[k-2]-5;
+    seg.push({g:ong(`M${xa},${yg} H${xs[k-1]}`, k === 1 ? RONG_C : RONG_C-1),
+              l:ong(`M${xla},${yl} H${xs[k-1]-5}`, k === 1 ? RONG_C-1.5 : RONG_C-2.5), ds:ds.slice(k-1)});
+  }
+  // nhánh rẽ từ bộ chia xuống từng dàn (dàn cuối tuyến đi tiếp từ bộ chia cuối)
   ds.forEach((p, j) => {
-    const o = PHONG[p.so];
-    const yg = y0 + 13 + (n-1-j)*8.5, yl = yg + 4.2;
-    const nx = o.noi.x, ny = o.noi.y;
-    o.ongGas = ong(`M166,${yg} H${nx} V${ny}`, RONG_N);
-    o.ongLong = ong(`M166,${yl} H${nx-5} V${ny}`, 2.2);
-    o.led = el("circle",{cx:166,cy:yg+1.5,r:2.2,fill:"var(--OFF)"});
+    const o = PHONG[p.so], nx = o.noi.x, ny = o.noi.y;
+    if (j < n-1){
+      o.ongGas = ong(`M${nx},${yg} V${ny}`, RONG_N);
+      o.ongLong = ong(`M${nx-5},${yl} V${ny}`, 2.2);
+    } else {
+      o.ongGas = ong(`M${xs[n-2]},${yg} H${nx} V${ny}`, RONG_N);
+      o.ongLong = ong(`M${xs[n-2]-5},${yl} H${nx-5} V${ny}`, 2.2);
+    }
+    o.led = el("circle",{cx:nx+7,cy:y0+34,r:2.4,fill:"var(--OFF)"});
   });
+  for (let k=1; k<=n-1; k++) boChia(xs[k-1]-2.5, yg, yl, 14, `Y${t}.${k}`, xs[k-1]+18, y0+8);
+  TUYEN[t] = {seg};
 }
-// ống đứng: đoạn mái -> tầng 3 -> tầng 2 -> tầng 1
+// ống đứng: đoạn mái -> tầng 3 -> tầng 2 -> tầng 1; bộ chia R3, R2 trên trục
 const DUNG = {};
 const yMai = 200;
-DUNG.g = [ong(`M${XG},${yMai} V${Y0[3]+22}`, RONG_C), ong(`M${XG},${Y0[3]+22} V${Y0[2]+22}`, RONG_C), ong(`M${XG},${Y0[2]+22} V${Y0[1]+22}`, RONG_C)];
-DUNG.l = [ong(`M${XLQ},${yMai+14} V${Y0[3]+38}`, RONG_C-1.5), ong(`M${XLQ},${Y0[3]+38} V${Y0[2]+38}`, RONG_C-1.5), ong(`M${XLQ},${Y0[2]+38} V${Y0[1]+38}`, RONG_C-1.5)];
+DUNG.g = [ong(`M${XG},${yMai} V${Y0[3]+DY_G}`, RONG_C), ong(`M${XG},${Y0[3]+DY_G} V${Y0[2]+DY_G}`, RONG_C), ong(`M${XG},${Y0[2]+DY_G} V${Y0[1]+DY_G}`, RONG_C)];
+DUNG.l = [ong(`M${XLQ},${yMai+14} V${Y0[3]+DY_L}`, RONG_C-1.5), ong(`M${XLQ},${Y0[3]+DY_L} V${Y0[2]+DY_L}`, RONG_C-1.5), ong(`M${XLQ},${Y0[2]+DY_L} V${Y0[1]+DY_L}`, RONG_C-1.5)];
+boChia(57, Y0[3]+DY_G, Y0[3]+DY_L, 34, "R3", 57, Y0[3]+DY_L+20);
+boChia(57, Y0[2]+DY_G, Y0[2]+DY_L, 34, "R2", 57, Y0[2]+DY_L+20);
+chu(98, Y0[3]+DY_L+34, "Bộ chia gas", {class:"nho"});
+chu(98, Y0[3]+DY_L+47, "REFNET chữ Y", {class:"nho"});
 // trên mái: từ dàn nóng tới đầu trục
 const ongMai = {g:ong(`M110,${yMai} H${XG}`, RONG_C), l:ong(`M110,${yMai+14} H${XLQ}`, RONG_C-1.5)};
 [["Gas – lạnh", "var(--V_L)"], ["Gas – sưởi", "var(--V_H)"], ["Lỏng", "var(--L_H)"]].forEach(([t, m], k) => {
@@ -479,12 +505,14 @@ function capNhat(i){
     const [T, tt, Q, q, eev, sh, sc, ma, hra, mode, tdat, khoa, cdo, bat, sb] = d;
     o.tPhong.textContent = f1(T) + " °C";
     const lanh = Q < -0.05, suoi = Q > 0.05;
+    o.qL = lanh ? -Q : 0; o.qS = suoi ? Q : 0;
     o.to.setAttribute("fill", lanh ? "#4dabf7" : suoi ? "#ff8787" : "none");
     o.to.setAttribute("opacity", lanh || suoi ? Math.min(0.22, 0.05 + Math.abs(Q)/(p.q_lanh)*0.16) : 0);
     // gió
     const v = QUAT[q] || 0;
     o.khi.forEach(k2 => {
       if (k2.ngoai){ k2.dat("vao", mode ? v : 0); return; }
+      if (k2.hoi){ k2.dat("hoi", v); return; }
       k2.dat(lanh ? "lanh" : suoi ? "nong" : "vao", v);
     });
     // ống nối dàn
@@ -516,17 +544,20 @@ function capNhat(i){
     o.lcdNen.setAttribute("fill", ma ? "#ffc9c9" : "var(--lcd)");
     o.chon.setAttribute("opacity", p.so === chon ? 1 : 0);
   });
-  // ---- header + ống đứng (ống gas: hơi hạ áp đi lên khi làm lạnh, hơi cao áp đi xuống khi sưởi)
+  // ---- tuyến ống tầng + ống đứng (ống gas: hơi hạ áp đi về dàn nóng khi làm lạnh, hơi cao áp đi tới dàn khi sưởi)
   const ongGas = (o, l, s_, k) => {
     if (s_ > 0.05) o.dat("V_H", 0.4 + s_/k, 1);
     else if (l > 0.05) o.dat("V_L", 0.4 + l/k, -1);
     else o.dat("OFF", 0);
   };
   for (const t of [3,2,1]){
-    const b = HDR[t], h = tangHeat[t];
-    ongGas(b.ng, h.l, h.s, 20);
-    const ll = h.l - h.s;     // lỏng: vào tầng khi làm lạnh, ra khỏi tầng khi sưởi
-    b.nl.dat(h.a > 0.05 ? "L_H" : "OFF", 0.4 + Math.abs(ll)/20, ll >= 0 ? 1 : -1);
+    for (const sg of TUYEN[t].seg){
+      let l = 0, s_ = 0;
+      sg.ds.forEach(p => { l += PHONG[p.so].qL || 0; s_ += PHONG[p.so].qS || 0; });
+      ongGas(sg.g, l, s_, 20);
+      const ll = l - s_;     // lỏng: đi tới các dàn khi làm lạnh, về dàn nóng khi sưởi
+      sg.l.dat(l + s_ > 0.05 ? "L_H" : "OFF", 0.4 + Math.abs(ll)/20, ll >= 0 ? 1 : -1);
+    }
   }
   const tg = [3,2,1];
   for (let k=0;k<3;k++){
@@ -610,7 +641,7 @@ function capNhat(i){
 function chiTiet(i){
   const k = IDX[chon], p = PH[k], d = G.dan[i][k];
   const [T, tt, Q, q, eev, sh, sc, ma, hra, mode] = d;
-  $("ctTieuDe").textContent = `Chi tiết dàn ${p.so} – ${p.ten} (tầng ${p.tang}, header ${p.nhanh})`;
+  $("ctTieuDe").textContent = `Chi tiết dàn ${p.so} – ${p.ten} (tầng ${p.tang}, bộ chia REFNET ${p.bo_chia})`;
   const lich = p.lich[0] === 0 && p.lich[1] >= 24 ? "chạy suốt 24 h" : `${p.lich[0]}h – ${p.lich[1]}h`;
   const dong = [
     ["Kiểu dàn", `${p.kieu} – ${p.kieu_ten}`], ["Lắp đặt", p.thoi], ["Chỉ số công suất", `${p.chi_so} (lạnh ${f1(p.q_lanh)} / sưởi ${f1(p.q_suoi)} kW)`],

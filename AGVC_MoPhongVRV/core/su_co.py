@@ -43,7 +43,7 @@ SU_CO: dict[str, SuCo] = {
          "Nhiệt độ hơi hút và nhiệt độ đầu đẩy tăng",
          "Năng suất lạnh giảm, các phòng không đạt nhiệt độ lúc tải đỉnh",
          "Bộ điều khiển dàn nóng báo U0 – thiếu môi chất"),
-        "Chạy chế độ kiểm tra lượng gas (refrigerant check) của dàn nóng; dò rò rỉ ở rắc-co, REFNET, header; "
+        "Chạy chế độ kiểm tra lượng gas (refrigerant check) của dàn nóng; dò rò rỉ ở rắc-co, mối hàn bộ chia REFNET; "
         "sửa chỗ rò, thử kín bằng N2 (4,0 MPa), hút chân không, nạp lại theo khối lượng đã tính.",
         MucDo("Lượng gas bị mất", 10, 50, 40, 5, "% lượng nạp"), mua="he", ma="U0"),
     "du_gas": SuCo(

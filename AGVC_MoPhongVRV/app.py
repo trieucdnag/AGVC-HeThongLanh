@@ -24,7 +24,8 @@ from core.trung_tam import (phan_bo_dien, lich_su_loi, chi_so_khung, lich_thanh_
 from core import dcs
 from core.so_do import tao_html
 from core.su_co import SU_CO, NHOM_HE
-from core.thiet_bi import (PHONG, KIEU, DAN_NONG, NHANH, CHIEU_DAI_MAC_DINH, GIOI_HAN, GAS_M, kiem_tra_thiet_ke)
+from core.thiet_bi import (PHONG, KIEU, DAN_NONG, CHIEU_DAI_MAC_DINH, GIOI_HAN, GAS_M, REFNET_Y, REFNET_DAU, TANG,
+                           tuyen_tang, kiem_tra_thiet_ke)
 
 # ---- Thông tin đơn vị, tác giả (thống nhất với bộ ứng dụng AGVC) ----
 TRUONG = "Trường Cao đẳng nghề An Giang"
@@ -90,7 +91,7 @@ DAN_THUONG = [p.so for p in PHONG if not p.kieu_dan.gio_tuoi]
 
 def bang_phong_mac_dinh() -> pd.DataFrame:
     return pd.DataFrame([{
-        "Dàn": p.so, "Phòng": p.ten, "Tầng": p.tang, "Kiểu dàn": f"{p.kieu} {p.chi_so}", "Header": p.nhanh,
+        "Dàn": p.so, "Phòng": p.ten, "Tầng": p.tang, "Kiểu dàn": f"{p.kieu} {p.chi_so}", "Bộ chia": p.bo_chia,
         "Bật": True, "Chế độ": "Gió tươi" if p.kieu_dan.gio_tuoi else p.che_do, "Nhiệt độ đặt (°C)": p.t_dat,
         "Giờ bật": int(p.lich[0]), "Giờ tắt": int(p.lich[1]),
     } for p in PHONG])
@@ -98,11 +99,15 @@ def bang_phong_mac_dinh() -> pd.DataFrame:
 
 def bang_ong_mac_dinh() -> pd.DataFrame:
     d = CHIEU_DAI_MAC_DINH
-    hang = [("chinh", "Dàn nóng → REFNET tầng 3 (ống chính)", d["chinh"]),
-            ("dung_23", "Ống đứng tầng 3 → tầng 2", d["dung_23"]),
-            ("dung_12", "Ống đứng tầng 2 → tầng 1", d["dung_12"])]
-    hang += [(f"nh:{b}", f"REFNET → header {b} (tầng {NHANH[b][2]})", d["nhanh_tang"][b]) for b in ("H3", "H2", "H1")]
-    hang += [(f"dl:{p.so}", f"Header {p.nhanh} → dàn {p.so} {p.kieu} ({p.ten})", float(d["nhanh_dl"][p.so])) for p in PHONG]
+    hang = [("chinh", "Dàn nóng → bộ chia R3 (ống chính)", d["chinh"]),
+            ("dung_23", "R3 → R2 (trục đứng tầng 3 → 2)", d["dung_23"]),
+            ("dung_12", "R2 → tầng 1 (trục đứng tầng 2 → 1)", d["dung_12"])]
+    for t in TANG:
+        ds = tuyen_tang(t)
+        hang.append((f"dau:{t}", f"{ {3: 'R3', 2: 'R2', 1: 'Trục đứng'}[t]} → Y{t}.1 (đầu tuyến tầng {t})", d["dau_tang"][t]))
+        hang += [(f"doc:{ds[k - 1].so}", f"Y{t}.{k - 1} → Y{t}.{k} (tuyến tầng {t})", d["doc"][ds[k - 1].so])
+                 for k in range(2, len(ds))]
+        hang += [(f"dl:{p.so}", f"{p.bo_chia} → dàn {p.so} {p.kieu} ({p.ten})", float(d["nhanh_dl"][p.so])) for p in ds]
     hang += [("cao_dn", "Chênh cao dàn nóng – dàn lạnh thấp nhất (m)", d["cao_dn"])]
     return pd.DataFrame([{"Mã": k, "Đoạn ống": t, "Chiều dài (m)": float(v)} for k, t, v in hang])
 
@@ -256,7 +261,7 @@ else:
 # Tiêu đề + cài đặt dàn lạnh
 # --------------------------------------------------------------------------
 st.title("❄️ Mô phỏng hoạt động hệ thống điều hòa không khí trung tâm VRV")
-st.caption(f"Kiểu Daikin VRV IV bơm nhiệt · dàn nóng 30 HP (mô-đun 14 HP + 16 HP) · hệ 2 ống, REFNET header · "
+st.caption(f"Kiểu Daikin VRV IV bơm nhiệt · dàn nóng 30 HP (mô-đun 14 HP + 16 HP) · hệ 2 ống, bộ chia gas REFNET chữ Y · "
            f"14 dàn lạnh – mỗi kiểu dàn lạnh một dàn · R410A · mô phỏng {ss.thoi_gian} giờ, bước tính {DT:.0f} s")
 
 with st.expander("🎛️ Cài đặt dàn lạnh (remote từng phòng) – bật/tắt, chế độ, nhiệt độ đặt, lịch chạy", expanded=False):
@@ -265,7 +270,7 @@ with st.expander("🎛️ Cài đặt dàn lạnh (remote từng phòng) – b�
                "Dàn xử lý gió tươi luôn theo chế độ hệ thống. Giờ tắt nhỏ hơn giờ bật nghĩa là chạy qua đêm.")
     bang = st.data_editor(
         ss.bang_phong, key="ed_phong", hide_index=True, width="stretch",
-        disabled=["Dàn", "Phòng", "Tầng", "Kiểu dàn", "Header"],
+        disabled=["Dàn", "Phòng", "Tầng", "Kiểu dàn", "Bộ chia"],
         column_config={
             "Bật": st.column_config.CheckboxColumn(width="small"),
             "Chế độ": st.column_config.SelectboxColumn(options=["Auto", "Lạnh", "Sưởi", "Gió tươi"], required=True),
@@ -287,14 +292,16 @@ for _, r in bang.iterrows():
 
 ong = ss.bang_ong
 dai = dict(CHIEU_DAI_MAC_DINH)
-dai["nhanh_tang"] = dict(dai["nhanh_tang"]); dai["nhanh_dl"] = dict(dai["nhanh_dl"])
+dai["dau_tang"] = dict(dai["dau_tang"]); dai["doc"] = dict(dai["doc"]); dai["nhanh_dl"] = dict(dai["nhanh_dl"])
 for _, r in ong.iterrows():
     k, v = str(r["Mã"]), float(r["Chiều dài (m)"]) if pd.notna(r["Chiều dài (m)"]) else 0.0
-    if k.startswith("nh:"):
-        dai["nhanh_tang"][k[3:]] = v
+    if k.startswith("dau:"):
+        dai["dau_tang"][int(k[4:])] = v
+    elif k.startswith("doc:"):
+        dai["doc"][int(k[4:])] = v
     elif k.startswith("dl:"):
         dai["nhanh_dl"][int(k[3:])] = v
-    else:
+    elif k in CHIEU_DAI_MAC_DINH:
         dai[k] = v
 dai["cao_dn_tren"] = bool(ss.dn_tren)
 dai_tuple = tuple((k, tuple(sorted(v.items())) if isinstance(v, dict) else v) for k, v in sorted(dai.items()))
@@ -563,7 +570,7 @@ with tabs[1]:
         c = cai_p[p.so]
         q = Q_ph[:, k]
         hang.append({
-            "Dàn": TEN_PHONG[p.so], "Tầng / header": f"{p.tang} / {p.nhanh}",
+            "Dàn": TEN_PHONG[p.so], "Tầng / bộ chia": f"{p.tang} / {p.bo_chia}",
             "Chế độ đặt": "Gió tươi" if p.kieu_dan.gio_tuoi else c["che_do"],
             "Đặt (°C)": "–" if p.kieu_dan.gio_tuoi else fmt(c["t_dat"]),
             "T min / TB / max (°C)": f"{fmt(np.nanmin(T_ph[:, k]))} / {fmt(np.nanmean(T_ph[:, k]))} / {fmt(np.nanmax(T_ph[:, k]))}",
@@ -633,10 +640,16 @@ with tabs[2]:
         "Ống gas (mm)": fmt(o["gas_ong"]),
         "Ống lỏng (mm)": fmt(o["long"]), "Gas bổ sung (kg)": fmt(o["gas"], 3)} for o in tkk["doan"]]),
         hide_index=True, width="stretch", height=520)
-    st.markdown("##### Chỉ số công suất của các dàn trên từng REFNET header")
-    st.dataframe(pd.DataFrame([{"Header": b, "Kiểu": NHANH[b][0], "Số nhánh tối đa": NHANH[b][1], "Tầng": NHANH[b][2],
-                                "Số dàn nối": sum(1 for p in PHONG if p.nhanh == b), "Tổng chỉ số": tkk["chi_so_nhanh"][b]}
-                               for b in NHANH]), hide_index=True, width="stretch")
+    st.markdown("##### Bộ chia gas REFNET chữ Y (REFNET joint)")
+    st.dataframe(pd.DataFrame([{"Bộ chia": b["ma"], "Vị trí": b["vi_tri"], "Tổng chỉ số phía sau": b["chi_so"],
+                                "Kiểu bộ chia (tham khảo)": b["kieu"]} for b in tkk["bo_chia"]]),
+                 hide_index=True, width="stretch")
+    st.caption("Chọn bộ chia theo tổng chỉ số công suất các dàn lạnh phía sau: "
+               + "; ".join(f"< {gh} → {ma}" if gh < 10 ** 6 else f"≥ {REFNET_Y[-2][0]} → {ma}" for gh, ma in REFNET_Y)
+               + f". Bộ chia đầu tiên sau dàn nóng chọn theo công suất dàn nóng: 30 HP → {REFNET_DAU}. "
+               "Lắp bộ chia nằm ngang (sai lệch ≤ ±30°) hoặc thẳng đứng; đoạn ống thẳng trước bộ chia ≥ 0,5 m; "
+               "không dùng bộ chia sau một header. Mỗi tầng một tuyến ống: dàn cuối tuyến nối vào bộ chia cuối, "
+               "nên số bộ chia = số dàn lạnh − 1.")
     st.markdown("**Cách tính lượng gas nạp bổ sung (R410A):** R = Σ (chiều dài ống lỏng × khối lượng gas trên 1 m theo "
                 "đường kính) – " + ", ".join(f"Ø{fmt(k)}: {fmt(v, 3)} kg/m" for k, v in GAS_M.items()) + ".")
     st.caption("Các giới hạn, bảng chọn ống và hệ số kg/m là giá trị tham khảo cho giảng dạy theo tài liệu kỹ thuật VRV "
@@ -690,7 +703,10 @@ with tabs[4]:
 with tabs[5]:
     st.markdown(f"""
 **1. Hệ VRV bơm nhiệt 2 ống**
-- Hai ống chính từ dàn nóng: **ống gas** và **ống lỏng**; mỗi tầng một **REFNET header** chia cho các dàn lạnh.
+- Hai ống chính từ dàn nóng: **ống gas** và **ống lỏng**, chia cho các dàn lạnh bằng **bộ chia gas REFNET chữ Y**
+  (REFNET joint – mỗi bộ chia tách 1 dòng thành 2): bộ chia R3, R2 trên trục ống đứng rẽ vào từng tầng; trên mỗi tầng
+  tuyến ống chạy trong trần, mỗi dàn lạnh rẽ ra từ một bộ chia Y (dàn cuối tuyến nối vào bộ chia cuối). Kích thước ống
+  sau mỗi bộ chia chọn theo tổng chỉ số các dàn phía sau.
 - Mọi dàn lạnh chạy **cùng một chế độ** – chế độ của hệ thống:
   - **Làm lạnh**: van 4 ngả nối đầu đẩy máy nén với dàn nóng – dàn nóng là **dàn ngưng**, các dàn lạnh là dàn bay hơi;
     ống gas chứa hơi hạ áp đi về máy nén, ống lỏng đưa lỏng cao áp tới các dàn.
@@ -723,6 +739,9 @@ with tabs[5]:
 - Sưởi – **khởi động nóng**: quạt chưa chạy cho tới khi dàn đủ nóng (≈ 90 s) để không thổi gió lạnh.
 - Chế độ **Auto** trên remote: dàn chạy theo chế độ hệ thống; muốn LẠNH khi phòng cao hơn đặt 1 K, muốn SƯỞI khi thấp hơn 1 K.
 - Dàn **xử lý gió tươi** (FXMQ-MF): 100 % gió ngoài, điều chỉnh để gió cấp ≈ 18 °C (lạnh) / 25 °C (sưởi).
+- Dàn **âm trần nối ống gió** (FXDQ, FXSQ, FXMQ) giấu trong trần: gió phòng qua **miệng gió hồi** trên trần → **hộp/ống gió
+  hồi** → phin lọc → cửa hút phía sau dàn; gió đã xử lý theo **ống gió cấp** tới các miệng gió cấp. Áp suất tĩnh ngoài
+  (thấp / trung bình / cao) quyết định chiều dài ống gió và số miệng gió dàn đáp ứng được.
 
 **5. Hồi dầu và xả đá**
 - **Hồi dầu**: sau mỗi {CHU_KY_HOI_DAU // 3600} giờ máy nén chạy, tăng tần số, đóng bớt bypass, mở EEV các dàn đang làm lạnh
