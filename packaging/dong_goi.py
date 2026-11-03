@@ -34,6 +34,7 @@ MO_TA = {
     "mo-phong-kho-lanh": "Mô phỏng hệ thống lạnh kho mát – kho đông",
     "mo-phong-hap-thu": "Mô phỏng chiller hấp thụ LiBr – nước",
     "mo-phong-vrv": "Mô phỏng điều hòa trung tâm VRV bơm nhiệt",
+    "mo-phong-mono": "Mô phỏng máy điều hòa mono – ống mao, kèm remote",
 }
 
 

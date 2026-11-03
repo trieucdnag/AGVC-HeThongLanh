@@ -1,0 +1,27 @@
+AGVC – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HÒA KHÔNG KHÍ MONO (TIẾT LƯU ỐNG MAO) KÈM REMOTE
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Phần mềm mô phỏng thời gian thực máy điều hòa không khí 1 chiều loại mono: máy nén rôto tốc độ cố định, tiết lưu
+bằng ống mao, quạt dàn nóng 1 tốc độ, quạt dàn lạnh 3 tốc độ, remote hồng ngoại (ON/OFF, MODE, TEMP, FAN, SWING,
+SLEEP, TURBO, LIGHT, TIMER ON/OFF), bo mạch dàn lạnh (thermostat, trễ bảo vệ 3 phút, hút ẩm, chống đóng băng),
+OLP máy nén, sơ đồ hoạt cảnh, đồng hồ áp suất, ampe kìm, đồ thị lgP-h trực tiếp, diễn biến nhiệt độ – dòng điện –
+áp suất, 11 sự cố và chế độ kiểm tra. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng máy lạnh mono" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong may lanh mono" → file "AGVC - Mo phong may lanh mono.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8509).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng máy lạnh mono (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong may lanh mono/AGVC" MoPhongMono --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8509
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

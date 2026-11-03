@@ -3,7 +3,7 @@
 AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC              -> hiện menu chọn ứng dụng
     AGVC Motcap       -> chạy ứng dụng Một cấp nén (cổng 8501)
-    AGVC KhoLanh | HaiCap | GhepTang | MoPhong | MoPhongKhoLanh | MoPhongHapThu | MoPhongVRV
+    AGVC KhoLanh | HaiCap | GhepTang | MoPhong | MoPhongKhoLanh | MoPhongHapThu | MoPhongVRV | MoPhongMono
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
 Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đó, không hiện menu. Tài khoản HiveMQ do người dùng tự nhập
 ở thanh bên và lưu vào config.json.
@@ -12,7 +12,7 @@ Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đ
 import collections, datetime, json, math, os, pathlib, socket, sys, threading, time, uuid, webbrowser  # noqa
 import random  # noqa: F401
 import numpy, pandas  # noqa: F401
-import scipy.optimize  # noqa: F401  – dùng cho AGVC_MoPhong, AGVC_MoPhongHapThu, AGVC_MoPhongVRV
+import scipy.optimize  # noqa: F401  – dùng cho AGVC_MoPhong, AGVC_MoPhongHapThu, AGVC_MoPhongVRV, AGVC_MoPhongMono
 import functools, dataclasses, io, zlib  # noqa: F401,E401
 import streamlit.components.v1  # noqa: F401
 import certifi  # noqa: F401
@@ -38,6 +38,7 @@ APPS = {
     "MoPhongKhoLanh": ("AGVC_MoPhongKhoLanh", 8506, "Mô phỏng hệ thống lạnh kho mát – kho đông"),
     "MoPhongHapThu":  ("AGVC_MoPhongHapThu",  8507, "Mô phỏng chiller hấp thụ LiBr – nước hai cấp"),
     "MoPhongVRV":     ("AGVC_MoPhongVRV",     8508, "Mô phỏng điều hòa trung tâm VRV bơm nhiệt"),
+    "MoPhongMono":    ("AGVC_MoPhongMono",    8509, "Mô phỏng máy điều hòa mono – ống mao, kèm remote"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 
