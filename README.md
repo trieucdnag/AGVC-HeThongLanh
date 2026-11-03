@@ -20,7 +20,7 @@ và **Streamlit Community Cloud**.
 | [`AGVC_MoPhong`](AGVC_MoPhong) | **Mô phỏng hoạt cảnh** hệ thống một cấp: đường ống, dòng gas, máy nén, quạt, van EEV 0–450 xung, 8 sự cố, chế độ kiểm tra | 8501 | không dùng |
 | [`AGVC_MoPhongKhoLanh`](AGVC_MoPhongKhoLanh) | **Mô phỏng theo thời gian** kho mát – kho đông: cụm 3 máy nén song song (2 chạy – 1 dự phòng), R404A, van tiết lưu nhiệt TXV, thermostat – pump-down, xả đá điện trở, 13 sự cố, chế độ kiểm tra | 8501 | không dùng |
 | [`AGVC_MoPhongHapThu`](AGVC_MoPhongHapThu) | **Mô phỏng theo thời gian** điều hòa trung tâm dùng chiller hấp thụ LiBr – nước hai cấp (hơi 8 bar) 300 RT, tháp giải nhiệt, tải tòa nhà, chống kết tinh, khí không ngưng, 13 sự cố, chế độ kiểm tra | 8501 | không dùng |
-| [`AGVC_MoPhongVRV`](AGVC_MoPhongVRV) | **Mô phỏng theo thời gian** điều hòa không khí trung tâm VRV kiểu Daikin bơm nhiệt (hệ 2 ống): dàn nóng 30 HP hai mô-đun, 14 dàn lạnh đủ các kiểu, chọn chế độ hệ thống, đảo van 4 ngả, xung đột chế độ, VRT, hồi dầu, xả đá, mã lỗi kiểu Daikin, 15 sự cố, chế độ kiểm tra, kiểm tra thiết kế ống và gas bổ sung | 8501 | không dùng |
+| [`AGVC_MoPhongVRV`](AGVC_MoPhongVRV) | **Mô phỏng theo thời gian** điều hòa không khí trung tâm VRV kiểu Daikin bơm nhiệt (hệ 2 ống): dàn nóng 30 HP hai mô-đun, 14 dàn lạnh đủ các kiểu, chọn chế độ hệ thống, đảo van 4 ngả, xung đột chế độ, VRT, hồi dầu, xả đá, mã lỗi kiểu Daikin, 15 sự cố, chế độ kiểm tra, kiểm tra thiết kế ống và gas bổ sung, **bộ điều khiển trung tâm** (ra lệnh khi đang chạy, khóa/giới hạn remote, setback, dừng khẩn cấp, hạn chế công suất, phân bổ điện năng từng dàn, lịch sử lỗi) | 8501 | không dùng |
 
 | Một cấp nén | Kho đông – kho mát |
 |---|---|

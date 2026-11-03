@@ -5,7 +5,8 @@ Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
 Phần mềm mô phỏng theo thời gian (12–48 giờ) hệ thống điều hòa không khí trung tâm VRV kiểu Daikin bơm nhiệt
 (hệ 2 ống, REFNET header), dàn nóng 30 HP hai mô-đun, 14 dàn lạnh – đủ các kiểu dàn lạnh, R410A, tòa nhà 3 tầng: sơ đồ
 hoạt cảnh phát lại, đồ thị lgP-h, chọn chế độ hệ thống (tự động / dàn chủ / công tắc), đảo van 4 ngả, xung đột chế độ,
-điều khiển VRV (VRT, ghép mô-đun, bypass, hồi dầu, xả đá), mã lỗi kiểu Daikin, 15 sự cố, chế độ kiểm tra và kiểm tra
+điều khiển VRV (VRT, ghép mô-đun, bypass, hồi dầu, xả đá), mã lỗi kiểu Daikin, 15 sự cố, bộ điều khiển trung tâm (ra lệnh khi đang chạy, khóa remote,
+dừng khẩn cấp, hạn chế công suất, điện năng từng dàn, lịch sử lỗi), chế độ kiểm tra và kiểm tra
 thiết kế đường ống – lượng gas nạp bổ sung. Không cần Internet hay MQTT.
 
 CÁCH DÙNG

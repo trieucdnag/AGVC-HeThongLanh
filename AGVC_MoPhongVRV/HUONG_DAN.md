@@ -72,6 +72,24 @@ Tổng chỉ số 738 / 750 → tỉ lệ kết nối 98,4 % (giới hạn 50–
 | Xả đá dàn nóng | Khi sưởi trời lạnh: đảo chu trình 5–10 phút, dàn sưởi dừng quạt, khởi động nóng lại |
 | Bảo vệ | Giới hạn tần số theo Tc, đầu đẩy, chống đóng băng dàn lạnh; E3, F3, E4 tự phục hồi, 3 lần/60 phút thì khóa |
 
+## Bộ điều khiển trung tâm (kiểu intelligent Touch Manager)
+
+Khung **🖥️ Bộ điều khiển trung tâm** (trên sơ đồ) mô phỏng màn hình điều khiển trung tâm trên máy tính. **Đồng hồ bộ điều
+khiển** chọn thời điểm đang xem và ra lệnh (nút −15 phút, +15 phút, +1 giờ, +3 giờ). Mỗi lệnh được ghi kèm thời điểm, mô phỏng
+tính lại và sơ đồ phát tiếp từ đúng thời điểm đó – như đang vận hành hệ thống thật.
+
+| Thẻ | Chức năng |
+|---|---|
+| Giám sát & ra lệnh | Ô trạng thái 14 dàn theo tầng (nhiệt độ phòng, nhiệt độ đặt, chế độ, đang chạy / tắt / lỗi / dừng khẩn, 🔒 remote bị khóa). Đối tượng: tất cả, từng tầng hoặc chọn dàn. Lệnh: **BẬT, TẮT, chế độ, nhiệt độ đặt**; **khóa remote** (bật/tắt, chế độ, nhiệt độ); **giới hạn nhiệt độ đặt** (làm lạnh ≥, sưởi ≤); **setback** ngoài giờ (dàn đang tắt tự chạy khi phòng vượt ngưỡng); **hạn chế công suất** dàn nóng 70 % / 40 % công suất điện định mức; **DỪNG KHẨN CẤP** (tín hiệu báo cháy – mọi dàn dừng, remote vô hiệu) và hủy dừng khẩn |
+| Điện năng từng dàn | Phân bổ điện dàn nóng cho từng dàn theo nhiệt lượng trao đổi (tương tự PPD) + điện quạt dàn lạnh; tiền điện theo đơn giá; biểu đồ theo dàn, theo giờ và tầng; xuất CSV, Excel |
+| Lỗi & thông báo | Lịch sử lỗi tới thời điểm đồng hồ (phát sinh, khôi phục, thời lượng, thiết bị, mã), chuông thông báo lỗi đang tồn tại, nút xác nhận |
+| Nhật ký lệnh | Danh sách lệnh đã gửi, hủy lệnh vừa gửi, xóa tất cả; phản hồi của hệ thống và thao tác remote của người dùng (kể cả thao tác bị khóa) |
+
+Thanh bên → **Người dùng remote**: «Đặt hợp lý, tắt đúng giờ» hoặc «Lãng phí» – sau khi bật 30 phút, người dùng dàn 6, 8, 9, 14
+đặt 20–21 °C (làm lạnh) / 28 °C (sưởi), dàn 7, 12 quên tắt khi hết giờ. Bài thực hành gợi ý: chạy mùa hè ở chế độ «Lãng phí»,
+ghi điện năng; sau đó dùng trung tâm khóa nhiệt độ remote, giới hạn làm lạnh ≥ 25 °C lúc 0 giờ và TẮT tất cả lúc 19 giờ – so
+sánh điện năng (≈ 186 → 125 kWh/ngày).
+
 ## Sự cố (15 kịch bản) và mã lỗi
 
 | Nhóm | Sự cố | Mã |

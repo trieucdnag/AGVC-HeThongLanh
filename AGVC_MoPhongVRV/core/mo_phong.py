@@ -7,6 +7,11 @@ Mỗi bước 30 s:
      máy nén bám Tc; quạt dàn nóng, ghép mô-đun, bypass, hồi dầu, xả đá, bảo vệ, mã lỗi.
   3. Giải tựa ổn định phía môi chất.
   4. Cập nhật nhiệt độ các phòng.
+
+Bộ điều khiển trung tâm (kiểu intelligent Touch Manager): danh sách lệnh có thời điểm trong CaiDat.lenh –
+bật/tắt, chế độ, nhiệt độ đặt, khóa remote, giới hạn nhiệt độ đặt, setback, dừng khẩn cấp, hạn chế công suất.
+Người dùng bấm remote theo lịch từng phòng (sự kiện bật lúc giờ bật, tắt lúc giờ tắt); lệnh trung tâm có thể
+ghi đè, remote bị khóa thì thao tác của người dùng bị bỏ qua.
 """
 from __future__ import annotations
 
@@ -26,13 +31,14 @@ T_GIU_CHE_DO = 3600            # s, thời gian tối thiểu giữa 2 lần đ�
 T_NGHI_NEN = 180               # s, chống khởi động lại máy nén
 CHU_KY_HOI_DAU = 4 * 3600      # s thời gian chạy máy nén giữa 2 lần hồi dầu
 T_HOI_DAU = 360
+W_DINH_MUC = 21.5               # kW, công suất điện định mức dàn nóng 30 HP (làm lạnh) – dùng cho hạn chế công suất
 Q_MIN_DN = 0.003               # quạt dừng + cô lập dàn: chỉ còn trao đổi nhiệt tự nhiên rất nhỏ
 QUAT = {"H": 1.0, "M": 0.8, "L": 0.6, "LL": 0.3, "0": 0.0}
 
 # trạng thái dàn lạnh (mã ghi số liệu)
 TT_DAN = ["TẮT", "LÀM LẠNH", "LẠNH – ĐẠT NHIỆT ĐỘ", "SƯỞI", "SƯỞI – ĐẠT NHIỆT ĐỘ",
           "XUNG ĐỘT CHẾ ĐỘ – CHỈ QUẠT", "LỖI", "CHỈ QUẠT", "XẢ ĐÁ – DỪNG QUẠT", "SƯỞI – KHỞI ĐỘNG NÓNG", "HỒI DẦU",
-          "ĐỔI CHẾ ĐỘ HỆ THỐNG"]
+          "ĐỔI CHẾ ĐỘ HỆ THỐNG", "DỪNG KHẨN CẤP"]
 CHE_DO_HE = {"auto": "Tự động theo nhu cầu (bộ điều khiển trung tâm)", "chu": "Theo remote dàn chủ",
              "lanh": "Công tắc chọn chế độ: LÀM LẠNH", "suoi": "Công tắc chọn chế độ: SƯỞI"}
 
@@ -59,9 +65,24 @@ BAO_DONG = [
     ("LOC", "Báo vệ sinh lọc gió"),
     ("DOI", "Đang đảo van 4 ngả – hệ thống đổi chế độ"),
     ("XUNG_DOT", "Có dàn lạnh đặt chế độ khác chế độ hệ thống (xung đột chế độ)"),
+    ("KHAN", "Dừng khẩn cấp từ bộ điều khiển trung tâm (tín hiệu báo cháy)"),
+    ("CS", "Đang hạn chế công suất dàn nóng (demand control)"),
 ]
 BIT = {k: i for i, (k, _) in enumerate(BAO_DONG)}
 MA_DAN_LANH = {"tac_thoat_nuoc": "A3", "quat_dl": "A6", "cb_ong_long": "C4", "truyen_thong": "U4"}
+
+# ---- bộ điều khiển trung tâm ----
+# lệnh: (thời điểm s, loại, (các dàn – rỗng = tất cả), giá trị)
+#   "bat" / "tat" · "che_do" "Auto"|"Lạnh"|"Sưởi" · "t_dat" °C · "khoa" frozenset{"onoff","mode","temp"}
+#   "gioi_han" (lạnh tối thiểu | None, sưởi tối đa | None) · "setback" (ngưỡng lạnh, ngưỡng sưởi) | None
+#   "khan" True/False (dừng khẩn cấp – toàn hệ) · "cs" % công suất cho phép (100 = không hạn chế, toàn hệ)
+LOAI_LENH = {"bat": "BẬT", "tat": "TẮT", "che_do": "Chế độ", "t_dat": "Nhiệt độ đặt", "khoa": "Khóa remote",
+             "gioi_han": "Giới hạn nhiệt độ đặt", "setback": "Setback", "khan": "Dừng khẩn cấp", "cs": "Hạn chế công suất"}
+KHOA_TEN = {"onoff": "bật/tắt", "mode": "chế độ", "temp": "nhiệt độ"}
+# hành vi người dùng «lãng phí»: đặt nhiệt độ quá thấp (lạnh) / quá cao (sưởi) sau khi bật 30 phút; quên tắt máy
+LP_DAT = {6: 20.0, 8: 20.0, 9: 21.0, 14: 20.0}
+LP_DAT_SUOI = 28.0
+LP_QUEN = {7, 12}
 
 
 @dataclass(frozen=True)
@@ -81,6 +102,37 @@ class CaiDat:
     muc: float = 0.0
     dan_sc: int = 0
     t_su_co: float = 9.0
+    lenh: tuple = ()                     # lệnh từ bộ điều khiển trung tâm (xem LOAI_LENH)
+    hanh_vi: str = "dung"                # "dung": người dùng đặt hợp lý · "lang_phi": đặt quá lạnh/nóng, quên tắt
+
+
+def _vn(x: float, n: int = 1) -> str:
+    return f"{x:.{n}f}".replace(".", ",")
+
+
+def mo_ta_lenh(loai: str, gt) -> str:
+    """Mô tả ngắn một lệnh trung tâm (dùng cho nhật ký)."""
+    if loai in ("bat", "tat"):
+        return LOAI_LENH[loai]
+    if loai == "che_do":
+        return f"đặt chế độ {gt}"
+    if loai == "t_dat":
+        return f"đặt nhiệt độ {_vn(float(gt))} °C"
+    if loai == "khoa":
+        return ("khóa remote: " + ", ".join(v for k, v in KHOA_TEN.items() if k in gt)) if gt else "mở khóa remote"
+    if loai == "gioi_han":
+        if not gt or (gt[0] is None and gt[1] is None):
+            return "bỏ giới hạn nhiệt độ đặt"
+        return "giới hạn nhiệt độ đặt: " + ", ".join(x for x in (
+            f"làm lạnh ≥ {_vn(gt[0])} °C" if gt[0] is not None else "",
+            f"sưởi ≤ {_vn(gt[1])} °C" if gt[1] is not None else "") if x)
+    if loai == "setback":
+        return f"setback: tự chạy khi phòng > {gt[0]:.0f} °C hoặc < {gt[1]:.0f} °C" if gt else "tắt setback"
+    if loai == "khan":
+        return "DỪNG KHẨN CẤP" if gt else "hủy dừng khẩn cấp"
+    if loai == "cs":
+        return "không hạn chế công suất" if float(gt) >= 100 else f"hạn chế công suất {float(gt):.0f} %"
+    return loai
 
 
 def t_ngoai(cd: CaiDat, t: float) -> float:
@@ -131,6 +183,15 @@ def mo_phong(cd: CaiDat) -> dict:
     cai = {p.so: dict(bat=True, che_do=p.che_do, t_dat=p.t_dat, lich=p.lich) for p in PHONG}
     for so, bat, che_do, t_dat, g0, g1 in cd.phong:
         cai[so] = dict(bat=bat, che_do=che_do, t_dat=t_dat, lich=(g0, g1))
+    for so, c in cai.items():
+        g0, g1 = c["lich"]
+        trong = (g0 <= 0 < g1) if g0 < g1 else True
+        c.update(t_cai=c["t_dat"], on=bool(c["bat"] and trong), khoa=frozenset(), gh=(None, None), sb=None,
+                 sbm=None, lp=None, ca_ngay=(g1 - g0) % 24 == 0)
+    ds_lenh = sorted(cd.lenh, key=lambda x: x[0])
+    i_lenh = 0
+    khan = False
+    cs = 100.0
     _, _, _, k_nang = MUA[cd.mua]
     # hệ số tải từng phòng: tải hiện đỉnh mùa hè (35 °C, nắng đỉnh, đủ người) ≈ 80 % năng suất hiện của dàn
     k_tai = {}
@@ -201,13 +262,120 @@ def mo_phong(cd: CaiDat) -> dict:
         xa_da = t < t_xa_da_den
         hoi_dau = t < t_hoi_dau_den
 
+        # ================= 0. Remote người dùng, lệnh trung tâm =================
+        giay = round(t) % 86400
+        he_txt = "lanh" if he != "suoi" else "suoi"
+        for p in PHONG:
+            c = cai[p.so]
+            if not c["bat"] or c["ca_ngay"] or t == 0:
+                pass
+            elif giay == round(c["lich"][0] * 3600) % 86400:
+                if khan:
+                    sk(t, p.ten, f"Remote dàn {p.so}: người dùng bấm BẬT – hệ đang DỪNG KHẨN CẤP, không chấp nhận", "tt")
+                elif "onoff" in c["khoa"]:
+                    sk(t, p.ten, f"Remote dàn {p.so}: người dùng bấm BẬT – remote bị khóa từ trung tâm, bỏ qua", "tt")
+                elif not c["on"]:
+                    c["on"] = True
+                    sk(t, p.ten, f"Remote dàn {p.so}: người dùng bấm BẬT (theo lịch {c['lich'][0]:02d}:00)")
+                if cd.hanh_vi == "lang_phi" and p.so in LP_DAT:
+                    c["lp"] = t + 1800
+            elif giay == round(c["lich"][1] * 3600) % 86400:
+                if cd.hanh_vi == "lang_phi" and p.so in LP_QUEN:
+                    if c["on"]:
+                        sk(t, p.ten, f"Dàn {p.so}: hết giờ làm việc nhưng người dùng QUÊN TẮT máy", "tt")
+                elif "onoff" in c["khoa"]:
+                    if c["on"]:
+                        sk(t, p.ten, f"Remote dàn {p.so}: người dùng bấm TẮT – remote bị khóa từ trung tâm, bỏ qua", "tt")
+                elif c["on"]:
+                    c["on"] = False
+                    sk(t, p.ten, f"Remote dàn {p.so}: người dùng bấm TẮT (theo lịch {c['lich'][1] % 24:02d}:00)")
+            if c["lp"] is not None and t >= c["lp"]:
+                c["lp"] = None
+                if c["on"] and not khan:
+                    muon_dat = LP_DAT[p.so] if he_txt == "lanh" else LP_DAT_SUOI
+                    if "temp" in c["khoa"]:
+                        sk(t, p.ten, f"Remote dàn {p.so}: người dùng chỉnh {muon_dat:.0f} °C – remote bị khóa nhiệt độ, bỏ qua", "tt")
+                    else:
+                        c["t_cai"] = muon_dat
+                        sk(t, p.ten, f"Remote dàn {p.so}: người dùng đặt nhiệt độ {muon_dat:.0f} °C", "tt")
+        while i_lenh < len(ds_lenh) and ds_lenh[i_lenh][0] <= t + 1e-6:
+            _, loai, dt_, gt = ds_lenh[i_lenh]
+            i_lenh += 1
+            ds = [p for p in PHONG if (not dt_ or p.so in dt_)]
+            pham_vi = "tất cả dàn" if not dt_ else ("dàn " + ", ".join(str(p.so) for p in ds))
+            if loai == "khan":
+                if gt and not khan:
+                    khan = True
+                    for c in cai.values():
+                        c["on"], c["sbm"] = False, None
+                    sk(t, "Trung tâm", "🚨 DỪNG KHẨN CẤP (tín hiệu báo cháy): tất cả dàn lạnh dừng, remote bị vô hiệu", "alarm")
+                elif not gt and khan:
+                    khan = False
+                    sk(t, "Trung tâm", "Hủy dừng khẩn cấp – các dàn giữ trạng thái TẮT, bật lại bằng trung tâm hoặc remote", "tt")
+                continue
+            if loai == "cs":
+                cs = float(gt)
+                sk(t, "Trung tâm", "Hủy hạn chế công suất dàn nóng" if cs >= 100 else
+                   f"Hạn chế công suất dàn nóng {cs:.0f} % (demand control) – giới hạn tần số, số mô-đun", "tt")
+                continue
+            if loai == "bat" and khan:
+                sk(t, "Trung tâm", f"Lệnh BẬT {pham_vi} bị từ chối – hệ đang DỪNG KHẨN CẤP", "tt")
+                continue
+            for p in ds:
+                c = cai[p.so]
+                if loai == "bat":
+                    c["on"] = True
+                elif loai == "tat":
+                    c["on"] = False
+                elif loai == "che_do" and not p.kieu_dan.gio_tuoi:
+                    c["che_do"] = gt
+                elif loai == "t_dat" and not p.kieu_dan.gio_tuoi:
+                    c["t_cai"] = float(gt)
+                elif loai == "khoa":
+                    c["khoa"] = frozenset(gt)
+                elif loai == "gioi_han":
+                    c["gh"] = tuple(gt)
+                elif loai == "setback" and not p.kieu_dan.gio_tuoi:
+                    c["sb"] = tuple(gt) if gt else None
+                    if not gt:
+                        c["sbm"] = None
+            mo_ta = mo_ta_lenh(loai, gt)
+            sk(t, "Trung tâm", f"Lệnh trung tâm – {pham_vi}: {mo_ta}", "tt")
+        # nhiệt độ đặt hiệu lực: giới hạn từ trung tâm, setback
+        for p in PHONG:
+            c, r = cai[p.so], phong[p.so]
+            lo, hi = c["gh"]
+            t_hl = c["t_cai"]
+            if he != "suoi" and lo is not None and t_hl < lo:
+                t_hl = lo                        # làm lạnh: không cho đặt thấp hơn giới hạn
+            if he == "suoi" and hi is not None and t_hl > hi:
+                t_hl = hi                        # sưởi: không cho đặt cao hơn giới hạn
+            if c["sb"] and not c["on"] and not khan and not r["ma"]:
+                sb_l, sb_s = c["sb"]
+                if c["sbm"] == "lanh" and r["T"] <= sb_l - 2:
+                    c["sbm"] = None
+                    sk(t, p.ten, f"Dàn {p.so}: setback – phòng đã về {sb_l - 2:.0f} °C, dừng")
+                elif c["sbm"] == "suoi" and r["T"] >= sb_s + 2:
+                    c["sbm"] = None
+                    sk(t, p.ten, f"Dàn {p.so}: setback – phòng đã lên {sb_s + 2:.0f} °C, dừng")
+                elif c["sbm"] is None and r["T"] > sb_l:
+                    c["sbm"] = "lanh"
+                    sk(t, p.ten, f"Dàn {p.so} đang tắt nhưng phòng {r['T']:.1f} °C > ngưỡng setback {sb_l:.0f} °C – tự chạy", "tt")
+                elif c["sbm"] is None and r["T"] < sb_s:
+                    c["sbm"] = "suoi"
+                    sk(t, p.ten, f"Dàn {p.so} đang tắt nhưng phòng {r['T']:.1f} °C < ngưỡng setback {sb_s:.0f} °C – tự chạy", "tt")
+            elif c["sbm"] and (c["on"] or khan or not c["sb"]):
+                c["sbm"] = None
+            if c["sbm"]:
+                t_hl = c["sb"][0] - 2 if c["sbm"] == "lanh" else c["sb"][1] + 2
+            c["t_dat"] = t_hl
+
         # ================= 1. Dàn lạnh: lịch, chế độ mong muốn, chế độ hệ thống, thermostat =================
         nhu_cau_l = nhu_cau_s = 0.0
         T_cb = {}
         for p in PHONG:
             r, c = phong[p.so], cai[p.so]
-            g0, g1 = c["lich"]
-            theo_lich = c["bat"] and (g0 <= h < g1 if g0 < g1 else (h >= g0 or h < g1))
+            theo_lich = (c["on"] or bool(c["sbm"])) and not khan
             if r["ma"]:
                 theo_lich = False
             Tc_b = r["T"] - (cd.muc if (sc_dan_on and cd.su_co == "cb_gio_hoi" and p.so == dan_sc) else 0.0)
@@ -225,7 +393,7 @@ def mo_phong(cd: CaiDat) -> dict:
                     theo_lich = False
             if not theo_lich:
                 if r["mode"] is not None and not r["ma"]:
-                    sk(t, p.ten, f"Dàn {p.so} tắt theo lịch")
+                    sk(t, p.ten, f"Dàn {p.so} tắt")
                 r.update(mode=None, thermo=False, muon=None, xung_dot=False)
                 continue
             T_cb[p.so] = Tc_b
@@ -300,7 +468,7 @@ def mo_phong(cd: CaiDat) -> dict:
             xd = (not p.kieu_dan.gio_tuoi) and c["che_do"] in ("Lạnh", "Sưởi") and r["muon"] != he
             if r["mode"] is None:
                 r["t_bat"] = t
-                sk(t, p.ten, f"Dàn {p.so} bật theo lịch – hệ đang {'LÀM LẠNH' if he == 'lanh' else 'SƯỞI'}")
+                sk(t, p.ten, f"Dàn {p.so} chạy – hệ đang {'LÀM LẠNH' if he == 'lanh' else 'SƯỞI'}")
             if xd and not r["xung_dot"]:
                 sk(t, p.ten, f"Dàn {p.so} đặt chế độ {c['che_do'].upper()} khác chế độ hệ thống – xung đột chế độ, "
                              f"dàn chỉ chạy quạt")
@@ -387,6 +555,7 @@ def mo_phong(cd: CaiDat) -> dict:
         chay = [i for i in range(2) if nen[i]["chay"]]
         gioi_han = ""
         if chay:
+            f_truoc = f
             # sai > 0: thiếu năng suất; sai < 0: thừa năng suất
             sai = (Te_do - te_muc) if vai_tro == "ngung" else (tc_muc - Tc_do)
             if hoi_dau:
@@ -419,6 +588,19 @@ def mo_phong(cd: CaiDat) -> dict:
                         bp = min(BP_MAX, bp + 0.1)
                     f -= 4.0; gioi_han = "chống đóng băng dàn lạnh"
             f = max(f, F_MIN)
+            # hạn chế công suất (demand control) từ trung tâm: giới hạn công suất điện dàn nóng
+            if cs < 100:
+                if cs <= 50 and len(chay) == 2:
+                    j = max(chay, key=lambda i: nen[i]["gio"])
+                    nen[j].update(chay=False, t_doi=t)
+                    chay = [i for i in chay if i != j]
+                    sk(t, "Dàn nóng", f"Hạn chế công suất {cs:.0f} % – dừng mô-đun {j + 1}")
+                W_tran = cs / 100 * W_DINH_MUC
+                if kq is not None and kq["W"] > W_tran:
+                    f = max(F_MIN, min(f, f_truoc) - min(8.0, 2.0 + 3.0 * (kq["W"] - W_tran)))
+                    gioi_han = gioi_han or "hạn chế công suất"
+                elif kq is not None and kq["W"] > 0.95 * W_tran:
+                    f = min(f, f_truoc)                 # sát giới hạn: không tăng tần số
             # tải quá nhỏ: tần số tối thiểu vẫn dư công suất -> dừng máy nén tạm thời
             if f <= F_MIN + 0.5 and bp >= BP_MAX - 0.01 and sai < -5:
                 t_du += DT
@@ -432,7 +614,7 @@ def mo_phong(cd: CaiDat) -> dict:
                 t_du = 0.0
                 sk(t, "Dàn nóng", "Tải quá nhỏ (tần số tối thiểu vẫn dư công suất) – máy nén dừng tạm, chạy lại khi áp suất trở về")
             # ghép mô-đun
-            t_tang = t_tang + DT if (f >= 95 and len(chay) == 1) else 0.0
+            t_tang = t_tang + DT if (f >= 95 and len(chay) == 1 and cs > 50) else 0.0
             t_giam = t_giam + DT if (f <= 30 and len(chay) == 2) else 0.0
             if t_tang >= 180:
                 ung = [i for i in kha_dung if not nen[i]["chay"] and t - nen[i]["t_doi"] >= T_NGHI_NEN]
@@ -655,7 +837,7 @@ def mo_phong(cd: CaiDat) -> dict:
                 r.update(eev=rr[4], sc=rr[3], sh=None)
                 Qs += rr[0]
             if r["mode"] is None or r["ma"]:
-                r["tt"] = 6 if r["ma"] else 0
+                r["tt"] = 6 if r["ma"] else (12 if khan else 0)
                 r["quat"] = "0"
             r["Q"] = Q
             if p.kieu_dan.gio_tuoi:
@@ -708,9 +890,13 @@ def mo_phong(cd: CaiDat) -> dict:
             bd |= 1 << BIT["DOI"]
         if any(phong[p.so]["xung_dot"] for p in PHONG):
             bd |= 1 << BIT["XUNG_DOT"]
+        if khan:
+            bd |= 1 << BIT["KHAN"]
+        if cs < 100:
+            bd |= 1 << BIT["CS"]
         if bd != bd_truoc:
             for b, (ma, ten) in enumerate(BAO_DONG):
-                if bd & (1 << b) and not bd_truoc & (1 << b) and ma not in ("XA_DA", "HOI_DAU", "DOI", "XUNG_DOT"):
+                if bd & (1 << b) and not bd_truoc & (1 << b) and ma not in ("XA_DA", "HOI_DAU", "DOI", "XUNG_DOT", "KHAN", "CS"):
                     sk(t, "Báo động", "⚠ " + ten, "alarm")
             bd_truoc = bd
 
@@ -723,14 +909,14 @@ def mo_phong(cd: CaiDat) -> dict:
             g("nen", [int(nen[i]["chay"]) * (1 if i in kha_dung else 0) + (2 if i not in kha_dung else 0) for i in range(2)])
             g("f", R(f if chay else 0, 0)); g("loi", loi_he); g("u0", int(u0)); g("bd", bd)
             g("hd", int(hoi_dau)); g("bp", R(bp * 100 if chay else 0, 0)); g("xd", int(xa_da)); g("bang", R(bang, 2)); g("gh", gioi_han)
-            g("te_muc", R(te_muc)); g("tc_muc", R(tc_muc))
+            g("te_muc", R(te_muc)); g("tc_muc", R(tc_muc)); g("khan", int(khan)); g("cs", round(cs))
             for k in ("Te", "Tc", "T2", "T_hut", "W", "m", "Q_lanh", "Q_suoi", "Q_dn", "x_long", "h1", "h2", "h_long"):
                 g(k, R(kq[k], 3 if k in ("m", "x_long") else 1) if on else None)
             g("Pe", R((kq["Pe"] / 1e6 - 0.101325), 3) if on else R(tc.p_sat(Te_do) / 1e6 - 0.101325, 3))
             g("Pc", R((kq["Pc"] / 1e6 - 0.101325), 3) if on else R(tc.p_sat(Tc_do) / 1e6 - 0.101325, 3))
             d = []
             for p in PHONG:
-                r = phong[p.so]
+                r, c_ = phong[p.so], cai[p.so]
                 hr = None
                 if on and p.so in kq["bay"]:
                     hr = kq["bay"][p.so][2]
@@ -738,7 +924,12 @@ def mo_phong(cd: CaiDat) -> dict:
                     hr = kq["ngung"][p.so][2]
                 d.append([R(r["T"]), r["tt"], R(r["Q"], 2), r["quat"], round(r["eev"] * 2000) if r["eev"] else 0,
                           R(r["sh"]), R(r["sc"]), r["ma"], R(hr, 1),
-                          {"lanh": 1, "suoi": 2}.get(r["muon"] if r["xung_dot"] else r["mode"], 0)])
+                          {"lanh": 1, "suoi": 2}.get(r["muon"] if r["xung_dot"] else r["mode"], 0),
+                          # bộ điều khiển trung tâm: nhiệt độ đặt hiệu lực, khóa remote (1 bật/tắt, 2 chế độ, 4 nhiệt độ),
+                          # chế độ đặt (0 Auto, 1 Lạnh, 2 Sưởi, 3 gió tươi), lệnh bật, đang setback
+                          R(c_["t_dat"]), sum(b for k, b in (("onoff", 1), ("mode", 2), ("temp", 4)) if k in c_["khoa"]),
+                          3 if p.kieu_dan.gio_tuoi else {"Lạnh": 1, "Sưởi": 2}.get(c_["che_do"], 0), int(c_["on"]),
+                          int(bool(c_["sbm"]))])
             g("dan", d)
 
     tk_out = dict(tong)
@@ -746,4 +937,6 @@ def mo_phong(cd: CaiDat) -> dict:
                   so_hoi_dau=so_hoi_dau, so_doi=so_doi, nen=[dict(gio=nen[i]["gio"], so_kd=nen[i]["so_kd"]) for i in range(2)],
                   thiet_ke=tk)
     ghi.pop("_e5", None); ghi.pop("_e7", None)
+    for c in cai.values():
+        c["t_dat"] = c["t_cai"]
     return dict(ghi=ghi, su_kien=su_kien, thong_ke=tk_out, kc_ghi=kc, cai_dat=cd, cai_phong=cai)

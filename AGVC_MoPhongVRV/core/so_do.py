@@ -13,6 +13,13 @@ from .tinh_chat import vom_bao_hoa
 _TEMPLATE = (Path(__file__).parent / "so_do_template.html").read_text(encoding="utf-8")
 
 
+def _cd_json(cd) -> dict:
+    """Cài đặt dạng JSON được (lệnh trung tâm có frozenset)."""
+    d = asdict(cd)
+    d["lenh"] = [[l[0], l[1], list(l[2]), sorted(l[3]) if isinstance(l[3], frozenset) else l[3]] for l in cd.lenh]
+    return d
+
+
 def tao_html(kq: dict, an: bool = False, nen: str = "trang", don_vi: str = "MPa", bat_dau: float = 0.0,
              chon: int = 0) -> str:
     """kq: kết quả mo_phong(); an=True: chế độ kiểm tra, ẩn tên và thời điểm sự cố; chon: dàn lạnh xem chi tiết."""
@@ -29,7 +36,7 @@ def tao_html(kq: dict, an: bool = False, nen: str = "trang", don_vi: str = "MPa"
                           lich=list(c.get("lich", p.lich)), bat=c.get("bat", True), gio_tuoi=p.kieu_dan.gio_tuoi))
     sc = SU_CO[cd.su_co]
     du = dict(
-        g=kq["ghi"], ev=su_kien, kc=kq["kc_ghi"], vom=dict(h=h, P=P), cd=asdict(cd),
+        g=kq["ghi"], ev=su_kien, kc=kq["kc_ghi"], vom=dict(h=h, P=P), cd=_cd_json(cd),
         phong=phong, nhanh={k: list(v) for k, v in NHANH.items()}, dn=dict(ten=DAN_NONG.ten, hp=DAN_NONG.hp),
         tt=TT_DAN, mua=MUA[cd.mua][0], che_do_he={"auto": "tự động theo nhu cầu", "chu": f"theo dàn chủ {cd.dan_chu}",
                                                    "lanh": "công tắc – LẠNH", "suoi": "công tắc – SƯỞI"}[cd.che_do_he],

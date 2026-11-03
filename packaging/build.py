@@ -108,7 +108,8 @@ def pyinstaller(target, goi):
            "--collect-submodules", "paho", "--collect-data", "certifi",
            "--copy-metadata", "streamlit", "--copy-metadata", "plotly", "--copy-metadata", "pandas",
            "--copy-metadata", "numpy", "--copy-metadata", "paho-mqtt",
-           "--collect-submodules", "scipy.optimize", "--copy-metadata", "scipy"]
+           "--collect-submodules", "scipy.optimize", "--copy-metadata", "scipy",
+           "--collect-submodules", "openpyxl", "--copy-metadata", "openpyxl"]
     if icon.exists() and target != "linux":
         cmd += ["--icon", icon]
     if target.startswith("macos"):

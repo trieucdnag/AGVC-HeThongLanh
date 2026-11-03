@@ -476,7 +476,7 @@ function capNhat(i){
   let tangHeat = {1:{l:0,s:0,a:0},2:{l:0,s:0,a:0},3:{l:0,s:0,a:0}};
   PH.forEach((p, k) => {
     const o = PHONG[p.so], d = dan[k];
-    const [T, tt, Q, q, eev, sh, sc, ma, hra, mode] = d;
+    const [T, tt, Q, q, eev, sh, sc, ma, hra, mode, tdat, khoa, cdo, bat, sb] = d;
     o.tPhong.textContent = f1(T) + " °C";
     const lanh = Q < -0.05, suoi = Q > 0.05;
     o.to.setAttribute("fill", lanh ? "#4dabf7" : suoi ? "#ff8787" : "none");
@@ -496,9 +496,10 @@ function capNhat(i){
     const tg = tangHeat[p.tang];
     if (lanh) tg.l += -Q; if (suoi) tg.s += Q; if (lanh || suoi) tg.a += Math.abs(Q);
     // remote
-    const dat = p.t_dat;
+    const dat = (tdat !== undefined && tdat !== null) ? tdat : p.t_dat;
     let l1 = "", l2 = "";
     if (ma){ l1 = "LỖI " + ma; l2 = "Dàn dừng"; o.lcd1.classList.add("nhay"); }
+    else if (tt === 12){ l1 = "  --"; l2 = "DỪNG KHẨN"; o.lcd1.classList.add("nhay"); }
     else {
       o.lcd1.classList.remove("nhay");
       if (!mode && tt === 0){ l1 = "  --"; l2 = "TẮT"; }
@@ -507,8 +508,10 @@ function capNhat(i){
         l1 = p.gio_tuoi ? `${ki} GIÓ TƯƠI` : `${ki} ${f0(dat)}°C ${q !== "0" ? q : ""}`;
         l2 = tt === 8 ? "XẢ ĐÁ" : tt === 10 ? "HỒI DẦU" : tt === 9 ? "KĐ NÓNG" : tt === 5 ? "XUNG ĐỘT" : tt === 11 ? "ĐỔI C.ĐỘ" :
              tt === 2 || tt === 4 ? "ĐẠT N.ĐỘ" : tt === 7 ? "QUẠT" : mode === 1 ? "LÀM LẠNH" : "SƯỞI";
+        if (sb) l2 = "SETBACK";
       }
     }
+    if (khoa) l2 += " 🔒";
     o.lcd1.textContent = l1; o.lcd2.textContent = l2;
     o.lcdNen.setAttribute("fill", ma ? "#ffc9c9" : "var(--lcd)");
     o.chon.setAttribute("opacity", p.so === chon ? 1 : 0);
@@ -569,11 +572,13 @@ function capNhat(i){
   // điều khiển dàn nóng
   const coL = Ql > 0.05, coS = Qs > 0.05;
   const he = g("he"), doi = g("doi");
-  const cheDo = (he === 1 ? "HỆ LÀM LẠNH" : "HỆ SƯỞI") + (doi ? " · ĐANG ĐẢO VAN 4 NGẢ" : !on ? " · máy nén dừng" :
-    xd ? " · XẢ ĐÁ DÀN NÓNG" : hd ? " · HỒI DẦU" : "");
+  const khan = G.khan ? G.khan[i] : 0, csg = G.cs ? G.cs[i] : 100;
+  const cheDo = khan ? "DỪNG KHẨN CẤP – TẤT CẢ DÀN TẮT" :
+    (he === 1 ? "HỆ LÀM LẠNH" : "HỆ SƯỞI") + (doi ? " · ĐANG ĐẢO VAN 4 NGẢ" : !on ? " · máy nén dừng" :
+    xd ? " · XẢ ĐÁ DÀN NÓNG" : hd ? " · HỒI DẦU" : "") + (csg < 100 ? ` · HẠN CHẾ ${csg} %` : "");
   DK[0].textContent = "BỘ ĐIỀU KHIỂN DÀN NÓNG";
   DK[1].textContent = cheDo;
-  DK[1].setAttribute("style", `fill:${doi ? "var(--cam)" : xd ? "var(--tim)" : he === 1 ? "var(--gio-lanh)" : "var(--gio-nong)"}`);
+  DK[1].setAttribute("style", `fill:${khan ? "#e03131;font-weight:700" : doi ? "var(--cam)" : xd ? "var(--tim)" : he === 1 ? "var(--gio-lanh)" : "var(--gio-nong)"}`);
   DK[2].textContent = he === 1 ? `Máy nén bám Te: đo ${on ? f1(g("Te")) : "–"} °C · mục tiêu ${f1(g("te_muc"))} °C${D.cd.vrt ? " (VRT)" : ""}`
                                 : `Máy nén bám Tc: đo ${on ? f1(g("Tc")) : "–"} °C · mục tiêu ${f1(g("tc_muc"))} °C`;
   DK[3].textContent = he === 1 ? `Quạt dàn nóng bám Tc: ${on ? f1(g("Tc")) : "–"} / ${f1(g("tc_muc"))} °C · quạt ${f0(g("quat_dn"))} %`
