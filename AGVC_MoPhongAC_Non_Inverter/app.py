@@ -1,5 +1,5 @@
 """
-AGVC – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HÒA KHÔNG KHÍ MONO (TIẾT LƯU BẰNG ỐNG MAO) KÈM REMOTE ĐIỀU KHIỂN
+AGVC_MoPhongAC_Non_Inverter – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HÒA KHÔNG KHÍ NON-INVERTER (TIẾT LƯU ỐNG MAO) KÈM REMOTE
 Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
 Chạy:  streamlit run app.py
@@ -25,7 +25,7 @@ CHUC_VU = "Trưởng bộ môn Điện lạnh"
 PHIEN_BAN = "1.0"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
-st.set_page_config(page_title="AGVC – Mô phỏng máy lạnh mono", layout="wide",
+st.set_page_config(page_title="AGVC – Mô phỏng AC Non-Inverter", layout="wide",
                    page_icon=str(LOGO) if LOGO.exists() else "❄️")
 st.markdown("""<style>
   .block-container{padding-top:1.4rem;padding-bottom:1rem;}
@@ -117,7 +117,7 @@ with sb:
         f"<div style='display:flex;align-items:center;gap:10px;line-height:1.3'>{_img}"
         f"<div style='font-size:.86em'><b>{TRUONG}</b><br>{DON_VI}</div></div>"
         f"<div style='text-align:center;line-height:1.45;margin-top:10px'>"
-        f"<span style='font-size:1.05em'><b>Mô phỏng máy điều hòa mono – ống mao</b></span><br>"
+        f"<span style='font-size:1.05em'><b>Mô phỏng máy điều hòa Non-Inverter – ống mao</b></span><br>"
         f"Tác giả: <b>{TAC_GIA}</b><br><span style='font-size:.9em'>{CHUC_VU}</span></div>", unsafe_allow_html=True)
     st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
                 f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
@@ -174,7 +174,7 @@ phong = gd.thong_so_phong(ss.dien_tich, ss.so_nguoi, ss.cach_nhiet, ss.nang, ss.
                           ss.t_dau, ss.rh_dau, ss.gio_dau)
 
 # --------------------------------------------------------------------------
-st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí mono – tiết lưu bằng ống mao")
+st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Non-Inverter – tiết lưu bằng ống mao")
 st.caption("Bấm **ON/OFF** trên remote để bật máy. Máy nén tốc độ cố định chạy – dừng theo thermostat (có trễ bảo vệ 3 phút); "
            "quạt dàn nóng 1 tốc độ chạy cùng máy nén; quạt dàn lạnh 3 tốc độ (L – M – H, Auto, Turbo). "
            "Đổi tình trạng thiết bị ở thanh bên khi máy đang chạy để quan sát phản ứng của hệ thống.")
@@ -328,11 +328,11 @@ with tab2:
   **chống đóng băng** ngắt máy nén.
 - Nhà sản xuất chọn đường kính, chiều dài ống mao cho **một điểm thiết kế** (phòng 27 °C, ngoài trời 35 °C, quạt cao) và nạp gas
   **theo khối lượng ghi trên nhãn máy** – hệ thống ống mao không có bình chứa nên rất nhạy với lượng gas nạp.
-- Máy mono không điều chỉnh năng suất: chỉ **chạy hết công suất hoặc dừng** – nhiệt độ phòng dao động quanh nhiệt độ đặt
+- Máy Non-Inverter (mono) không điều chỉnh năng suất: chỉ **chạy hết công suất hoặc dừng** – nhiệt độ phòng dao động quanh nhiệt độ đặt
   theo vi sai thermostat.""")
 
 with tab3:
-    st.markdown("**Dấu hiệu nhận biết sự cố – máy mono ống mao** (so với máy chuẩn cùng điều kiện; đo áp thấp tại cửa nạp van 3 ngả, "
+    st.markdown("**Dấu hiệu nhận biết sự cố – máy Non-Inverter ống mao** (so với máy chuẩn cùng điều kiện; đo áp thấp tại cửa nạp van 3 ngả, "
                 "dòng điện bằng ampe kìm trên dây nguồn dàn nóng)")
     st.dataframe(pd.DataFrame([
         ["Thiếu gas (rò rỉ)", "↓↓", "↓", "↑↑", "≈ 0", "↓", "Gió cấp không đủ lạnh; ống nhỏ có thể đọng tuyết; máy chạy liên tục"],
@@ -375,7 +375,7 @@ with tab4:
         ["TIMER ON / OFF", "Mỗi lần nhấn +0,5 giờ (trên 10 giờ: +1 giờ), quá 12 giờ thì hủy. TIMER ON dùng khi máy đang tắt, TIMER OFF khi đang chạy."],
     ], columns=["Phím", "Chức năng"]), hide_index=True, width="stretch")
     st.markdown(f"""
-**Bo mạch dàn lạnh (máy mono)** đọc 2 cảm biến: **TH phòng** (ở cửa gió hồi) và **TH dàn** (gắn giữa dàn lạnh), điều khiển 3 ngõ ra:
+**Bo mạch dàn lạnh (máy Non-Inverter)** đọc 2 cảm biến: **TH phòng** (ở cửa gió hồi) và **TH dàn** (gắn giữa dàn lạnh), điều khiển 3 ngõ ra:
 rơ-le máy nén + quạt dàn nóng (cùng một dây cấp ra cầu đấu dàn nóng), rơ-le quạt dàn lạnh 3 tốc độ (đầu dây L – M – H), động cơ bước cánh đảo gió.
 
 1. **Thermostat COOL:** máy nén chạy khi phòng ≥ t đặt + {fmt(ss.vi_sai / 2)} K, ngắt khi phòng ≤ t đặt − {fmt(ss.vi_sai / 2)} K (vi sai {fmt(ss.vi_sai)} K).
@@ -384,7 +384,7 @@ rơ-le máy nén + quạt dàn nóng (cùng một dây cấp ra cầu đấu dà
 3. **DRY (hút ẩm):** quạt dàn lạnh thấp; máy nén chạy 8 phút – nghỉ 6 phút (phòng nóng hơn đặt 2 K: chạy liên tục; lạnh hơn đặt 2 K: nghỉ);
    khi máy nén nghỉ, quạt dàn lạnh dừng để nước ngưng trên dàn không bay hơi trở lại phòng.
 4. **Chống đóng băng dàn lạnh:** TH dàn < −1 °C liên tục 2 phút → ngắt máy nén; TH dàn ≥ 7 °C → cho chạy lại (vẫn tuân thủ trễ 3 phút).
-5. **Dàn nóng mono không có bo mạch:** máy nén được bảo vệ bằng **OLP** (rơ-le nhiệt lưỡng kim gắn trên đầu máy nén): ngắt khi
+5. **Dàn nóng Non-Inverter không có bo mạch:** máy nén được bảo vệ bằng **OLP** (rơ-le nhiệt lưỡng kim gắn trên đầu máy nén): ngắt khi
    nóng quá 115 °C (quá dòng, áp suất ngưng tụ và nhiệt độ đầu đẩy quá cao, thiếu môi chất làm mát động cơ), tự đóng lại khi nguội dưới 70 °C. Bo mạch dàn lạnh
    không biết OLP đã ngắt nên quạt dàn nóng, quạt dàn lạnh vẫn chạy.
 6. **Tụ điện:** động cơ máy nén, quạt dàn nóng là động cơ 1 pha PSC – tụ ngâm tạo lệch pha cho cuộn đề. Tụ hỏng: động cơ có điện nhưng

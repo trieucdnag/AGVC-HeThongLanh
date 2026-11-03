@@ -3,7 +3,8 @@
 AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC              -> hiện menu chọn ứng dụng
     AGVC Motcap       -> chạy ứng dụng Một cấp nén (cổng 8501)
-    AGVC KhoLanh | HaiCap | GhepTang | MoPhong | MoPhongKhoLanh | MoPhongHapThu | MoPhongVRV | MoPhongMono
+    AGVC KhoLanh | HaiCap | GhepTang | MoPhongAC_Inverter | MoPhongKhoLanh | MoPhongHapThu | MoPhongVRV |
+                         MoPhongAC_Non_Inverter
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
 Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đó, không hiện menu. Tài khoản HiveMQ do người dùng tự nhập
 ở thanh bên và lưu vào config.json.
@@ -12,7 +13,7 @@ Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đ
 import collections, datetime, json, math, os, pathlib, socket, sys, threading, time, uuid, webbrowser  # noqa
 import random  # noqa: F401
 import numpy, pandas  # noqa: F401
-import scipy.optimize  # noqa: F401  – dùng cho AGVC_MoPhong, AGVC_MoPhongHapThu, AGVC_MoPhongVRV, AGVC_MoPhongMono
+import scipy.optimize  # noqa: F401  – dùng cho các ứng dụng mô phỏng
 import functools, dataclasses, io, zlib  # noqa: F401,E401
 import streamlit.components.v1  # noqa: F401
 import certifi  # noqa: F401
@@ -34,11 +35,11 @@ APPS = {
     "KhoLanh":  ("AGVC_KhoLanh",  8502, "Kho đông – kho mát"),
     "HaiCap":   ("AGVC_HaiCap",   8503, "Hai cấp nén – bình trung gian ống xoắn"),
     "GhepTang": ("AGVC_GhepTang", 8504, "Ghép tầng (cascade)"),
-    "MoPhong":  ("AGVC_MoPhong",  8505, "Mô phỏng hoạt động máy điều hoà không khí"),
+    "MoPhongAC_Inverter": ("AGVC_MoPhongAC_Inverter", 8505, "Mô phỏng máy điều hòa Inverter – van tiết lưu điện tử EEV"),
     "MoPhongKhoLanh": ("AGVC_MoPhongKhoLanh", 8506, "Mô phỏng hệ thống lạnh kho mát – kho đông"),
     "MoPhongHapThu":  ("AGVC_MoPhongHapThu",  8507, "Mô phỏng chiller hấp thụ LiBr – nước hai cấp"),
     "MoPhongVRV":     ("AGVC_MoPhongVRV",     8508, "Mô phỏng điều hòa trung tâm VRV bơm nhiệt"),
-    "MoPhongMono":    ("AGVC_MoPhongMono",    8509, "Mô phỏng máy điều hòa mono – ống mao, kèm remote"),
+    "MoPhongAC_Non_Inverter": ("AGVC_MoPhongAC_Non_Inverter", 8509, "Mô phỏng máy điều hòa Non-Inverter – ống mao, kèm remote"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 

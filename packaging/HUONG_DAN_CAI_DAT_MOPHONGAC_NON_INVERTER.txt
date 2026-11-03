@@ -1,22 +1,22 @@
-AGVC – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HÒA KHÔNG KHÍ MONO (TIẾT LƯU ỐNG MAO) KÈM REMOTE
+AGVC – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HÒA KHÔNG KHÍ NON-INVERTER (TIẾT LƯU ỐNG MAO) KÈM REMOTE
 Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
 Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
 
-Phần mềm mô phỏng thời gian thực máy điều hòa không khí 1 chiều loại mono: máy nén rôto tốc độ cố định, tiết lưu
+Phần mềm mô phỏng thời gian thực máy điều hòa không khí 1 chiều Non-Inverter (mono): máy nén rôto tốc độ cố định, tiết lưu
 bằng ống mao, quạt dàn nóng 1 tốc độ, quạt dàn lạnh 3 tốc độ, remote hồng ngoại (ON/OFF, MODE, TEMP, FAN, SWING,
 SLEEP, TURBO, LIGHT, TIMER ON/OFF), bo mạch dàn lạnh (thermostat, trễ bảo vệ 3 phút, hút ẩm, chống đóng băng),
 OLP máy nén, sơ đồ hoạt cảnh, đồng hồ áp suất, ampe kìm, đồ thị lgP-h trực tiếp, diễn biến nhiệt độ – dòng điện –
 áp suất, 11 sự cố và chế độ kiểm tra. Không cần Internet hay MQTT.
 
 CÁCH DÙNG
-- Windows: mở biểu tượng "AGVC - Mô phỏng máy lạnh mono" trên Desktop hoặc Start Menu.
-- macOS: mở Applications → "AGVC Mo phong may lanh mono" → file "AGVC - Mo phong may lanh mono.command".
+- Windows: mở biểu tượng "AGVC - Mô phỏng AC Non-Inverter" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong AC Non-Inverter" → file "AGVC - Mo phong AC Non-Inverter.command".
 - Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8509).
 - ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
 
 WEBAPP CHO PHÒNG THỰC HÀNH
-- Windows: Start Menu → "AGVC - Mô phỏng máy lạnh mono (phòng lab, mạng LAN)".
-- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong may lanh mono/AGVC" MoPhongMono --lan
+- Windows: Start Menu → "AGVC - Mô phỏng AC Non-Inverter (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong AC Non-Inverter/AGVC" MoPhongAC_Non_Inverter --lan
 - Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8509
 - Lần đầu, Windows hỏi tường lửa: chọn Allow.
 

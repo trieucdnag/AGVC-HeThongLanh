@@ -1,5 +1,5 @@
 """
-AGVC – MÔ PHỎNG HOẠT ĐỘNG HỆ THỐNG LẠNH MỘT CẤP
+AGVC_MoPhongAC_Inverter – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HÒA KHÔNG KHÍ INVERTER (VAN TIẾT LƯU ĐIỆN TỬ EEV)
 Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
 Chạy:  streamlit run app.py
@@ -31,7 +31,7 @@ CHUC_VU = "Trưởng bộ môn Điện lạnh"
 PHIEN_BAN = "1.5"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
-st.set_page_config(page_title="AGVC – Mô phỏng hệ thống lạnh", layout="wide",
+st.set_page_config(page_title="AGVC – Mô phỏng AC Inverter", layout="wide",
                    page_icon=str(LOGO) if LOGO.exists() else "❄️")
 
 st.markdown("""
@@ -157,7 +157,7 @@ with sb:
         f"<div style='display:flex;align-items:center;gap:10px;line-height:1.3'>{_img}"
         f"<div style='font-size:.86em'><b>{TRUONG}</b><br>{DON_VI}</div></div>"
         f"<div style='text-align:center;line-height:1.45;margin-top:10px'>"
-        f"<span style='font-size:1.05em'><b>Mô phỏng hệ thống lạnh một cấp</b></span><br>"
+        f"<span style='font-size:1.05em'><b>Mô phỏng máy điều hòa Inverter – van EEV</b></span><br>"
         f"Tác giả: <b>{TAC_GIA}</b><br><span style='font-size:.9em'>{CHUC_VU}</span></div>",
         unsafe_allow_html=True)
     st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
@@ -341,7 +341,7 @@ SO_LE = 0 if DV == "psi" else (3 if DV == "MPa" else 2)
 # --------------------------------------------------------------------------
 # Giao diện chính
 # --------------------------------------------------------------------------
-st.markdown("## ❄️ Mô phỏng hoạt động máy điều hoà không khí")
+st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Inverter – van tiết lưu điện tử EEV")
 
 nhung_html(tao_html(kq, ts_ve, ht.m_dm, an_nguyen_nhan=kt, nen=nen_so_do), height=728, scrolling=False)
 
@@ -668,11 +668,11 @@ with tab6:
     if nk:
         bang_nk = pd.DataFrame(nk[::-1])
         st.dataframe(bang_nk.drop(columns=["Diễn giải điều khiển"]), hide_index=True, width="stretch", height=320)
-        ten_file = f"AGVC_MoPhong_nhat_ky_{nk[-1]['Thời gian'][:10].replace('/', '-')}"
+        ten_file = f"AGVC_MoPhongAC_Inverter_nhat_ky_{nk[-1]['Thời gian'][:10].replace('/', '-')}"
         c1, c2, c3 = st.columns(3)
         c1.download_button("⬇️ Tải nhật ký CSV (Excel)", pd.DataFrame(nk).to_csv(index=False).encode("utf-8-sig"),
                            file_name=ten_file + ".csv", mime="text/csv", width="stretch")
-        tieu_de = (f"NHẬT KÝ ĐIỀU KHIỂN – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HOÀ KHÔNG KHÍ (phiên bản {PHIEN_BAN})\n"
+        tieu_de = (f"NHẬT KÝ ĐIỀU KHIỂN – MÔ PHỎNG HOẠT ĐỘNG MÁY ĐIỀU HÒA KHÔNG KHÍ INVERTER (phiên bản {PHIEN_BAN})\n"
                    f"{TRUONG} – {DON_VI} – Tác giả: {TAC_GIA}")
         c2.download_button("⬇️ Tải nhật ký TXT (diễn giải)", xuat_txt(nk, tieu_de).encode("utf-8"),
                            file_name=ten_file + ".txt", mime="text/plain", width="stretch")

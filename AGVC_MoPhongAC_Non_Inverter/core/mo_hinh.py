@@ -1,5 +1,5 @@
 """
-Mô hình nhiệt động tựa ổn định của máy điều hòa không khí MONO (máy nén tốc độ cố định) tiết lưu bằng ỐNG MAO.
+Mô hình nhiệt động tựa ổn định của máy điều hòa không khí NON-INVERTER – mono (máy nén tốc độ cố định) tiết lưu bằng ỐNG MAO.
 
 Sơ đồ: máy nén rôto 1 pha (động cơ PSC, tụ ngâm) – dàn ngưng giải nhiệt gió (quạt 1 tốc độ) – phin lọc –
 ống mao – dàn bay hơi (quạt lồng sóc 3 tốc độ) – van chặn/cửa nạp phía hút – bình tách lỏng – máy nén.
@@ -81,7 +81,7 @@ def _eps(UA: float, C: float) -> float:
 
 
 class MayMono:
-    """Máy điều hòa mono đã hiệu chỉnh cho một môi chất và một cỡ công suất."""
+    """Máy điều hòa Non-Inverter (mono) đã hiệu chỉnh cho một môi chất và một cỡ công suất."""
 
     def __init__(self, moi_chat: str = "R32", cong_suat_btu: int = 12000):
         self.ten_mc = moi_chat

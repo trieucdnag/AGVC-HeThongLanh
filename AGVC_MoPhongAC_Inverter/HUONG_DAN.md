@@ -1,8 +1,8 @@
-# AGVC_MoPhong – Mô phỏng hoạt động hệ thống lạnh một cấp
+# AGVC_MoPhongAC_Inverter – Mô phỏng hoạt động máy điều hòa không khí Inverter (van tiết lưu điện tử EEV)
 
 Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
-![](../docs/images/sodo_mophong.png)
+![](../docs/images/sodo_mophong_ac_inverter.png)
 
 Ứng dụng mô phỏng hệ thống lạnh một cấp nén hơi dùng van tiết lưu điện tử (EEV). Sơ đồ hoạt cảnh thể hiện dòng môi chất theo pha, máy nén rôto, quạt dàn nóng, quạt dàn lạnh, van EEV, mắt ga, phin lọc và bộ đồng hồ nạp gas. Kèm đồ thị lgP-h, bảng điểm trạng thái, 8 kịch bản sự cố và chế độ kiểm tra chẩn đoán cho sinh viên.
 
@@ -12,7 +12,7 @@ Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, T
 
 **Windows**
 ```bat
-cd AGVC_MoPhong
+cd AGVC_MoPhongAC_Inverter
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
@@ -21,7 +21,7 @@ python -m streamlit run app.py
 
 **macOS**
 ```bash
-cd AGVC_MoPhong
+cd AGVC_MoPhongAC_Inverter
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -36,7 +36,7 @@ Nên dùng Python 3.12. Trình chiếu cho sinh viên trong mạng LAN: thêm `-
 |---|---|
 | Repository | `trieucdnag/AGVC-HeThongLanh` |
 | Branch | `main` |
-| Main file path | `AGVC_MoPhong/app.py` |
+| Main file path | `AGVC_MoPhongAC_Inverter/app.py` |
 | App URL (gợi ý) | `agvc-mophong` |
 | Python version (Advanced settings) | 3.12 |
 | Secrets | để trống |

@@ -5,8 +5,8 @@
     python packaging/build.py --version 1.0.0 --target macos-arm64  (chạy trên macOS chip Apple)
     python packaging/build.py --version 1.0.0 --target macos-intel  (chạy trên macOS chip Intel)
     python packaging/build.py --version 1.0.0 --target linux        (thử nghiệm, chỉ tạo thư mục)
-Mỗi ứng dụng một bộ cài riêng, chọn bằng --goi: mot-cap | kho-lanh | hai-cap | ghep-tang | mo-phong |
-mo-phong-kho-lanh | mo-phong-hap-thu | mo-phong-vrv | mo-phong-mono.
+Mỗi ứng dụng một bộ cài riêng, chọn bằng --goi: mot-cap | kho-lanh | hai-cap | ghep-tang | mo-phong-ac-inverter |
+mo-phong-kho-lanh | mo-phong-hap-thu | mo-phong-vrv | mo-phong-ac-non-inverter.
 Trên Windows có thể chạy DONG_GOI_WINDOWS.bat (menu chọn ứng dụng, tự tạo môi trường Python riêng).
 Kết quả nằm trong packaging/output/.
 """
@@ -32,19 +32,19 @@ BUILD = HERE / "build"
 DIST = HERE / "dist"
 OUT = HERE / "output"
 APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiCap", "AGVC_GhepTang": "GhepTang",
-        "AGVC_MoPhong": "MoPhong", "AGVC_MoPhongKhoLanh": "MoPhongKhoLanh", "AGVC_MoPhongHapThu": "MoPhongHapThu",
-        "AGVC_MoPhongVRV": "MoPhongVRV", "AGVC_MoPhongMono": "MoPhongMono"}
+        "AGVC_MoPhongAC_Inverter": "MoPhongAC_Inverter", "AGVC_MoPhongKhoLanh": "MoPhongKhoLanh", "AGVC_MoPhongHapThu": "MoPhongHapThu",
+        "AGVC_MoPhongVRV": "MoPhongVRV", "AGVC_MoPhongAC_Non_Inverter": "MoPhongAC_Non_Inverter"}
 TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang",
-       "MoPhong": "Mo phong may dieu hoa", "MoPhongKhoLanh": "Mo phong kho lanh",
+       "MoPhongAC_Inverter": "Mo phong AC Inverter", "MoPhongKhoLanh": "Mo phong kho lanh",
        "MoPhongHapThu": "Mo phong chiller hap thu", "MoPhongVRV": "Mo phong VRV",
-       "MoPhongMono": "Mo phong may lanh mono"}
+       "MoPhongAC_Non_Inverter": "Mo phong AC Non-Inverter"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
 # Mỗi ứng dụng một bộ cài riêng: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
 def _goi(folder, thu_muc_mac):
     key = APPS[folder]
     return {"apps": [folder], "tien_to": folder, "thu_muc_mac": thu_muc_mac, "iss": f"{folder}_Setup.iss",
-            "huong_dan": f"HUONG_DAN_CAI_DAT_{key.upper()}.txt", "bundle_id": f"vn.edu.agvc.{key.lower()}"}
+            "huong_dan": f"HUONG_DAN_CAI_DAT_{key.upper()}.txt", "bundle_id": f"vn.edu.agvc.{key.lower().replace('_', '-')}"}
 
 
 GOI = {
@@ -52,11 +52,11 @@ GOI = {
     "kho-lanh":  _goi("AGVC_KhoLanh",  "AGVC Kho dong - kho mat"),
     "hai-cap":   _goi("AGVC_HaiCap",   "AGVC Hai cap nen"),
     "ghep-tang": _goi("AGVC_GhepTang", "AGVC Ghep tang"),
-    "mo-phong":  _goi("AGVC_MoPhong",  "AGVC Mo phong"),
+    "mo-phong-ac-inverter": _goi("AGVC_MoPhongAC_Inverter", "AGVC Mo phong AC Inverter"),
     "mo-phong-kho-lanh": _goi("AGVC_MoPhongKhoLanh", "AGVC Mo phong kho lanh"),
     "mo-phong-hap-thu":  _goi("AGVC_MoPhongHapThu",  "AGVC Mo phong chiller hap thu"),
     "mo-phong-vrv":      _goi("AGVC_MoPhongVRV",     "AGVC Mo phong VRV"),
-    "mo-phong-mono":     _goi("AGVC_MoPhongMono",    "AGVC Mo phong may lanh mono"),
+    "mo-phong-ac-non-inverter": _goi("AGVC_MoPhongAC_Non_Inverter", "AGVC Mo phong AC Non-Inverter"),
 }
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.
@@ -76,7 +76,7 @@ def bien_dich_app(src: Path, dest_dir: Path):
 
 
 def bien_dich_goi(src_dir: Path, dest_dir: Path):
-    """Biên dịch một gói mã phụ (vd core/ của AGVC_MoPhong) thành các file .pyc không kèm mã nguồn.
+    """Biên dịch một gói mã phụ (vd core/ của AGVC_MoPhongAC_Inverter) thành các file .pyc không kèm mã nguồn.
     File giao diện *_template.html được nén và nhúng vào bytecode của module đọc nó, không để lại file HTML."""
     import py_compile
     import tempfile

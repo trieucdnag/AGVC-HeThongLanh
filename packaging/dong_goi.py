@@ -30,11 +30,11 @@ MO_TA = {
     "kho-lanh": "Đồ thị lgP-h – Kho đông, kho mát",
     "hai-cap": "Đồ thị lgP-h – Hai cấp nén",
     "ghep-tang": "Đồ thị lgP-h – Ghép tầng",
-    "mo-phong": "Mô phỏng máy điều hoà không khí",
+    "mo-phong-ac-inverter": "Mô phỏng máy điều hòa Inverter (EEV)",
     "mo-phong-kho-lanh": "Mô phỏng hệ thống lạnh kho mát – kho đông",
     "mo-phong-hap-thu": "Mô phỏng chiller hấp thụ LiBr – nước",
     "mo-phong-vrv": "Mô phỏng điều hòa trung tâm VRV bơm nhiệt",
-    "mo-phong-mono": "Mô phỏng máy điều hòa mono – ống mao, kèm remote",
+    "mo-phong-ac-non-inverter": "Mô phỏng máy điều hòa Non-Inverter – ống mao, kèm remote",
 }
 
 

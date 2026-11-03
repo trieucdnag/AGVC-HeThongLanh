@@ -552,7 +552,7 @@ function veSoDo(root){
   R.tTuyet = chu(178, 530, "", {class:"tb", "text-anchor":"end", style:"fill:var(--chu-tuyet)"});
   // ---------- cột phải: đồng hồ, ampe kìm, bo mạch ----------
   R.bang = chu(790, 30, "", {style:"font-size:13.5px;font-weight:700"});
-  chu(790, 47, `${C.mc} · ${C.btu_txt} · máy nén tốc độ cố định (mono)`, {class:"nho"});
+  chu(790, 47, `${C.mc} · ${C.btu_txt} · máy nén tốc độ cố định (Non-Inverter)`, {class:"nho"});
   el("path", {d:"M622,336 C700,372 780,330 815,212", fill:"none", stroke:"#4dabf7", "stroke-width":3, opacity:.55}, L("khi"));
   el("rect", {x:830, y:198, width:180, height:16, rx:6, fill:"#3d4a57", stroke:"#8fa3b6"});
   el("circle", {cx:822, cy:206, r:7, fill:"#1c7ed6"}); el("circle", {cx:1018, cy:206, r:7, fill:"#e03131"});
@@ -872,7 +872,7 @@ function taiCSV(root){
   s += "\nThời điểm;Sự kiện\n" + S.ev.map(e => gioPhut(D, e.t, true) + ";" + e.nd.replace(/;/g, ",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([s], {type:"text/csv;charset=utf-8"}));
-  a.download = "AGVC_MoPhongMono_nhat_ky.csv"; document.body.appendChild(a); a.click(); a.remove();
+  a.download = "AGVC_MoPhongAC_Non_Inverter_nhat_ky.csv"; document.body.appendChild(a); a.click(); a.remove();
 }
 
 /* ------------------------------------------------------------------ *

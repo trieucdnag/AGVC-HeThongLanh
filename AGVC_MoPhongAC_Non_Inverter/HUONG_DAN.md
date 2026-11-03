@@ -1,10 +1,10 @@
-# AGVC – Mô phỏng hoạt động máy điều hòa không khí mono (tiết lưu ống mao) kèm remote
+# AGVC_MoPhongAC_Non_Inverter – Mô phỏng hoạt động máy điều hòa không khí Non-Inverter (tiết lưu ống mao) kèm remote
 
 Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh · Tác giả: ThS. Lê Vĩnh Triều
 
 ## 1. Đối tượng mô phỏng
 
-Máy điều hòa không khí 1 chiều, loại **mono** (máy nén tốc độ cố định), 9.000 – 24.000 BTU/h, môi chất R32 / R410A / R22:
+Máy điều hòa không khí 1 chiều **Non-Inverter** (mono – máy nén tốc độ cố định), 9.000 – 24.000 BTU/h, môi chất R32 / R410A / R22:
 
 | Bộ phận | Đặc điểm mô phỏng |
 |---|---|

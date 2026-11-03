@@ -20,12 +20,12 @@ Kết quả: 4 đường link dạng `https://<ten-app>.streamlit.app`, mở đ�
 
 Streamlit Cloud tự cài thư viện theo `requirements.txt` trong thư mục của từng app.
 
-### Ứng dụng mô phỏng AGVC_MoPhong
+### Ứng dụng mô phỏng AGVC_MoPhongAC_Inverter
 | Ô | Giá trị |
 |---|---|
 | Repository | `<tài-khoản>/AGVC-HeThongLanh` |
 | Branch | `main` |
-| Main file path | `AGVC_MoPhong/app.py` |
+| Main file path | `AGVC_MoPhongAC_Inverter/app.py` |
 | App URL (gợi ý) | `agvc-mophong` |
 
 Ứng dụng này không dùng MQTT: **Advanced settings** chỉ cần chọn Python 3.12, để trống Secrets.
