@@ -8,6 +8,25 @@ Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, T
 
 Ứng dụng **không dùng MQTT**, không cần `config.json` hay Secrets.
 
+## Remote điều khiển
+
+Bên phải sơ đồ có **remote hồng ngoại** của máy Inverter. Nhấn phím bất kỳ, hệ thống chuyển sang chế độ vận hành **Auto**
+(bộ điều khiển tự chọn tần số máy nén, quạt, số xung EEV theo nhiệt độ phòng và cài đặt trên remote):
+
+| Phím | Chức năng trong mô phỏng |
+|---|---|
+| ON/OFF | Bật / tắt máy |
+| MODE | COOL (làm lạnh) → DRY (hút ẩm: tần số ≤ 45 Hz, quạt dàn lạnh 40 %) → FAN (chỉ chạy quạt) |
+| TEMP ▲▼ | Nhiệt độ cài đặt 16 – 30 °C |
+| FAN | Auto (60 – 100 % theo Δt) → Thấp 55 % → Vừa 75 % → Cao 100 % |
+| TURBO | Chỉ ở COOL: chạy tần số cao nhất 100 Hz, quạt cao nhất |
+| ECO | Giới hạn tần số máy nén ≤ 70 Hz |
+| SLEEP | Nhiệt độ cài đặt hiệu lực + 1 K (giai đoạn sau 1 giờ), quạt thấp |
+| SWING | Đảo gió (không ảnh hưởng mô hình) |
+
+Trạng thái remote hiển thị trên sơ đồ, ở thanh bên và trong nhật ký điều khiển (cột «Remote»). Mô hình tính trạng thái xác lập,
+không có trục thời gian nên không có hẹn giờ; mô phỏng theo thời gian có hẹn giờ ở ứng dụng `AGVC_MoPhongAC_Non_Inverter`.
+
 ## Chạy trên máy
 
 **Windows**

@@ -10,6 +10,7 @@ from .mo_hinh import (
     KetQua, ThongSo, P_ATM, F_DM, T_NGOAI_DM, T_PHONG_DM, SH_DM, XUNG_DM, XUNG_MAX, XUNG_CHET,
     XUNG_MIN_AUTO, XUNG_CHO, FF_K, FF_N, FF_TN, FF_TP, FF_SH, F_MIN_AUTO, F_MAX_AUTO, DT_MAX, DT_TAT,
     QL_THERMO_OFF, SH_MIN_TD, TD_BAO_VE, MOI_CHAT, do_mo_eev,
+    QUAT_RM, F_MAX_ECO, F_MAX_DRY, QL_DRY, SLEEP_DT,
 )
 
 try:
@@ -42,7 +43,25 @@ TRANG_THAI_HT = {
     "min": "Đạt nhiệt độ cài đặt – giữ nhiệt ở tần số thấp nhất",
     "thermo_off": "Thermo-OFF – máy nén tạm dừng",
     "off": "Remote OFF",
+    "turbo": "TURBO – chạy tần số cao nhất",
+    "eco": "ECO – tần số máy nén bị giới hạn",
+    "dry": "DRY – hút ẩm, tần số thấp, quạt rất thấp",
+    "fan": "Chế độ QUẠT – máy nén dừng",
 }
+MODE_RM = {"cool": "COOL (làm lạnh)", "dry": "DRY (hút ẩm)", "fan": "FAN (quạt)"}
+QUAT_TEN = {"auto": "Auto", "thap": "Thấp", "vua": "Vừa", "cao": "Cao"}
+
+
+def tom_tat_remote(ts: ThongSo) -> str:
+    """Trạng thái remote (chế độ hệ thống Auto)."""
+    if ts.tan_so <= 0.5:
+        return "OFF"
+    s = MODE_RM.get(ts.rm_mode, ts.rm_mode)
+    if ts.rm_mode != "fan":
+        s += f" {_s(ts.t_dat)} °C"
+    s += f" · quạt {QUAT_TEN.get(ts.rm_quat, ts.rm_quat)}"
+    s += "".join(f" · {t}" for t, b in (("TURBO", ts.rm_turbo), ("ECO", ts.rm_eco), ("SLEEP", ts.rm_sleep)) if b)
+    return s
 
 
 def trang_thai(kq: KetQua) -> str:
@@ -65,24 +84,47 @@ def giai_thich(kq: KetQua, ts: ThongSo) -> list[str]:
     # 1. Máy nén và quạt
     if he_auto:
         dt = kq.t_phong_tt - kq.t_dat
+        d.append(f"[REMOTE] {tom_tat_remote(ts)}.")
+        if ts.rm_sleep and ts.rm_mode != "fan" and kq.trang_thai_ht != "off":
+            d.append(f"SLEEP → nhiệt độ cài đặt hiệu lực = {_s(kq.t_dat_rm)} + {_s(SLEEP_DT, 0)} = {_s(kq.t_dat)} °C "
+                     f"(giai đoạn sau 1 giờ), quạt dàn lạnh thấp.")
         d.append(f"[Hệ thống AUTO] Cảm biến phòng (gió hồi) {_s(kq.t_phong_tt)} °C, cài đặt {_s(kq.t_dat)} °C "
                  f"→ Δt = {_dau(dt)} K.")
         if kq.trang_thai_ht == "off":
             d.append("Remote OFF → máy nén, quạt dàn nóng, quạt dàn lạnh dừng.")
+        elif kq.trang_thai_ht == "fan":
+            d.append(f"Chế độ QUẠT → máy nén, quạt dàn nóng dừng; quạt dàn lạnh {_s(kq.quat_lanh_tt, 0)} %.")
         elif kq.trang_thai_ht == "thermo_off":
             d.append(f"Δt ≤ {_s(DT_TAT)} K → thermo-OFF: máy nén dừng, quạt dàn nóng dừng, "
-                     f"quạt dàn lạnh {_s(kq.quat_lanh_tt, 0)} % (mức {_s(QL_THERMO_OFF, 0)} %).")
+                     + (f"quạt dàn lạnh dừng (DRY)." if ts.rm_mode == "dry" else
+                        f"quạt dàn lạnh {_s(kq.quat_lanh_tt, 0)} % (mức {_s(QL_THERMO_OFF, 0)} %)."))
         else:
-            if dt <= 0:
+            if kq.trang_thai_ht == "turbo":
+                d.append(f"TURBO → bỏ qua Δt, chạy f = f_max = {_s(F_MAX_AUTO, 0)} Hz, quạt dàn lạnh cao nhất.")
+            elif dt <= 0:
                 d.append(f"Δt ≤ 0 → giữ nhiệt: f = f_min = {_s(F_MIN_AUTO, 0)} Hz.")
             elif dt >= DT_MAX:
                 d.append(f"Δt ≥ {_s(DT_MAX, 0)} K → f = f_max = {_s(F_MAX_AUTO, 0)} Hz.")
             else:
                 d.append(f"0 < Δt < {_s(DT_MAX, 0)} K → f = {_s(F_MIN_AUTO, 0)} + {_s(F_MAX_AUTO - F_MIN_AUTO, 0)}"
                          f" × {_s(dt)}/{_s(DT_MAX, 0)} = {_s(kq.f_tt)} Hz.")
-            ql_lenh = min(100.0, max(60.0, 60 + 40 * dt / 3))
+            if ts.rm_mode == "dry" and kq.trang_thai_ht != "turbo":
+                d.append(f"DRY → tần số tối đa {_s(F_MAX_DRY, 0)} Hz, quạt dàn lạnh {_s(QL_DRY, 0)} %: dàn lạnh lạnh sâu, "
+                         "tách ẩm nhiều, ít làm giảm nhiệt độ phòng.")
+            if kq.trang_thai_ht == "eco":
+                d.append(f"ECO → giới hạn tần số máy nén ≤ {_s(F_MAX_ECO, 0)} Hz (giảm công suất điện, phòng lạnh chậm hơn).")
+            if ts.rm_turbo:
+                ql_lenh, cach = 100.0, "TURBO: cao nhất"
+            elif ts.rm_mode == "dry":
+                ql_lenh, cach = QL_DRY, "DRY"
+            elif ts.rm_sleep:
+                ql_lenh, cach = QUAT_RM["thap"], "SLEEP: thấp"
+            elif ts.rm_quat in QUAT_RM:
+                ql_lenh, cach = QUAT_RM[ts.rm_quat], f"remote chọn {QUAT_TEN[ts.rm_quat]}"
+            else:
+                ql_lenh = min(100.0, max(60.0, 60 + 40 * dt / 3)); cach = "Auto = 60 + 40 × Δt/3 (60–100 %)"
             gh = " (giới hạn do quạt yếu)" if kq.quat_lanh_tt < ql_lenh - 0.5 else ""
-            d.append(f"Quạt dàn lạnh = 60 + 40 × Δt/3 (60–100 %) = {_s(ql_lenh, 0)} % → chạy {_s(kq.quat_lanh_tt, 0)} %{gh}.")
+            d.append(f"Quạt dàn lạnh – {cach} = {_s(ql_lenh, 0)} % → chạy {_s(kq.quat_lanh_tt, 0)} %{gh}.")
             qn_lenh = min(100.0, max(35.0, 35 + 65 * kq.f_tt / 90 + 2 * (ts.t_ngoai - T_NGOAI_DM)))
             gh = " (giới hạn do quạt hỏng/yếu)" if kq.quat_nong_tt < qn_lenh - 0.5 else ""
             d.append(f"Quạt dàn nóng = 35 + 65 × f/90 + 2 × (t ngoài − 35) (35–100 %) = {_s(qn_lenh, 0)} % "
@@ -144,6 +186,7 @@ def ban_ghi(kq: KetQua, ts: ThongSo, kich_ban: str, an: bool) -> dict:
         "EEV": "AUTO" if kq.che_do_eev == "auto" else "MANUAL",
         "Môi chất": kq.moi_chat,
         "Tình trạng thiết bị": "(ẩn – chế độ kiểm tra)" if an else kich_ban,
+        "Remote": tom_tat_remote(ts) if kq.che_do_ht == "auto" else "—",
         "t cài đặt (°C)": round(kq.t_dat, 1) if kq.che_do_ht == "auto" else None,
         "t phòng (°C)": round(kq.t_phong_tt, 1),
         "t ngoài (°C)": round(ts.t_ngoai, 1),
@@ -179,6 +222,8 @@ def xuat_txt(nhat_ky: list[dict], tieu_de: str) -> str:
         dong.append(f"[{i:03d}] {r['Thời gian']} · HT {r['Chế độ HT']} · EEV {r['EEV']} · {r['Môi chất']} · "
                     f"{r['Tình trạng thiết bị']}")
         dong.append(f"      Trạng thái: {r['Trạng thái']}")
+        if r.get("Remote") not in (None, "—"):
+            dong.append(f"      Remote: {r['Remote']}")
         dong.append(f"      f = {_s(r['Tần số (Hz)'])} Hz · quạt DL {r['Quạt DL (%)']} % · quạt DN {r['Quạt DN (%)']} % · "
                     f"EEV {r['Xung EEV']} xung · Po {_s(r['Po (bar)'], 2)} bar · Pk {_s(r['Pk (bar)'], 2)} bar · "
                     f"SH {_s(r['SH (K)'])} K · SC {_s(r['SC (K)'])} K · TD {_s(r['TD (°C)'])} °C · "

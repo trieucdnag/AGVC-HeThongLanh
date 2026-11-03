@@ -21,7 +21,7 @@
     --tuyet:#74c0fc; --chu-tuyet:#1971c2; --do:#e03131; --xanh:#2f9e44; --cam:#e8590c; --kim:#495057;
   }
   html,body{margin:0;padding:0;background:transparent;font-family:"Segoe UI",Roboto,Arial,sans-serif;}
-  .wrap{background:var(--nen);border:1px solid var(--vien);border-radius:12px;padding:6px 8px 8px;max-width:1100px;margin:0 auto;}
+  .wrap{background:var(--nen);border:1px solid var(--vien);border-radius:12px;padding:6px 8px 8px;max-width:min(1100px, calc((100vh - 84px) * 1.637));margin:0 auto;}
   svg{width:100%;height:auto;display:block;}
   svg text{font-family:inherit;fill:var(--chu);}
   .nho{font-size:11px;fill:var(--chu-mo);}
@@ -409,8 +409,11 @@ if (D.che_do_ht === "auto") {
   chu(16, 80, `Phòng ${f1(D.t_phong)} °C · Δt ${dtp >= 0 ? "+" : ""}${f1(dtp)} K`, null, {class:"nho"});
   const ttc = {max: ["Chạy tần số cao nhất", "var(--cam)"], giam: ["Đang hạ nhiệt độ phòng", "var(--chu-mo)"],
                min: ["Giữ nhiệt – tần số thấp nhất", "var(--xanh)"], thermo_off: ["THERMO-OFF – máy nén tạm dừng", "var(--gio-lanh)"],
-               off: ["Remote OFF", "var(--chu-mo)"]}[D.tt_ht];
+               off: ["Remote OFF", "var(--chu-mo)"], turbo: ["TURBO – tần số cao nhất", "var(--cam)"],
+               eco: ["ECO – giới hạn tần số", "var(--xanh)"], dry: ["DRY – hút ẩm", "var(--gio-lanh)"],
+               fan: ["Chế độ QUẠT – máy nén dừng", "var(--chu-mo)"]}[D.tt_ht];
   if (ttc) chu(16, 95, ttc[0], null, {class:"nho", style:`fill:${ttc[1]};font-weight:700`});
+  if (D.rm) chu(16, 111, "📱 " + D.rm, null, {class:"nho"});
 }
 if (chay && D.SH < 0 && D.x1 < 0.97) chu(940, 522, "⚠ Hút lỏng về máy nén", null, {class:"tb","text-anchor":"middle",style:"fill:var(--cam)"}).classList.add("nhay");
 if (chay && D.T2 > 100) chu(940, 540, "⚠ Nhiệt độ đầu đẩy cao", null, {class:"tb","text-anchor":"middle",style:"fill:var(--gio-nong)"}).classList.add("nhay");

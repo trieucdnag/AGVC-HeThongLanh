@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+.agrm{width:100%; max-width:220px; margin:0 auto; background:linear-gradient(#f4f6f8,#dfe4e9); border-radius:34px 34px 46px 46px;
+  border:1px solid #9aa5b1; box-shadow:0 4px 14px rgba(0,0,0,.30), inset 0 2px 0 #fff; padding:14px 13px 20px; color:#212529;
+  user-select:none; font-family:"Segoe UI",Roboto,Arial,sans-serif; box-sizing:border-box;}
+.agrm *{box-sizing:border-box;}
+.agrm .dau{display:flex; justify-content:space-between; align-items:center; font-size:10px; color:#6b7785; padding:0 6px 6px; letter-spacing:.6px;}
+.agrm .led{width:9px; height:9px; border-radius:50%; background:#5c1a1a; box-shadow:inset 0 0 2px #000;}
+.agrm .led.phat{background:#ff3b3b; box-shadow:0 0 8px 3px rgba(255,59,59,.85);}
+.agrm .lcd{background:#b9c7a4; border:2px solid #7f8c74; border-radius:10px; padding:6px 8px; height:132px; position:relative;
+  color:#1d261a; box-shadow:inset 0 2px 6px rgba(0,0,0,.25);}
+.agrm .lcd .modes{display:flex; gap:6px; font-size:10px; font-weight:700;}
+.agrm .lcd .modes span{opacity:.13;} .agrm .lcd .modes span.on{opacity:1;}
+.agrm .lcd .nd{position:absolute; left:10px; top:26px; font-size:44px; font-weight:300; letter-spacing:-1px; font-variant-numeric:tabular-nums;}
+.agrm .lcd .nd small{font-size:15px; vertical-align:top; margin-left:2px;}
+.agrm .lcd .qt{position:absolute; right:9px; top:28px; text-align:right; font-size:9px; font-weight:700;}
+.agrm .lcd .qt .bar{display:flex; gap:2px; align-items:flex-end; justify-content:flex-end; height:22px; margin-top:2px;}
+.agrm .lcd .qt .bar i{display:block; width:7px; background:#1d261a; opacity:.13;}
+.agrm .lcd .qt .bar i.on{opacity:1;}
+.agrm .lcd .ic{position:absolute; left:9px; bottom:20px; display:flex; gap:6px; font-size:9.5px; font-weight:700;}
+.agrm .lcd .ic span{opacity:.13;} .agrm .lcd .ic span.on{opacity:1;}
+.agrm .lcd .inv{position:absolute; left:9px; bottom:5px; font-size:9.5px; font-weight:800; letter-spacing:.8px;}
+.agrm .lcd .ht{position:absolute; right:9px; bottom:5px; font-size:9.5px; font-weight:700;}
+.agrm .phim{display:grid; grid-template-columns:1fr 1fr; gap:7px 9px; margin-top:12px;}
+.agrm .phim button{font-family:inherit; background:linear-gradient(#ffffff,#e3e7eb); color:#212529; border:1px solid #9aa5b1; border-radius:14px;
+  padding:7px 2px; font-size:11.5px; font-weight:700; box-shadow:0 2px 0 #9aa5b1; cursor:pointer;}
+.agrm .phim button:active{transform:translateY(2px); box-shadow:none;}
+.agrm .phim .nguon{grid-column:1 / span 2; background:linear-gradient(#ff6b6b,#c92a2a); color:#fff; border-color:#a61e1e;
+  border-radius:20px; font-size:13px; box-shadow:0 2px 0 #7d1616;}
+.agrm .phim .nhiet{display:flex; flex-direction:column; gap:4px; grid-row:span 2;}
+.agrm .phim .nhiet button{flex:1;}
+.agrm .nhan{font-size:9.5px; text-align:center; color:#6b7785; margin-top:10px; letter-spacing:.3px; line-height:1.35;}
+</style>
+</head><body>
+<script>
+function bip(root, n){
+  try{
+    const ac = root._ac || (root._ac = new (window.AudioContext || window.webkitAudioContext)());
+    for (let i = 0; i < n; i++){
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = 2200; o.type = "square"; g.gain.value = 0.05;
+      o.connect(g); g.connect(ac.destination);
+      const t0 = ac.currentTime + i * 0.16; o.start(t0); o.stop(t0 + 0.09);
+    }
+  } catch(e){}
+}
+function ve(root){
+  const D = root._D, q = s => root.querySelector(s), on = D.on;
+  q(".modes").innerHTML = ["cool","dry","fan"].map(m =>
+    `<span class="${on && D.mode === m ? "on" : ""}">${{cool:"❄ COOL", dry:"💧 DRY", fan:"✣ FAN"}[m]}</span>`).join("");
+  const t = Number(D.tset);
+  q(".nd").innerHTML = on && D.mode !== "fan" ? `${Number.isInteger(t) ? t : t.toFixed(1).replace(".", ",")}<small>°C</small>` : "";
+  const muc = D.turbo ? 4 : {auto:0, thap:1, vua:2, cao:3}[D.fan];
+  q(".qt").innerHTML = on ? `FAN ${D.turbo ? "TURBO" : D.fan === "auto" ? "AUTO" : ""}<div class="bar">` +
+    [1,2,3,4].map(i => `<i style="height:${5 + i * 4}px" class="${muc >= i || (muc === 0 && i <= 2) ? "on" : ""}"></i>`).join("") + "</div>" : "";
+  q(".ic").innerHTML = on ? [["SWING", D.swing], ["SLEEP", D.sleep], ["TURBO", D.turbo], ["ECO", D.eco]]
+    .map(([a, b]) => `<span class="${b ? "on" : ""}">${a}</span>`).join("") : "";
+  q(".ht").textContent = D.auto ? "" : "HT: MANUAL";
+}
+export default function (component){
+  const {data, setTriggerValue, parentElement} = component;
+  let root = parentElement.querySelector(".agrm");
+  if (!root){
+    root = document.createElement("div"); root.className = "agrm"; parentElement.appendChild(root);
+    root.innerHTML = `
+      <div class="dau"><span>AGVC · INVERTER</span><span class="led"></span></div>
+      <div class="lcd"><div class="modes"></div><div class="nd"></div><div class="qt"></div><div class="ic"></div>
+        <div class="inv">INVERTER</div><div class="ht"></div></div>
+      <div class="phim">
+        <button class="nguon" data-k="nguon">⏻ ON / OFF</button>
+        <button data-k="mode">MODE</button>
+        <div class="nhiet"><button data-k="len">TEMP ▲</button><button data-k="xuong">TEMP ▼</button></div>
+        <button data-k="fan">FAN</button>
+        <button data-k="swing">SWING</button><button data-k="sleep">SLEEP</button>
+        <button data-k="turbo">TURBO</button><button data-k="eco">ECO</button>
+      </div>
+      <div class="nhan">Nhấn phím: hệ thống chuyển sang<br>chế độ vận hành <b>Auto</b> (điều khiển bằng remote)</div>`;
+    root.addEventListener("click", e => {
+      const b = e.target.closest("[data-k]"); if (!b) return;
+      const led = root.querySelector(".led");
+      led.classList.add("phat"); setTimeout(() => led.classList.remove("phat"), 180);
+      bip(root, b.dataset.k === "nguon" && root._D.on ? 2 : 1);
+      root._send(b.dataset.k);
+    });
+  }
+  root._send = k => setTriggerValue("phim", {k, n: Date.now() + Math.random()});
+  root._D = data;
+  ve(root);
+}
+</script>
+</body></html>

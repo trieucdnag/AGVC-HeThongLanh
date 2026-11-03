@@ -59,6 +59,12 @@ F_MIN_AUTO, F_MAX_AUTO = 20.0, 100.0   # Hz, giới hạn tần số máy nén k
 DT_MAX = 4.0               # K, phòng nóng hơn cài đặt từ 4 K trở lên: máy nén chạy tần số cao nhất
 DT_TAT = -1.0              # K, phòng lạnh hơn cài đặt 1 K: máy nén tạm dừng (thermo-OFF)
 QL_THERMO_OFF = 40.0       # %, quạt dàn lạnh khi thermo-OFF
+# Remote điều khiển (chế độ vận hành Auto)
+QUAT_RM = {"thap": 55.0, "vua": 75.0, "cao": 100.0}   # %, tốc độ quạt dàn lạnh chọn trên remote
+F_MAX_ECO = 70.0           # Hz, ECO: giới hạn tần số máy nén (giảm công suất điện)
+F_MAX_DRY = 45.0           # Hz, DRY: tần số tối đa khi hút ẩm
+QL_DRY = 40.0              # %, DRY: quạt dàn lạnh chạy rất thấp để dàn lạnh sâu, ngưng ẩm nhiều
+SLEEP_DT = 1.0             # K, SLEEP: nhiệt độ cài đặt hiệu lực tăng thêm (giai đoạn sau 1 giờ)
 # Xung tiền định: x = XUNG_DM·K·(f/60)^n·(1 + a·Δt_ngoài)·(1 + b·Δt_phòng)·(1 + c·ΔSH) – lập từ trạng thái chuẩn
 FF_K, FF_N, FF_TN, FF_TP, FF_SH = 1.01, 0.43, -0.0112, 0.0227, -0.0225
 SHR = 0.75                 # hệ số nhiệt hiện, dùng cp tương đương cho không khí ẩm
@@ -84,6 +90,11 @@ class ThongSo:
     td_dk: float = TD_DK_MD       # Auto: nhiệt độ đầu đẩy bắt đầu mở thêm van (°C)
     che_do_ht: str = "manual"     # chế độ vận hành toàn hệ thống: "manual" | "auto"
     t_dat: float = T_DAT_MD       # Auto hệ thống: nhiệt độ phòng cài đặt (°C)
+    rm_mode: str = "cool"         # remote: "cool" | "dry" | "fan"
+    rm_quat: str = "auto"         # remote: "auto" | "thap" | "vua" | "cao"
+    rm_turbo: bool = False        # remote: TURBO (Powerful) – chạy tần số cao nhất, quạt cao
+    rm_eco: bool = False          # remote: ECO – giới hạn tần số máy nén
+    rm_sleep: bool = False        # remote: SLEEP – cài đặt hiệu lực +1 K, quạt thấp
     luong_gas: float = 100.0      # % lượng nạp định mức
     ban_dan_nong: float = 0.0     # % mức bẩn dàn nóng
     ban_dan_lanh: float = 0.0     # % mức bẩn dàn lạnh / lọc gió
@@ -139,8 +150,9 @@ class KetQua:
     t_phong_tt: float = 0.0       # °C nhiệt độ phòng (gió hồi)
     quat_lanh_tt: float = 0.0     # %
     quat_nong_tt: float = 0.0     # %
-    t_dat: float = 0.0            # °C nhiệt độ cài đặt (Auto hệ thống)
-    trang_thai_ht: str = ""       # Auto hệ thống: "max" | "giam" | "min" | "thermo_off" | "off"
+    t_dat: float = 0.0            # °C nhiệt độ cài đặt hiệu lực (Auto hệ thống, đã cộng SLEEP)
+    t_dat_rm: float = 0.0         # °C nhiệt độ cài đặt trên remote
+    trang_thai_ht: str = ""       # Auto: "max" | "giam" | "min" | "turbo" | "eco" | "dry" | "fan" | "thermo_off" | "off"
     diem: dict = field(default_factory=dict)
     canh_bao: list = field(default_factory=list)
 
@@ -476,31 +488,69 @@ class HeThongLanh:
         """Quạt dàn nóng Auto: theo tần số máy nén và nhiệt độ ngoài trời. ts.quat_nong: tốc độ tối đa còn đạt được."""
         return min(ts.quat_nong, float(np.clip(35 + 65 * f / 90 + 2 * (ts.t_ngoai - T_NGOAI_DM), 35, 100)))
 
+    @staticmethod
+    def quat_lanh_rm(ts: ThongSo, dt: float) -> float:
+        """Quạt dàn lạnh theo remote: TURBO cao nhất; SLEEP thấp; chọn tay L – M – H; Auto 60–100 % theo Δt.
+        ts.quat_lanh là tốc độ tối đa quạt còn đạt được (sự cố quạt yếu)."""
+        if ts.rm_turbo:
+            lenh = 100.0
+        elif ts.rm_mode == "dry":
+            lenh = QL_DRY
+        elif ts.rm_sleep:
+            lenh = QUAT_RM["thap"]
+        elif ts.rm_quat in QUAT_RM:
+            lenh = QUAT_RM[ts.rm_quat]
+        elif ts.rm_mode == "fan":
+            lenh = QUAT_RM["vua"]
+        else:
+            lenh = float(np.clip(60 + 40 * dt / 3, 60, 100))
+        return min(ts.quat_lanh, lenh)
+
     def _tinh_he_auto(self, ts: ThongSo) -> KetQua:
         """Bộ điều khiển hệ thống: đọc cảm biến nhiệt độ phòng (gió hồi), so với nhiệt độ cài đặt trên remote,
-        chọn tần số máy nén, tốc độ quạt dàn lạnh, quạt dàn nóng; van EEV ở chế độ Auto."""
-        dt = ts.t_phong - ts.t_dat
+        chọn tần số máy nén, tốc độ quạt dàn lạnh, quạt dàn nóng; van EEV ở chế độ Auto.
+        Chức năng remote: COOL / DRY / FAN, quạt Auto – L – M – H, TURBO, ECO, SLEEP."""
+        t_dat = ts.t_dat + (SLEEP_DT if ts.rm_sleep and ts.rm_mode != "fan" else 0.0)
+        dt = ts.t_phong - t_dat
 
         def gan(kq, f, ql, qn, tt):
             kq.che_do_ht, kq.f_tt, kq.t_phong_tt, kq.quat_lanh_tt, kq.quat_nong_tt = "auto", f, ts.t_phong, ql, qn
-            kq.t_dat, kq.trang_thai_ht = ts.t_dat, tt
+            kq.t_dat, kq.t_dat_rm, kq.trang_thai_ht = t_dat, ts.t_dat, tt
             return kq
 
-        if ts.tan_so <= 0.5 or dt <= DT_TAT:
-            # remote OFF, hoặc phòng đã lạnh hơn cài đặt: máy nén dừng (thermo-OFF), quạt dàn lạnh vẫn chạy nhẹ
-            tat = ts.tan_so <= 0.5
-            ql = 0.0 if tat else min(ts.quat_lanh, QL_THERMO_OFF)
+        tat = ts.tan_so <= 0.5
+        if tat or ts.rm_mode == "fan" or (dt <= DT_TAT and not ts.rm_turbo):
+            # remote OFF; chế độ QUẠT; hoặc phòng đã lạnh hơn cài đặt: máy nén dừng (thermo-OFF)
+            if tat:
+                ql, tt = 0.0, "off"
+            elif ts.rm_mode == "fan":
+                ql, tt = self.quat_lanh_rm(ts, dt), "fan"
+            else:
+                ql, tt = (0.0 if ts.rm_mode == "dry" else min(ts.quat_lanh, QL_THERMO_OFF)), "thermo_off"
             kq = self._tinh_auto(replace(ts, che_do_ht="manual", che_do_eev="auto", tan_so=0.0, quat_lanh=ql))
-            kq = gan(kq, 0.0, ql, 0.0, "off" if tat else "thermo_off")
-            if not tat:
-                kq.canh_bao = [f"Phòng {ts.t_phong:.1f} °C đã thấp hơn cài đặt {ts.t_dat:.1f} °C – máy nén tạm dừng "
-                               f"(thermo-OFF), quạt dàn lạnh chạy nhẹ. Máy nén chạy lại khi phòng ấm lên."]
+            kq = gan(kq, 0.0, ql, 0.0, tt)
+            if tt == "fan":
+                kq.canh_bao = [f"Chế độ QUẠT (FAN): máy nén, quạt dàn nóng dừng; quạt dàn lạnh {ql:.0f} % – chỉ đảo gió, không làm lạnh."]
+            elif tt == "thermo_off":
+                kq.canh_bao = [f"Phòng {ts.t_phong:.1f} °C đã thấp hơn cài đặt {t_dat:.1f} °C – máy nén tạm dừng "
+                               f"(thermo-OFF), " + ("quạt dàn lạnh dừng (DRY) để nước ngưng không bay hơi lại."
+                                                    if ts.rm_mode == "dry" else "quạt dàn lạnh chạy nhẹ.")
+                               + " Máy nén chạy lại khi phòng ấm lên."]
             return kq
 
         f = round(self.tan_so_auto(dt), 1)
-        ql, qn = self.quat_lanh_auto(ts, dt), self.quat_nong_auto(ts, f)
-        kq = self._tinh_auto(replace(ts, che_do_ht="manual", che_do_eev="auto", tan_so=f, quat_lanh=ql, quat_nong=qn))
         tt = "max" if f >= F_MAX_AUTO else ("min" if dt <= 0 else "giam")
+        if ts.rm_turbo:
+            f, tt = F_MAX_AUTO, "turbo"
+        else:
+            if ts.rm_mode == "dry" and f > F_MAX_DRY:
+                f, tt = F_MAX_DRY, "dry"
+            elif ts.rm_mode == "dry":
+                tt = "dry"
+            if ts.rm_eco and f > F_MAX_ECO:
+                f, tt = F_MAX_ECO, "eco"
+        ql, qn = self.quat_lanh_rm(ts, dt), self.quat_nong_auto(ts, f)
+        kq = self._tinh_auto(replace(ts, che_do_ht="manual", che_do_eev="auto", tan_so=f, quat_lanh=ql, quat_nong=qn))
         return gan(kq, f, ql, qn, tt)
 
     # ---------------- điều khiển van tiết lưu điện tử ----------------

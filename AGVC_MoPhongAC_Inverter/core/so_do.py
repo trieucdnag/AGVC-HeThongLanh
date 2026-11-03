@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from .mo_hinh import KetQua, ThongSo, P_ATM, XUNG_MAX, XUNG_CHET
+from .nhat_ky import tom_tat_remote
 
 _TEMPLATE = (Path(__file__).parent / "so_do_template.html").read_text(encoding="utf-8")
 
@@ -49,6 +50,7 @@ def du_lieu(kq: KetQua, ts: ThongSo, m_dm: float, an_nguyen_nhan: bool = False, 
         "an": an_nguyen_nhan, "nen": nen,
         "che_do": kq.che_do_eev, "sh_dat": kq.sh_dat, "td_bv": kq.td_bao_ve, "sat": kq.van_bao_hoa,
         "che_do_ht": kq.che_do_ht, "t_dat": kq.t_dat, "tt_ht": kq.trang_thai_ht,
+        "rm": tom_tat_remote(ts) if kq.che_do_ht == "auto" else "",
         "Qo": kq.Qo,
     }
 

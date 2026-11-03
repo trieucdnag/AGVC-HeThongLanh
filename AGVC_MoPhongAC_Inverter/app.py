@@ -18,17 +18,18 @@ from dataclasses import asdict, replace
 
 from core.mo_hinh import (HeThongLanh, ThongSo, KICH_BAN, MAC_DINH_SU_CO, P_ATM, MOI_CHAT,
                           XUNG_MAX, XUNG_CHET, XUNG_DM, XUNG_MIN_AUTO, XUNG_CHO, SH_DAT_MD, TD_DK_MD,
-                          SH_MIN_TD, TD_BAO_VE, T_DAT_MD, DT_MAX, DT_TAT,
+                          SH_MIN_TD, TD_BAO_VE, T_DAT_MD, DT_MAX, DT_TAT, F_MAX_ECO, F_MAX_DRY, QL_DRY, QUAT_RM, SLEEP_DT,
                           F_MIN_AUTO, F_MAX_AUTO, do_mo_eev)
 from core.so_do import tao_html
-from core.nhat_ky import ban_ghi, khoa_ban_ghi, giai_thich, xuat_txt, trang_thai
+from core.nhat_ky import ban_ghi, khoa_ban_ghi, giai_thich, xuat_txt, trang_thai, tom_tat_remote
+from core import remote as rm
 
 # ---- Thông tin đơn vị, tác giả (thống nhất với bộ ứng dụng AGVC) ----
 TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "1.5"
+PHIEN_BAN = "1.6"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Mô phỏng AC Inverter", layout="wide",
@@ -100,7 +101,8 @@ MAC_DINH = dict(
     che_do_ht="Manual", t_dat=T_DAT_MD,
     xung_eev=XUNG_DM, che_do_eev="Manual", sh_dat=SH_DAT_MD, td_dk=TD_DK_MD, luong_gas=100, ban_dan_nong=0, ban_dan_lanh=0,
     nghet_tiet_luu=0, may_nen_yeu=0, kich_ban="Vận hành bình thường",
-    che_do_kt=False, dap_an=None, su_co_an={}, ket_qua_kt=None,
+    che_do_kt=False, dap_an=None, su_co_an={}, ket_qua_kt=None, rm_bao="",
+    **rm.MAC_DINH,
 )
 for k, v in MAC_DINH.items():
     st.session_state.setdefault(k, v)
@@ -109,6 +111,15 @@ GIOI_HAN = {  # (min, max) của từng thanh trượt sự cố
     "luong_gas": (40, 140), "ban_dan_nong": (0, 100), "ban_dan_lanh": (0, 100),
     "nghet_tiet_luu": (0, 90), "may_nen_yeu": (0, 80), "quat_nong": (0, 100), "quat_lanh": (0, 100),
 }
+
+
+REMOTE = st.components.v2.component("agvc_remote_inverter", html="<div></div>", css=rm.CSS, js=rm.JS)
+
+
+def xu_ly_remote():
+    v = (st.session_state.get("remote") or {}).get("phim") or {}
+    if v.get("k"):
+        st.session_state.rm_bao = rm.nhan_phim(st.session_state, v["k"])
 
 
 def ap_dung_kich_ban():
@@ -264,6 +275,8 @@ ts = ThongSo(
     xung_eev=float(ss.xung_eev), che_do_eev="auto" if AUTO else "manual",
     sh_dat=float(ss.sh_dat), td_dk=float(ss.td_dk),
     che_do_ht="auto" if HT_AUTO else "manual", t_dat=float(ss.t_dat),
+    rm_mode=ss.rm_mode, rm_quat=ss.rm_quat, rm_turbo=bool(ss.rm_turbo), rm_eco=bool(ss.rm_eco),
+    rm_sleep=bool(ss.rm_sleep),
     **gia_tri,
 )
 ht = lay_he_thong(moi_chat, cong_suat)
@@ -277,7 +290,8 @@ ts_chuan = ThongSo(moi_chat=moi_chat, cong_suat_btu=cong_suat,
                    tan_so=float(ss.tan_so) if ss.chay else 60.0,
                    t_phong=ts.t_phong, t_ngoai=ts.t_ngoai, xung_eev=ts.xung_eev,
                    che_do_eev=ts.che_do_eev, sh_dat=ts.sh_dat, td_dk=ts.td_dk,
-                   che_do_ht=ts.che_do_ht, t_dat=ts.t_dat)
+                   che_do_ht=ts.che_do_ht, t_dat=ts.t_dat, rm_mode=ts.rm_mode, rm_quat=ts.rm_quat,
+                   rm_turbo=ts.rm_turbo, rm_eco=ts.rm_eco, rm_sleep=ts.rm_sleep)
 kq_chuan = tinh_trang_thai(khoa(ts_chuan))
 
 # giá trị vận hành thực tế (Auto hệ thống: do bộ điều khiển chọn) – dùng để vẽ sơ đồ
@@ -289,17 +303,22 @@ if HT_AUTO:
     if kq.trang_thai_ht == "off":
         o_trang_thai_ht.info("Máy đang tắt (remote OFF).")
     else:
-        dong = (f"**Phòng: {fmt(kq.t_phong_tt)} °C** · cài đặt {fmt(kq.t_dat)} °C · Δt = {'+' if dt_p >= 0 else ''}{fmt(dt_p)} K  \n"
+        dong = (f"Remote: **{tom_tat_remote(ts)}**  \n"
+                f"**Phòng: {fmt(kq.t_phong_tt)} °C** · cài đặt {fmt(kq.t_dat)} °C · Δt = {'+' if dt_p >= 0 else ''}{fmt(dt_p)} K  \n"
                 f"Máy nén: **{fmt(kq.f_tt)} Hz** · năng suất lạnh {fmt(kq.Qo, 2)} kW  \n"
                 f"Quạt dàn lạnh {kq.quat_lanh_tt:.0f} % · quạt dàn nóng {kq.quat_nong_tt:.0f} %")
         tt_chu = {"max": "Phòng còn nóng – chạy tần số cao nhất", "giam": "Đang hạ nhiệt độ phòng – tần số giảm dần khi gần đạt",
                   "min": "Đạt nhiệt độ cài đặt – giữ nhiệt ở tần số thấp nhất",
-                  "thermo_off": "Phòng lạnh hơn cài đặt – máy nén tạm dừng (thermo-OFF)"}.get(kq.trang_thai_ht, "")
+                  "thermo_off": "Phòng lạnh hơn cài đặt – máy nén tạm dừng (thermo-OFF)",
+                  "turbo": "TURBO – chạy tần số cao nhất, quạt cao nhất",
+                  "eco": f"ECO – tần số máy nén giới hạn {F_MAX_ECO:.0f} Hz",
+                  "dry": "DRY – hút ẩm: tần số thấp, quạt dàn lạnh rất thấp",
+                  "fan": "Chế độ QUẠT – máy nén không chạy"}.get(kq.trang_thai_ht, "")
         if kq.ngat:
             o_trang_thai_ht.error(dong + "  \n⚠ Bảo vệ tác động")
-        elif kq.trang_thai_ht == "thermo_off":
+        elif kq.trang_thai_ht in ("thermo_off", "fan"):
             o_trang_thai_ht.info(dong + "  \n" + tt_chu)
-        elif kq.trang_thai_ht == "max":
+        elif kq.trang_thai_ht in ("max", "turbo"):
             o_trang_thai_ht.warning(dong + "  \n" + tt_chu)
         else:
             o_trang_thai_ht.success(dong + "  \n" + tt_chu)
@@ -343,7 +362,14 @@ SO_LE = 0 if DV == "psi" else (3 if DV == "MPa" else 2)
 # --------------------------------------------------------------------------
 st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Inverter – van tiết lưu điện tử EEV")
 
-nhung_html(tao_html(kq, ts_ve, ht.m_dm, an_nguyen_nhan=kt, nen=nen_so_do), height=728, scrolling=False)
+c_sd, c_rm = st.columns([5, 1.1], gap="small")
+with c_sd:
+    nhung_html(tao_html(kq, ts_ve, ht.m_dm, an_nguyen_nhan=kt, nen=nen_so_do), height=640, scrolling=False)
+with c_rm:
+    REMOTE(key="remote", data=rm.du_lieu(ss), on_phim_change=xu_ly_remote)
+    if ss.rm_bao:
+        st.caption(ss.rm_bao)
+        ss.rm_bao = ""
 
 chay = kq.dang_chay
 
@@ -710,6 +736,14 @@ Tại {XUNG_DM} xung hệ thống đạt điểm định mức (SH ≈ 6 K).
 đặt trên remote: Δt ≤ 0 giữ nhiệt ở {F_MIN_AUTO:.0f} Hz; 0 < Δt < {DT_MAX:.0f} K tần số tăng tuyến tính; Δt ≥ {DT_MAX:.0f} K chạy
 {F_MAX_AUTO:.0f} Hz; Δt ≤ {DT_TAT:.0f} K máy nén tạm dừng (thermo-OFF). Quạt dàn lạnh 60–100 % theo Δt, quạt dàn nóng theo
 tần số máy nén và nhiệt độ ngoài trời, van EEV Auto. Mô hình tính trạng thái xác lập tại nhiệt độ phòng đang đặt.
+
+**Remote (chế độ vận hành Auto):** nhấn phím bất kỳ trên remote thì hệ thống chuyển sang Auto.
+**MODE** COOL → DRY → FAN; **TEMP ▲▼** 16 – 30 °C; **FAN** Auto (60–100 % theo Δt) → Thấp {QUAT_RM['thap']:.0f} % →
+Vừa {QUAT_RM['vua']:.0f} % → Cao {QUAT_RM['cao']:.0f} %; **DRY** tần số ≤ {F_MAX_DRY:.0f} Hz, quạt dàn lạnh {QL_DRY:.0f} %
+(dàn lạnh sâu, tách ẩm nhiều), thermo-OFF thì quạt dàn lạnh dừng; **FAN** chỉ chạy quạt dàn lạnh; **TURBO** (chỉ ở COOL)
+chạy {F_MAX_AUTO:.0f} Hz, quạt cao nhất, bỏ qua Δt; **ECO** giới hạn tần số ≤ {F_MAX_ECO:.0f} Hz; **SLEEP** nhiệt độ cài
+đặt hiệu lực + {SLEEP_DT:.0f} K (giai đoạn sau 1 giờ), quạt thấp; **SWING** chỉ đổi hướng gió, không ảnh hưởng mô hình.
+Mô hình tính trạng thái xác lập (không có trục thời gian) nên không mô phỏng hẹn giờ.
 
 **Phân bố gas nạp:** lượng gas trong dàn lạnh thay đổi theo mức ngập (độ quá nhiệt, độ khô hơi hút); phần còn lại
 quyết định độ quá lạnh ở dàn nóng. Dàn lạnh ngập lỏng thì độ quá lạnh giảm, có thể xuất hiện bọt trước van; dàn lạnh đói
