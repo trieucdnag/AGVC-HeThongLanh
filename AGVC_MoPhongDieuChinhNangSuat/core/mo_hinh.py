@@ -37,8 +37,8 @@ M_DUONG_ONG = 0.46
 M_DAN_LANH = {"mat": 0.06, "dong": 0.06}
 M_DAN_NGUNG_NGAP = 1.1           # lượng lỏng làm ngập toàn bộ dàn ngưng
 # Van điều chỉnh
-M_KVC_MAX = 30.0 / 3600          # kg/s – năng suất bypass lớn nhất của van KVC
-DP_KVC = 0.6e5                   # Pa – dải tỉ lệ (P-band) của KVC
+M_KVC_MAX = 54.0 / 3600          # kg/s – KVC 12: ≈ 2,1 kW (R404A, −30 °C) ở độ lệch 0,1 bar
+DP_KVC = 0.1e5                   # Pa – độ lệch áp suất ứng với M_KVC_MAX (phần đầu P-band)
 T_HUT_PHUN = 10.0                # °C – van phun lỏng giữ hơi hút vào máy nén ≤ giá trị này khi có bypass
 # Bảo vệ (bar dư)
 HP_NGAT = 24.8
@@ -72,7 +72,7 @@ BUONG = {
                  q_quat=0.015, p_dien_tro=0.0, C_dan=3.0, am=0.010, M_nua=0.15, M_tac=0.35, q_dm=0.30,
                  m_txv=0.0050, dP_dm=14.0e5),
     "dong": Buong("Buồng đông", UA_vo=0.0010, C_kk=25.0, C_hang=4.2, UA_hang=0.0018, UA_dan=0.046, C_gio=0.090,
-                  q_quat=0.015, p_dien_tro=0.150, C_dan=3.5, am=0.008, M_nua=0.12, M_tac=0.28, q_dm=0.32,
+                  q_quat=0.015, p_dien_tro=0.150, C_dan=2.5, am=0.008, M_nua=0.12, M_tac=0.28, q_dm=0.32,
                   m_txv=0.0070, dP_dm=17.0e5),
 }
 

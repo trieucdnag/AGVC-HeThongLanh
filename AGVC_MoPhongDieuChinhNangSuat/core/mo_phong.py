@@ -67,7 +67,7 @@ class CaiDat:
     te_dong: float = -26.0
     xa_da: str = "dien_tro"            # "dien_tro" | "gas_nong"
     dong_chu_ky: float = 3.0
-    dong_xd_max: float = 20.0
+    dong_xd_max: float = 25.0
     dong_kt: float = 8.0
     dong_nho_giot: float = 2.0
     dong_tre_quat: float = 3.0
