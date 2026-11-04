@@ -1,4 +1,4 @@
-# AGVC_MoPhongDieuChinhNangSuat – Mô phỏng điều chỉnh năng suất và sự cố hệ thống lạnh
+# AGVC_DieuKhienSuCoKhoLanh – Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh
 
 Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh · Tác giả: ThS. Lê Vĩnh Triều
 

@@ -1,5 +1,5 @@
 """
-AGVC – MÔ PHỎNG ĐIỀU CHỈNH NĂNG SUẤT VÀ SỰ CỐ HỆ THỐNG LẠNH
+AGVC – MÔ HÌNH ĐIỀU KHIỂN VÀ GIẢ LẬP SỰ CỐ HỆ THỐNG KHO LẠNH
 Mô hình thực hành 2 buồng (buồng mát + buồng đông), một máy nén kín 3 pha, R404A,
 van điều chỉnh năng suất bypass gas nóng KVC, van phun lỏng, KVL, KVP, KVR/KVD, hồi nhiệt lỏng – hơi.
 Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
@@ -30,7 +30,7 @@ CHUC_VU = "Trưởng bộ môn Điện lạnh"
 PHIEN_BAN = "1.0"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
-st.set_page_config(page_title="AGVC – Điều chỉnh năng suất hệ thống lạnh", layout="wide",
+st.set_page_config(page_title="AGVC – Điều khiển và giả lập sự cố kho lạnh", layout="wide",
                    page_icon=str(LOGO) if LOGO.exists() else "❄️")
 st.markdown("""
 <style>
@@ -128,7 +128,7 @@ with sb:
         f"<div style='display:flex;align-items:center;gap:10px;line-height:1.3'>{_img}"
         f"<div style='font-size:.86em'><b>{TRUONG}</b><br>{DON_VI}</div></div>"
         f"<div style='text-align:center;line-height:1.45;margin-top:10px'>"
-        f"<span style='font-size:1.05em'><b>Mô phỏng điều chỉnh năng suất và sự cố hệ thống lạnh</b></span><br>"
+        f"<span style='font-size:1.05em'><b>Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh</b></span><br>"
         f"Tác giả: <b>{TAC_GIA}</b><br><span style='font-size:.9em'>{CHUC_VU}</span></div>",
         unsafe_allow_html=True)
     st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
@@ -241,7 +241,7 @@ dung_m, dung_d = cd.che_do_buong in ("song_song", "mat"), cd.che_do_buong in ("s
 # --------------------------------------------------------------------------
 # Tiêu đề, chỉ số tổng hợp
 # --------------------------------------------------------------------------
-st.title("❄️ Mô phỏng điều chỉnh năng suất và sự cố hệ thống lạnh")
+st.title("❄️ Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh")
 st.caption(f"Hai buồng (mát / đông) dùng chung một máy nén kín 3 pha · R404A · điều chỉnh năng suất bằng van bypass "
            f"gas nóng KVC + van phun lỏng · KVL, KVP, KVR/KVD · mô phỏng {ss.thoi_gian} giờ, bước tính {kq['DT']:.0f} s")
 if loi_cd:
@@ -332,7 +332,7 @@ with tab1:
     buf = io.StringIO()
     g.drop(columns=["bd"]).to_csv(buf, index=False)
     st.download_button("⬇️ Tải số liệu mô phỏng (CSV)", buf.getvalue().encode("utf-8-sig"),
-                       file_name="AGVC_MoPhongDieuChinhNangSuat_so_lieu.csv", mime="text/csv")
+                       file_name="AGVC_DieuKhienSuCoKhoLanh_so_lieu.csv", mime="text/csv")
 
 with tab2:
     chay = g[g.mn == 1]
@@ -386,12 +386,12 @@ with tab3:
     st.dataframe(xem, hide_index=True, width="stretch", height=480)
     c1, c2 = st.columns(2)
     c1.download_button("⬇️ Nhật ký (CSV – mở bằng Excel)", df_sk.to_csv(index=False).encode("utf-8-sig"),
-                       file_name="AGVC_MoPhongDieuChinhNangSuat_nhat_ky.csv", mime="text/csv", width="stretch")
-    dong_txt = ["NHẬT KÝ VẬN HÀNH – MÔ PHỎNG ĐIỀU CHỈNH NĂNG SUẤT HỆ THỐNG LẠNH",
+                       file_name="AGVC_DieuKhienSuCoKhoLanh_nhat_ky.csv", mime="text/csv", width="stretch")
+    dong_txt = ["NHẬT KÝ VẬN HÀNH – MÔ HÌNH ĐIỀU KHIỂN VÀ GIẢ LẬP SỰ CỐ HỆ THỐNG KHO LẠNH",
                 f"{TRUONG} – {DON_VI} – {TAC_GIA}", ""]
     dong_txt += [f"{r['Thời điểm']}  [{r['Nhóm']}] {r['Nội dung']}" for _, r in df_sk.iterrows()]
     c2.download_button("⬇️ Nhật ký (TXT)", "\n".join(dong_txt).encode("utf-8"),
-                       file_name="AGVC_MoPhongDieuChinhNangSuat_nhat_ky.txt", mime="text/plain", width="stretch")
+                       file_name="AGVC_DieuKhienSuCoKhoLanh_nhat_ky.txt", mime="text/plain", width="stretch")
 
 with tab4:
     hien_tai = None if kt else cd.su_co
