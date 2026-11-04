@@ -74,7 +74,7 @@ SU_CO: dict[str, SuCo] = {
         ("Phin lọc lạnh (đọng sương) – chênh nhiệt độ trước/sau phin", "Mắt ga có bọt dù bình chứa đầy",
          "Áp suất hút thấp, độ quá nhiệt cao, lưu lượng kế chỉ thấp"),
         "Đo nhiệt độ trước và sau phin lọc (> 2 K là nghẹt); thay phin lọc.",
-        "Van tay V1 lắp song song phin lọc được tiết lưu dần (đóng bớt) để tạo tổn thất áp suất.",
+        "Van kim V1 lắp nối tiếp sau phin lọc (mở hết khi vận hành bình thường), đóng bớt dần để tạo tổn thất áp suất.",
         MucDo("Mức nghẹt", 20, 90, 60, 5, "%")),
     "van_dong_ket": SuCo(
         "Van điện từ buồng đông không mở", "Van điện từ",
