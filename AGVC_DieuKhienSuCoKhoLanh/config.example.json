@@ -1,0 +1,21 @@
+{
+  "che_do_mac_dinh": "mo_phong",
+  "mqtt": {
+    "host": "fb5e114b6d0e4cdea8e9794b12812a17.s1.eu.hivemq.cloud",
+    "port": 8883,
+    "tls": true,
+    "websocket": false,
+    "username": "",
+    "password": "",
+    "topic": "AGVC/DKSC/data",
+    "pressure_unit": "bar (dư)",
+    "refresh_s": 5,
+    "keys": {
+      "P1": "P1", "P2": "P2", "P3": "P3", "P4": "P4", "P5": "P5",
+      "TT1": "TT1", "TT2": "TT2", "TT3": "TT3", "TT4": "TT4", "TT5": "TT5", "TT6": "TT6",
+      "TT7": "TT7", "TT8": "TT8", "TT9": "TT9", "TT10": "TT10", "TT11": "TT11", "TT12": "TT12",
+      "FI1": "FI1", "FI2": "FI2", "I": "I", "W": "W",
+      "MN": "MN", "SV1": "SV1", "SV2": "SV2", "SV3": "SV3", "QN": "QN", "QM": "QM", "QD": "QD", "EH": "EH"
+    }
+  }
+}

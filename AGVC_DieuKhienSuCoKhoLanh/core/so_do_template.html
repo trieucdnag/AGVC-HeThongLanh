@@ -142,7 +142,8 @@ function fP(barg){
   if (D.don_vi === "kgf") return f1(barg*1.01972) + " kgf/cm²";
   return f2(barg) + " bar";
 }
-const gio = s => { const h = Math.floor(s/3600), m = Math.floor((s%3600)/60); return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"); };
+const gio = s => { if (D.t0 !== undefined && D.t0 !== null) s = (s + D.t0) % 86400;
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60); return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"); };
 const daSuCo = (i, ma) => !D.an && D.su_co === ma && G.t[i] >= D.t_su_co*3600;
 
 /* ------------------------------------------------------------------ *
@@ -530,7 +531,7 @@ function capNhat(i){
                            + (daSuCo(i, "ban_ngung") ? " · dàn bám bẩn" : "") : "";
   const mbc = g("muc_bc");
   mucBC.setAttribute("y", 280 - 36*mbc/100); mucBC.setAttribute("height", 36*mbc/100 + 2);
-  tBC.textContent = `mức lỏng ${f0(mbc)} %` + (mbc >= 99.5 ? " · ĐẦY" : mbc <= 0 && on ? " · CẠN" : "");
+  tBC.textContent = D.nguon ? "mức lỏng: không đo" : `mức lỏng ${f0(mbc)} %` + (mbc >= 99.5 ? " · ĐẦY" : mbc <= 0 && on ? " · CẠN" : "");
   ongLong1.dat(lp, mr); ongLong2.dat(lp, mr);
   kinh.setAttribute("fill", !on ? "#8a7a3a" : xv > 0.01 ? "#c9b45a" : "#ffd43b");
   const nb = on && xv > 0.01 ? Math.min(14, 3 + Math.round(xv*40)) : 0;
@@ -593,7 +594,7 @@ function capNhat(i){
                                : (cd === 5 ? "" : "Không cấp lỏng cho dàn");
     o.l4.textContent = `Áp suất bay hơi ${fP(g(s === "m" ? "P_mat" : "P_dong"))} · cảm biến dàn ${f1(g("T_dan_"+s))} °C`;
     o.l5.textContent = `Mẫu thử ${f1(g("T_hang_"+s))} °C` + (s === "m" ? ` · KVP giữ to ≥ ${f0(D.cd.te_kvp)} °C` : "");
-    o.moTxt.textContent = capLong ? `mở ${f0(g("mo_"+s))} %` : "";
+    o.moTxt.textContent = capLong && g("mo_"+s) !== null ? `mở ${f0(g("mo_"+s))} %` : "";
     let hong = "";
     if (s === "d" && daSuCo(i, "quat_dong")) hong = "✖ QUẠT HỎNG";
     if (s === "d" && daSuCo(i, "van_dong_ket")) hong = "✖ CUỘN DÂY SV HỎNG";
@@ -674,7 +675,8 @@ function capNhat(i){
   else if (st === 2){ btChinh.textContent = "▲ MÁY NÉN ĐANG BỊ KHÓA BẢO VỆ"; btChinh.setAttribute("style","font-size:13.5px;font-weight:700;fill:var(--do)"); }
   else if (on){ btChinh.textContent = coBP ? "● ĐANG VẬN HÀNH – KVC ĐANG GIẢM NĂNG SUẤT (bypass gas nóng)" : "● ĐANG VẬN HÀNH – TOÀN BỘ NĂNG SUẤT"; btChinh.setAttribute("style","font-size:13.5px;font-weight:700;fill:var(--xanh)"); }
   else { btChinh.textContent = "○ MÁY NÉN DỪNG"; btChinh.setAttribute("style","font-size:13.5px;font-weight:700;fill:var(--chu-mo)"); }
-  btSuCo.textContent = (D.su_co !== "binh_thuong" && !D.an) ? (G.t[i] >= D.t_su_co*3600 ? `⚠ Sự cố: ${D.ten_su_co}` : `Sự cố «${D.ten_su_co}» xuất hiện lúc ${gio(D.t_su_co*3600)}`) : "";
+  if (D.nguon){ btSuCo.textContent = "📡 " + D.nguon; btSuCo.setAttribute("style","font-size:12px;font-weight:600;fill:var(--xanh)"); }
+  else btSuCo.textContent = (D.su_co !== "binh_thuong" && !D.an) ? (G.t[i] >= D.t_su_co*3600 ? `⚠ Sự cố: ${D.ten_su_co}` : `Sự cố «${D.ten_su_co}» xuất hiện lúc ${gio(D.t_su_co*3600)}`) : "";
   const ds = [];
   D.bao_dong.forEach((t, b) => { if (bd & (1 << b)) ds.push(t); });
   $("baoDong").innerHTML = ds.length ? ds.map(t => `<span>⚠ ${t}</span>`).join("") : `<span class="ok">Không có báo động</span>`;
@@ -761,8 +763,8 @@ el("rect",{x:XX0,y:XY1,width:XX1-XX0,height:XY0-XY1,fill:"none",stroke:"var(--vi
 const buocT = TMX - TMN > 40 ? 10 : 5;
 for (let v=Math.ceil(TMN/buocT)*buocT; v<=TMX; v+=buocT){ el("line",{x1:XX0,y1:yy(v),x2:XX1,y2:yy(v),stroke:"var(--vien)","stroke-dasharray":"2 4"}, XH); chu(XX0-5, yy(v)+4, String(v), {class:"nho","text-anchor":"end"}, XH); }
 const buocGio = tEnd > 12*3600 ? 2 : 1;
-const buocPhut = tEnd <= 2*3600 ? 0.25 : tEnd <= 4*3600 ? 0.5 : buocGio;
-for (let h=0; h*3600<=tEnd+1; h+=buocPhut){ chu(xx(h*3600), 318, h % 1 === 0 ? String(h)+"h" : gio(h*3600), {class:"nho","text-anchor":"middle"}, XH); }
+const buocPhut = tEnd <= 1200 ? 1/12 : tEnd <= 3600 ? 1/6 : tEnd <= 2*3600 ? 0.25 : tEnd <= 4*3600 ? 0.5 : buocGio;
+for (let h=0; h*3600<=tEnd+1; h+=buocPhut){ chu(xx(h*3600), 318, (h % 1 === 0 && (D.t0 === undefined || D.t0 === null)) ? String(h)+"h" : gio(h*3600), {class:"nho","text-anchor":"middle"}, XH); }
 {
   let bd = null;
   for (let i=0;i<=NF;i++){

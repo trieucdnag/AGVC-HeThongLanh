@@ -7,7 +7,9 @@ Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Tr�
 Chạy:  streamlit run app.py
 """
 import io
+import json
 import random
+from datetime import timedelta
 from pathlib import Path
 
 import numpy as np
@@ -22,13 +24,15 @@ from core.mo_phong import CaiDat, mo_phong, BAO_DONG, T_DUNG_MIN
 from core.so_do import tao_html
 from core.su_co import SU_CO
 from core.thiet_ke import MAY_NEN, ThongSoTK, tinh_thiet_ke
+from core.thuc_te import (KHOA, DON_VI_AP, MAC_DINH_MQTT, MqttFeed, dung_lai, chan_doan_cua_so, mqtt as _paho)
 
 TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
 PHIEN_BAN = "1.0"
-LOGO = Path(__file__).resolve().parent / "logo_truong.png"
+APP_DIR = Path(__file__).resolve().parent
+LOGO = APP_DIR / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Điều khiển và giả lập sự cố kho lạnh", layout="wide",
                    page_icon=str(LOGO) if LOGO.exists() else "❄️")
@@ -75,6 +79,57 @@ def logo_base64() -> str:
 
 
 # --------------------------------------------------------------------------
+# Cấu hình MQTT (config.json cạnh app.py – không đưa lên GitHub; mẫu: config.example.json)
+# --------------------------------------------------------------------------
+def doc_cau_hinh() -> dict:
+    cfg = {"che_do_mac_dinh": "mo_phong", "mqtt": json.loads(json.dumps(MAC_DINH_MQTT))}
+    f = APP_DIR / "config.json"
+    if not f.exists():
+        f = APP_DIR / "config.example.json"
+    if f.exists():
+        try:
+            u = json.loads(f.read_text(encoding="utf-8"))
+            cfg["che_do_mac_dinh"] = u.get("che_do_mac_dinh", cfg["che_do_mac_dinh"])
+            cfg["mqtt"].update({k: v for k, v in u.get("mqtt", {}).items() if k != "keys"})
+            cfg["mqtt"]["keys"].update(u.get("mqtt", {}).get("keys", {}))
+        except Exception as e:
+            st.warning(f"Không đọc được {f.name} ({e}) – dùng cấu hình mặc định.")
+    try:                                   # Streamlit Cloud / .streamlit/secrets.toml
+        if "mqtt" in st.secrets:
+            m = dict(st.secrets["mqtt"])
+            keys = dict(m.pop("keys", {}) or {})
+            cfg["mqtt"].update(m)
+            cfg["mqtt"]["keys"].update(keys)
+    except Exception:
+        pass
+    return cfg
+
+
+def luu_cau_hinh(mqtt_cfg: dict) -> tuple[bool, str]:
+    f = APP_DIR / "config.json"
+    try:
+        data = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    except Exception:
+        data = {}
+    data["che_do_mac_dinh"] = "thuc_te"
+    data["mqtt"] = {**CFG["mqtt"], **mqtt_cfg}
+    try:
+        f.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        CFG["mqtt"].update(mqtt_cfg)
+        return True, f"Đã lưu vào {f.name} – lần sau mở phần mềm tự điền."
+    except OSError as e:
+        return False, f"Không lưu được ({e}). Trên Streamlit Cloud hãy khai báo trong Secrets."
+
+
+CFG = doc_cau_hinh()
+
+
+@st.cache_resource
+def get_feed() -> MqttFeed:
+    return MqttFeed()
+
+
+# --------------------------------------------------------------------------
 # Trạng thái mặc định
 # --------------------------------------------------------------------------
 MD = CaiDat()
@@ -88,6 +143,8 @@ MAC_DINH = dict(
     dk_may_nen=MD.dk_may_nen, te_ngat=MD.te_ngat, te_dong=MD.te_dong,
     su_co="binh_thuong", muc=0.0, t_su_co=1.0,
     che_do_kt=False, dap_an=None, an_muc=0.0, an_t=1.0, ket_qua_kt=None,
+    che_do_app="thuc_te" if CFG.get("che_do_mac_dinh") == "thuc_te" else "mo_phong",
+    tt_cua_so=60, tt_auto=True,
 )
 for k, v in MAC_DINH.items():
     st.session_state.setdefault(k, v)
@@ -135,7 +192,15 @@ with sb:
                 f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
     st.divider()
 
-kt = ss.che_do_kt
+sb.radio("Chế độ", ["mo_phong", "thuc_te"], key="che_do_app",
+         format_func={"mo_phong": "🖥️ Chạy mô phỏng", "thuc_te": "📡 Thông số thực tế (MQTT – HiveMQ)"}.get,
+         help="Chạy mô phỏng: phần mềm tự tính diễn biến hệ thống. Thông số thực tế: nhận số đo từ mô hình qua "
+              "MQTT, dựng lại chu trình trên sơ đồ, so sánh với mô hình chuẩn và gợi ý chẩn đoán.")
+THUC_TE = ss.che_do_app == "thuc_te"
+kt = ss.che_do_kt and not THUC_TE
+if THUC_TE:
+    from core.giao_dien_thuc_te import che_do_thuc_te, thanh_ben_mqtt
+    KET_NOI = thanh_ben_mqtt(st, ss, sb, CFG, luu_cau_hinh, get_feed(), _paho)
 sb.markdown("### ⚙️ Cấu hình")
 sb.caption("R404A · máy nén kín 3 pha 380 V (34,5 cm³) · buồng mát +2 °C và buồng đông −18 °C · "
            "tham khảo mô hình thực hành điều chỉnh năng suất ET 422")
@@ -146,11 +211,16 @@ don_vi = sb.selectbox("Đơn vị áp suất", ["bar", "psi", "kgf", "MPa"],
 nen = sb.radio("Nền sơ đồ", ["trang", "den"], horizontal=True, key="nen_so_do",
                format_func=lambda v: "⬛ Đen" if v == "den" else "⬜ Trắng")
 
-sb.markdown("### 🕒 Mô phỏng")
-sb.select_slider("Thời gian mô phỏng (giờ)", [2, 4, 6, 8, 12], key="thoi_gian")
-sb.radio("Trạng thái ban đầu", ["nong", "dat"], key="khoi_dong",
-         format_func=lambda v: "Khởi động từ nhiệt độ phòng" if v == "nong" else "Đang vận hành ổn định")
-sb.slider("Nhiệt độ phòng thực hành (°C)", 15.0, 40.0, step=0.5, key="T_mt", format="%.1f")
+sb.markdown("### 🕒 Mô phỏng" if not THUC_TE else "### 🏭 Mô hình – giá trị đặt")
+if THUC_TE:
+    sb.caption("Các giá trị đặt dưới đây dùng làm ngưỡng báo động và để giải mô hình chuẩn so sánh với số đo. "
+               "Đặt đúng như trên thiết bị.")
+else:
+    sb.select_slider("Thời gian mô phỏng (giờ)", [2, 4, 6, 8, 12], key="thoi_gian")
+    sb.radio("Trạng thái ban đầu", ["nong", "dat"], key="khoi_dong",
+             format_func=lambda v: "Khởi động từ nhiệt độ phòng" if v == "nong" else "Đang vận hành ổn định")
+sb.slider("Nhiệt độ phòng thực hành (°C)", 15.0, 40.0, step=0.5, key="T_mt", format="%.1f",
+          help="Ở chế độ thực tế chỉ dùng khi mô hình không gửi TT12 (không khí vào dàn ngưng)." if THUC_TE else None)
 sb.radio("Buồng sử dụng", ["song_song", "mat", "dong"], key="che_do_buong",
          format_func={"song_song": "Cả hai buồng", "mat": "Chỉ buồng mát", "dong": "Chỉ buồng đông"}.get)
 
@@ -188,6 +258,27 @@ with sb.expander("🔌 Điều khiển máy nén", expanded=False):
     st.slider("LP đóng khi bão hòa hút ≥ (°C)", -32.0, -18.0, step=1.0, key="te_dong", format="%.0f")
 
 ten_ds = {k: s.ten for k, s in SU_CO.items()}
+
+
+def cai_dat_hien_tai(**them) -> CaiDat:
+    return CaiDat(
+        thoi_gian=float(ss.thoi_gian), khoi_dong=ss.khoi_dong, T_mt=float(ss.T_mt), sh_txv=float(ss.sh_txv),
+        che_do_buong=ss.che_do_buong,
+        mat_dat=float(ss.mat_dat), mat_vs=float(ss.mat_vs), dong_dat=float(ss.dong_dat), dong_vs=float(ss.dong_vs),
+        tai_mat=float(ss.tai_mat), tai_dong=float(ss.tai_dong), hx_mat=bool(ss.hx_mat), hx_dong=bool(ss.hx_dong),
+        te_kvp=float(ss.te_kvp), kvc_bat=bool(ss.kvc_bat), te_kvc=float(ss.te_kvc), phun_long=bool(ss.phun_long),
+        te_kvl=float(ss.te_kvl), tc_kvr=float(ss.tc_kvr), dk_may_nen=ss.dk_may_nen,
+        te_ngat=float(ss.te_ngat), te_dong=float(ss.te_dong),
+        xa_da=ss.xa_da, dong_chu_ky=float(ss.dong_chu_ky), dong_xd_max=float(ss.dong_xd_max),
+        dong_kt=float(ss.dong_kt), dong_nho_giot=float(ss.dong_nho_giot), dong_tre_quat=float(ss.dong_tre_quat),
+        dong_t_quat=float(ss.dong_t_quat), **them)
+
+
+if THUC_TE:
+    che_do_thuc_te(st, ss, cai_dat_hien_tai(), KET_NOI, get_feed(),
+                   dict(nen=nen, don_vi=don_vi, nhung_html=nhung_html, fmt=fmt, gio_phut=gio_phut))
+    st.stop()
+
 if not kt:
     sb.markdown("### 🛠️ Sự cố")
     sb.selectbox("Kịch bản", list(SU_CO), key="su_co", format_func=ten_ds.get, on_change=chon_su_co)
@@ -218,18 +309,7 @@ if ss.kvc_bat and ss.te_kvc <= ss.te_ngat:
 if ss.te_kvp <= ss.te_kvc:
     loi_cd.append("KVP buồng mát nên đặt cao hơn điểm đặt KVC")
 su_co, muc, t_sc = (ss.dap_an, ss.an_muc, ss.an_t) if kt else (ss.su_co, float(ss.muc), float(ss.t_su_co))
-cd = CaiDat(
-    thoi_gian=float(ss.thoi_gian), khoi_dong=ss.khoi_dong, T_mt=float(ss.T_mt), sh_txv=float(ss.sh_txv),
-    che_do_buong=ss.che_do_buong,
-    mat_dat=float(ss.mat_dat), mat_vs=float(ss.mat_vs), dong_dat=float(ss.dong_dat), dong_vs=float(ss.dong_vs),
-    tai_mat=float(ss.tai_mat), tai_dong=float(ss.tai_dong), hx_mat=bool(ss.hx_mat), hx_dong=bool(ss.hx_dong),
-    te_kvp=float(ss.te_kvp), kvc_bat=bool(ss.kvc_bat), te_kvc=float(ss.te_kvc), phun_long=bool(ss.phun_long),
-    te_kvl=float(ss.te_kvl), tc_kvr=float(ss.tc_kvr), dk_may_nen=ss.dk_may_nen,
-    te_ngat=float(ss.te_ngat), te_dong=float(ss.te_dong),
-    xa_da=ss.xa_da, dong_chu_ky=float(ss.dong_chu_ky), dong_xd_max=float(ss.dong_xd_max), dong_kt=float(ss.dong_kt),
-    dong_nho_giot=float(ss.dong_nho_giot), dong_tre_quat=float(ss.dong_tre_quat), dong_t_quat=float(ss.dong_t_quat),
-    su_co=su_co, muc=muc, t_su_co=min(t_sc, float(ss.thoi_gian) - 0.25),
-)
+cd = cai_dat_hien_tai(su_co=su_co, muc=muc, t_su_co=min(t_sc, float(ss.thoi_gian) - 0.25))
 with st.spinner(f"Đang mô phỏng {ss.thoi_gian} giờ vận hành…"):
     kq = chay_mo_phong(cd)
 g = pd.DataFrame(kq["ghi"])

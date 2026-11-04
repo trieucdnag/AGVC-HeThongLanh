@@ -3,3 +3,5 @@ CoolProp>=6.6
 plotly>=5.20
 pandas
 numpy
+paho-mqtt>=2.0
+certifi

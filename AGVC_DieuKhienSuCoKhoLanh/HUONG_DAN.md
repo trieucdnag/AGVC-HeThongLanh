@@ -28,13 +28,36 @@ môi chất **R404A**, nguồn **3 pha 380 V**:
 5. Thẻ **Tính toán thiết bị thực tế**: tải nhiệt, chọn máy nén, KVC, dàn ngưng, dàn lạnh, đường ống, lượng gas,
    giá trị đặt van – rơ-le, phụ tải điện; đổi điều kiện thiết kế để tính lại.
 
-## 3. Sự cố mô phỏng (12)
+## 3. Chế độ thông số thực tế (MQTT – HiveMQ)
+
+Chọn **📡 Thông số thực tế** ở đầu thanh bên. Bộ thu thập dữ liệu của mô hình (PLC, ESP32…) gửi một gói tin JSON
+lên topic (mặc định `AGVC/DKSC/data`) mỗi 1–5 giây:
+
+| Khóa | Đại lượng | Đơn vị |
+|---|---|---|
+| P1 … P5 | Áp suất đẩy, ống hút chung, vào máy nén (sau KVL), bay hơi buồng mát, bay hơi buồng đông | bar dư (chọn được) |
+| TT1 … TT12 | Không khí buồng đông/mát; ra dàn đông/mát; sau HX1/HX2; lỏng trước TXV1/TXV2; hơi hút; đầu đẩy; lỏng ra dàn ngưng; không khí vào dàn ngưng | °C |
+| FI1, FI2 | Lưu lượng lỏng nhánh đông, mát | L/h |
+| I, W | Dòng điện, công suất máy nén | A, kW |
+| MN, SV1, SV2, SV3, QN, QM, QD, EH | Máy nén, van điện từ đông/mát/gas nóng, quạt dàn ngưng/mát/đông, điện trở xả đá | 0/1 |
+
+Ví dụ: `{"P1":13.6,"P2":0.62,"P3":0.58,"P4":3.58,"P5":0.66,"TT1":-18.2,"TT2":2.4,…,"MN":1,"SV1":1,"SV2":1}`.
+Có thể gửi thiếu khóa; tên khóa đổi trong `config.json` → `mqtt.keys`. Nhập Host, Username, Password HiveMQ ở
+thanh bên, bấm **💾 Lưu cấu hình** (ghi vào `config.json`, không đưa lên GitHub).
+
+Phần mềm dựng lại chu trình từ số đo: sơ đồ hoạt cảnh, đồ thị lgP-h, đồ thị diễn biến; ước tính lưu lượng gas nóng
+KVC và phun lỏng theo đặc tính máy nén; giải **mô hình chuẩn** (không sự cố) với cùng nhiệt độ phòng, nhiệt độ buồng,
+trạng thái van để so sánh và **gợi ý chẩn đoán**. Giá trị đặt ở thanh bên phải đúng như trên thiết bị.
+
+Chạy thử khi chưa có phần cứng: `python gia_lap_mo_hinh.py --su-co kvc_ket` – gửi kết quả mô phỏng lên cùng topic.
+
+## 4. Sự cố mô phỏng (12)
 
 Thiếu gas · Dư gas · Dàn ngưng bẩn · Hỏng quạt dàn ngưng · Nghẹt phin lọc · Van điện từ buồng đông không mở ·
 Van điện từ buồng mát đóng không kín · Bầu cảm biến TXV buồng đông tiếp xúc kém · KVP hỏng (mở hết) · KVC kẹt đóng ·
 KVL nghẹt · Hỏng quạt dàn lạnh buồng đông. Mỗi sự cố có cách tạo trên thiết bị thực (công tắc S1–S3, van tay V1–V5).
 
-## 4. Gợi ý bài thực hành
+## 5. Gợi ý bài thực hành
 
 - **Có / không có KVC** khi điều khiển máy nén bằng rơ-le áp suất: số lần khởi động, áp suất hút, nhiệt độ đầu đẩy, COP.
 - **Chỉ một buồng**: độ mở KVC, lượng gas nóng, van phun lỏng; tỉ lệ năng suất có ích của máy nén.

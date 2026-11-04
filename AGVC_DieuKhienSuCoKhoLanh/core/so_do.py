@@ -13,7 +13,8 @@ from . import tinh_chat as tc
 _TEMPLATE = (Path(__file__).parent / "so_do_template.html").read_text(encoding="utf-8")
 
 
-def tao_html(kq: dict, an: bool = False, nen: str = "trang", don_vi: str = "bar", bat_dau: float = 0.0) -> str:
+def tao_html(kq: dict, an: bool = False, nen: str = "trang", don_vi: str = "bar", bat_dau: float = 0.0,
+             nguon: str | None = None, t0: float | None = None) -> str:
     """kq: kết quả mo_phong(); an=True: chế độ kiểm tra, ẩn tên và thời điểm sự cố."""
     cd = kq["cai_dat"]
     h, P = tc.vom_bao_hoa()
@@ -27,6 +28,6 @@ def tao_html(kq: dict, an: bool = False, nen: str = "trang", don_vi: str = "bar"
         su_co=cd.su_co, ten_su_co=SU_CO[cd.su_co].ten, muc=cd.muc, t_su_co=cd.t_su_co,
         an=an, nen=nen, don_vi=don_vi, bao_dong=[t for _, t in BAO_DONG], dat=dat,
         hp_ngat=HP_NGAT, hp_dat_lai=HP_DAT_LAI, td_ngat=TD_NGAT, t_dung_min=T_DUNG_MIN, bat_dau=bat_dau,
-        m_kvc=M_KVC_MAX,
+        m_kvc=M_KVC_MAX, nguon=nguon, t0=t0,
     )
     return _TEMPLATE.replace("__DATA__", json.dumps(du, ensure_ascii=False, separators=(",", ":")))
