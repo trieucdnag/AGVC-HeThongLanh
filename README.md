@@ -22,6 +22,7 @@ và **Streamlit Community Cloud**.
 | [`AGVC_MoPhongHapThu`](AGVC_MoPhongHapThu) | **Mô phỏng theo thời gian** điều hòa trung tâm dùng chiller hấp thụ LiBr – nước hai cấp (hơi 8 bar) 300 RT, tháp giải nhiệt, tải tòa nhà, chống kết tinh, khí không ngưng, 13 sự cố, chế độ kiểm tra | 8501 | không dùng |
 | [`AGVC_MoPhongVRV`](AGVC_MoPhongVRV) | **Mô phỏng theo thời gian** điều hòa không khí trung tâm VRV kiểu Daikin bơm nhiệt (hệ 2 ống): dàn nóng 30 HP hai mô-đun, 14 dàn lạnh đủ các kiểu, chọn chế độ hệ thống, đảo van 4 ngả, xung đột chế độ, VRT, hồi dầu, xả đá, mã lỗi kiểu Daikin, 15 sự cố, chế độ kiểm tra, kiểm tra thiết kế ống (bộ chia REFNET chữ Y) và gas bổ sung, **bộ điều khiển trung tâm** giao diện kiểu Daikin Cloud Service (danh sách thiết bị, bảng điều khiển chung, giới hạn nhiệt độ, hạn chế remote, lịch vận hành, liên động báo cháy, điện năng từng dàn, lịch sử cảnh báo) | 8501 | không dùng |
 | [`AGVC_MoPhongAC_Non_Inverter`](AGVC_MoPhongAC_Non_Inverter) | **Mô phỏng thời gian thực** máy điều hòa không khí **Non-Inverter** (mono) tiết lưu **ống mao**: máy nén rôto tốc độ cố định, quạt dàn nóng 1 tốc độ, quạt dàn lạnh 3 tốc độ, **remote hồng ngoại** (ON/OFF, MODE, TEMP, FAN, SWING, SLEEP, TURBO, LIGHT, TIMER), bo mạch dàn lạnh (thermostat, trễ 3 phút, hút ẩm, chống đóng băng), OLP máy nén, phòng nhiệt – ẩm, lgP-h trực tiếp, đặc tính ống mao theo tải, 11 sự cố, chế độ kiểm tra | 8501 | không dùng |
+| [`AGVC_MoPhongDieuChinhNangSuat`](AGVC_MoPhongDieuChinhNangSuat) | **Mô phỏng theo thời gian** mô hình thực hành **điều chỉnh năng suất** 2 buồng (mát +2 °C, đông −18 °C), một máy nén kín 3 pha R404A: van bypass gas nóng **KVC** + van phun lỏng, **KVL**, **KVP**, **KVR/KVD**, hồi nhiệt lỏng – hơi, lưu lượng kế, xả đá điện trở / gas nóng, điều khiển máy nén theo thermostat hoặc rơ-le áp suất (KP17W), 12 sự cố (kèm cách tạo trên thiết bị thực), chế độ kiểm tra, **tính toán thiết bị để chế tạo mô hình thực tế** | 8501 | không dùng |
 
 | Một cấp nén | Kho đông – kho mát |
 |---|---|
@@ -57,6 +58,10 @@ và **Streamlit Community Cloud**.
 
 ![](docs/images/sodo_mophong_ac_non_inverter.png)
 
+**Mô phỏng điều chỉnh năng suất và sự cố hệ thống lạnh (AGVC_MoPhongDieuChinhNangSuat)**
+
+![](docs/images/sodo_mophong_dieu_chinh_nang_suat.png)
+
 ## Chức năng chính
 - **Sơ đồ mô phỏng hoạt động** vẽ lại theo dữ liệu nhập tay hoặc MQTT: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, dàn chia vùng theo entanpi, đồng hồ áp suất, thẻ cảm biến (đánh dấu giá trị nhận từ MQTT), đèn cảnh báo.
 - Đồ thị lgP-h có chú thích điểm nút, chi tiết công thức, bảng điểm nút, kiểm tra cân bằng năng lượng.
@@ -91,6 +96,7 @@ Thư mục [`packaging/`](packaging) đóng gói **mỗi ứng dụng một bộ
 | `mo-phong-hap-thu` | `AGVC_MoPhongHapThu_Setup_Windows_x.y.z.exe` | `AGVC_MoPhongHapThu_macOS_…dmg` |
 | `mo-phong-vrv` | `AGVC_MoPhongVRV_Setup_Windows_x.y.z.exe` | `AGVC_MoPhongVRV_macOS_…dmg` |
 | `mo-phong-ac-non-inverter` | `AGVC_MoPhongAC_Non_Inverter_Setup_Windows_x.y.z.exe` | `AGVC_MoPhongAC_Non_Inverter_macOS_…dmg` |
+| `mo-phong-dieu-chinh-nang-suat` | `AGVC_MoPhongDieuChinhNangSuat_Setup_Windows_x.y.z.exe` | `AGVC_MoPhongDieuChinhNangSuat_macOS_…dmg` |
 
 Kịch bản Inno Setup `AGVC_<Ứng dụng>_Setup.iss`, hướng dẫn kèm theo `HUONG_DAN_CAI_DAT_<ỨNG DỤNG>.txt`.
 

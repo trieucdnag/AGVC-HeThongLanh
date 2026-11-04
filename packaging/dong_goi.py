@@ -35,6 +35,7 @@ MO_TA = {
     "mo-phong-hap-thu": "Mô phỏng chiller hấp thụ LiBr – nước",
     "mo-phong-vrv": "Mô phỏng điều hòa trung tâm VRV bơm nhiệt",
     "mo-phong-ac-non-inverter": "Mô phỏng máy điều hòa Non-Inverter – ống mao, kèm remote",
+    "mo-phong-dieu-chinh-nang-suat": "Mô phỏng điều chỉnh năng suất và sự cố hệ thống lạnh",
 }
 
 
