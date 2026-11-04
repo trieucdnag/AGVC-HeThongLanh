@@ -42,7 +42,7 @@ DP_KVC = 0.1e5                   # Pa – độ lệch áp suất ứng với M_
 T_HUT_PHUN = 10.0                # °C – van phun lỏng giữ hơi hút vào máy nén ≤ giá trị này khi có bypass
 # Bảo vệ (bar dư)
 HP_NGAT = 24.8
-HP_DAT_LAI = 19.0
+HP_DAT_LAI = 20.8               # KP17W: vi sai HP cố định 4 bar
 TD_NGAT = 135.0                  # °C nhiệt độ đầu đẩy bảo vệ
 I_RLA = 2.2                      # A dòng định mức máy nén
 
