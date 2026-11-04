@@ -49,7 +49,19 @@ Phần mềm dựng lại chu trình từ số đo: sơ đồ hoạt cảnh, đ�
 KVC và phun lỏng theo đặc tính máy nén; giải **mô hình chuẩn** (không sự cố) với cùng nhiệt độ phòng, nhiệt độ buồng,
 trạng thái van để so sánh và **gợi ý chẩn đoán**. Giá trị đặt ở thanh bên phải đúng như trên thiết bị.
 
-Chạy thử khi chưa có phần cứng: `python gia_lap_mo_hinh.py --su-co kvc_ket` – gửi kết quả mô phỏng lên cùng topic.
+**Chạy thử khi chưa có dữ liệu MQTT** – nút **🧪 Chạy giả lập mô hình** hiện ngay trên trang khi chưa nhận được số
+đo. Phần mềm mô phỏng mô hình với giá trị đặt ở thanh bên rồi nạp số đo đúng khuôn dạng gói tin vào bộ nhận (không
+cần broker, không cần mạng; MQTT tạm ngắt trong lúc giả lập):
+
+- Chọn kịch bản (12 sự cố hoặc bình thường), mức độ, thời điểm sự cố xuất hiện, tốc độ phát lại ×1…×10, số phút
+  lịch sử nạp sẵn để đồ thị và chẩn đoán có dữ liệu ngay.
+- **🎲 Sự cố ngẫu nhiên (ẩn tên)** để luyện chẩn đoán: sinh viên đọc số đo, so sánh mô hình chuẩn, kết luận sự cố;
+  đáp án ở mục **👁️ Xem đáp án** trên thanh bên.
+- Trang hiển thị dòng cảnh báo «Đang hiển thị số đo GIẢ LẬP». Bấm **⏹️ Dừng giả lập – quay lại MQTT** ở thanh bên để
+  xóa số đo giả lập và kết nối lại broker.
+
+Kiểm tra cả đường truyền qua broker: `python gia_lap_mo_hinh.py --su-co kvc_ket` – gửi kết quả mô phỏng lên cùng
+topic (chỉ chạy khi bộ thu thập dữ liệu thật đang tắt).
 
 ## 4. Sự cố mô phỏng (12)
 

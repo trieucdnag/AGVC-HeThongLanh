@@ -9,7 +9,9 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
+from .gia_lap import BoGiaLap
 from .mo_phong import BAO_DONG
+from .su_co import SU_CO
 from .so_do import tao_html
 from .thuc_te import KHOA, DON_VI_AP, dung_lai, chan_doan_cua_so
 
@@ -79,13 +81,78 @@ def thanh_ben_mqtt(st, ss, sb, CFG, luu_cau_hinh, feed, paho) -> dict:
             (st.success if ok else st.error)(msg)
     if not pw:
         sb.warning("Chưa nhập Password HiveMQ – mở mục *Cấu hình broker* để nhập.")
-    if paho is not None and host and "xxxxxxxx" not in host:
+    bo = feed.gia_lap
+    if bo is not None and not bo.dang_chay:              # giả lập lỗi khi tính: báo rồi trả về MQTT
+        sb.error(bo.trang_thai)
+        feed.tat_gia_lap()
+        bo = None
+    if bo is not None:
+        sb.markdown("### 🧪 Giả lập mô hình")
+        sb.info(f"**{bo.trang_thai}** – số đo do phần mềm tự tạo, MQTT tạm ngắt.  \n"
+                + (f"Kịch bản: **{bo.ten_su_co}**" if not ss.get("gl_an") else "Kịch bản: **ẩn** (luyện chẩn đoán)")
+                + (f" · sự cố xuất hiện lúc {bo.t_su_co_that:%H:%M:%S}" if bo.t_su_co_that and not ss.get("gl_an")
+                   else "")
+                + f"  \nTốc độ ×{bo.toc_do:g} · mỗi {bo.chu_ky:g} s một gói tin")
+        if ss.get("gl_an"):
+            with sb.expander("👁️ Xem đáp án"):
+                st.markdown(f"**{bo.ten_su_co}**"
+                            + (f" – xuất hiện lúc {bo.t_su_co_that:%H:%M:%S}" if bo.t_su_co_that else ""))
+        sb.button("⏹️ Dừng giả lập – quay lại MQTT", width="stretch", on_click=feed.tat_gia_lap)
+    elif paho is not None and host and "xxxxxxxx" not in host:
         feed.connect(host, port, tls, ws, user, pw, topic)
     sb.slider("Hiển thị khoảng thời gian gần nhất (phút)", 5, 240, step=5, key="tt_cua_so")
     sb.toggle("Tự làm mới", key="tt_auto")
     if sb.button("🗑️ Xóa lịch sử số đo", width="stretch"):
         feed.xoa()
     return dict(topic=topic, dv_ap=dv_ap, refresh=refresh, keys=mc.get("keys", {k: k for k in KHOA}))
+
+
+def _bat_gia_lap(ss, feed, topic, cd):
+    """Callback nút «Chạy giả lập»: chạy trước lần chạy lại kịch bản nên đặt được khóa tt_auto của thanh bên."""
+    key = ss.get("gl_su_co", "binh_thuong")
+    if ss.get("gl_ngau_nhien"):
+        import random
+        key = random.choice([k for k in SU_CO if k != "binh_thuong"])
+        ss.gl_an = True
+    else:
+        ss.gl_an = bool(ss.get("gl_an_chon"))
+    sc = SU_CO[key]
+    muc = ss.get(f"gl_muc_{key}", sc.muc.mac_dinh if sc.muc else None)
+    feed.bat_gia_lap(BoGiaLap(feed, topic, cd, key, muc, tre_phut=float(ss.get("gl_tre", 5)),
+                              toc_do=float(ss.get("gl_toc_do", 1)), chu_ky=float(ss.get("gl_chu_ky", 3)),
+                              nap_san_phut=float(ss.get("gl_nap_san", 15))))
+    ss.tt_auto = True                                      # số đo đến liên tục → bật tự làm mới
+    ss._tt_trong = True
+
+
+def _khung_gia_lap(st, ss, cd, feed, topic):
+    """Khi chưa có số đo MQTT: chọn kịch bản và chạy giả lập mô hình ngay trong phần mềm."""
+    with st.container(border=True):
+        st.markdown("#### 🧪 Chạy giả lập mô hình (khi chưa có dữ liệu MQTT)")
+        st.caption("Phần mềm tự mô phỏng mô hình với giá trị đặt ở thanh bên rồi nạp số đo theo đúng khuôn dạng gói "
+                   "tin – sơ đồ, đồ thị, chẩn đoán làm việc như khi nhận dữ liệu thật. Không cần broker, không cần mạng; "
+                   "MQTT tạm ngắt trong lúc giả lập.")
+        c1, c2 = st.columns([3, 2])
+        ngau_nhien = c2.toggle("🎲 Sự cố ngẫu nhiên (ẩn tên)", key="gl_ngau_nhien",
+                               help="Luyện chẩn đoán: sinh viên đọc số đo, tìm sự cố; xem đáp án ở thanh bên.")
+        key = c1.selectbox("Kịch bản", list(SU_CO), key="gl_su_co", format_func=lambda k: SU_CO[k].ten,
+                           disabled=ngau_nhien)
+        if not ngau_nhien:
+            c2.checkbox("Ẩn tên sự cố trên thanh bên", key="gl_an_chon")
+        sc = SU_CO[key]
+        c = st.columns(4)
+        if sc.muc and not ngau_nhien:
+            m = sc.muc
+            c[0].slider(f"{m.nhan} ({m.don_vi})", float(m.min), float(m.max), float(m.mac_dinh), float(m.buoc),
+                        key=f"gl_muc_{key}")
+        c[1].number_input("Sự cố xuất hiện sau (phút)", 0, 120, 5, key="gl_tre",
+                          disabled=key == "binh_thuong" and not ngau_nhien)
+        c[2].selectbox("Tốc độ phát lại", [1, 2, 5, 10], key="gl_toc_do", format_func=lambda v: f"×{v}",
+                       help="×1: đúng nhịp thời gian thực của mô hình; ×5, ×10: tua nhanh để thấy diễn biến dài.")
+        c[3].number_input("Nạp sẵn lịch sử (phút)", 0, 60, 15, step=5, key="gl_nap_san",
+                          help="Số liệu của khoảng thời gian này được tạo ngay để đồ thị và chẩn đoán có dữ liệu.")
+        st.select_slider("Chu kỳ gửi gói tin (s)", [1, 2, 3, 5], value=3, key="gl_chu_ky")
+        st.button("🧪 Chạy giả lập mô hình", type="primary", on_click=_bat_gia_lap, args=(ss, feed, topic, cd))
 
 
 def che_do_thuc_te(st, ss, cd, kn, feed, ti):
@@ -99,13 +166,25 @@ def che_do_thuc_te(st, ss, cd, kn, feed, ti):
 
     def khung():
         vals, last, hist = feed.snapshot()
-        st.caption(f"Trạng thái kết nối: **{feed.status}** · topic `{topic}` · "
+        bo = feed.gia_lap
+        trang_thai = f"{bo.trang_thai} (nội bộ, MQTT tạm ngắt)" if bo is not None else feed.status
+        st.caption(f"Trạng thái kết nối: **{trang_thai}** · topic `{topic}` · "
                    + (f"gói tin cuối lúc {last:%H:%M:%S} · {len(hist)} mẫu trong bộ nhớ" if last else "chưa có dữ liệu"))
+        if hist and ss.get("_tt_trong"):                  # vừa có dữ liệu: vẽ lại cả trang (ẩn khối giả lập)
+            ss._tt_trong = False
+            st.rerun(scope="app")
+        if bo is not None and not hist:
+            st.info(f"{bo.trang_thai} rồi nạp số đo giả lập (vài giây đến vài chục giây).")
+            return
+        if bo is not None:
+            st.warning("🧪 **Đang hiển thị số đo GIẢ LẬP** do phần mềm tạo – không phải số đo của mô hình thật. "
+                       "Dừng giả lập ở thanh bên để nhận lại dữ liệu MQTT.", icon="🧪")
         if not hist:
             st.info("Chưa nhận được số đo. Kiểm tra kết nối, topic và bộ thu thập dữ liệu của mô hình. "
                     "Gói tin JSON mẫu (áp suất bar dư, nhiệt độ °C, lưu lượng L/h, trạng thái 0/1):")
             st.code(json.dumps(VI_DU, ensure_ascii=False), language="json")
-            st.caption("Chạy thử khi chưa có phần cứng: `python gia_lap_mo_hinh.py` (gửi kết quả mô phỏng lên cùng topic).")
+            st.caption("Chạy thử qua broker (kiểm tra cả đường truyền): `python gia_lap_mo_hinh.py` – gửi kết quả mô "
+                       "phỏng lên cùng topic.")
             return
         moc = last - timedelta(minutes=int(ss.tt_cua_so))
         hs = [r for r in hist if r["_t"] >= moc]
@@ -181,6 +260,11 @@ def che_do_thuc_te(st, ss, cd, kn, feed, ti):
             st.dataframe(pd.DataFrame([{"Khóa": k, "Đại lượng": ten, "Đơn vị": dv} for k, (ten, dv) in KHOA.items()]),
                          hide_index=True, width="stretch", height=420)
             st.code(json.dumps(VI_DU, ensure_ascii=False), language="json")
+
+    _, _, hist0 = feed.snapshot()
+    if not hist0 and feed.gia_lap is None:
+        ss._tt_trong = True
+        _khung_gia_lap(st, ss, cd, feed, topic)
 
     if ss.tt_auto:
         st.fragment(run_every=max(2, int(refresh)))(khung)()

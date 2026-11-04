@@ -76,6 +76,7 @@ class MqttFeed:
         self.values = {}
         self.last_time = None
         self.history = deque(maxlen=toi_da)
+        self.gia_lap = None                  # BoGiaLap khi đang giả lập nội bộ (chưa có dữ liệu MQTT)
 
     def _on_connect(self, client, userdata, flags, reason_code, properties):
         if reason_code.is_failure:
@@ -108,6 +109,8 @@ class MqttFeed:
             self.history.append({"_t": now, **self.values})
 
     def _on_message(self, client, userdata, msg):
+        if self.gia_lap is not None:          # đang giả lập: bỏ qua gói tin thật để không lẫn số liệu
+            return
         self.nhan(msg.topic, msg.payload.decode("utf-8", errors="ignore").strip())
 
     def connect(self, host, port, tls, websocket, username, password, topic):
@@ -153,6 +156,29 @@ class MqttFeed:
                 pass
         self.client, self.sig = None, None
         self.status = "Chưa kết nối"
+
+    @property
+    def dang_gia_lap(self) -> bool:
+        return self.gia_lap is not None and self.gia_lap.dang_chay
+
+    def bat_gia_lap(self, bo):
+        """Ngắt MQTT, xóa lịch sử rồi chạy bộ giả lập nội bộ (số đo nạp thẳng vào bộ nhận)."""
+        self.tat_gia_lap()
+        self.stop()
+        with self.lock:
+            self.values, self.last_time = {}, None
+            self.history.clear()
+        self.gia_lap = bo.bat_dau()
+
+    def tat_gia_lap(self):
+        """Dừng giả lập, xóa số đo giả lập; lần làm mới sau thanh bên tự kết nối lại MQTT."""
+        if self.gia_lap is None:
+            return
+        self.gia_lap.dung()
+        self.gia_lap = None
+        with self.lock:
+            self.values, self.last_time = {}, None
+            self.history.clear()
 
     def xoa(self):
         with self.lock:
