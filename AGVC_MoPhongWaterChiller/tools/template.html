@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AGVC – Mô phỏng Water Chiller</title>
+<!-- Nguồn: tools/template.html → python tools/build.py → water_chiller.html (nhúng logo) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Bố cục: thanh điều khiển mô phỏng → sơ đồ P&ID động toàn chiều rộng → hàng dưới: tủ điện | cài đặt & không gian | nhật ký */
+:root{
+  --bg:#e9edf0; --surface:#ffffff; --ink:#18212a; --muted:#5a6873; --line:#c8d0d6; --accent:#245b8f; --accent-ink:#ffffff;
+  --svgbg:#f6f8f9; --eq:#e1e7ec; --eqs:#5f6e79; --pipeo:#4b5862; --wall:#7f8c96; --duct:#cfd7dd; --tagb:#ffffff;
+  --cab:#d4d7d3; --cab-edge:#9fa59f; --cab-in:#c6cac5; --plate:#22282d; --plate-ink:#f1f3f4; --lcd:#0e2a1d; --lcd-ink:#86f0b0;
+  --chws:#1864ab; --chwr:#4dabf7; --cws:#9775fa; --cwr:#6741d9;
+  --hv:#e03131; --liq:#f0a400; --wet:#1c7ed6; --suc:#0ca678;
+  --sa:#15aabf; --ra:#e64980; --oa:#74b816;
+  --ok:#2f9e44; --warn:#e8900c; --crit:#e03131; --off:#a3adb5;
+  --f-disp:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161a; --surface:#192026; --ink:#e4eaee; --muted:#97a6b0; --line:#2b353d; --accent:#6ea8e0; --accent-ink:#0d1418;
+  --svgbg:#151b20; --eq:#26303a; --eqs:#8f9eaa; --pipeo:#0a0e11; --wall:#6b7883; --duct:#34404a; --tagb:#1d252c;
+  --cab:#2b3136; --cab-edge:#4a525a; --cab-in:#323a40; --plate:#0c1013; --plate-ink:#e8ecee; --lcd:#081a12; --lcd-ink:#7cf0a8;
+  --chws:#4d9de0; --chwr:#8cc8ff; --cws:#c0a8ff; --cwr:#9775fa;
+  --hv:#ff5f5f; --liq:#ffcd3c; --wet:#58b8ff; --suc:#3ae0a1;
+  --sa:#66d9e8; --ra:#f783ac; --oa:#a9e34b;
+  --ok:#51cf66; --warn:#ffa94d; --crit:#ff6b6b; --off:#56616a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161a; --surface:#192026; --ink:#e4eaee; --muted:#97a6b0; --line:#2b353d; --accent:#6ea8e0; --accent-ink:#0d1418;
+  --svgbg:#151b20; --eq:#26303a; --eqs:#8f9eaa; --pipeo:#0a0e11; --wall:#6b7883; --duct:#34404a; --tagb:#1d252c;
+  --cab:#2b3136; --cab-edge:#4a525a; --cab-in:#323a40; --plate:#0c1013; --plate-ink:#e8ecee; --lcd:#081a12; --lcd-ink:#7cf0a8;
+  --chws:#4d9de0; --chwr:#8cc8ff; --cws:#c0a8ff; --cwr:#9775fa;
+  --hv:#ff5f5f; --liq:#ffcd3c; --wet:#58b8ff; --suc:#3ae0a1;
+  --sa:#66d9e8; --ra:#f783ac; --oa:#a9e34b;
+  --ok:#51cf66; --warn:#ffa94d; --crit:#ff6b6b; --off:#56616a; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+.wrap{max-width:1640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-disp);font-weight:700;margin:0;text-wrap:balance;letter-spacing:.01em}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+header.top h1{font-size:clamp(26px,3.2vw,38px);line-height:1.05;text-transform:uppercase}
+header.top .brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+header.top .brand img{width:56px;height:56px;object-fit:contain;flex:none}
+header.top .school{font-family:var(--f-disp);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase}
+header.top .eyebrow{font-size:12.5px;color:var(--muted)}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:78ch}
+.credit{font-size:12.5px;color:var(--muted);text-align:right}
+.credit b{color:var(--ink);font-weight:600}
+
+/* Thanh mô phỏng */
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.pill{font-family:var(--f-disp);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:999px;border:2px solid currentColor;display:inline-flex;align-items:center;gap:8px}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill.s-run{color:var(--ok)} .pill.s-trans{color:var(--accent)} .pill.s-idle{color:var(--muted)} .pill.s-flt{color:var(--crit)}
+.pill.s-flt::before{animation:blink 1s steps(2) infinite}
+.clock{font-family:var(--f-mono);font-size:15px;font-variant-numeric:tabular-nums}
+.clock small{font-family:var(--f-body);color:var(--muted);font-size:12px;margin-right:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:600 13px/1 var(--f-body);padding:7px 10px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:focus-visible,.btn:focus-visible,.knob:focus-visible,.pb:focus-visible,.mccb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.btn{font:600 13px/1 var(--f-body);padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.sp{flex:1}
+
+/* Sơ đồ */
+.dg{background:var(--svgbg);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+#dg{display:block;width:100%;min-width:1080px;height:auto}
+#dg text{font-family:var(--f-disp);fill:var(--ink)}
+.lbl{font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.sm{font-size:14px;font-weight:600;fill:var(--muted)!important}
+.val{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.big2{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.ttl{font-size:15px;font-weight:700;letter-spacing:.08em;fill:var(--muted)!important}
+.po{fill:none;stroke:var(--pipeo);stroke-linejoin:round}
+.pi{fill:none;stroke-linejoin:round}
+.halo{fill:none;stroke:var(--svgbg)}
+.s-chws{stroke:var(--chws)} .s-chwr{stroke:var(--chwr)} .s-cws{stroke:var(--cws)} .s-cwr{stroke:var(--cwr)}
+.s-hv{stroke:var(--hv)} .s-liq{stroke:var(--liq)} .s-wet{stroke:var(--wet)} .s-suc{stroke:var(--suc)}
+.s-sa{stroke:var(--sa)} .s-ra{stroke:var(--ra)} .s-oa{stroke:var(--oa)}
+.f-sa{fill:var(--sa)} .f-ra{fill:var(--ra)} .f-oa{fill:var(--oa)} .f-mut{fill:var(--muted)}
+.fl{fill:none;stroke:#fff;opacity:0;animation:dash 1.2s linear infinite;animation-play-state:paused}
+.on>.fl{opacity:.9;animation-play-state:running}
+.fl-w{stroke-dasharray:8 16}
+.fl-v{stroke-width:2;stroke-dasharray:10 14}
+.fl-l{stroke-width:2;stroke-dasharray:18 6}
+.fl-m{stroke-width:3;stroke-dasharray:.1 11.9;stroke-linecap:round}
+.fl-a{stroke-width:3;stroke-dasharray:12 12}
+.fl-a.c-sa{stroke:var(--sa)} .fl-a.c-ra{stroke:var(--ra)} .fl-a.c-oa{stroke:var(--oa)}
+.on>.fl-a{opacity:1}
+@keyframes dash{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.duo{fill:none;stroke:var(--eqs)} .dui{fill:none;stroke:var(--duct)}
+.eqb{fill:var(--eq);stroke:var(--eqs);stroke-width:2}
+.shell{fill:var(--eq);stroke:var(--eqs);stroke-width:2.5}
+.wbox{fill:var(--eq);stroke:var(--eqs);stroke-width:2}
+.part{stroke:var(--eqs);stroke-width:2}
+.tube{stroke-width:4;fill:none;stroke-linecap:round}
+.tubef{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:6 10;opacity:0;animation:dash16 .9s linear infinite;animation-play-state:paused}
+.on>.tubef{opacity:.85;animation-play-state:running}
+@keyframes dash16{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}
+.gasz{fill:var(--hv);opacity:.10}
+.pool{fill:var(--liq);opacity:.85}
+.bath{fill:var(--wet);opacity:.26}
+.bub{fill:var(--wet);opacity:0;transform-box:fill-box;animation:bub 1.6s ease-in infinite;animation-play-state:paused}
+.run .bub{animation-play-state:running}
+@keyframes bub{0%{transform:translateY(0);opacity:0}25%{opacity:.95}100%{transform:translateY(-26px);opacity:0}}
+.drop{stroke:var(--cwr);stroke-width:2;stroke-dasharray:3 9;fill:none;opacity:0;animation:dash12 .7s linear infinite;animation-play-state:paused}
+.run .drop{opacity:.9;animation-play-state:running}
+@keyframes dash12{from{stroke-dashoffset:12}to{stroke-dashoffset:0}}
+.basin{fill:var(--cws);opacity:.45}
+.pack{fill:url(#hatch);stroke:var(--eqs);stroke-width:1.5}
+.hl{stroke:var(--eqs);stroke-width:1.2;opacity:.6}
+.spin{transform-box:fill-box;transform-origin:50% 50%;animation:spin .6s linear infinite;animation-play-state:paused}
+.run .spin{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.imp{fill:var(--surface);stroke:var(--eqs);stroke-width:1.6}
+.blade{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;fill:none}
+.fanb{fill:var(--eqs)}
+.lp{fill:var(--off);stroke:var(--eqs);stroke-width:1}
+.lp.g{fill:var(--ok)} .lp.a{fill:var(--warn);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.vb{fill:var(--surface);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.vlv.open .vb{fill:var(--ok)}
+.vlv.part .vb{fill:var(--warn)}
+.vs{stroke:var(--ink);stroke-width:1.6}
+.va{fill:var(--eq);stroke:var(--ink);stroke-width:1.4}
+.tagb{fill:var(--tagb);stroke:var(--line);stroke-width:1.2}
+.fs{fill:var(--off);stroke:var(--eqs);stroke-width:1.5}
+.fs.ok{fill:var(--ok)}
+.gface{fill:var(--surface);stroke:var(--eqs);stroke-width:3}
+.gtick{stroke:var(--ink);stroke-width:1.6}
+.gtick.mn{stroke-width:1;opacity:.5}
+.gred{fill:none;stroke:var(--crit);stroke-width:5;opacity:.75}
+.gneedle{stroke:var(--crit);stroke-width:3;stroke-linecap:round}
+.ghub{fill:var(--ink)}
+.gt{font-size:12px!important;font-weight:600}
+.infob{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.wall{fill:none;stroke:var(--wall);stroke-width:4}
+.wallp{stroke:var(--wall);stroke-width:3}
+.slab{fill:var(--wall);opacity:.55}
+.ceil{stroke:var(--wall);stroke-width:1.5;stroke-dasharray:6 5}
+.trench{fill:url(#hatch);stroke:var(--wall);stroke-width:1.2;opacity:.8}
+.grille{stroke:var(--ink);stroke-width:4;stroke-dasharray:3 2}
+.coil{fill:url(#hatch2);stroke:var(--chws);stroke-width:1.6}
+.filt{fill:none;stroke:var(--eqs);stroke-width:1.6}
+.dmp{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.louv{stroke:var(--eqs);stroke-width:2;stroke-linecap:round}
+.air{fill:none;stroke-width:2.6;stroke-dasharray:7 5;opacity:.2;animation:dash12 .9s linear infinite;animation-play-state:paused}
+.on .air{opacity:.95;animation-play-state:running}
+.air.c-mut{stroke:var(--muted)} .air.c-sa{stroke:var(--sa)} .air.c-ra{stroke:var(--ra)} .air.c-oa{stroke:var(--oa)} .air.c-ex{stroke:var(--muted)}
+.person{fill:var(--muted);opacity:.75}
+.legb{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.ly{transition:opacity .3s}
+#dg[data-layer="gas"] .ly:not(.ly-gas),#dg[data-layer="cw"] .ly:not(.ly-cw),#dg[data-layer="chw"] .ly:not(.ly-chw),#dg[data-layer="air"] .ly:not(.ly-air){opacity:.12}
+.alarm-ring{fill:none;stroke:var(--crit);stroke-width:4;opacity:0}
+.alarm-ring.on{opacity:1;animation:blink .8s steps(2) infinite}
+
+/* Hàng dưới */
+.lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.85fr);gap:14px;align-items:start}
+@media (max-width:1180px){.lower{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cab{grid-column:1/-1}}
+@media (max-width:720px){.lower{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h2{font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+.card h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+/* Tủ điện */
+.cab{background:var(--cab);border:3px solid var(--cab-edge);border-radius:10px;padding:12px;box-shadow:inset 0 0 0 5px var(--cab-in),0 2px 0 var(--cab-edge);display:flex;flex-direction:column;gap:12px;min-width:0;color:var(--ink)}
+.plate{background:var(--plate);color:var(--plate-ink);border-radius:4px;padding:7px 12px;font-family:var(--f-disp);font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:16px}
+.plate small{font-weight:600;opacity:.75;letter-spacing:.04em}
+.cab-row{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.cbox{background:var(--cab-in);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cbox>.cap{font-family:var(--f-disp);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lamp{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--off);box-shadow:inset 0 -3px 4px rgba(0,0,0,.3),0 0 0 2px var(--cab-edge);flex:none}
+.lamp.on{box-shadow:inset 0 -3px 4px rgba(0,0,0,.2),0 0 0 2px var(--cab-edge),0 0 10px 2px var(--lc)}
+.lamp.on{background:var(--lc)}
+.lamp.blink{animation:blink 1s steps(2) infinite}
+.lamp.sm{width:14px;height:14px}
+.ph{display:flex;gap:10px;align-items:center}
+.ph label{display:flex;flex-direction:column;align-items:center;gap:3px;font:700 12px/1 var(--f-disp);letter-spacing:.05em}
+.meter{background:#0b1117;color:#ffb347;font-family:var(--f-mono);font-weight:700;font-size:20px;padding:4px 10px;border-radius:4px;min-width:96px;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.meter small{font-size:12px;color:#ffcf8a;margin-left:4px}
+.mccb{appearance:none;border:0;cursor:pointer;width:62px;height:76px;border-radius:6px;background:#1d2227;position:relative;flex:none;box-shadow:inset 0 0 0 2px #444}
+.mccb::after{content:"";position:absolute;left:21px;width:20px;height:28px;border-radius:3px;background:#e8e8e8;top:40px;transition:top .15s}
+.mccb[aria-pressed="true"]::after{top:8px;background:#f1f1f1;box-shadow:0 0 0 2px var(--ok)}
+.mccb span{position:absolute;left:0;right:0;bottom:-2px;font:700 10px/1 var(--f-disp);color:#ccc;letter-spacing:.06em}
+.lcd{background:var(--lcd);color:var(--lcd-ink);font-family:var(--f-mono);font-size:12.5px;line-height:1.55;padding:8px 10px;border-radius:4px;box-shadow:inset 0 0 0 2px #000;white-space:pre;overflow-x:auto;min-height:118px;font-variant-numeric:tabular-nums}
+.lcd.off{color:transparent}
+.kline{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font:700 13px/1 var(--f-disp);letter-spacing:.05em}
+.kline span{display:inline-flex;gap:5px;align-items:center}
+.mtab{display:grid;grid-template-columns:minmax(120px,1.4fr) 44px 44px minmax(150px,1.5fr) 46px;gap:6px 8px;align-items:center}
+.mtab .h{font:700 11.5px/1.2 var(--f-disp);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mtab .nm{font:700 15px/1.1 var(--f-disp);letter-spacing:.03em}
+.mtab .nm small{display:block;font:500 12px/1.2 var(--f-body);color:var(--muted);letter-spacing:0}
+.mtab .c{display:flex;justify-content:center}
+.sel{display:flex;align-items:center;gap:8px}
+.knob{appearance:none;border:0;cursor:pointer;width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle at 40% 35%,#4a4f55,#15181b);position:relative;box-shadow:0 1px 0 #fff6,0 0 0 2px var(--cab-edge)}
+.knob::after{content:"";position:absolute;left:15px;top:3px;width:4px;height:15px;border-radius:2px;background:#f2f2f2;transform-origin:2px 14px;transform:rotate(var(--r,0deg));transition:transform .15s}
+.pos{display:flex;gap:2px}
+.pos button{font:700 11px/1 var(--f-disp);letter-spacing:.04em;padding:5px 5px;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--muted);cursor:pointer}
+.pos button[aria-pressed="true"]{color:var(--ink);border-color:var(--ink);background:var(--surface)}
+.olb{font:700 11px/1 var(--f-disp);padding:6px 6px;border-radius:3px;border:1px solid var(--cab-edge);background:var(--surface);color:var(--ink);cursor:pointer}
+.olb:hover{border-color:var(--warn);color:var(--warn)}
+.ctrl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.pbs{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.pbw{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px/1.1 var(--f-disp);letter-spacing:.05em;text-align:center;max-width:76px}
+.pb{appearance:none;cursor:pointer;width:52px;height:52px;border-radius:50%;border:4px solid #8d938f;font:700 18px/1 var(--f-disp);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.pb:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.pb.g{background:#2b8a3e} .pb.r{background:#c92a2a} .pb.y{background:#e0a100;color:#1a1a1a}
+.es{width:70px;height:70px;border-radius:50%;background:#f2c200;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #8a7000}
+.es button{appearance:none;border:0;cursor:pointer;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff6b6b,#a51111);box-shadow:0 5px 0 #6d0b0b;transition:transform .1s,box-shadow .1s}
+.es button[aria-pressed="true"]{transform:translateY(4px);box-shadow:0 1px 0 #6d0b0b}
+.duty{display:flex;flex-direction:column;gap:6px}
+.duty label{display:flex;align-items:center;gap:8px;justify-content:space-between;font:700 13px/1 var(--f-disp);letter-spacing:.04em}
+.ann{display:flex;flex-direction:column;gap:5px}
+.ann .a{display:flex;gap:8px;align-items:center;background:var(--surface);border-left:5px solid var(--crit);padding:5px 8px;border-radius:3px;font-size:13px;font-weight:600}
+.ann .a.w{border-left-color:var(--warn)}
+.ann .ok{color:var(--muted);font-size:13px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+
+/* Cài đặt */
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:2px 10px;align-items:center}
+.rng label{font-weight:500}
+.rng output{font-family:var(--f-mono);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.rng input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.fcut{width:100%;border-collapse:collapse;font-size:13.5px}
+.fcut th{font:700 12px/1.2 var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px 4px;border-bottom:1px solid var(--line)}
+.fcut td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.fcut td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg.sm button{padding:5px 8px;font-size:12px}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font:700 15px/1.2 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
+details ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+
+/* Nhật ký */
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:560px;overflow-y:auto}
+.log li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:6px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.log time{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.log li.w span{color:var(--warn);font-weight:600}
+.log li.c span{color:var(--crit);font-weight:600}
+.log li.g span{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.fl,.tubef,.spin,.bub,.drop,.air,.lp.a,.lamp.blink,.pill::before,.alarm-ring.on{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang" width="56" height="56"><div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh</div></div></div>
+    <h1>Mô phỏng hệ thống Water Chiller</h1>
+    <p>Điều hòa trung tâm làm lạnh nước, giải nhiệt bằng tháp, máy nén ly tâm, dàn lạnh AHU và FCU. Sơ đồ động thể hiện đồng thời vòng môi chất lạnh, vòng nước giải nhiệt, vòng nước lạnh và không khí trong không gian điều hòa; vận hành bằng tủ điện điều khiển.</p>
+  </div>
+  <div class="credit">Tác giả: <b>ThS. Lê Vĩnh Triều</b><br>Trưởng bộ môn Điện lạnh</div>
+</header>
+
+<div class="bar" role="toolbar" aria-label="Điều khiển mô phỏng">
+  <span class="pill s-run" id="pill">Đang vận hành</span>
+  <span class="clock"><small>Thời gian mô phỏng</small><span id="clk">00:00:00</span></span>
+  <div class="grp"><span>Tốc độ</span>
+    <div class="seg" id="spd">
+      <button id="sp0" data-s="0" aria-pressed="false">Tạm dừng</button><button id="sp1" data-s="1" aria-pressed="true">×1</button><button id="sp5" data-s="5" aria-pressed="false">×5</button><button id="sp20" data-s="20" aria-pressed="false">×20</button><button id="sp60" data-s="60" aria-pressed="false">×60</button>
+    </div></div>
+  <div class="grp"><span>Làm nổi</span>
+    <div class="seg" id="lay">
+      <button id="ly-all" data-l="" aria-pressed="true">Toàn bộ</button><button id="ly-gas" data-l="gas" aria-pressed="false">Môi chất lạnh</button><button id="ly-cw" data-l="cw" aria-pressed="false">Nước giải nhiệt</button><button id="ly-chw" data-l="chw" aria-pressed="false">Nước lạnh</button><button id="ly-air" data-l="air" aria-pressed="false">Không khí</button>
+    </div></div>
+  <span class="sp"></span>
+  <button class="btn" id="cold">Khởi đầu nguội</button>
+</div>
+
+<div class="dg"><svg id="dg" viewBox="0 0 1720 870" role="img" aria-label="Sơ đồ hệ thống Water Chiller: tháp giải nhiệt, bơm, chiller ly tâm, AHU, FCU và không gian điều hòa"></svg></div>
+
+<div class="lower">
+  <section class="cab" aria-label="Tủ điện điều khiển">
+    <div class="plate"><span>Tủ điện điều khiển MCC-01</span><small>Chiller CH-1 · Bơm · Tháp · AHU · 380 V – 3 pha – 50 Hz</small></div>
+    <div class="cab-row">
+      <div class="cbox" style="flex:0 0 auto"><div class="cap">Nguồn</div>
+        <div class="ph">
+          <button class="mccb" id="mccb" aria-pressed="true" aria-label="Aptomat tổng MCCB"><span>MCCB</span></button>
+          <label><i class="lamp" id="lL1" style="--lc:#ff3b30"></i>L1</label>
+          <label><i class="lamp" id="lL2" style="--lc:#ffd60a"></i>L2</label>
+          <label><i class="lamp" id="lL3" style="--lc:#3a86ff"></i>L3</label>
+        </div></div>
+      <div class="cbox" style="flex:1 1 200px"><div class="cap">Đồng hồ</div>
+        <div class="ph" style="flex-wrap:wrap">
+          <div><div class="meter" id="mV">0<small>V</small></div></div>
+          <div><div class="meter" id="mA">0<small>A</small></div></div>
+        </div>
+        <p class="hint">V: điện áp dây · A: dòng động cơ máy nén</p></div>
+    </div>
+    <div class="cbox"><div class="cap">Bộ điều khiển chiller CH-1</div>
+      <div class="lcd" id="lcd"></div>
+      <div class="kline">
+        <span><i class="lamp sm" id="kKM" style="--lc:var(--ok)"></i>KM</span>
+        <span><i class="lamp sm" id="kKY" style="--lc:var(--ok)"></i>KY (sao)</span>
+        <span><i class="lamp sm" id="kKD" style="--lc:var(--ok)"></i>KΔ (tam giác)</span>
+        <span><i class="lamp sm" id="kOP" style="--lc:var(--ok)"></i>Bơm dầu</span>
+      </div></div>
+    <div class="cbox"><div class="cap">Động cơ – công tắc chọn chế độ</div>
+      <div class="mtab" id="mtab">
+        <div class="h">Thiết bị</div><div class="h" style="text-align:center">Chạy</div><div class="h" style="text-align:center">Sự cố</div><div class="h">Tay · Tắt · Tự động</div><div class="h">Thử</div>
+      </div>
+      <p class="hint">TAY: chạy trực tiếp (vẫn qua bảo vệ, liên động). TỰ ĐỘNG: theo trình tự của tủ. Nút OL: giả lập rơ le nhiệt tác động.</p></div>
+    <div class="cbox"><div class="cap">Điều khiển hệ thống</div>
+      <div class="ctrl">
+        <div class="pbs">
+          <div class="pbw"><button class="pb g" id="bStart" aria-label="Khởi động hệ thống">I</button>Khởi động</div>
+          <div class="pbw"><button class="pb r" id="bStop" aria-label="Dừng hệ thống">O</button>Dừng</div>
+          <div class="pbw"><button class="pb y" id="bReset" aria-label="Reset sự cố">R</button>Reset</div>
+          <div class="pbw"><div class="es"><button id="bEs" aria-pressed="false" aria-label="Dừng khẩn cấp"></button></div>Dừng khẩn</div>
+        </div>
+        <div class="duty">
+          <label>Bơm nước lạnh chính <span class="seg sm" id="dChw"><button id="dc1" data-d="1" aria-pressed="true">1</button><button id="dc2" data-d="2" aria-pressed="false">2</button></span></label>
+          <label>Bơm giải nhiệt chính <span class="seg sm" id="dCw"><button id="dw1" data-d="1" aria-pressed="true">1</button><button id="dw2" data-d="2" aria-pressed="false">2</button></span></label>
+        </div>
+      </div></div>
+    <div class="cbox"><div class="cap">Bảng báo sự cố</div><div class="ann" id="ann"></div></div>
+  </section>
+
+  <section class="card" aria-label="Cài đặt và không gian điều hòa">
+    <h2>Cài đặt &amp; không gian</h2>
+    <div class="rng"><label for="iSPc">Nhiệt độ nước lạnh cấp đặt</label><output id="oSPc">7,0 °C</output><input id="iSPc" type="range" min="5" max="10" step="0.5" value="7"></div>
+    <div class="rng"><label for="iSPr">Nhiệt độ phòng đặt</label><output id="oSPr">24,0 °C</output><input id="iSPr" type="range" min="22" max="27" step="0.5" value="24"></div>
+    <div class="rng"><label for="iTo">Nhiệt độ ngoài trời</label><output id="oTo">34,0 °C</output><input id="iTo" type="range" min="26" max="39" step="0.5" value="34"></div>
+    <div class="rng"><label for="iRH">Độ ẩm ngoài trời</label><output id="oRH">65 %</output><input id="iRH" type="range" min="40" max="95" step="1" value="65"></div>
+    <div class="grp" style="justify-content:space-between"><span>Mật độ người</span>
+      <div class="seg" id="occ"><button id="oc0" data-o="0" aria-pressed="false">Vắng</button><button id="oc1" data-o="1" aria-pressed="true">Bình thường</button><button id="oc2" data-o="2" aria-pressed="false">Đông</button></div></div>
+    <div>
+      <h3>Dàn lạnh FCU (công tắc tại phòng)</h3>
+      <table class="fcut"><thead><tr><th>Phòng</th><th>Nguồn</th><th>Tốc độ quạt</th><th>Van</th></tr></thead><tbody id="fcuB"></tbody></table>
+      <p class="hint" style="margin-top:6px">FCU chỉ chạy khi hệ thống cho phép (sau khi có nước lạnh). Thermostat đóng/mở van 2 ngả quanh nhiệt độ đặt ± 0,5 K.</p>
+    </div>
+    <details open>
+      <summary>Bài thực hành gợi ý</summary>
+      <ol>
+        <li>Nhấn <b>Dừng</b>, quan sát trình tự: chiller giảm tải → cắt máy nén → bơm dầu chạy sau → duy trì bơm 90 s → dừng bơm giải nhiệt, quạt tháp → dừng bơm nước lạnh.</li>
+        <li>Chọn <b>Khởi đầu nguội</b>, nhấn <b>Khởi động</b>: theo dõi bơm nước lạnh → công tắc dòng FS-CHW → bơm giải nhiệt → FS-CW → bơm dầu → khởi động sao – tam giác → mở IGV tăng tải.</li>
+        <li>Khi đang chạy, nhấn <b>OL</b> của CHWP-1: bơm dự phòng CHWP-2 tự chạy; công tắc dòng có trễ 8 s nên chiller không bị ngắt.</li>
+        <li>Nhấn <b>OL</b> quạt tháp CT-1: nhiệt độ nước giải nhiệt và áp suất ngưng tăng, chiller tự giới hạn tải; nếu tiếp tục tăng sẽ ngắt bảo vệ áp cao.</li>
+        <li>Chọn <b>Khởi đầu nguội</b>, chuyển CH-1 sang <b>TAY</b> khi bơm chưa chạy: bộ điều khiển báo chờ lưu lượng, máy nén không được phép khởi động.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="card" aria-label="Nhật ký vận hành">
+    <h2>Nhật ký vận hành</h2>
+    <ul class="log" id="log"></ul>
+  </section>
+</div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+/* ---------- Bảng áp suất bão hòa R134a (bar tuyệt đối), −20…70 °C bước 2 K, tính bằng CoolProp ---------- */
+const PS=[1.327,1.446,1.573,1.708,1.852,2.006,2.169,2.343,2.527,2.722,2.928,3.146,3.377,3.62,3.876,4.146,4.43,4.729,5.043,5.372,5.717,6.079,6.458,6.854,7.269,7.702,8.154,8.626,9.118,9.632,10.166,10.722,11.301,11.903,12.529,13.179,13.854,14.555,15.282,16.036,16.818,17.628,18.467,19.337,20.237,21.168];
+const psat=t=>{const x=(t+20)/2,i=Math.max(0,Math.min(PS.length-2,Math.floor(x))),f=x-i;return PS[i]+(PS[i+1]-PS[i])*f;};
+const twb=(T,RH)=>T*Math.atan(0.151977*Math.sqrt(RH+8.313659))+Math.atan(T+RH)-Math.atan(RH-1.676331)+0.00391838*Math.pow(RH,1.5)*Math.atan(0.023101*RH)-4.686035;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const nf=(v,d=1)=>(v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
+const hms=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(v=>String(v).padStart(2,'0')).join(':');};
+const mmss=s=>{s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const $=id=>document.getElementById(id);
+
+/* ---------- Dựng sơ đồ SVG ---------- */
+const NS='http://www.w3.org/2000/svg',svg=$('dg');
+function E(t,a={},p=svg){const e=document.createElementNS(NS,t);for(const k in a){if(k==='txt')e.textContent=a[k];else e.setAttribute(k,a[k]);}p.appendChild(e);return e;}
+const D=pts=>pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join('');
+const G={},pipes={},valves={},eqs={},T={},gauges={};
+const defs=E('defs');
+{const p=E('pattern',{id:'hatch',width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);E('line',{x1:0,y1:0,x2:0,y2:8,class:'hl'},p);
+ const p2=E('pattern',{id:'hatch2',width:6,height:6,patternUnits:'userSpaceOnUse'},defs);E('line',{x1:0,y1:0,x2:0,y2:6,class:'hl'},p2);
+ for(const c of ['sa','ra','oa','mut']){const m=E('marker',{id:'ar-'+c,viewBox:'0 0 10 10',refX:6,refY:5,markerWidth:4,markerHeight:4,orient:'auto-start-reverse'},defs);E('path',{d:'M0,0L10,5L0,10Z',class:'f-'+c},m);}}
+['room','bld','air','pipe','eq','tag','leg'].forEach(k=>G[k]=E('g',{id:'g-'+k}));
+
+function wpipe(id,pts,col,ly,o={}){const w=o.w||12,g=E('g',{class:'ly '+ly},G.pipe),d=D(pts);
+  if(o.halo)E('path',{d,class:'halo','stroke-width':w+8},g);
+  E('path',{d,class:'po','stroke-width':w},g);E('path',{d,class:'pi s-'+col,'stroke-width':w-4},g);
+  const f=E('path',{d,class:'fl fl-w','stroke-width':Math.max(2,(w-4)/2.4)},g);pipes[id]={g,f,dur:0};return g;}
+function rpipe(id,pts,col,kind){const g=E('g',{class:'ly ly-gas'},G.pipe),d=D(pts);
+  E('path',{d,class:'po','stroke-width':8},g);E('path',{d,class:'pi s-'+col,'stroke-width':5},g);
+  const f=E('path',{d,class:'fl fl-'+kind},g);pipes[id]={g,f,dur:0};return g;}
+function duct(id,pts,c,w=24){const g=E('g',{class:'ly ly-air'},G.air),d=D(pts);
+  E('path',{d,class:'duo','stroke-width':w+3},g);E('path',{d,class:'dui','stroke-width':w},g);
+  const f=E('path',{d,class:'fl fl-a c-'+c},g);pipes[id]={g,f,dur:0};return g;}
+function tube(id,x1,x2,y,col,dir,p){const g=E('g',{},p),d=dir>0?`M${x1},${y}L${x2},${y}`:`M${x2},${y}L${x1},${y}`;
+  E('path',{d,class:'tube s-'+col},g);const f=E('path',{d,class:'tubef'},g);pipes[id]={g,f,dur:0};}
+function valve(id,x,y,vert,ly,mod){const g=E('g',{class:'vlv ly '+ly,transform:`translate(${x},${y})${vert?' rotate(90)':''}`},G.eq);
+  E('path',{d:'M-9,-7L0,0L-9,7Z M9,-7L0,0L9,7Z',class:'vb'},g);E('line',{x1:0,y1:0,x2:0,y2:-11,class:'vs'},g);
+  if(mod)E('rect',{x:-6,y:-19,width:12,height:8,rx:2,class:'va'},g);else E('line',{x1:-6,y1:-11,x2:6,y2:-11,class:'vs'},g);
+  valves[id]=g;return g;}
+function fan(p,x,y,r,dur){const g=E('g',{},p);E('circle',{cx:x,cy:y,r,class:'imp'},g);
+  const s=E('g',{class:'spin',style:`animation-duration:${dur}s`},g);E('circle',{cx:x,cy:y,r:r-2,fill:'none',stroke:'none'},s);
+  for(let k=0;k<3;k++){const a=k*2*Math.PI/3;E('ellipse',{cx:x+Math.cos(a)*r*0.48,cy:y+Math.sin(a)*r*0.48,rx:r*0.42,ry:r*0.18,transform:`rotate(${a*180/Math.PI} ${x+Math.cos(a)*r*0.48} ${y+Math.sin(a)*r*0.48})`,class:'fanb'},s);}
+  E('circle',{cx:x,cy:y,r:2.5,class:'ghub'},g);return g;}
+function pump(id,x,y,ly,label,lx,lyy){const g=E('g',{class:'ly '+ly},G.eq);
+  E('circle',{cx:x,cy:y,r:21,class:'eqb'},g);const s=E('g',{class:'spin',style:'animation-duration:.5s'},g);
+  E('circle',{cx:x,cy:y,r:14,class:'imp'},s);for(let k=0;k<4;k++){const a=k*Math.PI/2;E('path',{d:`M${x},${y} Q${x+Math.cos(a+.6)*9},${y+Math.sin(a+.6)*9} ${x+Math.cos(a)*13},${y+Math.sin(a)*13}`,class:'blade'},s);}
+  E('circle',{cx:x+18,cy:y-17,r:5.5,class:'lp',id:'sl-'+id},g);E('text',{x:lx,y:lyy,class:'lbl','text-anchor':'middle',txt:label},g);eqs[id]=g;return g;}
+function tag(id,x,y,w,ly,txt=''){const g=E('g',{class:'ly '+ly},G.tag);E('rect',{x:x-w/2,y:y-12,width:w,height:24,rx:4,class:'tagb'},g);
+  T[id]=E('text',{x,y:y+5,class:'val','text-anchor':'middle',txt},g);return g;}
+function txt(id,x,y,cls,anchor='start',p=G.tag,s=''){const t=E('text',{x,y,class:cls,'text-anchor':anchor,txt:s},p);if(id)T[id]=t;return t;}
+function arrow(p,d,c){return E('path',{d,class:'air c-'+c,'marker-end':`url(#ar-${c})`},p);}
+function person(p,x,y){const g=E('g',{class:'person'},p);E('circle',{cx:x,cy:y-15,r:4.5},g);E('path',{d:`M${x-6},${y}L${x-5},${y-8}Q${x},${y-11} ${x+5},${y-8}L${x+6},${y}Z`},g);return g;}
+function gauge(id,cx,cy,r,max,title){const g=E('g',{class:'ly ly-gas'},G.eq);E('circle',{cx,cy,r,class:'gface'},g);
+  const ang=v=>(-135+270*v/max),pt=(a,rr)=>[cx+rr*Math.cos((a-90)*Math.PI/180),cy+rr*Math.sin((a-90)*Math.PI/180)];
+  const step=max<=4?1:max>12?4:2,minor=max<=4?.25:max>12?1:.5;
+  for(let v=0;v<=max+1e-6;v+=minor){const a=ang(v),maj=Math.abs(v/step-Math.round(v/step))<1e-6,[x1,y1]=pt(a,r-(maj?13:8)),[x2,y2]=pt(a,r-4);E('line',{x1,y1,x2,y2,class:'gtick'+(maj?'':' mn')},g);
+    if(maj){const [tx,ty]=pt(a,r-23);E('text',{x:tx,y:ty+4,class:'gt','text-anchor':'middle',txt:String(v)},g);}}
+  const n=E('line',{x1:cx,y1:cy+8,x2:cx,y2:cy-r+15,class:'gneedle',transform:`rotate(-135 ${cx} ${cy})`},g);E('circle',{cx,cy,r:5,class:'ghub'},g);
+  E('text',{x:cx,y:cy+r*0.72,class:'gt','text-anchor':'middle',txt:'bar'},g);
+  E('text',{x:cx,y:cy+r+20,class:'sm','text-anchor':'middle',txt:title},g);
+  T[id]=E('text',{x:cx,y:cy+r+40,class:'val','text-anchor':'middle'},g);gauges[id]={n,max,cx,cy};}
+
+/* --- Nhãn ngoài trời --- */
+txt('tOut',232,30,'val','start',G.tag);
+
+/* --- Tháp giải nhiệt --- */
+{const ct=E('g',{class:'ly ly-cw',id:'ct'},G.eq);
+ E('path',{d:'M120,110L134,72L206,72L220,110Z',class:'eqb'},ct);
+ E('rect',{x:60,y:110,width:220,height:180,rx:4,class:'eqb'},ct);
+ E('rect',{x:75,y:166,width:190,height:62,class:'pack'},ct);
+ E('rect',{x:63,y:254,width:214,height:33,class:'basin'},ct);
+ E('line',{x1:84,y1:142,x2:282,y2:142,class:'pi s-cwr','stroke-width':5},ct);
+ const dr=E('g',{id:'ctdrop'},ct);
+ for(const x of [100,130,160,190,220,250]){E('path',{d:`M${x-5},146L${x+5},146L${x},153Z`,class:'fanb'},ct);E('path',{d:`M${x},156L${x},250`,class:'drop'},dr);}
+ for(const sx of [60,280])for(let y=236;y<=250;y+=7)E('line',{x1:sx-5,y1:y,x2:sx+5,y2:y+5,class:'louv'},ct);
+ eqs.CTfan=fan(ct,170,92,15,.7);
+ E('circle',{cx:208,cy:84,r:5.5,class:'lp',id:'sl-CT'},ct);
+ const ai=E('g',{id:'ctair',class:'ly ly-air ly-cw'},G.air);
+ for(const x of [146,170,194])arrow(ai,`M${x},66L${x},28`,'mut');
+ arrow(ai,'M22,243L52,243','mut');arrow(ai,'M318,243L288,243','mut');
+ txt(null,182,316,'lbl','start',ct,'Tháp giải nhiệt CT-1');
+ E('line',{x1:18,y1:278,x2:62,y2:278,class:'pi s-cws','stroke-width':3},ct);
+ txt(null,14,304,'sm','start',ct,'Nước bổ sung');}
+
+/* --- Vòng nước giải nhiệt --- */
+wpipe('cwA',[[170,288],[170,435],[305,435]],'cws','ly-cw');
+wpipe('cwB1',[[305,435],[305,395],[465,395],[465,435]],'cws','ly-cw');
+wpipe('cwB2',[[305,435],[305,475],[465,475],[465,435]],'cws','ly-cw');
+wpipe('cwD',[[465,435],[510,435]],'cws','ly-cw');
+wpipe('cwO',[[510,365],[490,365],[490,140],[282,140]],'cwr','ly-cw');
+pump('CWP1',385,395,'ly-cw','CWP-1',385,366);
+pump('CWP2',385,475,'ly-cw','CWP-2',385,520);
+tag('tCWS',238,412,112,'ly-cw');tag('tCWR',385,118,112,'ly-cw');
+{const g=E('g',{class:'ly ly-cw'},G.eq);E('circle',{cx:490,cy:255,r:9,class:'fs',id:'fsCW'},g);txt(null,504,260,'sm','start',g,'FS-CW');}
+txt('tFcw',385,544,'sm','middle',G.tag);
+
+/* --- Chiller: bình ngưng --- */
+{const cd=E('g',{class:'ly ly-gas ly-cw'},G.eq);
+ E('rect',{x:524,y:350,width:432,height:100,rx:18,class:'shell'},cd);
+ E('rect',{x:540,y:357,width:404,height:68,rx:8,class:'gasz'},cd);
+ E('rect',{x:540,y:428,width:404,height:16,rx:4,class:'pool',id:'cdPool'},cd);
+ tube('cdT1',548,940,418,'cws',1,cd);tube('cdT2',548,940,406,'cws',1,cd);tube('cdT3',548,940,392,'cwr',-1,cd);tube('cdT4',548,940,378,'cwr',-1,cd);
+ E('rect',{x:506,y:354,width:32,height:92,rx:6,class:'wbox'},cd);E('line',{x1:506,y1:400,x2:538,y2:400,class:'part'},cd);
+ txt(null,652,342,'lbl','middle',cd,'Bình ngưng tụ');}
+/* --- Chiller: bình bay hơi --- */
+{const ev=E('g',{class:'ly ly-gas ly-chw',id:'evap'},G.eq);
+ E('rect',{x:524,y:560,width:432,height:100,rx:18,class:'shell'},ev);
+ E('rect',{x:540,y:587,width:404,height:66,rx:6,class:'bath'},ev);
+ tube('evT1',548,936,598,'chws',1,ev);tube('evT2',548,936,612,'chws',1,ev);tube('evT3',548,936,632,'chwr',-1,ev);tube('evT4',548,936,646,'chwr',-1,ev);
+ for(let i=0;i<16;i++){const x=555+((i*97)%380),y=622+((i*37)%28);E('circle',{cx:x,cy:y,r:2.2+(i%3)*.7,class:'bub',style:`animation-delay:${-(i*0.23)%1.6}s`},ev);}
+ E('rect',{x:944,y:564,width:36,height:92,rx:6,class:'wbox'},ev);E('line',{x1:944,y1:622,x2:980,y2:622,class:'part'},ev);
+ txt(null,760,548,'lbl','middle',ev,'Bình bay hơi');eqs.evap=ev;}
+/* --- Môi chất lạnh --- */
+rpipe('rD',[[760,294],[760,352]],'hv','v');
+rpipe('rL1',[[600,448],[600,498]],'liq','l');
+rpipe('rL2',[[600,512],[600,562]],'wet','m');
+rpipe('rS',[[880,562],[880,525],[1010,525],[1010,175],[760,175],[760,206]],'suc','v');
+valve('vEXV',600,505,true,'ly-gas',true);
+txt(null,628,502,'sm','start',G.tag,'EXV');txt('tEXV',628,520,'val','start',G.tag);
+/* --- Máy nén ly tâm + động cơ + bơm dầu --- */
+{const cp=E('g',{class:'ly ly-gas',id:'comp'},G.eq);
+ E('rect',{x:598,y:222,width:114,height:56,rx:8,class:'eqb'},cp);
+ for(let x=606;x<=704;x+=7)E('line',{x1:x,y1:226,x2:x,y2:236,class:'hl'},cp);
+ txt(null,655,258,'lbl','middle',cp,'Động cơ');
+ E('rect',{x:712,y:244,width:8,height:12,class:'eqb'},cp);
+ E('circle',{cx:760,cy:250,r:44,class:'eqb'},cp);
+ E('path',{d:'M760,206 A44,44 0 1 1 716,250',fill:'none',class:'hl','stroke-width':2},cp);
+ const s=E('g',{class:'spin',style:'animation-duration:.35s'},cp);E('circle',{cx:760,cy:250,r:27,class:'imp'},s);
+ for(let k=0;k<7;k++){const a=k*2*Math.PI/7;E('path',{d:`M${760+Math.cos(a)*7},${250+Math.sin(a)*7} Q${760+Math.cos(a+.5)*18},${250+Math.sin(a+.5)*18} ${760+Math.cos(a+.8)*26},${250+Math.sin(a+.8)*26}`,class:'blade'},s);}
+ E('circle',{cx:760,cy:250,r:6,class:'ghub'},cp);
+ E('rect',{x:738,y:181,width:44,height:18,rx:3,class:'eqb'},cp);
+ eqs.igv=[748,760,772].map(x=>E('line',{x1:x,y1:182,x2:x,y2:198,class:'blade',transform:`rotate(80 ${x} 190)`},cp));
+ txt(null,788,194,'sm','start',cp,'IGV');
+ txt(null,655,213,'lbl','middle',cp,'Máy nén ly tâm');
+ E('rect',{x:612,y:288,width:88,height:30,rx:4,class:'eqb'},cp);txt(null,648,308,'sm','middle',cp,'Bơm dầu');
+ E('circle',{cx:690,cy:303,r:5,class:'lp',id:'sl-OIL'},cp);
+ E('circle',{cx:586,cy:232,r:6,class:'lp',id:'sl-CH'},cp);
+ E('circle',{cx:760,cy:250,r:52,class:'alarm-ring',id:'ringCH'},cp);
+ eqs.comp=cp;}
+/* --- Đồng hồ áp suất --- */
+txt(null,270,586,'ttl','middle',G.tag,'ĐỒNG HỒ ÁP SUẤT – R134a (bar tuyệt đối)');
+gauge('gPc',125,660,56,16,'Áp suất ngưng tụ');gauge('gPe',270,660,56,10,'Áp suất bay hơi');gauge('gPo',415,660,56,4,'Chênh áp dầu');
+/* --- Bảng thông tin chiller --- */
+{const g=E('g',{class:'ly ly-gas'},G.tag);E('rect',{x:524,y:688,width:456,height:156,rx:8,class:'infob'},g);
+ txt(null,540,712,'lbl','start',g,'Chiller CH-1 · ly tâm 1 cấp · R134a · 200 RT');
+ const rows=[['Trạng thái','iSt','Tải (IGV)','iIGV'],['Dòng động cơ','iI','Nhiệt độ đẩy','iTd'],['Van tiết lưu EXV','iEXV','Tiếp điểm','iK'],['Nước lạnh đặt','iSP','Chống KĐ lại','iRc']];
+ rows.forEach((r,k)=>{const y=740+k*26;txt(null,540,y,'sm','start',g,r[0]);txt(r[1],654,y,'val','start',g);txt(null,770,y,'sm','start',g,r[2]);txt(r[3],900,y,'val','start',g);});}
+
+/* --- Vòng nước lạnh --- */
+wpipe('chB1',[[1150,740],[1150,700],[1022,700]],'chwr','ly-chw');
+wpipe('chB2',[[1150,740],[1150,780],[1022,780],[1022,700]],'chwr','ly-chw');
+wpipe('chD',[[1022,700],[1022,640],[982,640]],'chwr','ly-chw');
+wpipe('chS',[[982,585],[1190,585],[1190,45]],'chws','ly-chw');
+wpipe('chSB',[[1190,45],[1601,45]],'chws','ly-chw',{w:10});
+const RX=[1270,1407,1543];
+RX.forEach((rx,i)=>wpipe('fs'+i,[[rx+58,45],[rx+58,100]],'chws','ly-chw',{w:8}));
+wpipe('ahS',[[1190,488],[1586,488],[1586,452]],'chws','ly-chw',{w:10});
+wpipe('chR',[[1621,70],[1240,70],[1240,740],[1150,740]],'chwr','ly-chw',{halo:true});
+RX.forEach((rx,i)=>wpipe('fr'+i,[[rx+78,100],[rx+78,70]],'chwr','ly-chw',{w:8}));
+wpipe('ahR',[[1602,452],[1602,498],[1240,498]],'chwr','ly-chw',{w:10});
+wpipe('byp',[[1120,585],[1120,655],[1240,655]],'chws','ly-chw',{w:10});
+wpipe('tk',[[1200,740],[1200,764]],'chwr','ly-chw',{w:8});
+pump('CHWP1',1085,700,'ly-chw','CHWP-1',1085,670);
+pump('CHWP2',1085,780,'ly-chw','CHWP-2',1085,822);
+{const g=E('g',{class:'ly ly-chw'},G.eq);E('rect',{x:1184,y:762,width:32,height:50,rx:14,class:'eqb'},g);txt(null,1200,834,'sm','middle',g,'Bình giãn nở');
+ E('circle',{cx:1150,cy:585,r:9,class:'fs',id:'fsCHW'},g);txt(null,1150,612,'sm','middle',g,'FS-CHW');}
+valve('vByp',1180,655,false,'ly-chw',true);
+RX.forEach((rx,i)=>valve('vF'+i,rx+78,85,true,'ly-chw',false));
+valve('vAHU',1602,472,true,'ly-chw',true);
+tag('tCHWS',1062,563,116,'ly-chw');tag('tCHWR',1060,612,106,'ly-chw');tag('tDP',1182,630,92,'ly-chw');
+txt('tByp',1182,684,'sm','middle',G.tag);txt('tFchw',1085,850,'sm','middle',G.tag);
+{const t=E('text',{x:1218,y:330,class:'sm','text-anchor':'middle',transform:'rotate(-90 1218 330)',txt:'TRỤC ỐNG NƯỚC LẠNH'},G.tag);}
+
+/* --- Tòa nhà & không gian điều hòa --- */
+const zr=[];
+RX.forEach((rx,i)=>zr.push(E('rect',{x:rx+2,y:147,width:133,height:97,class:'zone'},G.room)));
+zr.push(E('rect',{x:1272,y:337,width:246,height:141,class:'zone'},G.room));
+E('rect',{x:1270,y:20,width:410,height:460,class:'wall'},G.bld);
+E('rect',{x:1270,y:245,width:410,height:10,class:'slab'},G.bld);
+E('line',{x1:1407,y1:20,x2:1407,y2:245,class:'wallp'},G.bld);E('line',{x1:1543,y1:20,x2:1543,y2:245,class:'wallp'},G.bld);
+E('line',{x1:1520,y1:335,x2:1520,y2:480,class:'wallp'},G.bld);
+E('line',{x1:1272,y1:145,x2:1678,y2:145,class:'ceil'},G.bld);E('line',{x1:1272,y1:335,x2:1520,y2:335,class:'ceil'},G.bld);
+E('rect',{x:1250,y:480,width:430,height:28,class:'trench'},G.bld);
+/* FCU */
+const fcuAir=[];
+RX.forEach((rx,i)=>{const g=E('g',{class:'ly ly-air ly-chw'},G.eq);
+  E('rect',{x:rx+18,y:100,width:100,height:34,rx:4,class:'eqb'},g);
+  eqs['FCU'+i]=fan(g,rx+36,117,11,.5);
+  E('rect',{x:rx+54,y:104,width:32,height:26,class:'coil'},g);
+  E('rect',{x:rx+90,y:134,width:24,height:11,class:'eqb'},g);
+  E('line',{x1:rx+92,y1:145,x2:rx+114,y2:145,class:'grille'},g);E('line',{x1:rx+22,y1:145,x2:rx+50,y2:145,class:'grille'},g);
+  E('circle',{cx:rx+110,cy:108,r:4.5,class:'lp',id:'sl-F'+i},g);
+  const a=E('g',{class:'ly ly-air'},G.air);arrow(a,`M${rx+97},149L${rx+93},172`,'sa');arrow(a,`M${rx+109},149L${rx+117},170`,'sa');
+  arrow(a,`M${rx+30},176L${rx+30},152`,'ra');arrow(a,`M${rx+42},176L${rx+42},152`,'ra');fcuAir.push(a);
+  txt(null,rx+8,238,'lbl','start',G.tag,'Phòng '+(201+i));
+  txt('zT'+i,rx+68,198,'big2','middle',G.tag);txt('zH'+i,rx+68,216,'sm','middle',G.tag);
+  txt('fS'+i,rx+24,94,'sm','start',G.tag);
+  const pg=E('g',{},G.tag);[0,1,2].forEach(k=>person(pg,rx+104+k*12,242));eqs['P'+i]=pg;});
+/* AHU */
+{const g=E('g',{class:'ly ly-air ly-chw'},G.eq);
+ E('rect',{x:1530,y:360,width:138,height:90,rx:4,class:'eqb'},g);
+ for(const x of [1576,1614,1628])E('line',{x1:x,y1:360,x2:x,y2:450,class:'part'},g);
+ eqs.AHUfan=fan(g,1553,405,17,.45);
+ E('rect',{x:1580,y:366,width:32,height:78,class:'coil'},g);
+ E('path',{d:'M1617,366L1625,376L1617,386L1625,396L1617,406L1625,416L1617,426L1625,436L1617,444',class:'filt'},g);
+ E('line',{x1:1640,y1:366,x2:1660,y2:362,class:'dmp'},g);
+ for(const y of [392,404,416])E('line',{x1:1660,y1:y,x2:1668,y2:y+6,class:'dmp'},g);
+ for(let y=390;y<=420;y+=8)E('line',{x1:1675,y1:y,x2:1685,y2:y+5,class:'louv'},g);
+ E('circle',{cx:1538,cy:368,r:5,class:'lp',id:'sl-AHU'},g);
+ txt(null,1604,310,'lbl','middle',G.tag,'AHU-1');txt('aSA',1604,328,'sm','middle',G.tag);txt('aV',1604,346,'sm','middle',G.tag);}
+duct('duSA',[[1553,360],[1553,311],[1282,311]],'sa');
+duct('duRA',[[1284,279],[1656,279],[1656,360]],'ra');
+duct('duOA',[[1716,405],[1670,405]],'oa',18);
+const hallAir=E('g',{class:'ly ly-air'},G.air);
+for(const x of [1310,1395,1480]){E('rect',{x:x-9,y:323,width:18,height:12,class:'eqb'},G.air);arrow(hallAir,`M${x-4},340Q${x-8},356 ${x-20},372`,'sa');arrow(hallAir,`M${x+4},340Q${x+8},356 ${x+20},372`,'sa');}
+for(const x of [1352,1440]){E('line',{x1:x-12,y1:335,x2:x+12,y2:335,class:'grille'},G.air);arrow(hallAir,`M${x},378L${x},342`,'ra');}
+txt(null,1280,472,'lbl','start',G.tag,'Hội trường');txt('zT3',1395,412,'big','middle',G.tag);txt('zH3',1395,434,'sm','middle',G.tag);
+txt(null,1614,472,'sm','start',G.tag,'Phòng máy');
+{const pg=E('g',{},G.tag);[0,1,2,3,4,5].forEach(k=>person(pg,1452+k*14,476));eqs.P3=pg;}
+txt(null,1688,388,'sm','start',G.tag,'OA');
+txt(null,1276,15,'ttl','start',G.tag,'KHÔNG GIAN ĐIỀU HÒA');
+
+/* --- Chú giải --- */
+{const g=G.leg;E('rect',{x:1290,y:540,width:410,height:304,rx:8,class:'legb'},g);
+ txt(null,1306,566,'ttl','start',g,'CHÚ GIẢI');
+ const item=(x,y,cls,lab,w=8)=>{E('line',{x1:x,y1:y-5,x2:x+34,y2:y-5,class:'po','stroke-width':w+3},g);E('line',{x1:x,y1:y-5,x2:x+34,y2:y-5,class:'pi '+cls,'stroke-width':w},g);txt(null,x+44,y,'sm','start',g,lab);};
+ const cA=1306,cB=1506;
+ txt(null,cA,592,'ttl','start',g,'MÔI CHẤT LẠNH');
+ item(cA,616,'s-hv','Hơi cao áp (đẩy)',5);item(cA,640,'s-liq','Lỏng cao áp',5);item(cA,664,'s-wet','Hơi ẩm sau tiết lưu',5);item(cA,688,'s-suc','Hơi hút về máy nén',5);
+ txt(null,cA,718,'ttl','start',g,'KHÔNG KHÍ');
+ const ai=(y,c,lab)=>{E('line',{x1:cA,y1:y-5,x2:cA+34,y2:y-5,class:'s-'+c,'stroke-width':3,'stroke-dasharray':'7 5','marker-end':`url(#ar-${c})`},g);txt(null,cA+44,y,'sm','start',g,lab);};
+ ai(742,'sa','Gió cấp (SA)');ai(766,'ra','Gió hồi (RA)');ai(790,'oa','Gió tươi (OA)');
+ txt(null,cB,592,'ttl','start',g,'NƯỚC');
+ item(cB,616,'s-chws','Lạnh cấp (CHWS)');item(cB,640,'s-chwr','Lạnh hồi (CHWR)');item(cB,664,'s-cws','Giải nhiệt cấp (CWS)');item(cB,688,'s-cwr','Giải nhiệt hồi (CWR)');
+ txt(null,cB,718,'ttl','start',g,'KÝ HIỆU');
+ E('circle',{cx:cB+8,cy:737,r:6,class:'lp g'},g);txt(null,cB+22,742,'sm','start',g,'Đang chạy');
+ E('circle',{cx:cB+108,cy:737,r:6,class:'lp',style:'fill:var(--warn)'},g);txt(null,cB+122,742,'sm','start',g,'Sự cố');
+ const vg1=E('g',{class:'vlv open',transform:`translate(${cB+10},761)`},g);E('path',{d:'M-9,-7L0,0L-9,7Z M9,-7L0,0L9,7Z',class:'vb'},vg1);txt(null,cB+26,766,'sm','start',g,'Van mở');
+ const vg2=E('g',{class:'vlv',transform:`translate(${cB+110},761)`},g);E('path',{d:'M-9,-7L0,0L-9,7Z M9,-7L0,0L9,7Z',class:'vb'},vg2);txt(null,cB+126,766,'sm','start',g,'Van đóng');
+ E('circle',{cx:cB+8,cy:785,r:7,class:'fs ok'},g);txt(null,cB+22,790,'sm','start',g,'FS: có lưu lượng');
+ txt(null,1306,826,'sm','start',g,'Dải trắng chạy trên ống: chiều và tốc độ dòng chảy');}
+
+/* ---------- Mô hình vận hành ---------- */
+const MOT=['CH','CHWP1','CHWP2','CWP1','CWP2','CT','AHU'];
+const MNAME={CH:'Chiller CH-1',CHWP1:'Bơm nước lạnh CHWP-1',CHWP2:'Bơm nước lạnh CHWP-2',CWP1:'Bơm giải nhiệt CWP-1',CWP2:'Bơm giải nhiệt CWP-2',CT:'Quạt tháp CT-1',AHU:'Quạt AHU-1'};
+const QMAX=703,FLA=345,FCHW=121,FCW=145;
+let S,quiet=false;
+const logEl=$('log');
+function log(m,l=''){if(quiet)return;const li=document.createElement('li');if(l)li.className=l;li.innerHTML=`<time>${hms(S.t)}</time><span></span>`;li.lastChild.textContent=m;logEl.prepend(li);while(logEl.children.length>80)logEl.lastChild.remove();}
+function init(){
+  S={t:0,power:true,estop:false,sel:{},ol:{},run:{},auto:{},duty:{chw:1,cw:1},chg:{},
+    seq:'IDLE',seqT:0,seqAlarm:'',loadsEn:false,ctTh:false,
+    ch:{st:'OFF',t:0,u:0,oil:false,recyc:0,trip:'',tripped:false,eprev:0,msg:'',hpLim:false,I:0},
+    Fchw:0,Fcw:0,fsChw:false,fsCw:false,fcOn:0,fcOff:0,fwOn:0,fwOff:0,
+    Tchws:29,Tchwr:29,Tcws:29,Tcwr:29,Te:29,Tc:29,Td:29,dPo:0,
+    Th:30.5,Tr:[30.2,29.8,30.4],RHh:74,RHr:[74,73,75],v:0,SAT:30,byp:0,
+    fcu:{on:[true,true,true],spd:[2,2,2],vo:[false,false,false]},
+    SPchw:+$('iSPc').value,SPr:+$('iSPr').value,Tout:+$('iTo').value,RHout:+$('iRH').value,occ:S?S.occ:1};
+  MOT.forEach(m=>{S.sel[m]='AUTO';S.ol[m]=false;S.run[m]=false;S.auto[m]=false;});
+}
+function go(st,msg,l){S.seq=st;S.seqT=0;if(msg)log(msg,l);}
+function pumpAuto(kind,want){const d=S.duty[kind==='CHWP'?'chw':'cw'],sb=3-d,Dk=kind+d,Sk=kind+sb;
+  const ok=!S.ol[Dk]&&S.sel[Dk]!=='OFF';S.auto[Dk]=want&&ok;S.auto[Sk]=want&&!ok;
+  if(want&&!ok&&!S.chg[kind]){S.chg[kind]=true;log(`${Dk} không sẵn sàng → chạy bơm dự phòng ${Sk}`,'w');}if(ok)S.chg[kind]=false;}
+function seqStep(dt){
+  const P=S.power&&!S.estop;if(!P&&S.seq!=='IDLE')S.seq='IDLE';
+  S.seqT+=dt;let wc=false,ww=false,ld=false,ch=false,ct=false;
+  switch(S.seq){
+    case 'S1':wc=true;if(S.fsChw)go('S2','FS-CHW xác nhận có lưu lượng nước lạnh → chạy bơm giải nhiệt');else if(S.seqT>30){S.seqAlarm='KHÔNG CÓ LƯU LƯỢNG NƯỚC LẠNH KHI KHỞI ĐỘNG';go('IDLE','Quá 30 s không xác nhận lưu lượng nước lạnh – hủy khởi động','c');}break;
+    case 'S2':wc=ww=true;if(S.fsCw)go('S3','FS-CW xác nhận có lưu lượng nước giải nhiệt → cho phép quạt tháp, chạy AHU và FCU');else if(S.seqT>30){S.seqAlarm='KHÔNG CÓ LƯU LƯỢNG NƯỚC GIẢI NHIỆT KHI KHỞI ĐỘNG';go('IDLE','Quá 30 s không xác nhận lưu lượng nước giải nhiệt – hủy khởi động','c');}break;
+    case 'S3':wc=ww=ct=ld=true;if(S.seqT>5)go('S4','Cho phép chiller CH-1 khởi động');break;
+    case 'S4':wc=ww=ct=ld=ch=true;if((['RUN','RAMP','WAIT'].includes(S.ch.st)&&S.seqT>3)||S.seqT>60)go('RUN','Hệ thống vào chế độ vận hành','g');break;
+    case 'RUN':wc=ww=ct=ld=ch=true;break;
+    case 'T1':wc=ww=ct=true;if(!['STAR','RAMP','RUN','UNLOAD'].includes(S.ch.st))go('T2','Máy nén đã dừng → duy trì bơm nước lạnh, bơm giải nhiệt 90 s');break;
+    case 'T2':wc=ww=ct=true;if(S.seqT>=90)go('T3','Dừng bơm giải nhiệt và quạt tháp');break;
+    case 'T3':wc=true;if(S.seqT>=15)go('IDLE','Dừng bơm nước lạnh – hệ thống đã dừng hẳn','g');break;
+  }
+  pumpAuto('CHWP',wc);pumpAuto('CWP',ww);S.auto.AHU=ld;S.loadsEn=ld;S.auto.CH=ch;
+  if(S.Tcws>29.5)S.ctTh=true;else if(S.Tcws<27.5)S.ctTh=false;S.auto.CT=ct&&S.fsCw&&S.ctTh;
+}
+const MON=['STAR','RAMP','RUN','UNLOAD'];
+function chTrip(r){const c=S.ch;c.tripped=true;c.trip=r;log('Chiller ngắt bảo vệ: '+r,'c');c.u=0;c.st='POST';c.t=0;c.oil=S.power&&!S.estop;}
+function chSet(st,msg,l){S.ch.st=st;S.ch.t=0;if(msg)log(msg,l);}
+function chStep(dt){
+  const c=S.ch,P=S.power&&!S.estop;c.t+=dt;if(c.recyc>0)c.recyc=Math.max(0,c.recyc-dt);
+  if(!S.power){if(c.st!=='OFF'&&c.st!=='TRIP'){c.st=c.tripped?'TRIP':'OFF';}c.u=0;c.oil=false;return;}
+  const en=P&&!S.ol.CH&&!c.tripped&&(S.sel.CH==='HAND'||(S.sel.CH==='AUTO'&&S.auto.CH));
+  const mot=MON.includes(c.st);
+  if(mot){
+    if(S.estop){chTrip('DỪNG KHẨN CẤP');c.oil=false;}
+    else if(S.ol.CH)chTrip('QUÁ TẢI ĐỘNG CƠ MÁY NÉN (OL)');
+    else if(!S.fsChw)chTrip('MẤT LƯU LƯỢNG NƯỚC LẠNH (FS-CHW)');
+    else if(!S.fsCw)chTrip('MẤT LƯU LƯỢNG NƯỚC GIẢI NHIỆT (FS-CW)');
+    else if(S.Tc>46)chTrip('ÁP SUẤT NGƯNG TỤ CAO (HP)');
+    else if(S.Te<0.5)chTrip('NHIỆT ĐỘ BAY HƠI THẤP – CHỐNG ĐÓNG BĂNG');
+  }
+  const pi=(rate)=>{const e=S.Tchws-S.SPchw;let du=0.004*e*dt+0.08*(e-c.eprev);c.eprev=e;du=clamp(du,-0.03*dt,rate*dt);
+    c.hpLim=S.Tc>42;if(c.hpLim&&du>-0.006*dt)du=-0.006*dt;c.u=clamp(c.u+du,0.1,1);};
+  switch(c.st){
+    case 'OFF':c.u=0;c.oil=false;if(en)chSet('WAIT');break;
+    case 'WAIT':c.u=0;c.oil=false;if(!en){chSet('OFF');break;}
+      c.msg=!S.fsChw?'CHỜ LƯU LƯỢNG NƯỚC LẠNH':!S.fsCw?'CHỜ LƯU LƯỢNG NƯỚC GIẢI NHIỆT':c.recyc>0?'CHỐNG KHỞI ĐỘNG LẠI '+mmss(c.recyc):S.Tchws<S.SPchw+1?'ĐỦ LẠNH – CHỜ TẢI':'';
+      if(!c.msg)chSet('PRELUBE','Chiller: chạy bơm dầu bôi trơn trước khởi động (15 s)');break;
+    case 'PRELUBE':c.oil=true;c.msg='';if(!en){chSet('POST');break;}if(c.t>=15){chSet('STAR','Chiller: đóng KM + KY – khởi động sao, IGV đóng hoàn toàn');c.recyc=300;}break;
+    case 'STAR':c.u=0;if(!en){chSet('POST','Chiller: cắt KM – dừng máy nén');break;}if(c.t>=6){chSet('RAMP','Chiller: chuyển KY → KΔ, chạy tam giác; mở IGV tăng tải mềm');c.u=0.1;c.eprev=S.Tchws-S.SPchw;}break;
+    case 'RAMP':pi(0.005);if(!en){chSet('UNLOAD','Chiller: đóng IGV giảm tải để dừng');break;}if(c.t>150||Math.abs(S.Tchws-S.SPchw)<0.4)chSet('RUN','Chiller: điều khiển IGV giữ nhiệt độ nước lạnh cấp theo giá trị đặt');break;
+    case 'RUN':pi(0.02);if(!en){chSet('UNLOAD','Chiller: đóng IGV giảm tải để dừng');break;}
+      if(S.Tchws<S.SPchw-2){chSet('UNLOAD','Nước lạnh cấp thấp hơn đặt 2 K → chiller giảm tải, tạm dừng chờ tải','w');}break;
+    case 'UNLOAD':c.u=Math.max(0,c.u-0.04*dt);if(c.u<=0.08){chSet('POST','Chiller: cắt KM – dừng máy nén; bơm dầu chạy thêm 30 s');c.u=0;}break;
+    case 'POST':c.u=0;c.oil=P;if(c.t>=30){c.oil=false;chSet(c.tripped?'TRIP':'OFF');}break;
+    case 'TRIP':c.u=0;c.oil=false;break;
+  }
+  const m=MON.includes(c.st);
+  c.I=c.st==='STAR'?FLA*(0.85+1.25*Math.exp(-c.t/1.6)):m?FLA*(0.32+0.68*c.u):0;
+}
+function step(dt){
+  S.t+=dt;const P=S.power&&!S.estop;
+  seqStep(dt);
+  for(const m of MOT){if(m==='CH')continue;const cmd=S.sel[m]==='HAND'||(S.sel[m]==='AUTO'&&S.auto[m]);const r=P&&!S.ol[m]&&cmd;
+    if(r!==S.run[m]){S.run[m]=r;log(`${MNAME[m]} ${r?'chạy':'dừng'}`);}}
+  const nc=(S.run.CHWP1?1:0)+(S.run.CHWP2?1:0),nw=(S.run.CWP1?1:0)+(S.run.CWP2?1:0);
+  S.Fchw+=((nc?FCHW*(nc>1?1.22:1):0)-S.Fchw)*Math.min(1,dt/3);S.Fcw+=((nw?FCW*(nw>1?1.22:1):0)-S.Fcw)*Math.min(1,dt/3);
+  const deb=(F,des,k)=>{const raw=F>des*.5;if(raw){S[k+'On']+=dt;S[k+'Off']=0;}else{S[k+'Off']+=dt;S[k+'On']=0;}};
+  deb(S.Fchw,FCHW,'fc');deb(S.Fcw,FCW,'fw');
+  if(!S.fsChw&&S.fcOn>=3)S.fsChw=true;if(S.fsChw&&S.fcOff>=8)S.fsChw=false;
+  if(!S.fsCw&&S.fwOn>=3)S.fsCw=true;if(S.fsCw&&S.fwOff>=8)S.fsCw=false;
+  const wasMot=MON.includes(S.ch.st);chStep(dt);S.run.CH=MON.includes(S.ch.st);
+  thermal(dt);
+}
+function thermal(dt){
+  const occ=[0.15,0.6,1][S.occ],Tw=twb(S.Tout,S.RHout),Ts=S.Tchws,flow=S.Fchw>20,P=S.power&&!S.estop,k=t=>Math.min(1,dt/t);
+  // AHU
+  const ahu=S.run.AHU;
+  if(ahu&&flow)S.v=clamp(S.v+dt*0.006*(S.Th-S.SPr),0,1);else S.v=Math.max(0,S.v-dt*0.05);
+  // FCU thermostat
+  const fOn=[0,1,2].map(i=>P&&S.loadsEn&&S.fcu.on[i]);
+  for(let i=0;i<3;i++){if(!fOn[i])S.fcu.vo[i]=false;else if(S.Tr[i]>S.SPr+0.5)S.fcu.vo[i]=true;else if(S.Tr[i]<S.SPr-0.5)S.fcu.vo[i]=false;}
+  S.fOn=fOn;
+  const demA=60*S.v,demF=S.fcu.vo.map(o=>o?15:0),dem=demA+demF[0]+demF[1]+demF[2],sc=dem>S.Fchw&&dem>0?S.Fchw/dem:1;
+  const Fa=demA*sc,Ff=demF.map(x=>x*sc);S.byp=Math.max(0,S.Fchw-dem*sc);S.Fa=Fa;S.Ff=Ff;
+  const MAT=ahu?0.8*S.Th+0.2*S.Tout:S.Th;let SAT=MAT,Qa=0,Twa=Ts;
+  if(ahu&&Fa>0.5){const Cw=Fa*1.163;Qa=Math.max(0,0.8*Math.min(40,Cw)*(MAT-Ts));SAT=MAT-Qa/40;Twa=Ts+Qa/Cw;}
+  S.SAT=ahu?SAT:NaN;
+  const gH=14*(S.Tout-S.Th)+40+200*occ,cH=ahu?40*(S.Th-SAT):0;S.Th+=(gH-cH)/10000*dt;
+  S.RHh+=((ahu&&SAT<S.Th-3?55:76)-S.RHh)*k(900);
+  let mix=Fa*Twa+S.byp*Ts;const Ca=[0,3,4,5];
+  for(let i=0;i<3;i++){let Q=0,Tw2=Ts;if(fOn[i]&&S.fcu.vo[i]&&Ff[i]>0.5){const Cw=Ff[i]*1.163;Q=Math.max(0,0.8*Math.min(Ca[S.fcu.spd[i]],Cw)*(S.Tr[i]-Ts));Tw2=Ts+Q/Cw;}
+    const g=1.5*(S.Tout-S.Tr[i])+4+20*occ;S.Tr[i]+=(g-Q)/1500*dt;S.RHr[i]+=((Q>3?54:75)-S.RHr[i])*k(700);mix+=Ff[i]*Tw2;}
+  const Cc=S.Fchw*1.163,Cw=S.Fcw*1.163,c=S.ch,mot=MON.includes(c.st);
+  if(S.Fchw>1){S.Tchwr+=(mix/S.Fchw-S.Tchwr)*k(40);}else{S.Tchwr+=(30-S.Tchwr)*dt/3000;}
+  const Qch=mot&&c.st!=='STAR'?c.u*QMAX:0;S.Qch=Qch;
+  if(S.Fchw>1){const tgt=Math.max(S.Te+0.3,S.Tchwr-Qch/Cc);S.Tchws+=(tgt-S.Tchws)*k(20);}else{S.Tchws+=(30-S.Tchws)*dt/3000;}
+  const Qc=mot?Qch*1.17+15:0,lf=Qc/843;
+  if(S.Fcw>1){S.Tcwr+=(S.Tcws+Qc/Cw-S.Tcwr)*k(20);S.Tcws+=(Tw+(S.run.CT?1.2+3.2*lf:3.5+9*lf)-S.Tcws)*k(150);}
+  else{S.Tcwr+=(S.Tout-1-S.Tcwr)*dt/3000;S.Tcws+=(Tw+2-S.Tcws)*dt/3000;}
+  if(mot){S.Te+=(S.Tchws-(0.8+1.8*c.u)-S.Te)*k(8);S.Tc+=(S.Tcwr+0.6+1.6*c.u-S.Tc)*k(8);S.Td+=(S.Tc+2+9*c.u-S.Td)*k(20);}
+  else{S.Te+=(0.7*S.Tchwr+0.3*S.Tcwr-S.Te)*k(120);S.Tc+=(0.3*S.Tchwr+0.7*S.Tcwr-S.Tc)*k(120);S.Td+=(S.Tc-S.Td)*k(90);}
+  S.dPo+=((c.oil?1.9+0.25*c.u:0)-S.dPo)*k(2);
+}
+
+/* ---------- Hiển thị ---------- */
+const mtab=$('mtab'),RUNL={},FLTL={};
+const POS={HAND:-50,OFF:0,AUTO:50},POSN={HAND:'TAY',OFF:'TẮT',AUTO:'TỰ ĐỘNG'};
+const MROW=[['CH','CH-1','Chiller ly tâm'],['CHWP1','CHWP-1','Bơm nước lạnh 1'],['CHWP2','CHWP-2','Bơm nước lạnh 2'],['CWP1','CWP-1','Bơm giải nhiệt 1'],['CWP2','CWP-2','Bơm giải nhiệt 2'],['CT','CT-1','Quạt tháp giải nhiệt'],['AHU','AHU-1','Quạt AHU']];
+for(const [k,n,d] of MROW){
+  const nm=document.createElement('div');nm.className='nm';nm.innerHTML=`${n}<small>${d}</small>`;
+  const c1=document.createElement('div');c1.className='c';c1.innerHTML=`<i class="lamp" style="--lc:var(--ok)"></i>`;RUNL[k]=c1.firstChild;
+  const c2=document.createElement('div');c2.className='c';c2.innerHTML=`<i class="lamp" style="--lc:var(--warn)"></i>`;FLTL[k]=c2.firstChild;
+  const sel=document.createElement('div');sel.className='sel';
+  sel.innerHTML=`<button class="knob" id="kn-${k}" aria-label="Công tắc chọn ${n}"></button><span class="pos">${['HAND','OFF','AUTO'].map(p=>`<button id="ps-${k}-${p}" data-p="${p}" aria-pressed="false">${POSN[p]}</button>`).join('')}</span>`;
+  const ol=document.createElement('div');ol.innerHTML=`<button class="olb" id="ol-${k}" aria-label="Thử rơ le nhiệt ${n}">OL</button>`;
+  mtab.append(nm,c1,c2,sel,ol);
+  sel.querySelector('.knob').addEventListener('click',()=>{const o=['HAND','OFF','AUTO'];setSel(k,o[(o.indexOf(S.sel[k])+1)%3]);});
+  sel.querySelectorAll('.pos button').forEach(b=>b.addEventListener('click',()=>setSel(k,b.dataset.p)));
+  ol.firstChild.addEventListener('click',()=>{if(!S.ol[k]){S.ol[k]=true;log(`Rơ le nhiệt ${n} tác động (giả lập)`,'c');}});
+}
+function setSel(k,p){if(S.sel[k]===p)return;S.sel[k]=p;log(`Công tắc ${k==='CH'?'CH-1':MROW.find(r=>r[0]===k)[1]} → ${POSN[p]}`);}
+const fcuB=$('fcuB');
+for(let i=0;i<3;i++){const tr=document.createElement('tr');
+  tr.innerHTML=`<td>Phòng ${201+i}</td><td><span class="seg sm"><button id="fo${i}1" data-v="1">Bật</button><button id="fo${i}0" data-v="0">Tắt</button></span></td><td><span class="seg sm"><button id="fs${i}1" data-v="1">Thấp</button><button id="fs${i}2" data-v="2">TB</button><button id="fs${i}3" data-v="3">Cao</button></span></td><td class="n" id="fv${i}">–</td>`;
+  fcuB.append(tr);
+  tr.children[1].querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{S.fcu.on[i]=b.dataset.v==='1';log(`FCU phòng ${201+i}: ${S.fcu.on[i]?'bật':'tắt'} tại phòng`);}));
+  tr.children[2].querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{S.fcu.spd[i]=+b.dataset.v;}));}
+
+function flow(id,on,dur){const p=pipes[id];if(!p)return;p.g.classList.toggle('on',!!on);if(on&&Math.abs(p.dur-dur)>0.12){p.f.style.animationDuration=dur.toFixed(2)+'s';p.dur=dur;}}
+const wd=(F,des)=>clamp(1.5/Math.max(.25,F/des),0.9,4);
+function setLp(id,run,flt){const e=$(id);if(!e)return;e.classList.toggle('g',!!run&&!flt);e.classList.toggle('a',!!flt);}
+function setLamp(e,on,blink){e.classList.toggle('on',!!on);e.classList.toggle('blink',!!blink);}
+function setV(id,st){const v=valves[id];v.classList.toggle('open',st==='open');v.classList.toggle('part',st==='part');}
+function needle(id,val){const g=gauges[id];const a=-135+270*clamp(val,0,g.max)/g.max;g.n.setAttribute('transform',`rotate(${a.toFixed(1)} ${g.cx} ${g.cy})`);}
+const ST={OFF:'TẮT',WAIT:'CHỜ',PRELUBE:'BƠM DẦU TRƯỚC KĐ',STAR:'KHỞI ĐỘNG SAO (Y)',RAMP:'TĂNG TẢI MỀM',RUN:'ĐANG CHẠY',UNLOAD:'GIẢM TẢI ĐỂ DỪNG',POST:'BƠM DẦU SAU DỪNG',TRIP:'SỰ CỐ – CHỜ RESET'};
+const STV={OFF:'Tắt',WAIT:'Chờ',PRELUBE:'Bơm dầu trước KĐ',STAR:'Khởi động sao',RAMP:'Tăng tải mềm',RUN:'Đang chạy',UNLOAD:'Giảm tải để dừng',POST:'Bơm dầu sau dừng',TRIP:'Sự cố'};
+const tint=t=>{const f=clamp((t-20)/12,0,1);return `hsla(${(205-190*f).toFixed(0)},80%,55%,.17)`;};
+function render(){
+  const P=S.power&&!S.estop,c=S.ch,mot=MON.includes(c.st);
+  $('clk').textContent=hms(S.t);
+  // trạng thái chung
+  const anyFlt=c.tripped||MOT.some(m=>S.ol[m])||S.estop||!!S.seqAlarm;
+  let ps,pt;if(!S.power){ps='s-flt';pt='Mất nguồn – MCCB cắt';}else if(S.estop){ps='s-flt';pt='Dừng khẩn cấp';}else if(anyFlt){ps='s-flt';pt=S.seq==='RUN'?'Vận hành – có sự cố':'Sự cố';}
+  else if(/^S/.test(S.seq)){ps='s-trans';pt='Đang khởi động';}else if(/^T/.test(S.seq)){ps='s-trans';pt='Đang dừng';}else if(S.seq==='RUN'){ps='s-run';pt='Đang vận hành';}else{ps='s-idle';pt='Hệ thống dừng';}
+  const pill=$('pill');pill.className='pill '+ps;pill.textContent=pt;
+  T.tOut.textContent=`Ngoài trời ${nf(S.Tout)} °C · φ ${S.RHout} % · nhiệt độ ướt ${nf(twb(S.Tout,S.RHout))} °C`;
+  // nước giải nhiệt
+  const fcw=S.Fcw>5;flow('cwA',fcw,wd(S.Fcw,FCW));flow('cwB1',S.run.CWP1&&fcw,wd(S.Fcw,FCW));flow('cwB2',S.run.CWP2&&fcw,wd(S.Fcw,FCW));flow('cwD',fcw,wd(S.Fcw,FCW));flow('cwO',fcw,wd(S.Fcw,FCW));
+  ['cdT1','cdT2','cdT3','cdT4'].forEach(t=>flow(t,fcw,.9));
+  $('fsCW').classList.toggle('ok',S.fsCw);$('ctdrop').classList.toggle('run',fcw);
+  T.tCWS.textContent=`CWS ${nf(S.Tcws)} °C`;T.tCWR.textContent=`CWR ${nf(S.Tcwr)} °C`;T.tFcw.textContent=`Lưu lượng ${nf(S.Fcw,0)} m³/h`;
+  eqs.CTfan.classList.toggle('run',S.run.CT);document.getElementById('ctair').classList.toggle('on',S.run.CT);
+  // nước lạnh
+  const fch=S.Fchw>5,dch=wd(S.Fchw,FCHW);
+  flow('chB1',S.run.CHWP1&&fch,dch);flow('chB2',S.run.CHWP2&&fch,dch);flow('chD',fch,dch);flow('chS',fch,dch);flow('chR',fch,dch);
+  ['evT1','evT2','evT3','evT4'].forEach(t=>flow(t,fch,.9));
+  const anyF=S.Ff&&S.Ff.some(x=>x>0.5);flow('chSB',fch&&anyF,1.6);
+  for(let i=0;i<3;i++){const o=fch&&S.Ff&&S.Ff[i]>0.5;flow('fs'+i,o,1.4);flow('fr'+i,o,1.4);setV('vF'+i,S.fcu.vo[i]?'open':'');}
+  const ao=fch&&S.Fa>0.5;flow('ahS',ao,wd(S.Fa,40));flow('ahR',ao,wd(S.Fa,40));setV('vAHU',S.v>0.97?'open':S.v>0.02?'part':'');
+  const bo=fch&&S.byp>3;flow('byp',bo,wd(S.byp,60));const bp=fch?clamp(S.byp/FCHW*100,0,100):0;setV('vByp',bp>97?'open':bp>2?'part':'');
+  T.tByp.textContent=`Van bypass ${nf(bp,0)} %`;
+  T.tDP.textContent=`ΔP ${fch?nf(S.byp>3?120:95+Math.min(25,S.byp*5),0):'0'} kPa`;
+  $('fsCHW').classList.toggle('ok',S.fsChw);
+  T.tCHWS.textContent=`CHWS ${nf(S.Tchws)} °C`;T.tCHWR.textContent=`CHWR ${nf(S.Tchwr)} °C`;T.tFchw.textContent=`Lưu lượng ${nf(S.Fchw,0)} m³/h`;
+  // môi chất lạnh
+  const u=c.u,rd=mot?clamp(1.6-u,0.55,1.6):1;flow('rD',mot,rd);flow('rS',mot,rd*.9);flow('rL1',mot,rd*1.5);flow('rL2',mot,rd*1.2);
+  eqs.comp.classList.toggle('run',mot);eqs.evap.classList.toggle('run',mot&&c.st!=='STAR');
+  const igv=mot&&c.st!=='STAR'?u:0;eqs.igv.forEach((l,i)=>l.setAttribute('transform',`rotate(${(80-78*igv).toFixed(1)} ${[748,760,772][i]} 190)`));
+  setV('vEXV',mot?'part':'');T.tEXV.textContent=mot?nf(8+82*u,0)+' %':'đóng';
+  $('ringCH').classList.toggle('on',c.st==='TRIP'||(c.tripped&&c.st==='POST')||c.hpLim&&mot);
+  const Pc=psat(S.Tc),Pe=psat(S.Te);needle('gPc',Pc);needle('gPe',Pe);needle('gPo',S.dPo);
+  T.gPc.textContent=`${nf(Pc,2)} bar · tk ${nf(S.Tc)} °C`;T.gPe.textContent=`${nf(Pe,2)} bar · t0 ${nf(S.Te)} °C`;T.gPo.textContent=`${nf(S.dPo,2)} bar`;
+  T.iSt.textContent=STV[c.st];T.iIGV.textContent=nf(igv*100,0)+' %';T.iI.textContent=`${nf(c.I,0)} A · ${nf(c.I/FLA*100,0)} %`;T.iTd.textContent=nf(S.Td)+' °C';
+  T.iEXV.textContent=mot?nf(8+82*u,0)+' %':'đóng';T.iK.textContent=c.st==='STAR'?'KM + KY':mot?'KM + KΔ':'mở';T.iSP.textContent=nf(S.SPchw)+' °C';T.iRc.textContent=c.recyc>0?mmss(c.recyc):'0:00';
+  // đèn trạng thái trên sơ đồ
+  ['CHWP1','CHWP2','CWP1','CWP2'].forEach(m=>{eqs[m].classList.toggle('run',S.run[m]);setLp('sl-'+m,S.run[m],S.ol[m]);});
+  setLp('sl-CT',S.run.CT,S.ol.CT);setLp('sl-AHU',S.run.AHU,S.ol.AHU);setLp('sl-CH',mot,S.ol.CH||c.tripped);setLp('sl-OIL',c.oil,false);
+  // không khí
+  eqs.AHUfan.classList.toggle('run',S.run.AHU);['duSA','duRA','duOA'].forEach(d=>flow(d,S.run.AHU,1.1));hallAir.classList.toggle('on',S.run.AHU);
+  T.aSA.textContent=S.run.AHU?`SA ${nf(S.SAT)} °C`:'SA –';T.aV.textContent=`Van ${nf(S.v*100,0)} %`;
+  const nP=[[0,1,2],[0,1,2],[0,2,3]][S.occ],nH=[1,3,6][S.occ];
+  for(let i=0;i<3;i++){const on=S.fOn&&S.fOn[i];eqs['FCU'+i].classList.toggle('run',on);fcuAir[i].classList.toggle('on',on);setLp('sl-F'+i,on,false);
+    T['zT'+i].textContent=nf(S.Tr[i])+' °C';T['zH'+i].textContent=`φ ${nf(S.RHr[i],0)} %`;zr[i].setAttribute('fill',tint(S.Tr[i]));
+    T['fS'+i].textContent=on?['','Thấp','TB','Cao'][S.fcu.spd[i]]:'';
+    [...eqs['P'+i].children].forEach((p,k)=>p.style.display=k<nP[i]?'':'none');
+    $('fv'+i).textContent=!on?'tắt':S.fcu.vo[i]?'mở':'đóng';
+    for(const v of [0,1])$(`fo${i}${v}`).setAttribute('aria-pressed',String(S.fcu.on[i]===!!v));
+    for(const v of [1,2,3])$(`fs${i}${v}`).setAttribute('aria-pressed',String(S.fcu.spd[i]===v));}
+  T.zT3.textContent=nf(S.Th)+' °C';T.zH3.textContent=`φ ${nf(S.RHh,0)} %`;zr[3].setAttribute('fill',tint(S.Th));
+  [...eqs.P3.children].forEach((p,k)=>p.style.display=k<nH?'':'none');
+  // tủ điện
+  ['lL1','lL2','lL3'].forEach(l=>setLamp($(l),S.power));
+  $('mV').innerHTML=(S.power?nf(380+Math.sin(S.t/7)*2,0):'0')+'<small>V</small>';$('mA').innerHTML=nf(c.I,0)+'<small>A</small>';
+  for(const [k] of MROW){setLamp(RUNL[k],S.run[k]);setLamp(FLTL[k],S.ol[k]||(k==='CH'&&c.tripped),true);
+    $('kn-'+k).style.setProperty('--r',POS[S.sel[k]]+'deg');for(const p of ['HAND','OFF','AUTO'])$(`ps-${k}-${p}`).setAttribute('aria-pressed',String(S.sel[k]===p));}
+  setLamp($('kKM'),mot);setLamp($('kKY'),c.st==='STAR');setLamp($('kKD'),mot&&c.st!=='STAR');setLamp($('kOP'),c.oil);
+  const lcd=$('lcd');lcd.classList.toggle('off',!S.power);
+  const msg=c.tripped?'! '+c.trip:c.st==='WAIT'?c.msg:c.hpLim&&mot?'GIỚI HẠN TẢI: ÁP SUẤT NGƯNG CAO':'ĐẶT NƯỚC LẠNH '+nf(S.SPchw)+' °C';
+  lcd.textContent=`CH-1  ${ST[c.st]}${mot&&c.st!=='STAR'?'  TẢI '+nf(u*100,0)+' %':''}\nNƯỚC LẠNH  RA ${nf(S.Tchws)}  VÀO ${nf(S.Tchwr)} °C\nNƯỚC GN    VÀO ${nf(S.Tcws)}  RA ${nf(S.Tcwr)} °C\nP0 ${nf(Pe,2)}  PK ${nf(Pc,2)} bar  ΔP DẦU ${nf(S.dPo,1)}\nDÒNG ${nf(c.I,0)} A  IGV ${nf(igv*100,0)} %  ${S.sel.CH==='HAND'?'TAY':S.sel.CH==='OFF'?'TẮT':'TỰ ĐỘNG'}\n${msg}`;
+  $('mccb').setAttribute('aria-pressed',String(S.power));$('bEs').setAttribute('aria-pressed',String(S.estop));
+  for(const v of [1,2]){$('dc'+v).setAttribute('aria-pressed',String(S.duty.chw===v));$('dw'+v).setAttribute('aria-pressed',String(S.duty.cw===v));}
+  // bảng báo
+  const al=[];if(!S.power)al.push(['Mất nguồn – aptomat tổng cắt','w']);if(S.estop)al.push(['Nút dừng khẩn đang nhấn – xoay nhả rồi Reset','']);
+  if(c.tripped)al.push(['Chiller: '+c.trip,'']);for(const [k,n] of MROW)if(S.ol[k])al.push([`Quá tải ${n} (rơ le nhiệt)`,'']);
+  if(S.seqAlarm)al.push([S.seqAlarm,'']);if(c.hpLim&&mot)al.push(['Áp suất ngưng cao – chiller đang giới hạn tải','w']);
+  if(S.seq==='RUN'&&!S.run.CT&&S.Tcws>31)al.push(['Nước giải nhiệt nóng – kiểm tra quạt tháp','w']);
+  $('ann').innerHTML=al.length?al.map(a=>`<div class="a ${a[1]?'w':''}"><i class="lamp sm on blink" style="--lc:${a[1]?'var(--warn)':'var(--crit)'}"></i><span></span></div>`).join(''):'<div class="ok">Không có sự cố.</div>';
+  if(al.length)[...$('ann').children].forEach((d,i)=>d.lastChild.textContent=al[i][0]);
+}
+
+/* ---------- Sự kiện ---------- */
+$('bStart').addEventListener('click',()=>{if(!S.power){log('Không thể khởi động: chưa đóng aptomat tổng','w');return;}if(S.estop){log('Không thể khởi động: nút dừng khẩn đang nhấn','w');return;}
+  if(S.seq==='IDLE'||/^T/.test(S.seq)){S.seqAlarm='';go('S1','Lệnh KHỞI ĐỘNG: chạy bơm nước lạnh chính','g');}});
+$('bStop').addEventListener('click',()=>{if(S.seq!=='IDLE'&&!/^T/.test(S.seq))go('T1','Lệnh DỪNG: dừng AHU, FCU; chiller giảm tải');});
+$('bReset').addEventListener('click',()=>{if(S.estop){log('Reset không hiệu lực: phải nhả nút dừng khẩn trước','w');return;}
+  let any=false;MOT.forEach(m=>{if(S.ol[m]){S.ol[m]=false;any=true;}});const c=S.ch;if(c.tripped){c.tripped=false;c.trip='';any=true;if(c.st==='TRIP')c.st='OFF';}
+  if(S.seqAlarm){S.seqAlarm='';any=true;}log(any?'RESET: xóa sự cố, sẵn sàng vận hành lại':'RESET: không có sự cố cần xóa',any?'g':'');});
+$('bEs').addEventListener('click',()=>{S.estop=!S.estop;if(S.estop){log('NHẤN DỪNG KHẨN CẤP – cắt toàn bộ động cơ','c');if(MON.includes(S.ch.st)){S.ch.tripped=true;S.ch.trip='DỪNG KHẨN CẤP';}if(S.ch.st!=='OFF'){S.ch.st=S.ch.tripped?'TRIP':'OFF';}S.ch.u=0;S.ch.oil=false;S.seq='IDLE';}else log('Đã nhả nút dừng khẩn – nhấn Reset');});
+$('mccb').addEventListener('click',()=>{S.power=!S.power;log(S.power?'Đóng aptomat tổng – có nguồn 380 V':'Cắt aptomat tổng – mất nguồn toàn tủ',S.power?'g':'w');});
+$('dChw').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.duty.chw=+b.dataset.d;log(`Chọn bơm nước lạnh chính: CHWP-${b.dataset.d}`);}});
+$('dCw').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.duty.cw=+b.dataset.d;log(`Chọn bơm giải nhiệt chính: CWP-${b.dataset.d}`);}});
+const rng=(id,o,key,fmt)=>{const i=$(id);const f=()=>{S[key]=+i.value;$(o).textContent=fmt(+i.value);};i.addEventListener('input',f);return f;};
+const rf=[rng('iSPc','oSPc','SPchw',v=>nf(v)+' °C'),rng('iSPr','oSPr','SPr',v=>nf(v)+' °C'),rng('iTo','oTo','Tout',v=>nf(v)+' °C'),rng('iRH','oRH','RHout',v=>v+' %')];
+$('occ').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.occ=+b.dataset.o;[...$('occ').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+let speed=1;$('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;[...$('spd').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+$('lay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;svg.dataset.layer=b.dataset.l;[...$('lay').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+$('cold').addEventListener('click',()=>{init();rf.forEach(f=>f());logEl.innerHTML='';log('Khởi đầu nguội: hệ thống dừng, nước và không khí ở nhiệt độ môi trường. Nhấn KHỞI ĐỘNG trên tủ điện.');render();});
+
+/* ---------- Khởi chạy: chạy trước 40 phút để vào trạng thái ổn định ---------- */
+init();quiet=true;S.seq='S1';for(let i=0;i<4800;i++)step(0.5);S.t=0;quiet=false;
+log('Hệ thống đang vận hành ổn định. Dùng tủ điện bên dưới để dừng, khởi động hoặc thử sự cố.','g');
+render();
+let last=performance.now();
+setInterval(()=>{const now=performance.now(),rdt=Math.min(0.5,(now-last)/1000);last=now;if(speed>0){let t=rdt*speed;while(t>1e-6){const h=Math.min(0.5,t);step(h);t-=h;}}render();},120);
+})();
+</script>
+
+</body>
+</html>

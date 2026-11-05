@@ -24,6 +24,7 @@ và **Streamlit Community Cloud**.
 | [`AGVC_MoPhongAC_Non_Inverter`](AGVC_MoPhongAC_Non_Inverter) | **Mô phỏng thời gian thực** máy điều hòa không khí **Non-Inverter** (mono) tiết lưu **ống mao**: máy nén rôto tốc độ cố định, quạt dàn nóng 1 tốc độ, quạt dàn lạnh 3 tốc độ, **remote hồng ngoại** (ON/OFF, MODE, TEMP, FAN, SWING, SLEEP, TURBO, LIGHT, TIMER), bo mạch dàn lạnh (thermostat, trễ 3 phút, hút ẩm, chống đóng băng), OLP máy nén, phòng nhiệt – ẩm, lgP-h trực tiếp, đặc tính ống mao theo tải, 11 sự cố, chế độ kiểm tra | 8501 | không dùng |
 | [`AGVC_DieuKhienSuCoKhoLanh`](AGVC_DieuKhienSuCoKhoLanh) | **Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh** – hai chế độ: **mô phỏng** theo thời gian và **thông số thực tế** nhận số đo của mô hình qua MQTT (HiveMQ) để dựng lại chu trình, so sánh mô hình chuẩn, gợi ý chẩn đoán; mô hình thực hành 2 buồng (mát +2 °C, đông −18 °C), một máy nén kín 3 pha R404A: van bypass gas nóng **KVC** + van phun lỏng, **KVL**, **KVP**, **KVR/KVD**, hồi nhiệt lỏng – hơi, lưu lượng kế, xả đá điện trở / gas nóng, điều khiển máy nén theo thermostat hoặc rơ-le áp suất (KP17W), 12 sự cố (kèm cách tạo trên thiết bị thực), chế độ kiểm tra, **tính toán thiết bị để chế tạo mô hình thực tế** | 8501 | không dùng |
 | [`AGVC_MoPhongMayDaVien`](AGVC_MoPhongMayDaVien) | **Mô phỏng hoạt động** hệ thống lạnh **máy sản xuất nước đá viên** R404A một cấp nén (1000 kg/ngày): sơ đồ động, khay đá có nước tuần hoàn, đường gas nóng tách đá, lgP-h, bảng điểm nút, tính tải lạnh làm đá, công thức thế số, chu trình làm đá (giữa / đầu / cuối mẻ) và **chế độ ra đá** xả gas nóng (tính thời gian ra đá), đủ van điện từ – rơ-le bảo vệ, **tủ điện điều khiển** tương tác (đèn báo, vôn kế, ampe kế, công tắc, nút dừng khẩn) kèm chẩn đoán; chạy bằng trình duyệt hoặc Streamlit | 8501 | không dùng |
+| [`AGVC_MoPhongWaterChiller`](AGVC_MoPhongWaterChiller) | **Mô phỏng theo thời gian** điều hòa trung tâm **Water Chiller giải nhiệt nước**, máy nén **ly tâm** R134a 200 RT (IGV, bơm dầu, khởi động sao – tam giác, EXV): tháp giải nhiệt, bơm nước giải nhiệt và bơm nước lạnh 1 chạy – 1 dự phòng, van bypass ΔP, **AHU** và 3 **FCU**, không gian điều hòa; **tủ điện điều khiển** (công tắc TAY – TẮT – TỰ ĐỘNG, trình tự khởi động – dừng, liên động công tắc dòng, bảo vệ, thử rơ le nhiệt, dừng khẩn), nhật ký vận hành; chạy bằng trình duyệt hoặc Streamlit | 8501 | không dùng |
 
 | Một cấp nén | Kho đông – kho mát |
 |---|---|
@@ -62,6 +63,10 @@ và **Streamlit Community Cloud**.
 **Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh (AGVC_DieuKhienSuCoKhoLanh)**
 
 ![](docs/images/sodo_dieu_khien_su_co_kho_lanh.png)
+
+**Mô phỏng điều hòa trung tâm Water Chiller giải nhiệt nước, máy nén ly tâm (AGVC_MoPhongWaterChiller)**
+
+![](docs/images/sodo_mophong_waterchiller.png)
 
 ## Chức năng chính
 - **Sơ đồ mô phỏng hoạt động** vẽ lại theo dữ liệu nhập tay hoặc MQTT: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, dàn chia vùng theo entanpi, đồng hồ áp suất, thẻ cảm biến (đánh dấu giá trị nhận từ MQTT), đèn cảnh báo.
