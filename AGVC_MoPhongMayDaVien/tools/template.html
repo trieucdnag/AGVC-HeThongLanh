@@ -28,6 +28,17 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 header{display:flex;flex-direction:column;gap:6px}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .brand img{width:56px;height:56px;object-fit:contain;flex:none}
+.author{font-size:14px;color:var(--muted);margin:-2px 0 4px}
+.author b{color:var(--fg);font-weight:600}
+.credit{border-top:0;padding-top:0;margin-top:-14px}
+.agvs-idle{stroke:var(--line)}
+.agvs-tube.agvs-idle{opacity:1}
+.agvs-fall{animation:agvs-fall 3s ease-in infinite}
+@keyframes agvs-fall{0%,20%{transform:translateY(0);opacity:.85}75%{transform:translateY(46px);opacity:.85}100%{transform:translateY(60px);opacity:0}}
+.agvs-svon rect{stroke:var(--s-hv);stroke-width:2.5}
+.agvs-svon text{fill:var(--s-hv)}
+.agvs .agvs-on{fill:var(--s-hv);font-weight:600}
+.agvs-lxa{fill:var(--s-hv);animation:agvs-blink 1.2s ease-in-out infinite}
 .school{font-family:var(--f-disp);font-weight:600;font-size:18px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
 .eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
@@ -148,19 +159,20 @@ ul.nx{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-
 <div class="wrap">
   <header>
     <div class="brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang" width="56" height="56"><div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh</div></div></div>
+    <div class="author">Tác giả: <b>ThS. Lê Vĩnh Triều</b> · Trưởng bộ môn Điện lạnh</div>
     <h1>Máy sản xuất nước đá viên <span>R404A</span> – mô phỏng hệ thống lạnh</h1>
-    <p class="lede">Hệ một cấp nén, dàn ngưng giải nhiệt gió, van tiết lưu nhiệt, dàn bay hơi dạng khay đá có nước tuần hoàn. Năng suất thiết kế 1000 kg đá/ngày. Chọn kịch bản để xem sơ đồ, đồ thị lgP-h và kết quả tính thay đổi theo chế độ vận hành.</p>
+    <p class="lede">Hệ một cấp nén, dàn ngưng giải nhiệt gió, van tiết lưu nhiệt, dàn bay hơi dạng khay đá có nước tuần hoàn. Năng suất thiết kế 1000 kg đá/ngày. Chọn chế độ để xem sơ đồ, đồ thị lgP-h và kết quả tính: ba giai đoạn của chu trình làm đá và chế độ ra đá bằng gas nóng.</p>
   </header>
 
   <section>
-    <div class="seg" id="seg" role="group" aria-label="Kịch bản vận hành"></div>
+    <div class="seg" id="seg" role="group" aria-label="Chế độ vận hành"></div>
     <div class="cards" id="cards"></div>
   </section>
 
   <section>
-    <h2>Sơ đồ mô phỏng hoạt động <small>chu trình làm đá · rê chuột lên điểm nút để xem t, P, h</small></h2>
+    <h2>Sơ đồ mô phỏng hoạt động <small id="sdttl">rê chuột lên điểm nút để xem t, P, h</small></h2>
     <div class="panel diag scroll"><div id="svg"></div></div>
-    <p class="note">Màu ống thể hiện trạng thái môi chất; vạch trắng chạy theo chiều dòng, hơi hút chạy nhanh nhất vì thể tích riêng lớn. Dàn ngưng và dàn bay hơi được chia vùng theo tỉ lệ Δh. Trong chu trình tách đá, van điện từ gas nóng mở, hơi đẩy đi thẳng vào dàn bay hơi làm tan lớp đá tiếp xúc, viên đá rơi xuống máng chứa.</p>
+    <p class="note">Màu ống thể hiện trạng thái môi chất; vạch trắng chạy theo chiều dòng, hơi hút chạy nhanh nhất vì thể tích riêng lớn. Dàn ngưng và dàn bay hơi được chia vùng theo tỉ lệ Δh. Ở chế độ ra đá, van điện từ gas nóng mở, bơm nước và quạt dàn ngưng dừng; hơi đẩy đi thẳng vào dàn bay hơi làm tan lớp đá tiếp xúc, viên đá rơi xuống máng chứa.</p>
   </section>
 
   <section>
@@ -203,7 +215,8 @@ ul.nx{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-
     <ul class="nx" id="nx"></ul>
   </section>
 
-  <p class="foot">Tính chất môi chất R404A tính bằng CoolProp (P0 theo điểm sương, Pk theo điểm sôi). Hiệu suất chỉ thị η<sub>i</sub> = 0,70; dung tích quét lý thuyết V<sub>lt</sub> = 25,03 m³/h chọn từ chế độ thiết kế và giữ nguyên ở các kịch bản; hệ số cấp λ tính gần đúng theo tỷ số nén; lưu lượng gió qua dàn ngưng giả thiết 1,0 m³/s. Ngưỡng chẩn đoán là giá trị điển hình dùng cho giảng dạy, thực tế đối chiếu tài liệu của hãng sản xuất.</p>
+  <p class="foot">Tính chất môi chất R404A tính bằng CoolProp (P0 theo điểm sương, Pk theo điểm sôi). Hiệu suất chỉ thị η<sub>i</sub> = 0,70; dung tích quét lý thuyết V<sub>lt</sub> = 25,03 m³/h chọn từ chế độ thiết kế và giữ nguyên ở các kịch bản; hệ số cấp λ tính gần đúng theo tỷ số nén; lưu lượng gió qua dàn ngưng giả thiết 1,0 m³/s. Chế độ ra đá: ts dàn ≈ +5 °C, tk ≈ 32 °C (quạt dừng), SH hút 3 K, 60 mẻ/ngày, lớp đá tan 3 %, khay 30 kg (c = 0,45 kJ/kg·K) ấm từ −20 °C lên +2 °C. Ngưỡng chẩn đoán là giá trị điển hình dùng cho giảng dạy, thực tế đối chiếu tài liệu của hãng sản xuất.</p>
+  <p class="foot credit">Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang. Tài liệu phục vụ giảng dạy nghề Kỹ thuật máy lạnh và điều hòa không khí.</p>
 </div>
 
 <!--AGVC-LIBS-->
@@ -219,16 +232,14 @@ const $ = id => document.getElementById(id);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const vn = (x, d=2) => { const s = Math.abs(x).toFixed(d).replace('.', ','); return (x < 0 && +s.replace(',','.') !== 0 ? '−' : '') + s; };
 const tex = (el, s) => { try { katex.render(s, el, {throwOnError:false, displayMode:false}); } catch(e) { el.textContent = s; } };
-const SCOL = {giua:'--ok', dau:'--accent', cuoi:'--s-am', thieu:'--bad', ban:'--warn'};
+const SCOL = {giua:'--ok', dau:'--accent', cuoi:'--s-am', xa:'--s-hv'};
 
 function seg(){
   $('seg').innerHTML = D.sc.map((s,i)=>`<button id="sc-${s.key}" aria-pressed="${i===cur}" data-i="${i}"><span><span class="dotk" style="background:var(${SCOL[s.key]})"></span>${s.ten}</span><small>${s.mo}</small></button>`).join('');
   $('seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i; render();});
 }
 function cards(s){
-  const n = s.num, i = s.inp;
-  const c = [['t0',i.t0,'°C'],['P0',i.P0,'bar'],['tk',i.tk,'°C'],['Pk',i.Pk,'bar'],['SH',i.SH,'K'],['SC',i.SC,'K'],['t gió vào',i.tkk,'°C'],['Q0',vn(n.Q0),'kW'],['ε',vn(n.eps),''],['Đá quy đổi',vn(n.Gd,0),'kg/ngày']];
-  $('cards').innerHTML = c.map(([k,v,u])=>`<div class="card"><span class="k">${k}</span><span class="v">${v}<i>${u}</i></span></div>`).join('');
+  $('cards').innerHTML = s.cards.map(([k,v,u])=>`<div class="card"><span class="k">${k}</span><span class="v">${v}<i>${u}</i></span></div>`).join('');
 }
 function table(s){
   $('tbl').innerHTML = '<thead><tr><th>Điểm</th><th>Vị trí</th><th>t (°C)</th><th>P (bar)</th><th>h (kJ/kg)</th><th>s (kJ/kg·K)</th><th>v (m³/kg)</th><th>x</th></tr></thead><tbody>' +
@@ -247,7 +258,7 @@ function frows(el, rows){
 }
 function alerts(s){
   const a = s.cb.length ? s.cb.map(([lv,t,m])=>`<div class="al ${lv==='do'?'do':''}"><b>${t}</b><span>${m}</span></div>`).join('')
-    : `<div class="al ok"><b>Vận hành bình thường</b><span>SH, SC, nhiệt độ đầu đẩy, tỷ số nén và độ chênh ngưng tụ đều trong ngưỡng.</span></div>`;
+    : `<div class="al ok"><b>${s.mode==='xa'?'Ra đá bình thường':'Vận hành bình thường'}</b><span>${s.okt}</span></div>`;
   $('alerts').innerHTML = a;
   $('nx').innerHTML = s.nx.map(t=>`<li>${t}</li>`).join('');
 }
@@ -263,10 +274,10 @@ const CFG = {displaylogo:false, responsive:true, modeBarButtonsToRemove:['lasso2
 
 function lgph(s){
   const V = D.vom, P = {}; s.pts.forEach(p=>P[p.ten]=p);
-  const Pmax = Math.max(...V.P), Pmin = 0.4*Math.min(P['1'].PP, P['4'].PP);
+  const Pmax = Math.max(...V.P), Pmin = 0.4*Math.min(P['1'].PP, P['4'] ? P['4'].PP : D.ref[5][1]);
   const hmin = Math.min(...V.hl)-10, hmax = Math.max(P['2'].hh+60, Math.max(...V.hv)+60);
   const L = base(`lgP-h · R404A · ${s.ten}`);
-  const seg = (a,b,col,w,dash,name,show=true)=>({x:[P[a].hh,P[b].hh],y:[P[a].PP,P[b].PP],mode:'lines',line:{color:col,width:w,dash:dash||'solid'},name,showlegend:show,hoverinfo:'skip'});
+  const seg = (a,b,col,w,dash,name,show=true)=>(!P[a]||!P[b]) ? null : ({x:[P[a].hh,P[b].hh],y:[P[a].PP,P[b].PP],mode:'lines',line:{color:col,width:w,dash:dash||'solid'},name,showlegend:show,hoverinfo:'skip'});
   const fg = css('--fg');
   const tr = [
     {x:[hmin,...V.hl,V.hl[V.hl.length-1],hmin],y:[V.P[0],...V.P,Pmax*2,Pmax*2],fill:'toself',fillcolor:css('--s-lq')+'14',line:{width:0},hoverinfo:'skip',showlegend:false},
@@ -287,9 +298,22 @@ function lgph(s){
      textfont:{family:'JetBrains Mono',size:12,color:fg},marker:{size:8,color:fg},showlegend:false,
      customdata:s.pts.map(p=>[p.t,p.P,p.h,p.vt]),hovertemplate:'Điểm %{text}<br>%{customdata[3]}<br>t = %{customdata[0]} °C<br>P = %{customdata[1]} bar<br>h = %{customdata[2]} kJ/kg<extra></extra>'}
   ];
+  if (s.mode==='xa'){
+    const R = D.ref;
+    tr.splice(5, tr.length-6,
+      {x:R.map(p=>p[0]),y:R.map(p=>p[1]),mode:'lines',line:{color:css('--muted'),width:1.5,dash:'dot'},name:'Chu trình làm đá (thiết kế)',hoverinfo:'skip'},
+      seg('1','2s','#f0a400',2,'dash','Nén đoạn nhiệt 1–2s'),
+      seg('1','2',fg,2.5,null,'Nén 1–2'),
+      seg('2','5','#d6336c',3,null,'Tiết lưu qua van gas nóng 2–5'),
+      seg('5','1','#e03131',5,null,'Gas nóng nhả nhiệt cho khay 5–1'),
+      seg("1'",'1','#0ca678',3,'dot',"Quá nhiệt 1'–1"));
+    tr.splice(0, tr.length, ...tr.filter(Boolean));
+    tr[tr.length-1].textposition = s.pts.map(p=>({'1':'bottom right','2':'top right','2s':'top left',"1'":'bottom left','5':'bottom right'})[p.ten]);
+  }
   const n = s.num, an = (p,txt,ax,ay)=>({x:P[p].hh,y:Math.log10(P[p].PP),text:txt,showarrow:true,arrowhead:2,ax,ay,font:{size:11,color:fg},bgcolor:css('--surface'),bordercolor:css('--line'),borderpad:3});
-  L.annotations = [an('1',`SH = ${vn(n.SH,1)} K`,46,30), an('3',`SC = ${vn(n.SC,1)} K · Δq0 = ${vn(n.dq0,1)} kJ/kg`,-60,-36),
-    an('4',`x4 = ${vn(n.x4,3)}`,-30,40), an('2',`t2 = ${vn(n.t2,1)} °C`,40,-30),
+  L.annotations = [...(s.mode==='xa' ? [an('1',`SH = ${vn(n.SH,1)} K`,-50,36), an('2',`t2 = ${vn(n.t2,1)} °C`,40,-30), an('5',`t5 = ${vn(n.t5,1)} °C`,50,34)]
+      : [an('1',`SH = ${vn(n.SH,1)} K`,46,30), an('3',`SC = ${vn(n.SC,1)} K · Δq0 = ${vn(n.dq0,1)} kJ/kg`,-60,-36),
+    an('4',`x4 = ${vn(n.x4,3)}`,-30,40), an('2',`t2 = ${vn(n.t2,1)} °C`,40,-30)]),
     {x:hmin+15,y:Math.log10(Pmax*1.05),text:'Lỏng chưa sôi',showarrow:false,xanchor:'left',font:{size:11,color:css('--muted')}},
     {x:(V.hl[0]+V.hv[0])/2+40,y:Math.log10(Pmin*1.3),text:'Hơi bão hòa ẩm',showarrow:false,font:{size:11,color:css('--muted')}},
     {x:hmax-10,y:Math.log10(Pmax*1.05),text:'Hơi quá nhiệt',showarrow:false,xanchor:'right',font:{size:11,color:css('--muted')}}];
@@ -302,6 +326,12 @@ function lgph(s){
 
 function charts(s){
   const n = s.num, fg = css('--fg');
+  if (s.mode==='xa'){
+    const A = base('Cân bằng năng lượng khi ra đá (kW)'); A.yaxis.title = {text:'kW'}; A.showlegend = false;
+    Plotly.react('bal', [{x:['N công nén','Q xả cho khay'],y:[n.N,n.Qxa],type:'bar',marker:{color:[css('--s-tg'),css('--s-hv')]},text:[vn(n.N),vn(n.Qxa)],textposition:'outside',cliponaxis:false}], A, CFG);
+    const B = base('Nhiệt lượng riêng (kJ/kg)'); B.yaxis.title = {text:'kJ/kg'}; B.showlegend = false;
+    Plotly.react('spec', [{x:['l','q xả'],y:[n.l,n.qxa],type:'bar',marker:{color:[css('--s-tg'),css('--s-hv')]},text:[vn(n.l,1),vn(n.qxa,1)],textposition:'outside',cliponaxis:false}], B, CFG);
+  } else {
   const L1 = base('Cân bằng năng lượng (kW)');
   L1.barmode = 'stack'; L1.yaxis.title = {text:'kW'};
   Plotly.react('bal', [
@@ -314,11 +344,12 @@ function charts(s){
   const L2 = base('Nhiệt lượng riêng (kJ/kg)');
   L2.yaxis.title = {text:'kJ/kg'}; L2.showlegend = false;
   Plotly.react('spec', [{x:['q0','l','qk'],y:[n.q0,n.l,n.qk],type:'bar',marker:{color:[css('--s-am'),css('--s-tg'),css('--s-hv')]},text:[vn(n.q0,1),vn(n.l,1),vn(n.qk,1)],textposition:'outside',cliponaxis:false}], L2, CFG);
-  const W = D.sw, t0 = +s.inp.t0.replace('−','-').replace(',','.'), tk = +s.inp.tk.replace('−','-').replace(',','.');
+  }
+  const W = D.sw, lam = s.num.t0 !== null, t0 = s.num.t0, tk = lam ? +s.cards[2][1].replace(',','.') : null;
   const L3 = base('Ảnh hưởng của t0 (tk = 42 °C)');
   L3.xaxis.title = {text:'t0 (°C)'}; L3.yaxis.title = {text:'Q0 (kW)'};
   L3.yaxis.range=[0,Math.max(...W.Q0)*1.08]; L3.yaxis2 = {range:[0,Math.max(...W.eps)*1.6],title:{text:'ε'},overlaying:'y',side:'right',showgrid:false,tickfont:{color:css('--muted')}}; L3.margin.r = 50;
-  L3.shapes = [{type:'line',x0:t0,x1:t0,yref:'paper',y0:0,y1:1,line:{color:css('--muted'),dash:'dot',width:1.5}}];
+  L3.shapes = !lam ? [] : [{type:'line',x0:t0,x1:t0,yref:'paper',y0:0,y1:1,line:{color:css('--muted'),dash:'dot',width:1.5}}];
   L3.annotations = [{x:-10,y:1.02,yref:'paper',text:'đầu mẻ',showarrow:false,font:{size:11,color:css('--muted')}},{x:-28,y:1.02,yref:'paper',text:'cuối mẻ',showarrow:false,font:{size:11,color:css('--muted')}}];
   Plotly.react('sw0', [
     {x:W.t0,y:W.Q0,mode:'lines',name:'Q0 (kW)',line:{color:css('--s-am'),width:2.5},hovertemplate:'t0 %{x} °C<br>Q0 = %{y:.2f} kW<extra></extra>'},
@@ -327,7 +358,7 @@ function charts(s){
   const L4 = base('Ảnh hưởng của tk (t0 = −22 °C)');
   L4.xaxis.title = {text:'tk (°C)'}; L4.yaxis.title = {text:'Q0 (kW)'};
   L4.yaxis.range=[0,Math.max(...W.Q0k)*1.08]; L4.yaxis2 = {range:[0,Math.max(...W.epsk)*1.6],title:{text:'ε'},overlaying:'y',side:'right',showgrid:false,tickfont:{color:css('--muted')}}; L4.margin.r = 50;
-  L4.shapes = [{type:'line',x0:tk,x1:tk,yref:'paper',y0:0,y1:1,line:{color:css('--muted'),dash:'dot',width:1.5}}];
+  L4.shapes = !lam ? [] : [{type:'line',x0:tk,x1:tk,yref:'paper',y0:0,y1:1,line:{color:css('--muted'),dash:'dot',width:1.5}}];
   Plotly.react('swk', [
     {x:W.tk,y:W.Q0k,mode:'lines',name:'Q0 (kW)',line:{color:css('--s-am'),width:2.5},hovertemplate:'tk %{x} °C<br>Q0 = %{y:.2f} kW<extra></extra>'},
     {x:W.tk,y:W.epsk,mode:'lines',name:'ε',yaxis:'y2',line:{color:css('--s-hut'),width:2.5,dash:'dash'},hovertemplate:'ε = %{y:.2f}<extra></extra>'}
@@ -339,6 +370,7 @@ function render(){
   $('seg').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed', i===cur));
   cards(s); $('svg').innerHTML = s.svg; table(s);
   $('fttl').textContent = s.ten;
+  $('sdttl').textContent = (s.mode==='xa' ? 'chế độ ra đá – xả gas nóng' : 'chu trình làm đá') + ' · rê chuột lên điểm nút để xem t, P, h';
   frows($('form'), s.f); alerts(s);
   if (window.Plotly){ lgph(s); charts(s); }
   else ['lgph','bal','spec','sw0','swk'].forEach(id=>{ $(id).innerHTML = '<p class="note" style="padding:16px">Không tải được thư viện Plotly để vẽ đồ thị. Kiểm tra kết nối Internet rồi tải lại trang.</p>'; });

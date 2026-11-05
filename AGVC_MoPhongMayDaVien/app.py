@@ -1,7 +1,9 @@
 """AGVC – Mô phỏng hệ thống lạnh máy sản xuất nước đá viên R404A.
 
 Hiển thị trang mô phỏng dựng sẵn (may_da_vien.html): sơ đồ động, đồ thị lgP-h,
-bảng điểm nút, công thức thế số, biểu đồ nhiệt lượng và chẩn đoán cho 5 kịch bản.
+bảng điểm nút, công thức thế số, biểu đồ nhiệt lượng và chẩn đoán cho
+ba giai đoạn làm đá và chế độ ra đá (xả gas nóng).
+Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang.
 Số liệu được tính trước bằng CoolProp trong tools/gen.py.
 
 Thư viện Plotly được nhúng thẳng từ gói Python `plotly` để đồ thị luôn hiển thị,

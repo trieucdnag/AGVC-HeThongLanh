@@ -1,5 +1,7 @@
 # AGVC_MoPhongMayDaVien – Mô phỏng hệ thống lạnh máy sản xuất nước đá viên
 
+**Tác giả:** ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
+
 Máy đá viên **R404A**, một cấp nén, dàn ngưng giải nhiệt gió, van tiết lưu nhiệt, dàn bay hơi dạng khay đá có nước tuần hoàn, năng suất thiết kế **1000 kg đá/ngày**.
 
 ## Nội dung
@@ -8,7 +10,8 @@ Máy đá viên **R404A**, một cấp nén, dàn ngưng giải nhiệt gió, va
 - Tải lạnh làm đá: q_đá = 470,2 kJ/kg → Q0 = 7,53 kW → V_lt = 25,03 m³/h.
 - Công thức nhiệt lượng thế số (KaTeX), kiểm tra cân bằng Q0 + N = Qk.
 - Biểu đồ cân bằng năng lượng, nhiệt lượng riêng, ảnh hưởng của t0 và tk.
-- 5 kịch bản: giữa mẻ (thiết kế), đầu mẻ, cuối mẻ, thiếu gas, dàn ngưng bẩn – kèm chẩn đoán và nhận xét.
+- 4 chế độ: giữa mẻ (thiết kế), đầu mẻ, cuối mẻ làm đá và **chế độ ra đá** (xả gas nóng) – kèm chẩn đoán và nhận xét.
+- Chế độ ra đá: van điện từ gas nóng mở, bơm nước và quạt dàn ngưng dừng, viên đá rơi; lgP-h chu trình gas nóng 1–2–5–1 so với chu trình làm đá; tính lưu lượng, nhiệt xả Q x = N, nhiệt làm tan mặt tiếp xúc và làm ấm khay, thời gian ra đá so với thời gian cho phép.
 
 ## Chạy
 - Mở thẳng `may_da_vien.html` bằng trình duyệt (cần Internet để tải Plotly, KaTeX từ cdnjs), hoặc
@@ -18,11 +21,11 @@ Máy đá viên **R404A**, một cấp nén, dàn ngưng giải nhiệt gió, va
 ```bash
 cd tools
 pip install CoolProp numpy
-python gen.py                       # tính 5 kịch bản → data.json
+python gen.py                       # tính 4 chế độ → data.json
 npm pack katex@0.16.9 && tar xzf katex-0.16.9.tgz   # một lần, để nhúng font KaTeX
 python build.py                     # ghép template.html + data.json → ../may_da_vien.html
 ```
-Sửa kịch bản trong `SC_LIST` của `gen.py` (t0, tk, SH, SC, nhiệt độ gió, độ dày đá).
+Sửa chế độ làm đá trong `SC_LIST`, chế độ ra đá trong `XA` và các hằng `N_ME`, `PHI_TAN`, `M_KHAY`, `C_KHAY`, `TK1`, `TK2` của `gen.py`.
 
 ## Giả thiết
-ηi = 0,70; τ = 0,85 (tỷ lệ thời gian làm đá); η = 0,85 (hệ số sử dụng lạnh); nước cấp 30 °C; đá ra −5 °C; λ gần đúng theo tỷ số nén; gió qua dàn ngưng 1,0 m³/s. Ngưỡng chẩn đoán là giá trị điển hình dùng cho giảng dạy.
+ηi = 0,70; τ = 0,85 (tỷ lệ thời gian làm đá); η = 0,85 (hệ số sử dụng lạnh); nước cấp 30 °C; đá ra −5 °C; λ gần đúng theo tỷ số nén; gió qua dàn ngưng 1,0 m³/s. Ra đá: ts dàn +5 °C, tk 32 °C, SH 3 K, 60 mẻ/ngày, đá tan 3 %, khay 30 kg ấm từ −20 °C lên +2 °C, bỏ qua tổn thất nhiệt ống. Ngưỡng chẩn đoán là giá trị điển hình dùng cho giảng dạy.
