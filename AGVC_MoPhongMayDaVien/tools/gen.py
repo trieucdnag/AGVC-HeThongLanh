@@ -227,7 +227,7 @@ def svg_for(r):
     o.append('<text x="802" y="626" class="agvs-sm" text-anchor="end">Cảm biến đầy kho</text>')
 
     # ống đẩy + đường gas nóng
-    pipe('M200 418 V300', 'hv', 'v', 'hv')
+    pipe('M200 416 V300', 'hv', 'v', 'hv')
     if xa:
         idle('M200 300 V140 H380')
         pipe('M200 300 H880 V500 H840', 'hv', 'v', 'hv')
@@ -348,29 +348,52 @@ def svg_for(r):
 
     # ống hút
     wet = s['SH'] < 1
-    pipe('M460 500 H330 V470 H254', 'am' if wet else 'hut', 'w' if wet else 'v', 'hut', ' agvs-blink' if wet else '')
+    pipe('M460 500 H330 V470 H264', 'am' if wet else 'hut', 'w' if wet else 'v', 'hut', ' agvs-blink' if wet else '')
     o.append('<g><title>Bầu cảm biến van tiết lưu nhiệt – đặt ở đầu ra dàn bay hơi</title><rect x="392" y="492" width="16" height="16" rx="3" class="agvs-bulb"/></g>')
     o.append('<g class="agvs-acc"><title>Bình tách lỏng – giữ lại lỏng, nhất là khi ra đá gas nóng ngưng tụ trên khay lạnh</title><rect x="285" y="444" width="28" height="52" rx="12"/></g>')
     o.append('<text x="299" y="436" class="agvs-sm" text-anchor="middle">Bình tách lỏng</text>')
     o.append(tag(340, 528, f"T hút {fmt(p1['t'],1)} °C"))
-    o.append('<path d="M330 500 V566 M268 549 H330" class="agvs-gl"/>')
-    o.append('<g class="agvs-ps"><title>Rơ-le áp suất thấp LP – ngắt máy nén khi P0 quá thấp (thiếu gas, tắc lỏng)</title><rect x="240" y="540" width="28" height="18" rx="3"/><text x="254" y="553" text-anchor="middle">LP</text></g>')
+    o.append('<path d="M330 500 V566 M268 557 H330" class="agvs-gl"/>')
+    o.append('<g class="agvs-ps"><title>Rơ-le áp suất thấp LP – ngắt máy nén khi P0 quá thấp (thiếu gas, tắc lỏng)</title><rect x="240" y="548" width="28" height="18" rx="3"/><text x="254" y="561" text-anchor="middle">LP</text></g>')
     o.append(gauge(330, 600, 34, c['P0'], 'ÁP THẤP', s['tev'] if xa else s['t0']))
     o.append('<path d="M200 250 H134" class="agvs-gl"/>')
     o.append(gauge(100, 250, 34, c['Pk'], 'ÁP CAO', s['tk']))
     o.append(tag(212, 366, f"T đẩy {fmt(p2['t'],1)} °C"))
 
-    # máy nén
+    # máy nén bán kín (nhìn ngang): nắp xi lanh + cacte bên trái, động cơ làm mát bằng hơi hút bên phải
     hot = p2['t'] > 110 or wet
-    o.append('<circle cx="200" cy="470" r="52" class="agvs-comp"/>')
-    if hot: o.append('<circle cx="200" cy="470" r="60" class="agvs-alarm"/>')
-    o.append('<g class="agvs-spin" style="animation-duration:1s"><circle cx="200" cy="470" r="40" fill="none" stroke="none"/><g class="agvs-rotor">'
-             + ''.join(f'<path d="M200 470 L200 432 A38 38 0 0 1 233 451 Z" transform="rotate({a} 200 470)"/>' for a in (0,120,240))
-             + '</g></g><circle cx="200" cy="470" r="7" class="agvs-hub"/>')
-    o.append('<text x="200" y="542" class="agvs-lbl" text-anchor="middle">MÁY NÉN</text>')
+    o.append('<g class="agvs-semi"><title>Máy nén piston bán kín – động cơ làm mát bằng hơi hút, nắp xi lanh tháo được</title>')
+    o.append('<rect x="124" y="516" width="146" height="7" rx="2" class="agvs-base"/>')
+    o.append('<rect x="134" y="510" width="14" height="8" class="agvs-base"/><rect x="246" y="510" width="14" height="8" class="agvs-base"/>')
+    # cacte
+    o.append('<rect x="130" y="456" width="84" height="56" rx="7" class="agvs-comp"/>')
+    o.append('<circle cx="150" cy="496" r="7" class="agvs-oil"/><line x1="143" y1="497" x2="157" y2="497" class="agvs-oill"/>')
+    o.append('<text x="150" y="477" class="agvs-sm" text-anchor="middle" style="font-size:9px">dầu</text>')
+    # hai nắp xi lanh có cánh tản nhiệt
+    for hx in (140, 178):
+        o.append(f'<rect x="{hx}" y="430" width="32" height="28" rx="3" class="agvs-comp"/>')
+        for k in range(4):
+            o.append(f'<line x1="{hx-3}" y1="{435+k*6}" x2="{hx+35}" y2="{435+k*6}" class="agvs-fin"/>')
+    # van chặn đẩy trên nắp
+    o.append('<rect x="192" y="416" width="16" height="14" rx="2" class="agvs-svc"/>')
+    # thân động cơ có gân
+    o.append('<rect x="212" y="444" width="44" height="68" rx="9" class="agvs-comp"/>')
+    for k in range(5):
+        o.append(f'<line x1="{218+k*8}" y1="448" x2="{218+k*8}" y2="508" class="agvs-fin"/>')
+    o.append('<rect x="218" y="428" width="30" height="16" rx="2" class="agvs-tbox"/><text x="233" y="440" text-anchor="middle" class="agvs-sm" style="font-size:8px">3P</text>')
+    # van chặn hút ở đầu động cơ
+    o.append('<rect x="254" y="461" width="10" height="18" rx="2" class="agvs-svc"/>')
+    # cửa sổ rô-to: quay khi máy chạy
+    o.append('<circle cx="234" cy="484" r="13" class="agvs-win"/>'
+             '<g class="agvs-spin" style="animation-duration:.9s"><circle cx="234" cy="484" r="11" fill="none" stroke="none"/><g class="agvs-rotor">'
+             + ''.join(f'<path d="M234 484 L234 473 A11 11 0 0 1 243.5 478.5 Z" transform="rotate({a} 234 484)"/>' for a in (0,120,240))
+             + '</g></g><circle cx="234" cy="484" r="2.5" class="agvs-hub"/>')
+    o.append('</g>')
+    if hot: o.append('<rect x="118" y="410" width="158" height="118" rx="10" class="agvs-alarm"/>')
+    o.append('<text x="186" y="540" class="agvs-lbl" text-anchor="middle" style="font-size:12.5px">MÁY NÉN BÁN KÍN</text>')
 
     # điểm nút
-    o.append(nut(200, 404, '2', p2)); o.append(nut(264, 470, '1', p1))
+    o.append(nut(200, 404, '2', p2)); o.append(nut(274, 470, '1', p1))
     if xa:
         o.append(nut(862, 500, '5', c['p5']))
     else:

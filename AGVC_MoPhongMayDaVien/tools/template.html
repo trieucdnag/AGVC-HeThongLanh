@@ -154,6 +154,8 @@ ol.tt li::marker{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
 .diag{position:relative}
 .diag.stopped .agvs *{animation-play-state:paused!important}
 .diag.stopped svg{filter:grayscale(.75);opacity:.5}
+[hidden]{display:none!important}
+.stopov[hidden]{display:none!important}
 .stopov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .stopov span{background:var(--surface);border:2px solid var(--bad);color:var(--bad);font-family:var(--f-disp);font-weight:700;font-size:22px;letter-spacing:.06em;padding:10px 22px;border-radius:8px;text-align:center}
 .alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
@@ -214,6 +216,14 @@ ul.nx{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-
 .agvs-gv{font-family:var(--f-mono);font-size:11px;font-weight:600;fill:var(--fg)}
 .agvs-needle{stroke:var(--bad);stroke-width:2;stroke-linecap:round}
 .agvs-comp{fill:var(--surface);stroke:var(--fg);stroke-width:2.5}
+.agvs-base{fill:var(--muted);opacity:.55}
+.agvs-fin{stroke:var(--muted);stroke-width:1.3}
+.agvs-oil{fill:var(--s-lq);stroke:var(--fg);stroke-width:1.2;opacity:.85}
+.agvs-oill{stroke:var(--fg);stroke-width:.8}
+.agvs-svc{fill:var(--surface);stroke:var(--fg);stroke-width:1.6}
+.agvs-tbox{fill:var(--surface);stroke:var(--fg);stroke-width:1.3}
+.agvs-win{fill:var(--surface);stroke:var(--fg);stroke-width:1.4}
+.agvs-semi{cursor:help}
 .agvs-rotor path{fill:var(--accent);opacity:.35;stroke:var(--accent);stroke-width:1}
 .agvs-alarm{fill:none;stroke:var(--bad);stroke-width:4;animation:agvs-blink 1s ease-in-out infinite}
 .agvs-node circle{fill:var(--fg);stroke:var(--surface);stroke-width:2}
