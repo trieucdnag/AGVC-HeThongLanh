@@ -1,0 +1,341 @@
+<title>Mô phỏng máy đá viên</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+__KATEXCSS__
+/* Bố cục: một cột kỹ thuật, sơ đồ toàn chiều rộng, các phần tính toán xếp dưới như bản thuyết minh */
+:root{
+  --bg:#f2f5f7; --surface:#ffffff; --fg:#13202a; --muted:#5b6c78; --line:#d3dce2; --accent:#0a6a85; --accent-soft:#dcedf2;
+  --ok:#2b8a3e; --warn:#c77700; --bad:#d6293e;
+  --s-hv:#e03131; --s-ng:#f76707; --s-lq:#f0a400; --s-tg:#d6336c; --s-am:#1c7ed6; --s-hut:#0ca678; --s-w:#4dabf7;
+  --ice:#e7f5ff; --ice-st:#74c0fc; --water:#a5d8ff;
+  --f-disp:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"Be Vietnam Pro",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1318; --surface:#131d24; --fg:#e2eaef; --muted:#8fa2ae; --line:#263540; --accent:#4cc0dd; --accent-soft:#16303a;
+  --ok:#51cf66; --warn:#fcc419; --bad:#ff6b6b;
+  --s-hv:#ff5f5f; --s-ng:#ff9a3c; --s-lq:#ffcd3c; --s-tg:#ff7ad9; --s-am:#58b8ff; --s-hut:#3ae0a1; --s-w:#74c0fc;
+  --ice:#d0ebff; --ice-st:#4dabf7; --water:#1d4a6b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1318; --surface:#131d24; --fg:#e2eaef; --muted:#8fa2ae; --line:#263540; --accent:#4cc0dd; --accent-soft:#16303a;
+  --ok:#51cf66; --warn:#fcc419; --bad:#ff6b6b;
+  --s-hv:#ff5f5f; --s-ng:#ff9a3c; --s-lq:#ffcd3c; --s-tg:#ff7ad9; --s-am:#58b8ff; --s-hut:#3ae0a1; --s-w:#74c0fc;
+  --ice:#d0ebff; --ice-st:#4dabf7; --water:#1d4a6b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1 span{color:var(--accent)}
+.lede{max-width:72ch;color:var(--muted);margin:4px 0 0}
+h2{font-family:var(--f-disp);font-weight:600;font-size:26px;margin:0;letter-spacing:.02em;text-wrap:balance}
+h2 small{font-family:var(--f-body);font-weight:400;font-size:14px;color:var(--muted);margin-left:8px;letter-spacing:0}
+section{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:8px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left}
+.seg button small{color:var(--muted);font-size:12px}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg .dotk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.card{background:var(--surface);padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.card .k{font-size:12px;color:var(--muted)}
+.card .v{font-family:var(--f-mono);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.card .v i{font-style:normal;font-weight:400;font-size:13px;color:var(--muted);margin-left:3px}
+.scroll{overflow-x:auto}
+.diag{padding:8px}
+.diag svg{width:100%;min-width:880px;height:auto;display:block}
+.note{font-size:13px;color:var(--muted);max-width:90ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.grid2>*{min-width:0}
+.plot{width:100%;height:520px}
+.plot.sm{height:330px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;background:var(--surface);position:sticky;top:0}
+td:nth-child(1),th:nth-child(1),td:nth-child(2),th:nth-child(2){text-align:left}
+td:nth-child(1){font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+td.mono{font-family:var(--f-mono)}
+.fl{display:flex;flex-direction:column}
+.fr{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center}
+.fr:last-child{border-bottom:0}
+.fr .lab{font-size:13px;color:var(--muted);font-weight:500}
+.fr .eq{overflow-x:auto;font-size:15px}
+.fr.chk{background:var(--accent-soft)}
+.fr .badge{font-family:var(--f-mono);font-weight:600;margin-left:10px}
+.badge.ok{color:var(--ok)} .badge.bad{color:var(--bad)}
+@media (max-width:620px){.fr{grid-template-columns:1fr;gap:4px}}
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.al{padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:6px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
+.al.do{border-left-color:var(--bad)} .al.ok{border-left-color:var(--ok)}
+.al b{font-family:var(--f-mono);font-size:14px}
+.al span{font-size:14px;color:var(--muted)}
+ul.nx{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:90ch}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;max-width:100ch}
+/* ===== sơ đồ ===== */
+.agvs text{font-family:var(--f-body)}
+.agvs .agvs-lbl{font-family:var(--f-disp);font-weight:600;font-size:14px;letter-spacing:.06em;fill:var(--fg)}
+.agvs .agvs-sm{font-size:11.5px;fill:var(--muted)}
+.agvs .agvs-zl{font-size:11px;fill:var(--muted);font-style:italic}
+.agvs .agvs-tag{font-family:var(--f-mono);font-size:12px;fill:var(--fg);font-weight:600}
+.agvs .agvs-dot{fill:var(--ok)} .agvs .agvs-dot0{fill:var(--muted)}
+.agvs-halo{fill:none;stroke:var(--surface);stroke-width:13}
+.agvs-p{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.agvs-hv{stroke:var(--s-hv)} .agvs-ng{stroke:var(--s-ng)} .agvs-lq{stroke:var(--s-lq)} .agvs-am{stroke:var(--s-am)} .agvs-hut{stroke:var(--s-hut)} .agvs-tg{stroke:var(--s-tg)}
+.agvs-f{fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round;opacity:.9;animation:agvs-flow linear infinite}
+.agvs-fv{stroke-dasharray:10 14} .agvs-fl{stroke-dasharray:18 6;opacity:.55} .agvs-fw{stroke-dasharray:.1 11.9;stroke-linecap:round;stroke-width:4}
+@keyframes agvs-flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.agvs-w{fill:none;stroke:var(--s-w);stroke-width:5;stroke-linejoin:round}
+.agvs-wf{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:6 18;opacity:.8;animation:agvs-flow 1.6s linear infinite}
+.agvs-drip{stroke:var(--s-w);stroke-width:2;stroke-dasharray:3 5;animation:agvs-flow .7s linear infinite}
+.agvs-drip2{animation-duration:.9s}
+.agvs-tank{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.agvs-water{fill:var(--water);opacity:.55}
+.agvs-pump circle{fill:var(--surface);stroke:var(--s-w);stroke-width:2.5}
+.agvs-pump path{fill:var(--s-w)}
+.agvs-hg{fill:none;stroke:var(--muted);stroke-width:3;stroke-dasharray:6 5;opacity:.6}
+.agvs-sv rect{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.agvs-sv text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.agvs-tee{fill:var(--muted)}
+.agvs-hx{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.agvs-tube{stroke-width:5;stroke-linecap:round;opacity:.85}
+.agvs-bd{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:4 4;opacity:.55}
+.agvs-ice{fill:var(--ice);stroke:var(--ice-st);stroke-width:1;opacity:.82}
+.agvs-fanh{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.agvs-fan ellipse{fill:var(--muted);opacity:.7}
+.agvs-air{fill:none;stroke:var(--muted);stroke-width:1.5}
+.agvs-spin{transform-box:fill-box;transform-origin:50% 50%;animation:agvs-rot linear infinite}
+@keyframes agvs-rot{to{transform:rotate(360deg)}}
+.agvs-hub{fill:var(--fg)}
+.agvs-rcv{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.agvs-lqfill{fill:var(--s-lq);opacity:.45;stroke:none}
+.agvs-comp2{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.agvs-sg{fill:var(--s-lq);stroke:var(--fg);stroke-width:1.5;opacity:.9}
+.agvs-bub circle{fill:#fff;animation:agvs-blink 1s ease-in-out infinite}
+.agvs-txv path:first-child{fill:var(--surface);stroke:var(--fg);stroke-width:1.6}
+.agvs-txv path:last-child{fill:none;stroke:var(--fg);stroke-width:1.6}
+.agvs-cap{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:2 3}
+.agvs-bulb{fill:var(--muted)}
+.agvs-gl{stroke:var(--muted);stroke-width:2}
+.agvs-gface{fill:var(--surface);stroke:var(--fg);stroke-width:2}
+.agvs-tick{stroke:var(--fg);stroke-width:1.2}
+.agvs-gt{font-family:var(--f-mono);font-size:8px;fill:var(--muted)}
+.agvs-gv{font-family:var(--f-mono);font-size:11px;font-weight:600;fill:var(--fg)}
+.agvs-needle{stroke:var(--bad);stroke-width:2;stroke-linecap:round}
+.agvs-comp{fill:var(--surface);stroke:var(--fg);stroke-width:2.5}
+.agvs-rotor path{fill:var(--accent);opacity:.35;stroke:var(--accent);stroke-width:1}
+.agvs-alarm{fill:none;stroke:var(--bad);stroke-width:4;animation:agvs-blink 1s ease-in-out infinite}
+.agvs-node circle{fill:var(--fg);stroke:var(--surface);stroke-width:2}
+.agvs-node text{font-family:var(--f-mono);font-size:10px;font-weight:600;fill:var(--surface)}
+.agvs-node{cursor:help}
+.agvs-panel{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.agvs-lok{fill:var(--ok)} .agvs-lwarn{fill:var(--warn);animation:agvs-blink 1.2s ease-in-out infinite}
+.agvs .agvs-st{font-family:var(--f-disp);font-weight:700;font-size:15px;letter-spacing:.05em;fill:var(--fg)}
+.agvs .agvs-pk{font-family:var(--f-mono);font-size:12px;fill:var(--muted)}
+.agvs .agvs-pv{font-family:var(--f-mono);font-size:12.5px;font-weight:600;fill:var(--fg)}
+.agvs .agvs-pw{font-size:11px;fill:var(--warn)}
+.agvs-blink{animation:agvs-blink .8s ease-in-out infinite}
+@keyframes agvs-blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.agvs *{animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Bộ môn Điện lạnh · Khoa Điện · Trường Cao đẳng nghề An Giang</div>
+    <h1>Máy sản xuất nước đá viên <span>R404A</span> – mô phỏng hệ thống lạnh</h1>
+    <p class="lede">Hệ một cấp nén, dàn ngưng giải nhiệt gió, van tiết lưu nhiệt, dàn bay hơi dạng khay đá có nước tuần hoàn. Năng suất thiết kế 1000 kg đá/ngày. Chọn kịch bản để xem sơ đồ, đồ thị lgP-h và kết quả tính thay đổi theo chế độ vận hành.</p>
+  </header>
+
+  <section>
+    <div class="seg" id="seg" role="group" aria-label="Kịch bản vận hành"></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <h2>Sơ đồ mô phỏng hoạt động <small>chu trình làm đá · rê chuột lên điểm nút để xem t, P, h</small></h2>
+    <div class="panel diag scroll"><div id="svg"></div></div>
+    <p class="note">Màu ống thể hiện trạng thái môi chất; vạch trắng chạy theo chiều dòng, hơi hút chạy nhanh nhất vì thể tích riêng lớn. Dàn ngưng và dàn bay hơi được chia vùng theo tỉ lệ Δh. Trong chu trình tách đá, van điện từ gas nóng mở, hơi đẩy đi thẳng vào dàn bay hơi làm tan lớp đá tiếp xúc, viên đá rơi xuống máng chứa.</p>
+  </section>
+
+  <section>
+    <h2>Đồ thị lgP-h</h2>
+    <div class="panel"><div id="lgph" class="plot"></div></div>
+  </section>
+
+  <section>
+    <h2>Bảng điểm nút</h2>
+    <div class="panel scroll"><table id="tbl"></table></div>
+  </section>
+
+  <section>
+    <h2>Tải lạnh làm đá <small>chọn máy theo chế độ thiết kế</small></h2>
+    <div class="panel fl" id="load"></div>
+    <p class="note">Giả thiết: nước cấp t<sub>n</sub> = 30 °C, đá ra t<sub>đ</sub> = −5 °C, ẩn nhiệt đông đặc r = 334 kJ/kg; thời gian làm đá chiếm τ = 0,85 chu kỳ (còn lại là tách đá); hệ số sử dụng lạnh η = 0,85 kể đến tổn thất qua vỏ, làm lạnh khay và lượng đá tan khi xả gas nóng.</p>
+  </section>
+
+  <section>
+    <h2>Tính toán nhiệt lượng <small id="fttl"></small></h2>
+    <div class="panel fl" id="form"></div>
+  </section>
+
+  <section>
+    <h2>Biểu đồ nhiệt lượng</h2>
+    <div class="grid2">
+      <div class="panel"><div id="bal" class="plot sm"></div></div>
+      <div class="panel"><div id="spec" class="plot sm"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div id="sw0" class="plot sm"></div></div>
+      <div class="panel"><div id="swk" class="plot sm"></div></div>
+    </div>
+    <p class="note">Hai biểu đồ dưới giữ nguyên máy nén (V<sub>lt</sub> không đổi), SH = 6 K, SC = 4 K. Khi đá dày dần trong một mẻ, t0 giảm từ khoảng −10 °C về −28 °C nên năng suất lạnh giảm gần một nửa: điểm làm việc trượt từ phải sang trái trên biểu đồ bên trái.</p>
+  </section>
+
+  <section>
+    <h2>Chẩn đoán và nhận xét</h2>
+    <div class="alerts" id="alerts"></div>
+    <ul class="nx" id="nx"></ul>
+  </section>
+
+  <p class="foot">Tính chất môi chất R404A tính bằng CoolProp (P0 theo điểm sương, Pk theo điểm sôi). Hiệu suất chỉ thị η<sub>i</sub> = 0,70; dung tích quét lý thuyết V<sub>lt</sub> = 25,03 m³/h chọn từ chế độ thiết kế và giữ nguyên ở các kịch bản; hệ số cấp λ tính gần đúng theo tỷ số nén; lưu lượng gió qua dàn ngưng giả thiết 1,0 m³/s. Ngưỡng chẩn đoán là giá trị điển hình dùng cho giảng dạy, thực tế đối chiếu tài liệu của hãng sản xuất.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+const D = __DATA__;
+let cur = 0;
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const vn = (x, d=2) => { const s = Math.abs(x).toFixed(d).replace('.', ','); return (x < 0 && +s.replace(',','.') !== 0 ? '−' : '') + s; };
+const tex = (el, s) => { try { katex.render(s, el, {throwOnError:false, displayMode:false}); } catch(e) { el.textContent = s; } };
+const SCOL = {giua:'--ok', dau:'--accent', cuoi:'--s-am', thieu:'--bad', ban:'--warn'};
+
+function seg(){
+  $('seg').innerHTML = D.sc.map((s,i)=>`<button id="sc-${s.key}" aria-pressed="${i===cur}" data-i="${i}"><span><span class="dotk" style="background:var(${SCOL[s.key]})"></span>${s.ten}</span><small>${s.mo}</small></button>`).join('');
+  $('seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i; render();});
+}
+function cards(s){
+  const n = s.num, i = s.inp;
+  const c = [['t0',i.t0,'°C'],['P0',i.P0,'bar'],['tk',i.tk,'°C'],['Pk',i.Pk,'bar'],['SH',i.SH,'K'],['SC',i.SC,'K'],['t gió vào',i.tkk,'°C'],['Q0',vn(n.Q0),'kW'],['ε',vn(n.eps),''],['Đá quy đổi',vn(n.Gd,0),'kg/ngày']];
+  $('cards').innerHTML = c.map(([k,v,u])=>`<div class="card"><span class="k">${k}</span><span class="v">${v}<i>${u}</i></span></div>`).join('');
+}
+function table(s){
+  $('tbl').innerHTML = '<thead><tr><th>Điểm</th><th>Vị trí</th><th>t (°C)</th><th>P (bar)</th><th>h (kJ/kg)</th><th>s (kJ/kg·K)</th><th>v (m³/kg)</th><th>x</th></tr></thead><tbody>' +
+    s.pts.map(p=>`<tr><td>${p.ten}</td><td>${p.vt}</td><td class="mono">${p.t}</td><td class="mono">${p.P}</td><td class="mono">${p.h}</td><td class="mono">${p.s}</td><td class="mono">${p.v}</td><td class="mono">${p.x}</td></tr>`).join('') + '</tbody>';
+}
+function frows(el, rows){
+  el.innerHTML = '';
+  rows.forEach(r=>{
+    const d = document.createElement('div'); d.className = 'fr' + (r.length>4 ? ' chk':'');
+    d.innerHTML = `<div class="lab">${r[0]}</div><div class="eq"></div>`;
+    el.appendChild(d);
+    const eq = d.querySelector('.eq');
+    tex(eq, r[1] + '\\quad ' + r[2] + '\\quad ' + (r[3].startsWith('\\pi')||r[3].startsWith('\\lambda')||r[3].startsWith('Q_k') ? '\\Rightarrow\\ ' : '= ') + r[3]);
+    if (r.length>4){ const b=document.createElement('span'); b.className='badge '+(r[4]?'ok':'bad'); b.textContent = r[4]?'✓ cân bằng':'✗ lệch'; eq.appendChild(b); }
+  });
+}
+function alerts(s){
+  const a = s.cb.length ? s.cb.map(([lv,t,m])=>`<div class="al ${lv==='do'?'do':''}"><b>${t}</b><span>${m}</span></div>`).join('')
+    : `<div class="al ok"><b>Vận hành bình thường</b><span>SH, SC, nhiệt độ đầu đẩy, tỷ số nén và độ chênh ngưng tụ đều trong ngưỡng.</span></div>`;
+  $('alerts').innerHTML = a;
+  $('nx').innerHTML = s.nx.map(t=>`<li>${t}</li>`).join('');
+}
+
+function base(title){
+  const fg = css('--fg'), mu = css('--muted'), ln = css('--line');
+  return {title:{text:title,font:{family:'Barlow Condensed',size:18,color:fg},x:0.02,xanchor:'left'},
+    paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)', font:{family:'Be Vietnam Pro',size:12,color:fg},
+    separators:',.', margin:{l:62,r:20,t:46,b:52}, legend:{orientation:'h',y:-0.2,font:{size:11,color:mu}},
+    xaxis:{gridcolor:ln,zerolinecolor:ln,linecolor:mu,tickfont:{color:mu}}, yaxis:{gridcolor:ln,zerolinecolor:ln,linecolor:mu,tickfont:{color:mu}}};
+}
+const CFG = {displaylogo:false, responsive:true, modeBarButtonsToRemove:['lasso2d','select2d']};
+
+function lgph(s){
+  const V = D.vom, P = {}; s.pts.forEach(p=>P[p.ten]=p);
+  const Pmax = Math.max(...V.P), Pmin = 0.4*Math.min(P['1'].PP, P['4'].PP);
+  const hmin = Math.min(...V.hl)-10, hmax = Math.max(P['2'].hh+60, Math.max(...V.hv)+60);
+  const L = base(`lgP-h · R404A · ${s.ten}`);
+  const seg = (a,b,col,w,dash,name,show=true)=>({x:[P[a].hh,P[b].hh],y:[P[a].PP,P[b].PP],mode:'lines',line:{color:col,width:w,dash:dash||'solid'},name,showlegend:show,hoverinfo:'skip'});
+  const fg = css('--fg');
+  const tr = [
+    {x:[hmin,...V.hl,V.hl[V.hl.length-1],hmin],y:[V.P[0],...V.P,Pmax*2,Pmax*2],fill:'toself',fillcolor:css('--s-lq')+'14',line:{width:0},hoverinfo:'skip',showlegend:false},
+    {x:[...V.hl,...V.hv.slice().reverse()],y:[...V.P,...V.P.slice().reverse()],fill:'toself',fillcolor:css('--s-am')+'14',line:{width:0},hoverinfo:'skip',showlegend:false},
+    {x:[...V.hv,hmax,hmax],y:[...V.P,Pmax*2,V.P[0]],fill:'toself',fillcolor:css('--s-hv')+'0f',line:{width:0},hoverinfo:'skip',showlegend:false},
+    {x:V.hl,y:V.P,mode:'lines',line:{color:'#1c7ed6',width:2},name:'x = 0',hoverinfo:'skip'},
+    {x:V.hv,y:V.P,mode:'lines',line:{color:'#e03131',width:2},name:'x = 1',hoverinfo:'skip'},
+    seg('1','2s','#f0a400',2,'dash','Nén đoạn nhiệt 1–2s'),
+    seg("3'","4'",css('--muted'),2,'dot',"Tiết lưu không quá lạnh 3'–4'"),
+    seg('1','2',fg,2.5,null,'Nén 1–2'),
+    seg('2',"2'",'#e03131',3,null,"Làm mát hơi 2–2'"),
+    seg("2'","3'",'#a61e4d',3,null,"Ngưng tụ 2'–3'"),
+    seg("3'",'3','#7048e8',6,null,"Quá lạnh 3'–3"),
+    seg('3','4',fg,2.5,null,'Tiết lưu 3–4'),
+    seg('4',"1'",'#1c7ed6',3,null,"Bay hơi 4–1'"),
+    seg("1'",'1','#0ca678',6,null,"Quá nhiệt 1'–1"),
+    {x:s.pts.map(p=>p.hh),y:s.pts.map(p=>p.PP),mode:'markers+text',text:s.pts.map(p=>p.ten),textposition:s.pts.map(p=>({'1':'bottom right','2':'top right','2s':'bottom right',"1'":'bottom left','4':'bottom left',"4'":'bottom center','3':'top left',"3'":'top center',"2'":'top center'})[p.ten]),
+     textfont:{family:'JetBrains Mono',size:12,color:fg},marker:{size:8,color:fg},showlegend:false,
+     customdata:s.pts.map(p=>[p.t,p.P,p.h,p.vt]),hovertemplate:'Điểm %{text}<br>%{customdata[3]}<br>t = %{customdata[0]} °C<br>P = %{customdata[1]} bar<br>h = %{customdata[2]} kJ/kg<extra></extra>'}
+  ];
+  const n = s.num, an = (p,txt,ax,ay)=>({x:P[p].hh,y:Math.log10(P[p].PP),text:txt,showarrow:true,arrowhead:2,ax,ay,font:{size:11,color:fg},bgcolor:css('--surface'),bordercolor:css('--line'),borderpad:3});
+  L.annotations = [an('1',`SH = ${vn(n.SH,1)} K`,46,30), an('3',`SC = ${vn(n.SC,1)} K · Δq0 = ${vn(n.dq0,1)} kJ/kg`,-60,-36),
+    an('4',`x4 = ${vn(n.x4,3)}`,-30,40), an('2',`t2 = ${vn(n.t2,1)} °C`,40,-30),
+    {x:hmin+15,y:Math.log10(Pmax*1.05),text:'Lỏng chưa sôi',showarrow:false,xanchor:'left',font:{size:11,color:css('--muted')}},
+    {x:(V.hl[0]+V.hv[0])/2+40,y:Math.log10(Pmin*1.3),text:'Hơi bão hòa ẩm',showarrow:false,font:{size:11,color:css('--muted')}},
+    {x:hmax-10,y:Math.log10(Pmax*1.05),text:'Hơi quá nhiệt',showarrow:false,xanchor:'right',font:{size:11,color:css('--muted')}}];
+  L.xaxis = {...L.xaxis, title:'h (kJ/kg)', range:[hmin,hmax]};
+  L.yaxis = {...L.yaxis, title:'P (bar)', type:'log', range:[Math.log10(Pmin),Math.log10(Pmax*1.3)], tickvals:[0.5,1,2,5,10,20,50], ticktext:['0,5','1','2','5','10','20','50']};
+  L.legend = {...L.legend, y:-0.16};
+  L.margin.b = 110;
+  Plotly.react('lgph', tr, L, CFG);
+}
+
+function charts(s){
+  const n = s.num, fg = css('--fg');
+  const L1 = base('Cân bằng năng lượng (kW)');
+  L1.barmode = 'stack'; L1.yaxis.title = 'kW';
+  Plotly.react('bal', [
+    {x:['Q0 + N','Qk'],y:[n.Q0,0],type:'bar',name:'Q0 năng suất lạnh',marker:{color:css('--s-am')},text:[vn(n.Q0),''],textposition:'inside'},
+    {x:['Q0 + N','Qk'],y:[n.N,0],type:'bar',name:'N công nén',marker:{color:css('--s-tg')},text:[vn(n.N),''],textposition:'inside'},
+    {x:['Q0 + N','Qk'],y:[0,n.lmh],type:'bar',name:'Làm mát hơi',marker:{color:css('--s-hv')},text:['',vn(n.lmh)],textposition:'inside'},
+    {x:['Q0 + N','Qk'],y:[0,n.lng],type:'bar',name:'Ngưng tụ',marker:{color:css('--s-ng')},text:['',vn(n.lng)],textposition:'inside'},
+    {x:['Q0 + N','Qk'],y:[0,n.lql],type:'bar',name:'Quá lạnh',marker:{color:css('--s-lq')},text:['',n.lql>0.3?vn(n.lql):''],textposition:'inside'}
+  ], L1, CFG);
+  const L2 = base('Nhiệt lượng riêng (kJ/kg)');
+  L2.yaxis.title = 'kJ/kg'; L2.showlegend = false;
+  Plotly.react('spec', [{x:['q0','l','qk'],y:[n.q0,n.l,n.qk],type:'bar',marker:{color:[css('--s-am'),css('--s-tg'),css('--s-hv')]},text:[vn(n.q0,1),vn(n.l,1),vn(n.qk,1)],textposition:'outside',cliponaxis:false}], L2, CFG);
+  const W = D.sw, t0 = +s.inp.t0.replace('−','-').replace(',','.'), tk = +s.inp.tk.replace('−','-').replace(',','.');
+  const L3 = base('Ảnh hưởng của t0 (tk = 42 °C)');
+  L3.xaxis.title = 't0 (°C)'; L3.yaxis.title = 'Q0 (kW)';
+  L3.yaxis.range=[0,Math.max(...W.Q0)*1.08]; L3.yaxis2 = {range:[0,Math.max(...W.eps)*1.6],title:'ε',overlaying:'y',side:'right',showgrid:false,tickfont:{color:css('--muted')}}; L3.margin.r = 50;
+  L3.shapes = [{type:'line',x0:t0,x1:t0,yref:'paper',y0:0,y1:1,line:{color:css('--muted'),dash:'dot',width:1.5}}];
+  L3.annotations = [{x:-10,y:1.02,yref:'paper',text:'đầu mẻ',showarrow:false,font:{size:11,color:css('--muted')}},{x:-28,y:1.02,yref:'paper',text:'cuối mẻ',showarrow:false,font:{size:11,color:css('--muted')}}];
+  Plotly.react('sw0', [
+    {x:W.t0,y:W.Q0,mode:'lines',name:'Q0 (kW)',line:{color:css('--s-am'),width:2.5},hovertemplate:'t0 %{x} °C<br>Q0 = %{y:.2f} kW<extra></extra>'},
+    {x:W.t0,y:W.eps,mode:'lines',name:'ε',yaxis:'y2',line:{color:css('--s-hut'),width:2.5,dash:'dash'},hovertemplate:'ε = %{y:.2f}<extra></extra>'}
+  ], L3, CFG);
+  const L4 = base('Ảnh hưởng của tk (t0 = −22 °C)');
+  L4.xaxis.title = 'tk (°C)'; L4.yaxis.title = 'Q0 (kW)';
+  L4.yaxis.range=[0,Math.max(...W.Q0k)*1.08]; L4.yaxis2 = {range:[0,Math.max(...W.epsk)*1.6],title:'ε',overlaying:'y',side:'right',showgrid:false,tickfont:{color:css('--muted')}}; L4.margin.r = 50;
+  L4.shapes = [{type:'line',x0:tk,x1:tk,yref:'paper',y0:0,y1:1,line:{color:css('--muted'),dash:'dot',width:1.5}}];
+  Plotly.react('swk', [
+    {x:W.tk,y:W.Q0k,mode:'lines',name:'Q0 (kW)',line:{color:css('--s-am'),width:2.5},hovertemplate:'tk %{x} °C<br>Q0 = %{y:.2f} kW<extra></extra>'},
+    {x:W.tk,y:W.epsk,mode:'lines',name:'ε',yaxis:'y2',line:{color:css('--s-hut'),width:2.5,dash:'dash'},hovertemplate:'ε = %{y:.2f}<extra></extra>'}
+  ], L4, CFG);
+}
+
+function render(){
+  const s = D.sc[cur];
+  $('seg').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed', i===cur));
+  cards(s); $('svg').innerHTML = s.svg; table(s);
+  $('fttl').textContent = s.ten;
+  frows($('form'), s.f); alerts(s);
+  if (window.Plotly){ lgph(s); charts(s); }
+}
+seg(); frows($('load'), D.load); render();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch(e){}
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
