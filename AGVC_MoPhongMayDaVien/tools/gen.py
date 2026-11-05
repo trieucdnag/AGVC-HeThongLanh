@@ -541,6 +541,7 @@ THIETBI = [
  ['Đầu dò độ dày đá', 'Báo đá đủ dày để chuyển sang ra đá', 'Theo dõi', '—'],
  ['Rèm đá + công tắc rèm', 'Ngăn nước bắn vào kho; báo đá đã rơi để kết thúc ra đá', 'Đóng', 'Mở khi đá rơi'],
  ['Cảm biến đầy kho', 'Dừng máy khi kho đá đầy, chạy lại khi đá vơi', 'Theo dõi', 'Theo dõi'],
+ ['Tủ điện điều khiển', 'Cấp nguồn, đóng cắt và bảo vệ các phụ tải, hiển thị trạng thái', 'Đèn LÀM ĐÁ', 'Đèn RA ĐÁ'],
 ]
 TRINHTU = [
  'Khởi động: van xả đóng, van cấp nước mở nạp đầy máng; máy nén, quạt dàn ngưng (theo FC) và bơm nước chạy, van điện từ đường lỏng mở.',
@@ -549,6 +550,25 @@ TRINHTU = [
  'Ra đá: mở van gas nóng, đóng van điện từ đường lỏng, dừng bơm nước và quạt; van xả mở xả nước cũ, van cấp nước nạp nước mới. Gas nóng làm ấm khay, lớp đá tiếp xúc tan.',
  'Kết thúc ra đá: tấm đá trượt khỏi khay, đẩy mở rèm đá rơi vào kho; công tắc rèm báo về, bộ điều khiển quay về làm đá (dự phòng theo thời gian ra đá tối đa).',
  'Dừng máy: cảm biến đầy kho tác động thì máy dừng sau khi hoàn tất mẻ ra đá; HP, LP ngắt máy nén khi áp suất vượt ngưỡng bảo vệ.',
+]
+
+U_DM, COSPHI, ETA_DC = 380.0, 0.85, 0.85
+def dong_dien(N):  # dòng điện máy nén 3 pha từ công suất nén chỉ thị
+    return N/ETA_DC*1000/(math.sqrt(3)*U_DM*COSPHI)
+
+TUDIEN = [
+ ['QF – Aptomat tổng 3P 32 A', 'Đóng cắt nguồn 3P 380 V, bảo vệ ngắn mạch toàn hệ thống'],
+ ['QF1 – Aptomat mạch điều khiển 1P 6 A', 'Bảo vệ mạch điều khiển 220 V và bộ nguồn 24 VDC'],
+ ['Rơ-le bảo vệ pha', 'Ngắt khi mất pha, lệch áp, sai thứ tự pha – bảo vệ máy nén 3 pha'],
+ ['K1 + OL1 – Khởi động từ, rơ-le nhiệt máy nén', 'Đóng cắt máy nén; OL1 ngắt khi quá dòng, báo đèn QUÁ TẢI'],
+ ['K2 – Khởi động từ quạt dàn ngưng', 'Cấp điện quạt qua rơ-le áp suất FC; cắt khi ra đá'],
+ ['K3 – Khởi động từ bơm nước', 'Chạy bơm khi làm đá, dừng khi ra đá'],
+ ['KA1…KA4 – Rơ-le trung gian', 'Đóng van gas nóng, van ĐT đường lỏng, van cấp nước, van xả nước'],
+ ['Bộ điều khiển trung tâm (PLC / bo mạch máy đá)', 'Trình tự làm đá – ra đá; đọc đầu dò độ dày đá, công tắc rèm, cảm biến đầy kho'],
+ ['KT – Rơ-le thời gian trễ', 'Trễ khởi động lại máy nén khoảng 3 phút để cân bằng áp suất'],
+ ['Bộ điều khiển nhiệt độ hiển thị', 'Hiển thị nhiệt độ ống hút, dự phòng kết thúc ra đá theo nhiệt độ'],
+ ['Biến dòng CT, vôn kế, ampe kế', 'Đo điện áp nguồn và dòng điện máy nén'],
+ ['Chuỗi an toàn nối tiếp cuộn K1', 'Dừng khẩn cấp – HP – LP – OL1: một tiếp điểm hở là máy nén dừng'],
 ]
 
 def ptab(r, vitri):
@@ -562,7 +582,7 @@ def pack_xa(r):
         cards=[['ts dàn', fmt(s['tev'],0), '°C'], ['P dàn', fmt(c['P0'],2), 'bar'], ['tk', fmt(s['tk'],0), '°C'], ['Pk', fmt(c['Pk'],2), 'bar'],
                ['SH hút', fmt(s['SH'],1), 'K'], ['m', fmt(r['m'],3), 'kg/s'], ['N', fmt(r['N'],2), 'kW'], ['Q xả', fmt(r['Qxa'],2), 'kW'],
                ['τ ra đá', fmt(r['tau_ra']/60,1), 'phút']],
-        num=dict(N=r['N'], Qxa=r['Qxa'], l=r['l'], qxa=r['qxa'], SH=s['SH'], t2=c['p2']['t'], t5=c['p5']['t'], pi=r['pi'], t0=None),
+        num=dict(I=dong_dien(r['N']), N=r['N'], Qxa=r['Qxa'], tau=r['tau_ra'], l=r['l'], qxa=r['qxa'], SH=s['SH'], t2=c['p2']['t'], t5=c['p5']['t'], pi=r['pi'], t0=None),
         cb=r['cb'], nx=NX['xa'],
         okt='Nhiệt độ đầu đẩy và thời gian ra đá trong giới hạn; viên đá rời khay trước khi hết thời gian cho phép.')
 
@@ -581,13 +601,13 @@ def pack(r):
                   v=fmt(p['v'],4), x=(fmt(p['x'],3) if p['x'] is not None else '–'), hh=round(p['h'],2), PP=round(p['P'],4), tt=round(p['t'],2))
              for p in r['pts']],
         f=formulas(r),
-        num=dict(Q0=r['Q0'], N=r['N'], Qk=r['Qk'], q0=r['q0'], l=r['l'], qk=r['qk'], lmh=r['lmh'], lng=r['lng'], lql=r['lql'],
+        num=dict(I=dong_dien(r['N']), Q0=r['Q0'], N=r['N'], Qk=r['Qk'], q0=r['q0'], l=r['l'], qk=r['qk'], lmh=r['lmh'], lng=r['lng'], lql=r['lql'],
                  eps=r['eps'], pi=r['pi'], Gd=r['Gd'], SH=r['s']['SH'], SC=r['s']['SC'], dq0=r['dq0'], x4=c['p4']['x'], t2=c['p2']['t'], t0=r['s']['t0']),
         cb=r['cb'], nx=NX[r['s']['key']])
 
 _c = R[0]['c']
 REF = [[round(_c[k]['h'],2), round(_c[k]['P'],4)] for k in ['p1','p2','p2p','p3p','p3','p4','p1p','p1']]
-DATA = dict(sc=[pack(r) for r in R] + [pack_xa(RX)], vom=vom(), sw=sweep(), load=LOAD, ref=REF, tb=THIETBI, tt=TRINHTU)
+DATA = dict(sc=[pack(r) for r in R] + [pack_xa(RX)], vom=vom(), sw=sweep(), load=LOAD, ref=REF, tb=THIETBI, tt=TRINHTU, td=TUDIEN)
 json.dump(DATA, open(os.path.join(HERE, 'data.json'), 'w'), ensure_ascii=False)
 
 print('XA', 'Pev', round(RX['c']['P0'],2), 'Pk', round(RX['c']['Pk'],2), 'm', round(RX['m'],3), 'N', round(RX['N'],2), 'Qxa', round(RX['Qxa'],2), 't2', round(RX['c']['p2']['t'],1), 't5', round(RX['c']['p5']['t'],1), 'tau', round(RX['tau_ra']), '/', round(RX['tau_cp']))

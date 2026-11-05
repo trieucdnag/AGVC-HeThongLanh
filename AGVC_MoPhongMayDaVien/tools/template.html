@@ -10,18 +10,19 @@ __KATEXCSS__
   --ok:#2b8a3e; --warn:#c77700; --bad:#d6293e;
   --s-hv:#e03131; --s-ng:#f76707; --s-lq:#f0a400; --s-tg:#d6336c; --s-am:#1c7ed6; --s-hut:#0ca678; --s-w:#4dabf7;
   --ice:#e7f5ff; --ice-st:#74c0fc; --water:#a5d8ff;
+  --cab:#d7dad3; --cab-edge:#a9ada4; --cab-ink:#24292b; --glass:#1b2226; --glass-ink:#e9f2ee; --led:#ff5a36;
   --f-disp:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"Be Vietnam Pro",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0c1318; --surface:#131d24; --fg:#e2eaef; --muted:#8fa2ae; --line:#263540; --accent:#4cc0dd; --accent-soft:#16303a;
   --ok:#51cf66; --warn:#fcc419; --bad:#ff6b6b;
   --s-hv:#ff5f5f; --s-ng:#ff9a3c; --s-lq:#ffcd3c; --s-tg:#ff7ad9; --s-am:#58b8ff; --s-hut:#3ae0a1; --s-w:#74c0fc;
-  --ice:#d0ebff; --ice-st:#4dabf7; --water:#1d4a6b; color-scheme:dark}}
+  --ice:#d0ebff; --ice-st:#4dabf7; --water:#1d4a6b; --cab:#3a4046; --cab-edge:#22272b; --cab-ink:#e4e8ea; --glass:#0d1114; --glass-ink:#e9f2ee; --led:#ff6a48; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0c1318; --surface:#131d24; --fg:#e2eaef; --muted:#8fa2ae; --line:#263540; --accent:#4cc0dd; --accent-soft:#16303a;
   --ok:#51cf66; --warn:#fcc419; --bad:#ff6b6b;
   --s-hv:#ff5f5f; --s-ng:#ff9a3c; --s-lq:#ffcd3c; --s-tg:#ff7ad9; --s-am:#58b8ff; --s-hut:#3ae0a1; --s-w:#74c0fc;
-  --ice:#d0ebff; --ice-st:#4dabf7; --water:#1d4a6b; color-scheme:dark}
+  --ice:#d0ebff; --ice-st:#4dabf7; --water:#1d4a6b; --cab:#3a4046; --cab-edge:#22272b; --cab-ink:#e4e8ea; --glass:#0d1114; --glass-ink:#e9f2ee; --led:#ff6a48; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:flex;flex-direction:column;gap:28px}
@@ -100,6 +101,61 @@ ol.tt li::marker{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
 #tb td.st{font-size:14px}
 #tb .hl{background:var(--accent-soft);color:var(--fg);font-weight:600}
 #tb th.hl{color:var(--accent)}
+.cabw{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.cabw{grid-template-columns:1fr}}
+.cab{background:var(--cab);border:2px solid var(--cab-edge);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:18px;color:var(--cab-ink);box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--cab-edge) 35%,transparent)}
+.plate{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;align-items:baseline;background:var(--glass);color:var(--glass-ink);padding:8px 14px;border-radius:4px}
+.plate b{font-family:var(--f-disp);font-size:18px;letter-spacing:.06em}
+.plate span{font-family:var(--f-mono);font-size:12px;opacity:.8}
+.crow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;justify-items:center;align-items:start}
+.mtr{width:150px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mtr svg{width:150px;height:118px}
+.lbl{font-family:var(--f-disp);font-weight:600;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;text-align:center;line-height:1.15}
+.dig{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:150px}
+.led{background:#050807;color:var(--led);font-family:var(--f-mono);font-weight:600;font-size:28px;letter-spacing:.06em;padding:4px 12px;border-radius:4px;min-width:140px;text-align:right;border:2px solid var(--cab-edge);font-variant-numeric:tabular-nums;text-shadow:0 0 6px color-mix(in srgb,var(--led) 60%,transparent)}
+.led.sm{font-size:20px;min-width:140px;color:#51cf66;text-shadow:0 0 6px #51cf6699}
+.led.off{color:#1d2522;text-shadow:none}
+.dsub{font-family:var(--f-mono);font-size:11px;opacity:.75}
+.lamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:12px 8px}
+.lp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.lp i{width:30px;height:30px;border-radius:50%;border:3px solid #6c7075;background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--lc) 55%,#fff) 0,var(--lc) 55%,color-mix(in srgb,var(--lc) 60%,#000) 100%);filter:brightness(.32) saturate(.55);transition:filter .2s}
+.lp.on i{filter:none;box-shadow:0 0 12px 3px color-mix(in srgb,var(--lc) 70%,transparent)}
+.lp.bl i{animation:lpb .9s steps(2) infinite}
+@keyframes lpb{50%{filter:brightness(.32) saturate(.55);box-shadow:none}}
+.lp .lbl{font-size:11px}
+.sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:18px 10px;align-items:end;justify-items:center}
+.swi{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px}
+.swi button{font:inherit;cursor:pointer;border:0;padding:0;background:none;color:inherit}
+.swi button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.cb{width:54px;height:70px;background:#f1f3f5!important;border:2px solid #868e96!important;border-radius:6px;position:relative}
+.cb::before{content:"";position:absolute;left:17px;width:16px;height:28px;border-radius:3px;background:#1c1f22;top:30px;transition:top .15s}
+.cb[aria-pressed="true"]::before{top:8px}
+.cb::after{content:"OFF";position:absolute;bottom:3px;left:0;right:0;font-family:var(--f-mono);font-size:9px;color:#495057}
+.cb[aria-pressed="true"]::after{content:"ON";color:#2b8a3e;bottom:auto;top:-1px;font-weight:600}
+.rot{width:62px;height:62px;border-radius:50%!important;background:radial-gradient(circle,#495057 0,#212529 70%)!important;position:relative;border:3px solid #adb5bd!important}
+.rot::before{content:"";position:absolute;left:27px;top:6px;width:6px;height:46px;border-radius:3px;background:#f1f3f5;transform:rotate(-45deg);transition:transform .2s}
+.rot[aria-pressed="true"]::before{transform:rotate(45deg)}
+.rotl{display:flex;justify-content:space-between;width:84px;font-family:var(--f-mono);font-size:10px;font-weight:600}
+.pb{width:52px;height:52px;border-radius:50%!important;border:5px solid #9aa0a6!important;background:var(--pc)!important;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25);transition:transform .08s}
+.pb:active{transform:scale(.93);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.mush{width:70px;height:70px;border-radius:50%!important;background:radial-gradient(circle at 40% 35%,#ff6b6b,#c92a2a 70%)!important;border:8px solid #fcc419!important;box-shadow:0 4px 0 #8a1c1c;transition:transform .1s,box-shadow .1s}
+.mush[aria-pressed="true"]{transform:translateY(4px) scale(.96);box-shadow:0 0 0 #8a1c1c}
+.tg{width:46px;height:26px;border-radius:13px!important;background:#868e96!important;position:relative}
+.tg::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.tg[aria-pressed="true"]{background:#1c7ed6!important}
+.tg[aria-pressed="true"]::before{left:23px}
+.cabst{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.cabst b{font-family:var(--f-disp);font-size:18px;letter-spacing:.04em}
+.cabst.ok b{color:var(--ok)} .cabst.st b{color:var(--bad)} .cabst.xa b{color:var(--s-hv)}
+.cabst span{font-size:14px;color:var(--muted)}
+#tdt td{white-space:normal;text-align:left;vertical-align:top;font-size:13.5px}
+#tdt td:nth-child(1){font-family:var(--f-body);color:var(--fg);font-weight:600;min-width:180px}
+#tdt th{text-align:left}
+.diag{position:relative}
+.diag.stopped .agvs *{animation-play-state:paused!important}
+.diag.stopped svg{filter:grayscale(.75);opacity:.5}
+.stopov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.stopov span{background:var(--surface);border:2px solid var(--bad);color:var(--bad);font-family:var(--f-disp);font-weight:700;font-size:22px;letter-spacing:.06em;padding:10px 22px;border-radius:8px;text-align:center}
 .alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
 .al{padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:6px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
 .al.do{border-left-color:var(--bad)} .al.ok{border-left-color:var(--ok)}
@@ -189,8 +245,39 @@ ul.nx{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-
 
   <section>
     <h2>Sơ đồ mô phỏng hoạt động <small id="sdttl">rê chuột lên điểm nút để xem t, P, h</small></h2>
-    <div class="panel diag scroll"><div id="svg"></div></div>
+    <div class="panel diag scroll" id="diag"><div id="svg"></div><div class="stopov" id="stopov" hidden><span id="stoptxt">MÁY DỪNG</span></div></div>
     <p class="note">Màu ống thể hiện trạng thái môi chất; vạch trắng chạy theo chiều dòng, hơi hút chạy nhanh nhất vì thể tích riêng lớn. Dàn ngưng và dàn bay hơi được chia vùng theo tỉ lệ Δh. Ở chế độ ra đá, van điện từ gas nóng mở, van điện từ đường lỏng đóng, bơm nước và quạt dàn ngưng dừng; hơi đẩy đi thẳng vào dàn bay hơi làm tan lớp đá tiếp xúc, đá rơi qua rèm vào kho chứa. Van có viền xanh là đang mở cho dòng chảy bình thường, viền đỏ là van chỉ mở khi ra đá.</p>
+  </section>
+
+  <section>
+    <h2>Tủ điện điều khiển <small>bấm công tắc, nút nhấn để vận hành máy</small></h2>
+    <div class="cabw">
+      <div class="cab" id="cab">
+        <div class="plate"><b>TỦ ĐIỆN ĐIỀU KHIỂN MÁY ĐÁ VIÊN</b><span>1000 kg/ngày · 3P 380 V 50 Hz · R404A</span></div>
+        <div class="crow">
+          <div class="mtr"><div id="mV"></div><div class="lbl">Vôn kế nguồn</div></div>
+          <div class="mtr"><div id="mA"></div><div class="lbl">Ampe kế máy nén</div></div>
+          <div class="dig"><div class="lbl">Bộ điều khiển nhiệt độ</div><div class="led" id="dT">−0.0</div><div class="dsub" id="dT2">t ống hút, °C</div></div>
+          <div class="dig"><div class="lbl" id="dMl">Thời gian làm đá</div><div class="led sm" id="dM">00:00</div><div class="lbl" style="margin-top:4px">Giờ chạy máy nén</div><div class="led sm" id="dH">01234.5</div></div>
+        </div>
+        <div class="lamps" id="lamps"></div>
+        <div class="sws">
+          <div class="swi"><button class="cb" id="bCB" aria-pressed="true" aria-label="Aptomat tổng"></button><div class="lbl">Aptomat tổng QF</div></div>
+          <div class="swi"><div class="rotl"><span>TẮT</span><span>CHẠY</span></div><button class="rot" id="bKey" aria-pressed="true" aria-label="Công tắc nguồn điều khiển"></button><div class="lbl">Nguồn điều khiển</div></div>
+          <div class="swi"><button class="pb" id="bHarv" style="--pc:#fcc419" aria-label="Nút ép ra đá"></button><div class="lbl">Ép ra đá</div></div>
+          <div class="swi"><button class="pb" id="bIce" style="--pc:#2f9e44" aria-label="Nút về làm đá"></button><div class="lbl">Về làm đá</div></div>
+          <div class="swi"><button class="pb" id="bTest" style="--pc:#f1f3f5" aria-label="Nút thử đèn"></button><div class="lbl">Thử đèn</div></div>
+          <div class="swi"><button class="pb" id="bReset" style="--pc:#1c7ed6" aria-label="Nút reset"></button><div class="lbl">Reset</div></div>
+          <div class="swi"><button class="tg" id="bBin" aria-pressed="false" aria-label="Giả lập đầy kho"></button><div class="lbl">Giả lập đầy kho</div></div>
+          <div class="swi"><button class="mush" id="bEst" aria-pressed="false" aria-label="Nút dừng khẩn cấp"></button><div class="lbl">Dừng khẩn cấp</div></div>
+        </div>
+      </div>
+      <div class="fl" style="gap:14px">
+        <div class="panel cabst" id="cabst"><b></b><span></span></div>
+        <div class="panel scroll"><table id="tdt"></table></div>
+      </div>
+    </div>
+    <p class="note">Dừng khẩn cấp được giữ (khóa) đến khi bấm lại để nhả, rồi bấm RESET mới chạy lại được. Thực tế máy nén khởi động lại sau thời gian trễ khoảng 3 phút. Dòng điện máy nén tính từ công suất nén N với hiệu suất động cơ 0,85 và cos φ = 0,85.</p>
   </section>
 
   <section>
@@ -280,6 +367,74 @@ function frows(el, rows){
     tex(eq, r[1] + '\\quad ' + r[2] + '\\quad ' + (r[3].startsWith('\\pi')||r[3].startsWith('\\lambda')||r[3].startsWith('Q_k') ? '\\Rightarrow\\ ' : '= ') + r[3]);
     if (r.length>4){ const b=document.createElement('span'); b.className='badge '+(r[4]?'ok':'bad'); b.textContent = r[4]?'✓ cân bằng':'✗ lệch'; eq.appendChild(b); }
   });
+}
+const E = {cb:true, key:true, est:false, lock:false, bin:false, test:false, t0:Date.now(), h:1234.5};
+const isRun = () => E.cb && E.key && !E.est && !E.lock && !E.bin;
+function meter(id, v, max, unit, maj){
+  const cx=75, cy=78, r=58, a0=-210, a1=30, ang=x=>(a0+(a1-a0)*Math.min(Math.max(x/max,0),1))*Math.PI/180;
+  let g='';
+  for(let i=0;i<=maj*5;i++){ const a=ang(max*i/(maj*5)), big=i%5===0, r1=r-3, r2=r-(big?11:7);
+    g+=`<line x1="${cx+r1*Math.cos(a)}" y1="${cy+r1*Math.sin(a)}" x2="${cx+r2*Math.cos(a)}" y2="${cy+r2*Math.sin(a)}" stroke="#222" stroke-width="${big?1.6:1}"/>`;
+    if(big){ const rr=r-21; g+=`<text x="${cx+rr*Math.cos(a)}" y="${cy+rr*Math.sin(a)+3}" font-size="9" text-anchor="middle" fill="#333" font-family="JetBrains Mono,monospace">${Math.round(max*i/(maj*5))}</text>`; } }
+  const a=ang(v);
+  $(id).innerHTML = `<svg viewBox="0 0 150 118" role="img" aria-label="${vn(v,1)} ${unit}"><rect x="2" y="2" width="146" height="114" rx="6" fill="#f8f9f4" stroke="#6c7075" stroke-width="3"/>${g}
+   <text x="${cx}" y="${cy-18}" font-size="13" text-anchor="middle" fill="#333" font-weight="600" font-family="Barlow Condensed,sans-serif">${unit}</text>
+   <line x1="${cx}" y1="${cy}" x2="${cx+(r-6)*Math.cos(a)}" y2="${cy+(r-6)*Math.sin(a)}" stroke="#d6293e" stroke-width="2.2" stroke-linecap="round" style="transition:all .6s"/>
+   <circle cx="${cx}" cy="${cy}" r="4" fill="#222"/><text x="${cx}" y="${cy+30}" font-size="12" text-anchor="middle" fill="#222" font-weight="600" font-family="JetBrains Mono,monospace">${vn(v,1)}</text></svg>`;
+}
+const mmss = sec => { sec=Math.max(0,Math.floor(sec)); return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); };
+const BASE = {dau:150, giua:600, cuoi:1170, xa:0};
+function tick(){
+  const s=D.sc[cur], ctl=E.cb&&E.key, r=isRun(), el=(Date.now()-E.t0)/1000;
+  if(!ctl){ ['dM','dH'].forEach(i=>{$(i).classList.add('off');}); return; }
+  ['dM','dH'].forEach(i=>$(i).classList.remove('off'));
+  let m = BASE[s.key] + (r?el:0);
+  if (s.mode==='xa') m = m % Math.max(30, s.num.tau); else m = m % 1224;
+  $('dM').textContent = mmss(m);
+  if (r) E.h += 1/3600;
+  $('dH').textContent = E.h.toFixed(1).padStart(7,'0');
+}
+function elec(){
+  const s=D.sc[cur], xa=s.mode==='xa', on=E.cb, ctl=E.cb&&E.key, r=isRun(), T=E.test&&ctl;
+  const L = [
+    ['NGUỒN','#f1f3f5',on],['ĐIỀU KHIỂN','#f1f3f5',ctl],['MÁY NÉN','#2f9e44',r],['QUẠT NGƯNG','#2f9e44',r&&!xa],
+    ['BƠM NƯỚC','#2f9e44',r&&!xa],['LÀM ĐÁ','#1c7ed6',r&&!xa],['ĐÁ ĐỦ DÀY','#1c7ed6',r&&s.key==='cuoi',true],['RA ĐÁ','#f59f00',r&&xa],
+    ['CẤP / XẢ NƯỚC','#f59f00',r&&xa],['ĐẦY KHO','#f1f3f5',ctl&&E.bin],['SỰ CỐ ÁP SUẤT','#e03131',false],['QUÁ TẢI','#e03131',false],
+    ['DỪNG KHẨN','#e03131',on&&(E.est||E.lock),true]];
+  $('lamps').innerHTML = L.map(([n,c,v,b])=>`<div class="lp${(v||T)?' on':''}${(v&&b&&!T)?' bl':''}" style="--lc:${c}"><i></i><span class="lbl">${n}</span></div>`).join('');
+  meter('mV', on?380:0, 500, 'V', 5);
+  meter('mA', r?s.num.I:0, 20, 'A', 4);
+  const dT=$('dT'), dT2=$('dT2');
+  if (ctl){ dT.classList.remove('off'); const th = s.pts.find(p=>p.ten==='1'); dT.textContent = th.tt.toFixed(1).replace('-','−'); dT2.textContent = 't ống hút, °C · P hút ' + th.P + ' bar'; }
+  else { dT.classList.add('off'); dT.textContent='−88.8'; dT2.textContent='—'; }
+  $('dMl').textContent = xa ? 'Thời gian ra đá' : 'Thời gian làm đá';
+  ['bCB','bKey','bBin','bEst'].forEach(i=>$(i).setAttribute('aria-pressed', {bCB:E.cb,bKey:E.key,bBin:E.bin,bEst:E.est}[i]));
+  let cls='ok', h, m;
+  if(!E.cb){cls='st'; h='Mất nguồn'; m='Aptomat tổng QF đang cắt: toàn bộ tủ không có điện.';}
+  else if(!E.key){cls='st'; h='Nguồn điều khiển tắt'; m='Có điện lực 380 V nhưng mạch điều khiển chưa cấp: máy nén, quạt, bơm đều dừng.';}
+  else if(E.est){cls='st'; h='Dừng khẩn cấp'; m='Nút dừng khẩn đang bị nhấn, chuỗi an toàn hở, K1, K2, K3 nhả. Bấm lại để nhả nút rồi bấm RESET.';}
+  else if(E.lock){cls='st'; h='Chờ RESET'; m='Nút dừng khẩn đã nhả. Bấm RESET để xác nhận và cho phép chạy lại.';}
+  else if(E.bin){cls='st'; h='Kho đá đầy'; m='Cảm biến đầy kho tác động: máy dừng sau mẻ ra đá, tự chạy lại khi đá vơi (tắt công tắc giả lập).';}
+  else if(xa){cls='xa'; h='Đang ra đá'; m=`K1 hút (máy nén ${vn(s.num.I,1)} A), K2, K3 nhả; KA1 mở van gas nóng, KA2 đóng van ĐT đường lỏng, KA3, KA4 mở van cấp và xả nước.`;}
+  else {h='Đang làm đá – '+s.ten.toLowerCase(); m=`K1 hút (máy nén ${vn(s.num.I,1)} A), K2 chạy quạt theo FC, K3 chạy bơm nước; van ĐT đường lỏng mở, van gas nóng đóng.`;}
+  $('cabst').className='panel cabst '+cls; $('cabst').querySelector('b').textContent=h; $('cabst').querySelector('span').textContent=m;
+  $('diag').classList.toggle('stopped', !r); $('stopov').hidden = r; $('stoptxt').textContent = h.toUpperCase();
+  tick();
+}
+function cabinet(){
+  $('tdt').innerHTML = '<thead><tr><th>Thiết bị trong tủ</th><th>Chức năng</th></tr></thead><tbody>' + D.td.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</tbody>';
+  const go = i=>{ cur=i; render(); };
+  $('bCB').onclick=()=>{E.cb=!E.cb; E.t0=Date.now(); elec();};
+  $('bKey').onclick=()=>{E.key=!E.key; E.t0=Date.now(); elec();};
+  $('bEst').onclick=()=>{E.est=!E.est; if(E.est) E.lock=true; elec();};
+  $('bReset').onclick=()=>{ if(!E.est){E.lock=false; E.t0=Date.now();} elec(); };
+  $('bBin').onclick=()=>{E.bin=!E.bin; elec();};
+  $('bHarv').onclick=()=>{ if(isRun()) go(D.sc.findIndex(x=>x.mode==='xa')); };
+  $('bIce').onclick=()=>{ if(isRun()) go(D.sc.findIndex(x=>x.key==='dau')); };
+  const tb=$('bTest'), st=v=>{E.test=v; elec();};
+  tb.addEventListener('pointerdown',()=>st(true)); ['pointerup','pointerleave'].forEach(e=>tb.addEventListener(e,()=>{ if(E.test) st(false); }));
+  tb.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ st(true); setTimeout(()=>st(false),1200); } });
+  setInterval(tick, 1000);
 }
 function nguyenly(s){
   $('tt').innerHTML = D.tt.map(x=>`<li>${x}</li>`).join('');
@@ -402,11 +557,11 @@ function render(){
   cards(s); $('svg').innerHTML = s.svg; table(s);
   $('fttl').textContent = s.ten;
   $('sdttl').textContent = (s.mode==='xa' ? 'chế độ ra đá – xả gas nóng' : 'chu trình làm đá') + ' · rê chuột lên điểm nút để xem t, P, h';
-  frows($('form'), s.f); alerts(s); nguyenly(s);
+  frows($('form'), s.f); alerts(s); nguyenly(s); E.t0=Date.now(); elec();
   if (window.Plotly){ lgph(s); charts(s); }
   else ['lgph','bal','spec','sw0','swk'].forEach(id=>{ $(id).innerHTML = '<p class="note" style="padding:16px">Không tải được thư viện Plotly để vẽ đồ thị. Kiểm tra kết nối Internet rồi tải lại trang.</p>'; });
 }
-seg(); frows($('load'), D.load); render();
+seg(); frows($('load'), D.load); cabinet(); render();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch(e){}
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 </script>

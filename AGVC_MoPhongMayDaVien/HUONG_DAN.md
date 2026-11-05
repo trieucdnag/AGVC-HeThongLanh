@@ -7,6 +7,7 @@ Máy đá viên **R404A**, một cấp nén, dàn ngưng giải nhiệt gió, va
 ## Nội dung
 - Sơ đồ mô phỏng hoạt động: màu ống theo trạng thái môi chất, dòng chảy, máy nén và quạt quay, dàn ngưng – dàn bay hơi chia vùng theo Δh, lớp đá dày dần theo mẻ, đồng hồ áp cao/áp thấp, thẻ cảm biến, bảng chỉ số.
 - Thiết bị trên sơ đồ: van điện từ gas nóng, van điện từ đường lỏng, phin lọc sấy, mắt ga, van tiết lưu nhiệt + bầu cảm biến, bình chứa cao áp, bình tách lỏng, rơ-le áp suất cao HP, thấp LP, điều khiển quạt FC; máng nước, bơm tuần hoàn, van điện từ cấp nước, van điện từ xả nước, đầu dò độ dày đá, kho chứa đá, cảm biến đầy kho.
+- Tủ điện điều khiển tương tác: vôn kế, ampe kế máy nén (dòng tính từ N), bộ điều khiển nhiệt độ ống hút, đồng hồ thời gian mẻ và giờ chạy; 13 đèn báo (nguồn, điều khiển, máy nén, quạt, bơm, làm đá, đá đủ dày, ra đá, cấp/xả nước, đầy kho, sự cố áp suất, quá tải, dừng khẩn); aptomat tổng, công tắc nguồn điều khiển, nút ép ra đá, về làm đá, thử đèn, reset, giả lập đầy kho, nút dừng khẩn cấp có khóa. Máy dừng thì sơ đồ dừng theo. Kèm bảng thiết bị trong tủ (QF, rơ-le bảo vệ pha, K1+OL1, K2, K3, KA1…KA4, PLC, KT, chuỗi an toàn).
 - Nguyên lý hoạt động: trình tự điều khiển một chu kỳ và bảng trạng thái 19 thiết bị ở chế độ làm đá / ra đá.
 - Đồ thị lgP-h, bảng điểm nút (1', 1, 2s, 2, 2', 3', 3, 4, 4').
 - Tải lạnh làm đá: q_đá = 470,2 kJ/kg → Q0 = 7,53 kW → V_lt = 25,03 m³/h.
