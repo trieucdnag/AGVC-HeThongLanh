@@ -13,6 +13,12 @@ def rep(m):
     return re.sub(r'src:[^;}]+', f'src:url(data:font/woff2;base64,{b64}) format("woff2")', block)
 css = re.sub(r'@font-face\{[^}]*\}', rep, css)
 t = open('template.html').read()
+import io
+from PIL import Image
+_im = Image.open('../logo_truong.png').convert('RGBA'); _im.thumbnail((160, 160))
+_buf = io.BytesIO(); _im.save(_buf, 'PNG', optimize=True)
+logo = base64.b64encode(_buf.getvalue()).decode()
+t = t.replace('__LOGO__', 'data:image/png;base64,' + logo)
 t = t.replace('__KATEXCSS__', css).replace('__DATA__', open('data.json').read())
 t = t.replace("katex.render(s, el, {throwOnError:false, displayMode:false})", "katex.render(s, el, {throwOnError:false, displayMode:false, strict:'ignore'})")
 open('../may_da_vien.html','w').write(t)

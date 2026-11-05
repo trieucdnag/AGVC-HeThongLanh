@@ -26,6 +26,9 @@ __KATEXCSS__
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:flex;flex-direction:column;gap:28px}
 header{display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.brand img{width:56px;height:56px;object-fit:contain;flex:none}
+.school{font-family:var(--f-disp);font-weight:600;font-size:18px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
 .eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
 h1 span{color:var(--accent)}
@@ -144,7 +147,7 @@ ul.nx{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">Bộ môn Điện lạnh · Khoa Điện · Trường Cao đẳng nghề An Giang</div>
+    <div class="brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang" width="56" height="56"><div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh</div></div></div>
     <h1>Máy sản xuất nước đá viên <span>R404A</span> – mô phỏng hệ thống lạnh</h1>
     <p class="lede">Hệ một cấp nén, dàn ngưng giải nhiệt gió, van tiết lưu nhiệt, dàn bay hơi dạng khay đá có nước tuần hoàn. Năng suất thiết kế 1000 kg đá/ngày. Chọn kịch bản để xem sơ đồ, đồ thị lgP-h và kết quả tính thay đổi theo chế độ vận hành.</p>
   </header>
@@ -203,8 +206,12 @@ ul.nx{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-
   <p class="foot">Tính chất môi chất R404A tính bằng CoolProp (P0 theo điểm sương, Pk theo điểm sôi). Hiệu suất chỉ thị η<sub>i</sub> = 0,70; dung tích quét lý thuyết V<sub>lt</sub> = 25,03 m³/h chọn từ chế độ thiết kế và giữ nguyên ở các kịch bản; hệ số cấp λ tính gần đúng theo tỷ số nén; lưu lượng gió qua dàn ngưng giả thiết 1,0 m³/s. Ngưỡng chẩn đoán là giá trị điển hình dùng cho giảng dạy, thực tế đối chiếu tài liệu của hãng sản xuất.</p>
 </div>
 
+<!--AGVC-LIBS-->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<script>if(!window.Plotly)document.write('<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"><\/script>');</script>
+<!--/AGVC-LIBS-->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>if(!window.katex)document.write('<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"><\/script>');</script>
 <script>
 const D = __DATA__;
 let cur = 0;
@@ -286,8 +293,8 @@ function lgph(s){
     {x:hmin+15,y:Math.log10(Pmax*1.05),text:'Lỏng chưa sôi',showarrow:false,xanchor:'left',font:{size:11,color:css('--muted')}},
     {x:(V.hl[0]+V.hv[0])/2+40,y:Math.log10(Pmin*1.3),text:'Hơi bão hòa ẩm',showarrow:false,font:{size:11,color:css('--muted')}},
     {x:hmax-10,y:Math.log10(Pmax*1.05),text:'Hơi quá nhiệt',showarrow:false,xanchor:'right',font:{size:11,color:css('--muted')}}];
-  L.xaxis = {...L.xaxis, title:'h (kJ/kg)', range:[hmin,hmax]};
-  L.yaxis = {...L.yaxis, title:'P (bar)', type:'log', range:[Math.log10(Pmin),Math.log10(Pmax*1.3)], tickvals:[0.5,1,2,5,10,20,50], ticktext:['0,5','1','2','5','10','20','50']};
+  L.xaxis = {...L.xaxis, title:{text:'h (kJ/kg)'}, range:[hmin,hmax]};
+  L.yaxis = {...L.yaxis, title:{text:'P (bar)'}, type:'log', range:[Math.log10(Pmin),Math.log10(Pmax*1.3)], tickvals:[0.5,1,2,5,10,20,50], ticktext:['0,5','1','2','5','10','20','50']};
   L.legend = {...L.legend, y:-0.16};
   L.margin.b = 110;
   Plotly.react('lgph', tr, L, CFG);
@@ -296,7 +303,7 @@ function lgph(s){
 function charts(s){
   const n = s.num, fg = css('--fg');
   const L1 = base('Cân bằng năng lượng (kW)');
-  L1.barmode = 'stack'; L1.yaxis.title = 'kW';
+  L1.barmode = 'stack'; L1.yaxis.title = {text:'kW'};
   Plotly.react('bal', [
     {x:['Q0 + N','Qk'],y:[n.Q0,0],type:'bar',name:'Q0 năng suất lạnh',marker:{color:css('--s-am')},text:[vn(n.Q0),''],textposition:'inside'},
     {x:['Q0 + N','Qk'],y:[n.N,0],type:'bar',name:'N công nén',marker:{color:css('--s-tg')},text:[vn(n.N),''],textposition:'inside'},
@@ -305,12 +312,12 @@ function charts(s){
     {x:['Q0 + N','Qk'],y:[0,n.lql],type:'bar',name:'Quá lạnh',marker:{color:css('--s-lq')},text:['',n.lql>0.3?vn(n.lql):''],textposition:'inside'}
   ], L1, CFG);
   const L2 = base('Nhiệt lượng riêng (kJ/kg)');
-  L2.yaxis.title = 'kJ/kg'; L2.showlegend = false;
+  L2.yaxis.title = {text:'kJ/kg'}; L2.showlegend = false;
   Plotly.react('spec', [{x:['q0','l','qk'],y:[n.q0,n.l,n.qk],type:'bar',marker:{color:[css('--s-am'),css('--s-tg'),css('--s-hv')]},text:[vn(n.q0,1),vn(n.l,1),vn(n.qk,1)],textposition:'outside',cliponaxis:false}], L2, CFG);
   const W = D.sw, t0 = +s.inp.t0.replace('−','-').replace(',','.'), tk = +s.inp.tk.replace('−','-').replace(',','.');
   const L3 = base('Ảnh hưởng của t0 (tk = 42 °C)');
-  L3.xaxis.title = 't0 (°C)'; L3.yaxis.title = 'Q0 (kW)';
-  L3.yaxis.range=[0,Math.max(...W.Q0)*1.08]; L3.yaxis2 = {range:[0,Math.max(...W.eps)*1.6],title:'ε',overlaying:'y',side:'right',showgrid:false,tickfont:{color:css('--muted')}}; L3.margin.r = 50;
+  L3.xaxis.title = {text:'t0 (°C)'}; L3.yaxis.title = {text:'Q0 (kW)'};
+  L3.yaxis.range=[0,Math.max(...W.Q0)*1.08]; L3.yaxis2 = {range:[0,Math.max(...W.eps)*1.6],title:{text:'ε'},overlaying:'y',side:'right',showgrid:false,tickfont:{color:css('--muted')}}; L3.margin.r = 50;
   L3.shapes = [{type:'line',x0:t0,x1:t0,yref:'paper',y0:0,y1:1,line:{color:css('--muted'),dash:'dot',width:1.5}}];
   L3.annotations = [{x:-10,y:1.02,yref:'paper',text:'đầu mẻ',showarrow:false,font:{size:11,color:css('--muted')}},{x:-28,y:1.02,yref:'paper',text:'cuối mẻ',showarrow:false,font:{size:11,color:css('--muted')}}];
   Plotly.react('sw0', [
@@ -318,8 +325,8 @@ function charts(s){
     {x:W.t0,y:W.eps,mode:'lines',name:'ε',yaxis:'y2',line:{color:css('--s-hut'),width:2.5,dash:'dash'},hovertemplate:'ε = %{y:.2f}<extra></extra>'}
   ], L3, CFG);
   const L4 = base('Ảnh hưởng của tk (t0 = −22 °C)');
-  L4.xaxis.title = 'tk (°C)'; L4.yaxis.title = 'Q0 (kW)';
-  L4.yaxis.range=[0,Math.max(...W.Q0k)*1.08]; L4.yaxis2 = {range:[0,Math.max(...W.epsk)*1.6],title:'ε',overlaying:'y',side:'right',showgrid:false,tickfont:{color:css('--muted')}}; L4.margin.r = 50;
+  L4.xaxis.title = {text:'tk (°C)'}; L4.yaxis.title = {text:'Q0 (kW)'};
+  L4.yaxis.range=[0,Math.max(...W.Q0k)*1.08]; L4.yaxis2 = {range:[0,Math.max(...W.epsk)*1.6],title:{text:'ε'},overlaying:'y',side:'right',showgrid:false,tickfont:{color:css('--muted')}}; L4.margin.r = 50;
   L4.shapes = [{type:'line',x0:tk,x1:tk,yref:'paper',y0:0,y1:1,line:{color:css('--muted'),dash:'dot',width:1.5}}];
   Plotly.react('swk', [
     {x:W.tk,y:W.Q0k,mode:'lines',name:'Q0 (kW)',line:{color:css('--s-am'),width:2.5},hovertemplate:'tk %{x} °C<br>Q0 = %{y:.2f} kW<extra></extra>'},
@@ -334,6 +341,7 @@ function render(){
   $('fttl').textContent = s.ten;
   frows($('form'), s.f); alerts(s);
   if (window.Plotly){ lgph(s); charts(s); }
+  else ['lgph','bal','spec','sw0','swk'].forEach(id=>{ $(id).innerHTML = '<p class="note" style="padding:16px">Không tải được thư viện Plotly để vẽ đồ thị. Kiểm tra kết nối Internet rồi tải lại trang.</p>'; });
 }
 seg(); frows($('load'), D.load); render();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch(e){}
