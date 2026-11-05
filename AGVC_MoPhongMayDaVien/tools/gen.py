@@ -188,21 +188,43 @@ def svg_for(r):
         o.append(f'<path d="{d}" class="agvs-halo"/>')
         o.append(f'<path d="{d}" class="agvs-p agvs-idle"/>')
 
-    # nước tuần hoàn (vẽ trước, dưới ống gas)
-    o.append('<path d="M446 630 H480" class="agvs-w"/><path d="M430 614 V410 H820" class="agvs-w"/>')
+    # hệ thống nước: máng hứng, bơm, van xả, van cấp nước, kho đá (vẽ trước, dưới ống gas)
+    o.append('<path d="M430 587 V410 H820" class="agvs-w"/><path d="M470 582 H452 V600 H443" class="agvs-w"/>')
     if not xa:
-        o.append('<path d="M430 614 V410 H820" class="agvs-wf"/>')
+        o.append('<path d="M430 587 V410 H820" class="agvs-wf"/>')
         for x in range(480, 821, 34):
             o.append(f'<line x1="{x}" y1="414" x2="{x}" y2="424" class="agvs-drip"/>')
         for x in range(500, 821, 40):
-            o.append(f'<line x1="{x}" y1="563" x2="{x}" y2="588" class="agvs-drip agvs-drip2"/>')
-    o.append('<rect x="480" y="590" width="340" height="60" rx="4" class="agvs-tank"/>'
-             '<rect x="482" y="604" width="336" height="44" rx="3" class="agvs-water"/>')
+            o.append(f'<line x1="{x}" y1="551" x2="{x}" y2="571" class="agvs-drip agvs-drip2"/>')
+    # máng nước
+    o.append('<rect x="470" y="572" width="360" height="18" rx="3" class="agvs-tank"/><rect x="472" y="579" width="356" height="9" rx="2" class="agvs-water"/>')
+    o.append('<text x="650" y="587" class="agvs-sm" text-anchor="middle">Máng nước tuần hoàn</text>')
+    # bơm
     spin = '' if xa else ' agvs-spin'
-    o.append(f'<g class="agvs-pump"><circle cx="430" cy="630" r="16"/><g class="{spin.strip()}" style="animation-duration:.8s"><path d="M430 619 L433 630 L430 641 L427 630Z"/></g></g>')
-    o.append(f'<text x="430" y="664" class="agvs-sm" text-anchor="middle">Bơm nước{" – dừng" if xa else ""}</text>')
-    o.append('<text x="650" y="628" class="agvs-sm" text-anchor="middle">Bể nước tuần hoàn</text>')
-    o.append(tag(650, 643, f"Nước cấp {fmt(s['tn'],0)} °C", False, 'middle'))
+    o.append(f'<g class="agvs-pump"><title>Bơm nước tuần hoàn – {"dừng" if xa else "chạy"}</title><circle cx="430" cy="600" r="13"/><g class="{spin.strip()}" style="animation-duration:.8s"><path d="M430 591 L433 600 L430 609 L427 600Z"/></g></g>')
+    o.append(f'<text x="414" y="597" class="agvs-sm" text-anchor="end">Bơm</text><text x="414" y="610" class="agvs-sm" text-anchor="end">{"dừng" if xa else "chạy"}</text>')
+    # van xả nước (xả nước cặn khi ra đá)
+    o.append('<path d="M430 613 V676 H376" class="agvs-w"/>')
+    if xa: o.append('<path d="M430 613 V676 H376" class="agvs-wf"/>')
+    o.append(f'<g class="agvs-sv{" agvs-svon" if xa else ""}"><title>Van điện từ xả nước – {"MỞ" if xa else "đóng"}</title><rect x="393" y="667" width="22" height="18" rx="3"/><text x="404" y="680" text-anchor="middle">SV</text></g>')
+    o.append(f'<text x="404" y="700" class="agvs-sm" text-anchor="middle">Van xả nước{" – mở" if xa else ""}</text>')
+    o.append('<path d="M382 670 L374 676 L382 682" class="agvs-air"/>')
+    # van cấp nước
+    o.append('<path d="M900 581 H830" class="agvs-w"/>')
+    if xa: o.append('<path d="M900 581 H830" class="agvs-wf" style="animation-direction:reverse"/>')
+    o.append(f'<g class="agvs-sv{" agvs-svon" if xa else ""}"><title>Van điện từ cấp nước – {"MỞ" if xa else "đóng"}</title><rect x="855" y="572" width="22" height="18" rx="3"/><text x="866" y="585" text-anchor="middle">SV</text></g>')
+    o.append(f'<text x="866" y="551" class="agvs-sm" text-anchor="middle">Van cấp</text><text x="866" y="564" class="agvs-sm" text-anchor="middle">nước{" – mở" if xa else ""}</text>')
+    o.append(tag(898, 604, f"Nước cấp {fmt(s['tn'],0)} °C", False, 'end'))
+    # kho đá
+    o.append('<rect x="480" y="608" width="350" height="64" rx="4" class="agvs-bin"/>')
+    o.append('<text x="496" y="626" class="agvs-lbl" style="font-size:12px">KHO CHỨA ĐÁ</text>')
+    import random
+    rnd = random.Random(7)
+    for k in range(26):
+        bx = 520 + (k % 13)*22 + rnd.uniform(-4, 4); by = 652 + (k // 13)*-12 + rnd.uniform(-2, 2)
+        o.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="14" height="12" rx="2.5" class="agvs-ice" transform="rotate({rnd.uniform(-20,20):.0f} {bx+7:.1f} {by+6:.1f})"/>')
+    o.append('<g class="agvs-sens"><title>Cảm biến đầy kho đá – dừng máy khi đá chạm cảm biến</title><circle cx="812" cy="622" r="6"/></g>')
+    o.append('<text x="802" y="626" class="agvs-sm" text-anchor="end">Cảm biến đầy kho</text>')
 
     # ống đẩy + đường gas nóng
     pipe('M200 418 V300', 'hv', 'v', 'hv')
@@ -217,6 +239,9 @@ def svg_for(r):
         o.append('<g class="agvs-sv"><rect x="548" y="288" width="24" height="24" rx="3"/><text x="560" y="304" text-anchor="middle">SV</text></g>')
         o.append('<text x="560" y="328" class="agvs-sm" text-anchor="middle">Van điện từ gas nóng (ra đá) – đang đóng</text>')
     o.append('<circle cx="200" cy="300" r="4" class="agvs-tee"/><circle cx="880" cy="500" r="4" class="agvs-tee"/>')
+    o.append('<path d="M200 198 H214 M200 222 H214" class="agvs-gl"/>')
+    o.append('<g class="agvs-ps"><title>Rơ-le áp suất cao HP – ngắt máy nén khi Pk vượt ngưỡng (ví dụ 28 bar)</title><rect x="214" y="189" width="28" height="18" rx="3"/><text x="228" y="202" text-anchor="middle">HP</text></g>')
+    o.append(f'<g class="agvs-ps"><title>Rơ-le áp suất điều khiển quạt dàn ngưng – {"quạt dừng khi ra đá" if xa else "đóng/cắt quạt để giữ Pk"}</title><rect x="214" y="213" width="28" height="18" rx="3"/><text x="228" y="226" text-anchor="middle">FC</text></g>')
 
     # dàn ngưng
     x0, x1 = 380, 820; W = x1-x0
@@ -261,39 +286,41 @@ def svg_for(r):
     o.append('<rect x="905" y="215" width="50" height="110" rx="20" class="agvs-rcv"/>'
              '<rect x="908" y="262" width="44" height="60" rx="16" class="agvs-lq agvs-lqfill"/>')
     o.append('<text x="964" y="255" class="agvs-sm">Bình chứa</text><text x="964" y="269" class="agvs-sm">cao áp</text>')
-    o.append('<rect x="1041" y="358" width="18" height="26" rx="4" class="agvs-comp2"/>')
-    o.append('<text x="1068" y="375" class="agvs-sm">Phin lọc</text>')
-    if not xa: o.append(tag(1068, 400, f"T lỏng {fmt(p3['t'],1)} °C"))
+    o.append('<rect x="1041" y="352" width="18" height="22" rx="4" class="agvs-comp2"/>')
+    o.append('<text x="1068" y="367" class="agvs-sm">Phin lọc sấy</text>')
+    o.append(f'<g class="agvs-sv{" agvs-svok" if not xa else ""}"><title>Van điện từ đường lỏng – {"đóng khi ra đá" if xa else "mở khi làm đá"}</title><rect x="1039" y="386" width="22" height="20" rx="3"/><text x="1050" y="400" text-anchor="middle">SV</text></g>')
+    o.append(f'<text x="1068" y="400" class="agvs-sm{"" if not xa else " agvs-on"}">{"Van ĐT lỏng – ĐÓNG" if xa else "Van ĐT đường lỏng"}</text>')
     bub = (not xa) and s['SC'] < 1
-    o.append(f'<circle cx="1050" cy="425" r="10" class="agvs-sg"/>')
+    o.append(f'<circle cx="1050" cy="428" r="9" class="agvs-sg"/>')
     if bub:
-        o.append('<g class="agvs-bub"><circle cx="1047" cy="428" r="2.2"/><circle cx="1053" cy="421" r="1.8"/><circle cx="1051" cy="430" r="1.4"/></g>')
-    o.append(f'<text x="1068" y="429" class="agvs-sm">Mắt ga{" – có bọt" if bub else ""}</text>')
+        o.append('<g class="agvs-bub"><circle cx="1047" cy="431" r="2.2"/><circle cx="1053" cy="424" r="1.8"/><circle cx="1051" cy="433" r="1.4"/></g>')
+    o.append(f'<text x="1068" y="432" class="agvs-sm">Mắt ga{" – có bọt" if bub else ""}</text>')
+    if not xa: o.append(tag(1068, 453, f"T lỏng {fmt(p3['t'],1)} °C"))
     o.append('<g class="agvs-txv"><path d="M1038 458 L1062 482 L1062 458 L1038 482Z"/><path d="M1042 458 Q1050 446 1058 458" /></g>')
     o.append('<text x="1068" y="474" class="agvs-sm">Van tiết lưu nhiệt</text>')
     if xa:
-        o.append('<text x="1068" y="488" class="agvs-sm">(gần như đóng)</text>')
+        o.append('<text x="1068" y="488" class="agvs-sm">(không cấp lỏng)</text>')
         idle('M1050 484 V500 H884')
     else:
         pipe('M1050 484 V500 H840', 'am', 'w', 'am')
-    o.append('<path d="M1038 450 H990 V372 H356 V492" class="agvs-cap"/>')
+    o.append('<path d="M1038 450 H990 V372 H400 V492" class="agvs-cap"/>')
 
     # dàn bay hơi – khay đá
-    ex0, ex1, ey0, ey1 = 460, 840, 425, 560
+    ex0, ex1, ey0, ey1 = 460, 840, 425, 548
     o.append(f'<rect x="{ex0}" y="{ey0}" width="{ex1-ex0}" height="{ey1-ey0}" rx="4" class="agvs-hx"/>')
     n = 20
     if xa:
         bb = None
         for i in range(n):
             x = ex0 + 10 + (ex1-ex0-20)*i/(n-1)
-            o.append(f'<line x1="{x:.1f}" y1="432" x2="{x:.1f}" y2="553" class="agvs-tube agvs-hv"/>')
+            o.append(f'<line x1="{x:.1f}" y1="432" x2="{x:.1f}" y2="541" class="agvs-tube agvs-hv"/>')
     else:
         ffs = (p1p['h']-p4['h'])/(p1['h']-p4['h'])
         bb = ex1 - (ex1-ex0)*ffs
         for i in range(n):
             x = ex0 + 10 + (ex1-ex0-20)*i/(n-1)
             st = 'am' if x > bb else 'hut'
-            o.append(f'<line x1="{x:.1f}" y1="432" x2="{x:.1f}" y2="553" class="agvs-tube agvs-{st}"/>')
+            o.append(f'<line x1="{x:.1f}" y1="432" x2="{x:.1f}" y2="541" class="agvs-tube agvs-{st}"/>')
     cols, rows = 9, 3
     cw, ch = (ex1-ex0-20)/cols, (ey1-ey0-16)/rows
     sz = s['ice']
@@ -303,26 +330,32 @@ def svg_for(r):
             w = cw*0.78*sz + 4; h = ch*0.78*sz + 4
             if xa:
                 dl = ((i*7 + j*3) % 11)*0.28
-                o.append(f'<rect x="{cx-w/2:.1f}" y="{cy-h/2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="3" class="agvs-ice agvs-fall" style="animation-delay:-{dl:.2f}s"/>')
+                dy = 640 - cy
+                o.append(f'<rect x="{cx-w/2:.1f}" y="{cy-h/2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="3" class="agvs-ice agvs-fall" style="--dy:{dy:.0f}px;animation-delay:-{dl:.2f}s"/>')
             else:
                 o.append(f'<rect x="{cx-w/2:.1f}" y="{cy-h/2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="3" class="agvs-ice"/>')
     if xa:
-        o.append(f'<text x="{(ex0+ex1)/2:.0f}" y="577" class="agvs-zl" text-anchor="middle">Gas nóng làm ấm khay, tan lớp đá tiếp xúc – viên đá rơi xuống</text>')
+        o.append(f'<text x="{(ex0+ex1)/2:.0f}" y="564" class="agvs-zl" text-anchor="middle">Gas nóng làm ấm khay, đá rời khay, đẩy mở rèm đá, rơi vào kho</text>')
         o.append(f'<text x="840" y="398" class="agvs-sm" text-anchor="end">ts dàn = {fmt(s["tev"],0)} °C</text>')
     else:
-        o.append(f'<line x1="{bb:.1f}" y1="427" x2="{bb:.1f}" y2="558" class="agvs-bd"/>')
-        o.append(f'<text x="{(bb+ex1)/2:.0f}" y="577" class="agvs-zl" text-anchor="middle">Sôi (hơi ẩm)</text>')
-        o.append(f'<text x="{(ex0+bb)/2:.0f}" y="577" class="agvs-zl" text-anchor="middle">Quá nhiệt</text>' if bb-ex0 > 55 else '')
+        o.append(f'<line x1="{bb:.1f}" y1="427" x2="{bb:.1f}" y2="546" class="agvs-bd"/>')
+        o.append(f'<text x="{(bb+ex1)/2:.0f}" y="564" class="agvs-zl" text-anchor="middle">Sôi (hơi ẩm)</text>')
+        o.append(f'<text x="{(ex0+bb)/2:.0f}" y="564" class="agvs-zl" text-anchor="middle">Quá nhiệt</text>' if bb-ex0 > 55 else '')
         o.append(f'<text x="840" y="398" class="agvs-sm" text-anchor="end">t0 = {fmt(s["t0"],0)} °C</text>')
     o.append('<text x="460" y="398" class="agvs-lbl">DÀN BAY HƠI – KHAY LÀM ĐÁ</text>')
+    pon = s.get('key') == 'cuoi'
+    o.append(f'<g class="agvs-probe{" agvs-probeon" if pon else ""}"><title>Đầu dò độ dày đá – {"đá chạm đầu dò: báo chuyển sang ra đá" if pon else "chưa chạm đá"}</title><rect x="826" y="432" width="9" height="20" rx="2"/></g>')
 
     # ống hút
     wet = s['SH'] < 1
-    pipe('M460 500 H310 V470 H254', 'am' if wet else 'hut', 'w' if wet else 'v', 'hut', ' agvs-blink' if wet else '')
-    o.append('<rect x="346" y="492" width="16" height="16" rx="3" class="agvs-bulb"/>')
-    o.append(tag(322, 528, f"T hút {fmt(p1['t'],1)} °C"))
-    o.append('<path d="M310 500 V572" class="agvs-gl"/>')
-    o.append(gauge(310, 600, 34, c['P0'], 'ÁP THẤP', s['tev'] if xa else s['t0']))
+    pipe('M460 500 H330 V470 H254', 'am' if wet else 'hut', 'w' if wet else 'v', 'hut', ' agvs-blink' if wet else '')
+    o.append('<g><title>Bầu cảm biến van tiết lưu nhiệt – đặt ở đầu ra dàn bay hơi</title><rect x="392" y="492" width="16" height="16" rx="3" class="agvs-bulb"/></g>')
+    o.append('<g class="agvs-acc"><title>Bình tách lỏng – giữ lại lỏng, nhất là khi ra đá gas nóng ngưng tụ trên khay lạnh</title><rect x="285" y="444" width="28" height="52" rx="12"/></g>')
+    o.append('<text x="299" y="436" class="agvs-sm" text-anchor="middle">Bình tách lỏng</text>')
+    o.append(tag(340, 528, f"T hút {fmt(p1['t'],1)} °C"))
+    o.append('<path d="M330 500 V566 M268 549 H330" class="agvs-gl"/>')
+    o.append('<g class="agvs-ps"><title>Rơ-le áp suất thấp LP – ngắt máy nén khi P0 quá thấp (thiếu gas, tắc lỏng)</title><rect x="240" y="540" width="28" height="18" rx="3"/><text x="254" y="553" text-anchor="middle">LP</text></g>')
+    o.append(gauge(330, 600, 34, c['P0'], 'ÁP THẤP', s['tev'] if xa else s['t0']))
     o.append('<path d="M200 250 H134" class="agvs-gl"/>')
     o.append(gauge(100, 250, 34, c['Pk'], 'ÁP CAO', s['tk']))
     o.append(tag(212, 366, f"T đẩy {fmt(p2['t'],1)} °C"))
@@ -337,7 +370,7 @@ def svg_for(r):
     o.append('<text x="200" y="542" class="agvs-lbl" text-anchor="middle">MÁY NÉN</text>')
 
     # điểm nút
-    o.append(nut(200, 404, '2', p2)); o.append(nut(272, 470, '1', p1))
+    o.append(nut(200, 404, '2', p2)); o.append(nut(264, 470, '1', p1))
     if xa:
         o.append(nut(862, 500, '5', c['p5']))
     else:
@@ -374,12 +407,12 @@ def svg_for(r):
     lg = [('hv','Hơi cao áp / gas nóng'),('ng','Đang ngưng tụ'),('lq','Lỏng cao áp'),('am','Hơi ẩm – đang sôi'),('hut','Hơi hút'),('w','Nước'),('idle','Không có dòng')]
     x = 20
     for k, t in lg:
-        o.append(f'<line x1="{x}" y1="697" x2="{x+22}" y2="697" class="agvs-p agvs-{k}" style="stroke-width:6"/>' if k != 'w'
-                 else f'<line x1="{x}" y1="697" x2="{x+22}" y2="697" class="agvs-w"/>')
-        o.append(f'<text x="{x+28}" y="701" class="agvs-sm">{t}</text>')
+        o.append(f'<line x1="{x}" y1="714" x2="{x+22}" y2="714" class="agvs-p agvs-{k}" style="stroke-width:6"/>' if k != 'w'
+                 else f'<line x1="{x}" y1="714" x2="{x+22}" y2="714" class="agvs-w"/>')
+        o.append(f'<text x="{x+28}" y="718" class="agvs-sm">{t}</text>')
         x += 28 + len(t)*6.3 + 14
-    o.append(f'<text x="{x+4}" y="701" class="agvs-sm"><tspan class="agvs-dot">●</tspan> số đo  <tspan class="agvs-dot0">○</tspan> tính</text>')
-    return '<svg class="agvs" viewBox="0 0 1200 705" role="img" aria-label="Sơ đồ máy đá viên">' + ''.join(o) + '</svg>'
+    o.append(f'<text x="{x+4}" y="718" class="agvs-sm"><tspan class="agvs-dot">●</tspan> số đo  <tspan class="agvs-dot0">○</tspan> tính</text>')
+    return '<svg class="agvs" viewBox="0 0 1200 726" role="img" aria-label="Sơ đồ máy đá viên">' + ''.join(o) + '</svg>'
 
 # ---------------------- công thức ----------------------
 def formulas(r):
@@ -469,11 +502,13 @@ VITRI_XA = {"1'":'Hơi bão hòa khô ở áp suất dàn', '1':'Hút máy nén 
             '2':'Đầu đẩy máy nén', '5':'Sau van điện từ gas nóng, vào dàn'}
 
 NX = {
- 'xa':   ['Cuối mẻ, bộ điều khiển mở van điện từ gas nóng, dừng bơm nước và quạt dàn ngưng: hơi đẩy đi tắt vào dàn bay hơi.',
+ 'xa':   ['Đá đủ dày chạm đầu dò, bộ điều khiển chuyển sang ra đá: mở van điện từ gas nóng, đóng van điện từ đường lỏng, dừng bơm nước và quạt dàn ngưng; hơi đẩy đi tắt vào dàn bay hơi.',
+          'Van điện từ đường lỏng phải đóng: bầu cảm biến bị gas nóng làm ấm, nếu còn cấp lỏng thì van tiết lưu nhiệt mở to, lỏng tràn về máy nén.',
+          'Đồng thời van xả mở để xả bớt nước cũ có cặn, van cấp nước mở nạp nước mới cho mẻ sau.',
           'Hơi nóng nhả nhiệt cho khay (5 → 1), lớp đá tiếp xúc tan khoảng 3 % và viên đá trượt xuống; áp suất dàn tăng lên ứng với ts ≈ +5 °C.',
           'Nhiệt cấp cho khay chính bằng công nén vì không thải nhiệt qua dàn ngưng (bỏ qua tổn thất ống): Q xả ≈ N.',
           'SH hút chỉ khoảng 3 K, dễ có lỏng về máy nén khi khay còn lạnh: máy đá thường có bình tách lỏng trên đường hút.',
-          'Kết thúc ra đá theo nhiệt độ ống hút (thermostat ra đá) hoặc công tắc khay, rồi quay về chu trình làm đá.'],
+          'Đá rơi đẩy mở rèm đá, công tắc rèm báo về bộ điều khiển để kết thúc ra đá (dự phòng: hết thời gian tối đa); máy quay về chu trình làm đá.'],
  'giua': ['Chế độ thiết kế: t0 = −22 °C phù hợp R404A cho khay đá dạng vỉ, nước đóng băng đều trên bề mặt dàn.',
           'π ≈ 7 vẫn trong giới hạn máy nén một cấp; nhiệt độ đầu đẩy dưới 100 °C.',
           'Phần lớn nhiệt thải ở dàn ngưng là ẩn nhiệt ngưng tụ; vùng làm mát hơi chiếm khoảng một phần tư.',
@@ -483,8 +518,38 @@ NX = {
           'Năng suất đá quy đổi ở đây là tốc độ tức thời; trung bình cả mẻ mới bằng năng suất thiết kế.'],
  'cuoi': ['Đá dày lên làm tăng nhiệt trở giữa nước và dàn, t0 tụt dần về −28 °C: dấu hiệu chuẩn bị tách đá.',
           'v1 tăng nên lưu lượng giảm, Q0 và ε giảm; tỷ số nén vượt 8 làm hệ số cấp giảm.',
-          'Bộ điều khiển thường dùng áp suất hút hoặc nhiệt độ ống hút cuối mẻ để chuyển sang xả gas nóng.'],
+          'Đầu dò độ dày đá (nhấp nháy trên sơ đồ) chạm lớp nước trên mặt đá: sau khoảng 7–10 s liên tục, bộ điều khiển chuyển sang chế độ ra đá.'],
 }
+
+THIETBI = [
+ ['Máy nén kín', 'Hút hơi từ dàn bay hơi, nén lên áp suất ngưng tụ', 'Chạy', 'Chạy'],
+ ['Dàn ngưng tụ giải nhiệt gió + quạt', 'Thải nhiệt Qk ra không khí, ngưng tụ hơi thành lỏng', 'Quạt chạy theo FC', 'Quạt dừng, không có dòng'],
+ ['Rơ-le áp suất điều khiển quạt (FC)', 'Đóng/cắt quạt để giữ Pk ổn định khi trời lạnh', 'Làm việc', 'Không tác động'],
+ ['Bình chứa cao áp', 'Chứa lỏng, bù lượng gas giữa hai chế độ', 'Cấp lỏng', 'Tích lỏng'],
+ ['Phin lọc sấy', 'Hút ẩm, giữ cặn bẩn trên đường lỏng', '—', '—'],
+ ['Van điện từ đường lỏng', 'Cho phép hoặc ngắt cấp lỏng tới van tiết lưu', 'Mở', 'Đóng'],
+ ['Mắt ga', 'Quan sát lỏng, độ ẩm môi chất', '—', '—'],
+ ['Van tiết lưu nhiệt + bầu cảm biến', 'Hạ áp, điều chỉnh lưu lượng giữ SH dàn bay hơi', 'Điều chỉnh', 'Không cấp lỏng'],
+ ['Dàn bay hơi – khay làm đá', 'Nước chảy qua khay đóng băng thành viên đá', 'Bay hơi, t0 −10 → −28 °C', 'Nhận nhiệt gas nóng'],
+ ['Van điện từ gas nóng', 'Đưa hơi đẩy đi tắt vào dàn bay hơi để tách đá', 'Đóng', 'Mở'],
+ ['Bình tách lỏng', 'Giữ lỏng lại, bảo vệ máy nén khỏi va đập thủy lực', 'Dự phòng', 'Tách lỏng ngưng tụ'],
+ ['Rơ-le áp suất cao (HP)', 'Ngắt máy nén khi Pk quá cao (ví dụ 28 bar)', 'Bảo vệ', 'Bảo vệ'],
+ ['Rơ-le áp suất thấp (LP)', 'Ngắt máy nén khi P0 quá thấp (thiếu gas, tắc lỏng)', 'Bảo vệ', 'Bảo vệ'],
+ ['Bơm nước tuần hoàn', 'Bơm nước từ máng lên ống phân phối, tưới đều khay', 'Chạy', 'Dừng'],
+ ['Van điện từ cấp nước', 'Nạp nước mới vào máng (phao/đầu dò mức nước)', 'Đóng (nạp đủ đầu mẻ)', 'Mở'],
+ ['Van điện từ xả nước', 'Xả nước cũ nhiều khoáng, giảm đóng cặn khay', 'Đóng', 'Mở'],
+ ['Đầu dò độ dày đá', 'Báo đá đủ dày để chuyển sang ra đá', 'Theo dõi', '—'],
+ ['Rèm đá + công tắc rèm', 'Ngăn nước bắn vào kho; báo đá đã rơi để kết thúc ra đá', 'Đóng', 'Mở khi đá rơi'],
+ ['Cảm biến đầy kho', 'Dừng máy khi kho đá đầy, chạy lại khi đá vơi', 'Theo dõi', 'Theo dõi'],
+]
+TRINHTU = [
+ 'Khởi động: van xả đóng, van cấp nước mở nạp đầy máng; máy nén, quạt dàn ngưng (theo FC) và bơm nước chạy, van điện từ đường lỏng mở.',
+ 'Làm đá: nước tưới đều trên khay lạnh, đóng băng dần thành viên đá; nước chưa đông chảy về máng và được bơm tuần hoàn. Đá dày lên, t0 giảm từ khoảng −10 °C về −28 °C.',
+ 'Chuyển chế độ: nước chảy trên mặt đá chạm đầu dò độ dày đá liên tục khoảng 7–10 s, bộ điều khiển chuyển sang ra đá.',
+ 'Ra đá: mở van gas nóng, đóng van điện từ đường lỏng, dừng bơm nước và quạt; van xả mở xả nước cũ, van cấp nước nạp nước mới. Gas nóng làm ấm khay, lớp đá tiếp xúc tan.',
+ 'Kết thúc ra đá: tấm đá trượt khỏi khay, đẩy mở rèm đá rơi vào kho; công tắc rèm báo về, bộ điều khiển quay về làm đá (dự phòng theo thời gian ra đá tối đa).',
+ 'Dừng máy: cảm biến đầy kho tác động thì máy dừng sau khi hoàn tất mẻ ra đá; HP, LP ngắt máy nén khi áp suất vượt ngưỡng bảo vệ.',
+]
 
 def ptab(r, vitri):
     return [dict(ten=p['ten'], vt=vitri[p['ten']], t=fmt(p['t'],1), P=fmt(p['P'],2), h=fmt(p['h'],1), s=fmt(p['s'],4),
@@ -522,7 +587,7 @@ def pack(r):
 
 _c = R[0]['c']
 REF = [[round(_c[k]['h'],2), round(_c[k]['P'],4)] for k in ['p1','p2','p2p','p3p','p3','p4','p1p','p1']]
-DATA = dict(sc=[pack(r) for r in R] + [pack_xa(RX)], vom=vom(), sw=sweep(), load=LOAD, ref=REF)
+DATA = dict(sc=[pack(r) for r in R] + [pack_xa(RX)], vom=vom(), sw=sweep(), load=LOAD, ref=REF, tb=THIETBI, tt=TRINHTU)
 json.dump(DATA, open(os.path.join(HERE, 'data.json'), 'w'), ensure_ascii=False)
 
 print('XA', 'Pev', round(RX['c']['P0'],2), 'Pk', round(RX['c']['Pk'],2), 'm', round(RX['m'],3), 'N', round(RX['N'],2), 'Qxa', round(RX['Qxa'],2), 't2', round(RX['c']['p2']['t'],1), 't5', round(RX['c']['p5']['t'],1), 'tau', round(RX['tau_ra']), '/', round(RX['tau_cp']))

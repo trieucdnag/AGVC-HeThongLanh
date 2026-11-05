@@ -34,10 +34,20 @@ header{display:flex;flex-direction:column;gap:6px}
 .agvs-idle{stroke:var(--line)}
 .agvs-tube.agvs-idle{opacity:1}
 .agvs-fall{animation:agvs-fall 3s ease-in infinite}
-@keyframes agvs-fall{0%,20%{transform:translateY(0);opacity:.85}75%{transform:translateY(46px);opacity:.85}100%{transform:translateY(60px);opacity:0}}
+@keyframes agvs-fall{0%,20%{transform:translateY(0);opacity:.85}80%{transform:translateY(var(--dy,60px));opacity:.85}100%{transform:translateY(var(--dy,60px));opacity:0}}
 .agvs-svon rect{stroke:var(--s-hv);stroke-width:2.5}
 .agvs-svon text{fill:var(--s-hv)}
 .agvs .agvs-on{fill:var(--s-hv);font-weight:600}
+.agvs-svok rect{stroke:var(--ok);stroke-width:2.5}
+.agvs-svok text{fill:var(--ok)}
+.agvs-bin{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 3}
+.agvs-sens circle{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+.agvs-ps rect{fill:var(--surface);stroke:var(--fg);stroke-width:1.4}
+.agvs-ps text{font-family:var(--f-mono);font-size:10px;font-weight:600;fill:var(--fg)}
+.agvs-acc rect{fill:var(--surface);stroke:var(--fg);stroke-width:1.8}
+.agvs-probe rect{fill:var(--warn);stroke:var(--fg);stroke-width:1}
+.agvs-probeon rect{animation:agvs-blink .8s ease-in-out infinite}
+.agvs-ps,.agvs-acc,.agvs-probe,.agvs-sens,.agvs-sv{cursor:help}
 .agvs-lxa{fill:var(--s-hv);animation:agvs-blink 1.2s ease-in-out infinite}
 .school{font-family:var(--f-disp);font-weight:600;font-size:18px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
 .eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -82,6 +92,14 @@ td.mono{font-family:var(--f-mono)}
 .fr .badge{font-family:var(--f-mono);font-weight:600;margin-left:10px}
 .badge.ok{color:var(--ok)} .badge.bad{color:var(--bad)}
 @media (max-width:620px){.fr{grid-template-columns:1fr;gap:4px}}
+ol.tt{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:95ch}
+ol.tt li::marker{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+#tb td:nth-child(1){font-family:var(--f-body);color:var(--fg);font-weight:600}
+#tb td{white-space:normal;text-align:left;vertical-align:top}
+#tb th{text-align:left}
+#tb td.st{font-size:14px}
+#tb .hl{background:var(--accent-soft);color:var(--fg);font-weight:600}
+#tb th.hl{color:var(--accent)}
 .alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
 .al{padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:6px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
 .al.do{border-left-color:var(--bad)} .al.ok{border-left-color:var(--ok)}
@@ -172,7 +190,14 @@ ul.nx{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-
   <section>
     <h2>Sơ đồ mô phỏng hoạt động <small id="sdttl">rê chuột lên điểm nút để xem t, P, h</small></h2>
     <div class="panel diag scroll"><div id="svg"></div></div>
-    <p class="note">Màu ống thể hiện trạng thái môi chất; vạch trắng chạy theo chiều dòng, hơi hút chạy nhanh nhất vì thể tích riêng lớn. Dàn ngưng và dàn bay hơi được chia vùng theo tỉ lệ Δh. Ở chế độ ra đá, van điện từ gas nóng mở, bơm nước và quạt dàn ngưng dừng; hơi đẩy đi thẳng vào dàn bay hơi làm tan lớp đá tiếp xúc, viên đá rơi xuống máng chứa.</p>
+    <p class="note">Màu ống thể hiện trạng thái môi chất; vạch trắng chạy theo chiều dòng, hơi hút chạy nhanh nhất vì thể tích riêng lớn. Dàn ngưng và dàn bay hơi được chia vùng theo tỉ lệ Δh. Ở chế độ ra đá, van điện từ gas nóng mở, van điện từ đường lỏng đóng, bơm nước và quạt dàn ngưng dừng; hơi đẩy đi thẳng vào dàn bay hơi làm tan lớp đá tiếp xúc, đá rơi qua rèm vào kho chứa. Van có viền xanh là đang mở cho dòng chảy bình thường, viền đỏ là van chỉ mở khi ra đá.</p>
+  </section>
+
+  <section>
+    <h2>Nguyên lý hoạt động <small>trình tự điều khiển một chu kỳ</small></h2>
+    <ol class="tt" id="tt"></ol>
+    <div class="panel scroll"><table id="tb"></table></div>
+    <p class="note">Cột đang tô đậm là trạng thái của chế độ đang chọn. Rê chuột lên van, rơ-le, bình tách lỏng, đầu dò trên sơ đồ để xem chức năng.</p>
   </section>
 
   <section>
@@ -255,6 +280,12 @@ function frows(el, rows){
     tex(eq, r[1] + '\\quad ' + r[2] + '\\quad ' + (r[3].startsWith('\\pi')||r[3].startsWith('\\lambda')||r[3].startsWith('Q_k') ? '\\Rightarrow\\ ' : '= ') + r[3]);
     if (r.length>4){ const b=document.createElement('span'); b.className='badge '+(r[4]?'ok':'bad'); b.textContent = r[4]?'✓ cân bằng':'✗ lệch'; eq.appendChild(b); }
   });
+}
+function nguyenly(s){
+  $('tt').innerHTML = D.tt.map(x=>`<li>${x}</li>`).join('');
+  const xa = s.mode==='xa', a = xa ? '' : ' class="hl"', b = xa ? ' class="hl"' : '';
+  $('tb').innerHTML = `<thead><tr><th>Thiết bị</th><th>Chức năng</th><th${a}>Làm đá</th><th${b}>Ra đá</th></tr></thead><tbody>` +
+    D.tb.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="st${xa?'':' hl'}">${r[2]}</td><td class="st${xa?' hl':''}">${r[3]}</td></tr>`).join('') + '</tbody>';
 }
 function alerts(s){
   const a = s.cb.length ? s.cb.map(([lv,t,m])=>`<div class="al ${lv==='do'?'do':''}"><b>${t}</b><span>${m}</span></div>`).join('')
@@ -371,7 +402,7 @@ function render(){
   cards(s); $('svg').innerHTML = s.svg; table(s);
   $('fttl').textContent = s.ten;
   $('sdttl').textContent = (s.mode==='xa' ? 'chế độ ra đá – xả gas nóng' : 'chu trình làm đá') + ' · rê chuột lên điểm nút để xem t, P, h';
-  frows($('form'), s.f); alerts(s);
+  frows($('form'), s.f); alerts(s); nguyenly(s);
   if (window.Plotly){ lgph(s); charts(s); }
   else ['lgph','bal','spec','sw0','swk'].forEach(id=>{ $(id).innerHTML = '<p class="note" style="padding:16px">Không tải được thư viện Plotly để vẽ đồ thị. Kiểm tra kết nối Internet rồi tải lại trang.</p>'; });
 }
