@@ -694,8 +694,13 @@ function veMach(root){
   chu(585, 70, "RY1 · máy nén + quạt DN", {class:"nho", "text-anchor":"middle", style:"fill:var(--chu);font-weight:700"});
   M.tRY1 = chu(612, 124, "", {class:"nho"});
   day("C1", "M605,90 H845", "L");
-  chu(745, 66, "Dây liên kết: 1 · N · ⏚", {class:"nho", "text-anchor":"middle"});
-  pill("Am", 770, 90, 96, "pi"); pill("U1", 770, 116, 104, "pv");
+  chu(815, 62, "Dây liên kết 1 · N · ⏚", {class:"nho", "text-anchor":"middle"});
+  pill("Am", 704, 90, 90, "pi"); pill("U1", 704, 116, 96, "pv");
+  // cầu đấu dàn lạnh: dây từ bo mạch ra dây liên kết
+  el("rect", {x:768, y:76, width:24, height:80, rx:4, fill:"var(--hop)", stroke:"var(--chu-mo)"});
+  el("circle", {cx:780, cy:90, r:5, fill:"var(--khung)", stroke:"var(--chu)"}); el("circle", {cx:780, cy:140, r:5, fill:"var(--khung)", stroke:"var(--chu)"});
+  chu(800, 84, "1", {class:"td"}); chu(800, 134, "N", {class:"td"});
+  chu(780, 170, "cầu đấu", {class:"nho", "text-anchor":"middle"}); chu(780, 183, "dàn lạnh", {class:"nho", "text-anchor":"middle"});
   // ---- rơ-le quạt dàn lạnh H – M – L ----
   day("Lq1", "M545,90 V255", "L"); day("Lq2", "M545,255 V285", "L"); day("Lq3", "M545,285 V315", "L");
   cham(545, 255); cham(545, 285);
@@ -759,7 +764,8 @@ function veMach(root){
   el("rect", {x:838, y:76, width:24, height:80, rx:4, fill:"var(--hop)", stroke:"var(--chu-mo)"});
   el("circle", {cx:850, cy:90, r:5, fill:"var(--khung)", stroke:"var(--chu)"}); el("circle", {cx:850, cy:140, r:5, fill:"var(--khung)", stroke:"var(--chu)"});
   chu(868, 84, "1", {class:"td"}); chu(868, 134, "N", {class:"td"});
-  chu(850, 170, "cầu đấu", {class:"nho", "text-anchor":"middle"});
+  el("rect", {x:830, y:160, width:52, height:28, rx:4, fill:"var(--nen)"}, L("chu"));
+  chu(856, 170, "cầu đấu", {class:"nho", "text-anchor":"middle"}); chu(856, 183, "dàn nóng", {class:"nho", "text-anchor":"middle"});
   day("N1", "M845,140 H735", "N");
   day("N2", "M735,140 H275", "N");      // trung tính chung: bo mạch – quạt dàn lạnh – cầu đấu N dàn nóng
   day("O1", "M855,90 H900", "L"); cham(900, 90);
@@ -868,7 +874,7 @@ function capNhatMach(root, dt){
   pil("Itong", f2(Itot) + " A", true);
   pil("V12", "12,0 V", true); pil("V5", "5,0 V", true);
   pil("Am", `⊙ ${f1(Iout)} A`, Iout > 0.01);
-  pil("U1", `U1–N = ${cmd ? 220 : 0} V`, cmd);
+  pil("U1", `U1–N ${cmd ? 220 : 0} V`, cmd);
   pil("QL", f2(Iql) + " A", Iql > 0); pil("QN", f2(Iqn) + " A", Iqn > 0); pil("MN", f1(Imn) + " A", Imn > 0);
   [S.Ta, S.Tcoil].forEach((T, i) => { const [v, r] = ntc(T); pil("s" + i, `${f2(v)} V · ${f1(r)} kΩ`, true); });
   M.tRY1.textContent = cmd ? "ĐÓNG" : S.cho > 0 ? `MỞ · trễ 3 phút còn ${Math.floor(S.cho / 60)}:${String(Math.floor(S.cho % 60)).padStart(2, "0")}` : "MỞ";
