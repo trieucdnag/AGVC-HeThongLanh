@@ -6,7 +6,8 @@
     python packaging/build.py --version 1.0.0 --target macos-intel  (chạy trên macOS chip Intel)
     python packaging/build.py --version 1.0.0 --target linux        (thử nghiệm, chỉ tạo thư mục)
 Mỗi ứng dụng một bộ cài riêng, chọn bằng --goi: mot-cap | kho-lanh | hai-cap | ghep-tang | mo-phong-ac-inverter |
-mo-phong-kho-lanh | mo-phong-hap-thu | mo-phong-vrv | mo-phong-ac-non-inverter | dieu-khien-su-co-kho-lanh.
+mo-phong-kho-lanh | mo-phong-hap-thu | mo-phong-vrv | mo-phong-ac-non-inverter | dieu-khien-su-co-kho-lanh |
+mo-phong-water-chiller.
 Trên Windows có thể chạy DONG_GOI_WINDOWS.bat (menu chọn ứng dụng, tự tạo môi trường Python riêng).
 Kết quả nằm trong packaging/output/.
 """
@@ -34,11 +35,12 @@ OUT = HERE / "output"
 APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiCap", "AGVC_GhepTang": "GhepTang",
         "AGVC_MoPhongAC_Inverter": "MoPhongAC_Inverter", "AGVC_MoPhongKhoLanh": "MoPhongKhoLanh", "AGVC_MoPhongHapThu": "MoPhongHapThu",
         "AGVC_MoPhongVRV": "MoPhongVRV", "AGVC_MoPhongAC_Non_Inverter": "MoPhongAC_Non_Inverter",
-        "AGVC_DieuKhienSuCoKhoLanh": "DieuKhienSuCoKhoLanh"}
+        "AGVC_DieuKhienSuCoKhoLanh": "DieuKhienSuCoKhoLanh", "AGVC_MoPhongWaterChiller": "MoPhongWaterChiller"}
 TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang",
        "MoPhongAC_Inverter": "Mo phong AC Inverter", "MoPhongKhoLanh": "Mo phong kho lanh",
        "MoPhongHapThu": "Mo phong chiller hap thu", "MoPhongVRV": "Mo phong VRV",
-       "MoPhongAC_Non_Inverter": "Mo phong AC Non-Inverter", "DieuKhienSuCoKhoLanh": "Dieu khien su co kho lanh"}
+       "MoPhongAC_Non_Inverter": "Mo phong AC Non-Inverter", "DieuKhienSuCoKhoLanh": "Dieu khien su co kho lanh",
+       "MoPhongWaterChiller": "Mo phong Water Chiller"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
 # Mỗi ứng dụng một bộ cài riêng: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
@@ -59,6 +61,7 @@ GOI = {
     "mo-phong-vrv":      _goi("AGVC_MoPhongVRV",     "AGVC Mo phong VRV"),
     "mo-phong-ac-non-inverter": _goi("AGVC_MoPhongAC_Non_Inverter", "AGVC Mo phong AC Non-Inverter"),
     "dieu-khien-su-co-kho-lanh": _goi("AGVC_DieuKhienSuCoKhoLanh", "AGVC Dieu khien su co kho lanh"),
+    "mo-phong-water-chiller": _goi("AGVC_MoPhongWaterChiller", "AGVC Mo phong Water Chiller"),
 }
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.
@@ -68,11 +71,24 @@ exec(_m.loads(_p.Path(__file__).with_name("app.bin").read_bytes()), globals())
 """
 
 
+def nhung_html(nguon: str, thu_muc: Path) -> str:
+    """Trang HTML dựng sẵn mà mã đọc bằng (HERE / "<tên>.html").read_text(encoding="utf-8")
+    (vd water_chiller.html) được nén và nhúng vào bytecode, không để lại file HTML trong bộ cài."""
+    import zlib
+    for html in sorted(thu_muc.glob("*.html")):
+        dong_doc = f'(HERE / "{html.name}").read_text(encoding="utf-8")'
+        if dong_doc in nguon:
+            nen = zlib.compress(html.read_bytes(), 9)
+            nguon = nguon.replace(dong_doc, f"__import__('zlib').decompress({nen!r}).decode('utf-8')")
+    return nguon
+
+
 def bien_dich_app(src: Path, dest_dir: Path):
     """Biên dịch app.py thành bytecode (app.bin, bỏ docstring) + app.py khởi động vài dòng.
     Bytecode gắn với phiên bản Python đóng gói nên phải biên dịch bằng chính trình thông dịch này."""
     import marshal
-    code = compile(src.read_text(encoding="utf-8"), f"{src.parent.name}/app", "exec", optimize=2)
+    nguon = nhung_html(src.read_text(encoding="utf-8"), src.parent)
+    code = compile(nguon, f"{src.parent.name}/app", "exec", optimize=2)
     (dest_dir / "app.bin").write_bytes(marshal.dumps(code))
     (dest_dir / "app.py").write_text(STUB, encoding="utf-8")
 

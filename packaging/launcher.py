@@ -4,7 +4,7 @@ AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC              -> hiện menu chọn ứng dụng
     AGVC Motcap       -> chạy ứng dụng Một cấp nén (cổng 8501)
     AGVC KhoLanh | HaiCap | GhepTang | MoPhongAC_Inverter | MoPhongKhoLanh | MoPhongHapThu | MoPhongVRV |
-                         MoPhongAC_Non_Inverter | DieuKhienSuCoKhoLanh
+                         MoPhongAC_Non_Inverter | DieuKhienSuCoKhoLanh | MoPhongWaterChiller
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
 Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đó, không hiện menu. Tài khoản HiveMQ do người dùng tự nhập
 ở thanh bên và lưu vào config.json.
@@ -41,6 +41,7 @@ APPS = {
     "MoPhongVRV":     ("AGVC_MoPhongVRV",     8508, "Mô phỏng điều hòa trung tâm VRV bơm nhiệt"),
     "MoPhongAC_Non_Inverter": ("AGVC_MoPhongAC_Non_Inverter", 8509, "Mô phỏng máy điều hòa Non-Inverter – ống mao, kèm remote"),
     "DieuKhienSuCoKhoLanh": ("AGVC_DieuKhienSuCoKhoLanh", 8510, "Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh"),
+    "MoPhongWaterChiller": ("AGVC_MoPhongWaterChiller", 8511, "Mô phỏng điều hòa trung tâm Water Chiller giải nhiệt nước"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 

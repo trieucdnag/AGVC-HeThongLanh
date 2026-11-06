@@ -36,6 +36,7 @@ MO_TA = {
     "mo-phong-vrv": "Mô phỏng điều hòa trung tâm VRV bơm nhiệt",
     "mo-phong-ac-non-inverter": "Mô phỏng máy điều hòa Non-Inverter – ống mao, kèm remote",
     "dieu-khien-su-co-kho-lanh": "Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh",
+    "mo-phong-water-chiller": "Mô phỏng điều hòa trung tâm Water Chiller giải nhiệt nước",
 }
 
 
