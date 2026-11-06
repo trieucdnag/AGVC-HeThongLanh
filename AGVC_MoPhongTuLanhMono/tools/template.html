@@ -192,8 +192,6 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
         <div class="op"><span>Cửa ngăn đông</span><div class="seg" id="segCF"></div></div>
         <div class="op"><span>Cửa ngăn mát</span><div class="seg" id="segCR"></div></div>
         <div class="op"><span>Núm timer</span><div class="seg" id="segTM"></div></div>
-        <div class="op"><span>Phích cắm</span><div class="seg" id="segPW"></div></div>
-        <div class="op"><span>Thực phẩm</span><div class="seg"><button type="button" id="bFoodR">+2 kg ấm vào ngăn mát</button></div></div>
       </div>
     </div>
     </div>
@@ -366,7 +364,9 @@ const SU_CO = {
   dt: ["Đứt điện trở xả đá", "timer đứng, không xả đá"],
   tm: ["Motor timer không quay", "timer kẹt một vị trí"],
   th: ["Thermostat dính tiếp điểm", "máy chạy liên tục"],
-  qt: ["Quạt dàn lạnh hỏng", "không có gió lạnh"]
+  qt: ["Quạt dàn lạnh hỏng", "không có gió lạnh"],
+  tg: ["Thiếu gas", "còn khoảng 45 % lượng nạp"],
+  xi: ["Xì hết gas", "hệ thống không còn môi chất"]
 };
 const HUONG = {
   so: ["Biểu hiện: đến kỳ xả đá máy nén, quạt dừng nhưng dàn không nóng lên; tuyết bám dày dần, ngăn mát kém lạnh trước, sau đó cả ngăn đông.", "Kiểm tra: xoay timer sang xả đá, đo chân 2 – N = 220 V nhưng không có dòng qua điện trở; motor timer vẫn quay (vì sò hở) nên chỉ sau 12 phút timer về 3–4. Tháo sò đo ở nhiệt độ phòng là hở (bình thường), làm lạnh sò dưới −5 °C vẫn hở → thay sò."],
@@ -374,6 +374,8 @@ const HUONG = {
   dt: ["Biểu hiện giống đứt cảm biến nóng: motor timer không có đường về N nên timer đứng yên, tủ không xả đá.", "Kiểm tra: đo điện trở xả đá; 160 W/220 V ≈ 300 Ω. Hở mạch (∞) → thay điện trở. Sau khi thay, timer quay lại bình thường."],
   tm: ["Biểu hiện: timer không chuyển trạng thái. Kẹt ở 3–4: không bao giờ xả đá, tuyết bám dày. Kẹt ở 3–2: máy nén không chạy, tủ không lạnh.", "Kiểm tra: đo điện trở motor giữa chân 3 và chân 1 (thường vài kΩ); hở mạch là đứt cuộn dây. Đánh dấu vị trí núm, chờ 1 giờ xem núm có quay không."],
   th: ["Biểu hiện: máy nén chạy liên tục không nghỉ, ngăn mát xuống dưới 0 °C (rau quả đóng băng), ngăn đông rất lạnh, điện năng tăng; xả đá vẫn diễn ra theo timer.", "Kiểm tra: vặn thermostat về số nhỏ nhất (hoặc OFF) đo thông mạch 2 chân vẫn thông → thermostat dính tiếp điểm hoặc mất ga bầu cảm biến → thay."],
+  tg: ["Biểu hiện: máy nén chạy gần như liên tục; ngăn đông không đông (chỉ đoạn đầu dàn lạnh lạnh và bám tuyết), ngăn mát vẫn còn mát vì thermostat đặt ở ngăn mát; áp suất hút thấp hơn bình thường (nhiều khi dưới áp suất khí quyển), áp suất đẩy thấp; dòng máy nén nhỏ hơn định mức; độ quá nhiệt ra dàn lớn, ống hút về máy nén ấm, nhiệt độ đầu đẩy cao; nghe tiếng gas xì ở đầu ống mao.", "Kiểm tra: lắp đồng hồ vào ống nạp phía hút, so áp suất hút và dòng điện với thông số hãng; tìm chỗ xì bằng bọt xà phòng hoặc máy dò (mối hàn dàn ngưng, dàn lạnh, ống mao). Hàn lại chỗ xì, thay phin lọc, hút chân không rồi nạp đúng khối lượng ghi trên nhãn (cân gas) – không nạp thêm theo cảm tính vì lượng nạp của tủ ống mao rất nhỏ."],
+  xi: ["Biểu hiện: máy nén chạy liên tục nhưng tủ hoàn toàn không lạnh; dàn lạnh và dàn ngưng bằng nhiệt độ xung quanh; dòng máy nén rất nhỏ (chạy không tải), đầu đẩy không nóng; áp suất hai phía bằng nhau ≈ áp suất khí quyển (0 bar dư).", "Kiểm tra: đồng hồ chỉ 0 bar dư cả khi máy chạy; tìm chỗ xì (thường ở dàn lạnh bị đâm thủng khi xả đá bằng dao, mối hàn, ống mao bị gãy), nạp nitơ thử kín, hàn, thay phin lọc, hút chân không kỹ (không khí, hơi ẩm đã lọt vào), nạp lại đúng khối lượng."],
   qt: ["Biểu hiện: máy nén chạy nhưng không có gió lạnh; dàn lạnh đóng băng, ngăn mát và ngăn đông lâu lạnh; áp suất hút thấp, máy chạy liên tục.", "Kiểm tra: đóng cửa (công tắc cửa quạt đóng), đo điện áp hai đầu quạt = 220 V mà quạt không quay → thay quạt; không có điện → kiểm tra công tắc cửa quạt."]
 };
 
@@ -446,7 +448,8 @@ function giaiCT(st, quat) {
   const Tin = quat ? (1 - beta) * st.TF + beta * st.TR : st.TF;
   const UA = (quat ? P.UAe : P.UAnat) / (1 + fr / P.F0);
   const comp = t0 => { const t1a = t0 + st.SH, t1 = t1a + K.EPS_HX * (t3 - t1a); return lam(Pk / Psat(t0)) * Vh * n / 60 / vP0(t0, clamp(t1 - t0, 0, 90)); };
-  const cap = t0 => B.kC * Math.sqrt(2 * rho3 * Math.max(0, (Pk - Psat(t0)) * 1e5)) * fsc;
+  const kNap = cfg.sc === "tg" ? 0.45 : 1;          // thiếu gas: lỏng trước ống mao lẫn hơi, lưu lượng giảm
+  const cap = t0 => B.kC * Math.sqrt(2 * rho3 * Math.max(0, (Pk - Psat(t0)) * 1e5)) * fsc * kNap;
   let lo = -50, hi = Math.min(12, tk - 8), t0;
   if (comp(hi) < cap(hi)) t0 = hi; else if (comp(lo) > cap(lo)) t0 = lo;
   else { for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (comp(m) > cap(m)) hi = m; else lo = m; } t0 = (lo + hi) / 2; }
@@ -528,10 +531,12 @@ function buoc(h) {
   // Hệ thống lạnh
   let C = null, Qc = 0;
   const quat = M.quatQ;
-  if (chay) {
+  const coGas = cfg.sc !== "xi";
+  if (chay && coGas) {
     C = giaiCT(S, quat);
     S.SH += (C.SHeq - S.SH) * Math.min(1, h / 25);
-    const scT = clamp(3 + 0.5 * (S.SH - 4) - 12 * (1 - C.x), -4, 12);   // dàn thừa lỏng → phía cao áp hụt lỏng
+    let scT = clamp(3 + 0.5 * (S.SH - 4) - 12 * (1 - C.x), -4, 12);     // dàn thừa lỏng → phía cao áp hụt lỏng
+    if (cfg.sc === "tg") scT = Math.min(scT, -2);                       // thiếu gas: không còn lỏng quá lạnh trước ống mao
     S.SC += (scT - S.SC) * Math.min(1, h / 120);
     S.tlo = C.t0;
     S.tk += (S.tamb + C.Qk / P.UAk - S.tk) * Math.min(1, h / 120);
@@ -545,11 +550,12 @@ function buoc(h) {
     S.tlo += (teq - S.tlo) * Math.min(1, h / 90);
     if (Math.abs(Psat(S.tk) - Psat(S.tlo)) < 0.3) S.tlo = S.tk;
   }
+  if (!coGas) { S.tk = S.tlo = tsat(1.01325); S.SH = 0; S.SC = 0; }   // hết gas: hai phía bằng áp suất khí quyển
   S.C = C;
   // Dàn lạnh khi không chạy lạnh
   const beta = BETA[cfg.dp];
   let QF = 0, QR = 0;
-  if (chay) {
+  if (chay && C) {
     if (quat) { const Ts = C.Ts, ma = C.ma; QF = (1 - beta) * ma * 1005 * (S.TF - Ts); QR = beta * ma * 1005 * (S.TR - Ts); }
     else { QF = Qc; QR = 0; }
   } else {
@@ -568,13 +574,13 @@ function buoc(h) {
   S.TF += qF * h / CF; S.TR += qR * h / CR;
   // Dòng điện từng nhánh, điện năng
   const cur = { mn: 0, q: 0, ht: 0, den: 0, tm: 0 };
-  if (S.mn) cur.mn = (S.ket || S.tKd < P.tPTC) ? P.Ikd : (C ? (C.N / P.etaM + 4) / (P.U * P.cosR) : 0.5);
+  if (S.mn) cur.mn = (S.ket || S.tKd < P.tPTC) ? P.Ikd : (C ? (C.N / P.etaM + 4) / (P.U * P.cosR) : 28 / (P.U * 0.55));
   if (M.quatQ) cur.q = P.pQ / (P.U * 0.5);
   if (M.htI) cur.ht = (P.Qht + P.Qkhay) / P.U;
   if (M.den) cur.den = P.pDen / P.U;
   if (M.tmE) cur.tm = P.U / (P.Rht + P.Rtm);
   S.cur = cur;
-  S.Pel = (chay && C ? C.N / P.etaM + 4 : (S.mn ? P.U * P.Ikd * 0.45 : 0)) + (M.quatQ ? P.pQ : 0) + (M.htI ? P.Qht + P.Qkhay : 0) + (M.den ? P.pDen : 0) + (M.tmE ? P.U * P.U / (P.Rht + P.Rtm) : 0);
+  S.Pel = (chay && C ? C.N / P.etaM + 4 : (S.mn ? ((S.ket || S.tKd < P.tPTC) ? P.U * P.Ikd * 0.45 : 28) : 0)) + (M.quatQ ? P.pQ : 0) + (M.htI ? P.Qht + P.Qkhay : 0) + (M.den ? P.pDen : 0) + (M.tmE ? P.U * P.U / (P.Rht + P.Rtm) : 0);
   S.E += S.Pel * h / 3.6e6;
   const st = S.stat; st.n += h; st.TF += S.TF * h; st.TR += S.TR * h; st.P += S.Pel * h; st.run += chay ? h : 0;
   st.maxF = Math.max(st.maxF, S.TF); st.maxR = Math.max(st.maxR, S.TR); st.minF = Math.min(st.minF, S.TF); st.minR = Math.min(st.minR, S.TR);
@@ -988,7 +994,7 @@ function capNhatSoDo() {
   const C = S.C, M = S.M || mach(), act = !!C, on = S.mn;
   const rel = act ? clamp(C.m * 1000 / 1.0, 0, 1) : 0, vel = v => v > 0 ? 25 + 70 * Math.pow(Math.min(1, v), 0.5) : 0;
   datOng(PIPES.day, act ? "hv" : "idle", act ? vel(rel) : 0);
-  datOng(PIPES.long, act ? "lq" : "idle", act ? vel(rel) * 0.35 : 0);
+  datOng(PIPES.long, act ? (S.SC < 0 ? "am" : "lq") : "idle", act ? vel(rel) * (S.SC < 0 ? 0.6 : 0.35) : 0);   // SC < 0: lỏng lẫn bọt hơi (thiếu gas)
   datOng(PIPES.mao, act ? "am" : "idle", act ? vel(rel) * 0.5 : 0);
   datOng(PIPES.hut, act ? (C.wet ? "am" : "hut") : "idle", act ? vel(rel) : 0);
   if (act) {
@@ -1023,11 +1029,12 @@ function capNhatSoDo() {
   SV.soI.setAttribute("fill", M.soC ? "var(--ok)" : "var(--idle)"); SV.ccI.setAttribute("stroke", M.ccC ? "var(--fg)" : "var(--bad)"); SV.ccI.setAttribute("fill", M.htI ? "var(--s-ng)" : "var(--surface)");
   SV.TF.textContent = fmt(S.TF, 1) + " °C"; SV.TR.textContent = fmt(S.TR, 1) + " °C";
   kim(SV.gL, act ? C.P0 : Psat(S.tlo)); kim(SV.gH, Psat(S.tk));
+  if (cfg.sc === "xi") { SV.gL.v2.textContent = "0 bar dư – hết gas"; SV.gH.v2.textContent = "0 bar dư – hết gas"; }
   const T = SV.tm.T, a = S.cam / T * 360; SV.tm.kimT.setAttribute("transform", `rotate(${a})`);
   SV.tm.v.textContent = M.p34 ? `3–4 · ${fmt(S.cam, 2)}/${P.tLanh} h` : `3–2 · ${fmt((S.cam - P.tLanh) * 60, 0)}/${P.tXa * 60} phút`;
   SV.tm.v2.textContent = M.tmQ ? "motor timer đang quay" : M.tmTat ? "motor bị sò nối tắt – đứng" : (cfg.sc === "tm" && M.tmE ? "motor có điện nhưng không quay" : M.V3 && !M.veN ? "motor mất đường về N – đứng" : "motor timer dừng");
   const tg = (k, v) => SV.tags[k].textContent = SV.tags[k].dataset.ten + " " + v;
-  tg("sF", fmt(S.TR, 1) + " °C · " + (M.thC ? "đóng" : "hở")); tg("dE", fmt(S.Tc, 1) + " °C · " + (M.soC ? "đóng" : "hở")); tg("tD", act ? fmt(C.t2, 0) + " °C" : fmt(S.tk - 2, 0) + " °C");
+  tg("sF", fmt(S.TR, 1) + " °C · " + (M.thC ? "đóng" : "hở")); tg("dE", fmt(S.Tc, 1) + " °C · " + (M.soC ? "đóng" : "hở")); tg("tD", act ? fmt(C.t2, 0) + " °C" : cfg.sc === "xi" ? fmt(S.tamb + (S.mn ? 6 : 0), 0) + " °C" : fmt(S.tk - 2, 0) + " °C");
   tg("tH", act ? fmt(C.t1, 1) + " °C" : "–"); tg("tA", fmt(S.tamb, 1) + " °C");
   if (act) {
     const nt = (id, t, Pv, h) => SV.nodes[id].textContent = `Điểm ${id}: t = ${fmt(t, 1)} °C; P = ${fmt(Pv, 3)} bar; h = ${fmt(h, 1)} kJ/kg`;
@@ -1090,6 +1097,7 @@ function canhBao() {
   if (S.TR < 0) out.push(["w", "Ngăn mát dưới 0 °C – vặn thermostat về số nhỏ hơn"]);
   if (S.TF > -15 && S.t > 8 * 3600 && cfg.sc === "") out.push(["w", `Ngăn đông chưa đủ lạnh (${fmt(S.TF, 1)} °C) – chỉnh cửa gió ngăn mát nhỏ lại`]);
   if (S.stat.n > 6 * 3600 && S.stat.run / S.stat.n > 0.9) out.push(["w", "Máy nén chạy gần như liên tục"]);
+  if (cfg.sc === "xi" && S.mn) out.push(["b", "Không còn gas: áp suất hút = áp suất đẩy ≈ 0 bar dư, máy nén chạy không tải, không lạnh"]);
   if (cfg.sc) out.push(["b", "Sự cố đang giả lập: " + SU_CO[cfg.sc][0]]);
   return out;
 }
@@ -1287,7 +1295,7 @@ function dongBo() {
 function capNhatNut() {        // tô màu nút theo trạng thái thực (cả khi cửa mở theo lịch sinh hoạt)
   const dat = (id, v) => $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"));
   dat("segCF", S.dongF || manDoor.F ? "mo" : "dong"); dat("segCR", S.dongR || manDoor.R ? "mo" : "dong");
-  dat("segTM", S.cam < P.tLanh ? "34" : "32"); dat("segPW", cfg.pw ? "on" : "off");
+  dat("segTM", S.cam < P.tLanh ? "34" : "32");
 }
 function ganSuKien() {
   seg("segKB", Object.entries(KB).map(([k, v]) => [k, v.ten, v.mo]), v => { cfg.kb = v; KB[v].f(); });
@@ -1305,8 +1313,7 @@ function ganSuKien() {
   seg("segCF", [["dong", "Đóng"], ["mo", "Mở"]], v => cua("F", "ngăn đông", v === "mo"));
   seg("segCR", [["dong", "Đóng"], ["mo", "Mở"]], v => cua("R", "ngăn mát", v === "mo"));
   seg("segTM", [["34", "3–4 làm lạnh"], ["32", "3–2 xả đá"]], v => xoayTimer(v === "32"));
-  seg("segPW", [["on", "Cắm điện"], ["off", "Rút điện"]], v => { const on = v === "on"; if (cfg.pw !== on) { cfg.pw = on; ghiLog(on ? "Cắm phích điện" : "Rút phích cắm"); } });
-  $("bFoodR").onclick = () => { const Cr = 20 + 3.6 * cfg.mR, Ca = 3.6 * 2; S.TR = (Cr * S.TR + Ca * 30) / (Cr + Ca); cfg.mR = Math.min(40, cfg.mR + 2); dongBo(); };
+
 }
 function veTat() { dongBo(); the(); capNhatSoDo(); capNhatMach(); bangDo(); veTrend(); veLgph(); veCanBang(); bangNut(); congThuc(); chanDoan(); bangTinh(); }
 function ghiLichSu(force) {

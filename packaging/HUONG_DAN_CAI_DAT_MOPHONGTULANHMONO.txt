@@ -5,7 +5,7 @@ Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
 Phần mềm mô phỏng theo thời gian tủ lạnh 2 cửa ngăn đông trên – ngăn mát dưới, một dàn lạnh có quạt và cửa gió
 chỉnh tay, máy nén tốc độ cố định khởi động bằng PTC, bảo vệ OLP, ống mao hàn ống hút, thermostat cơ, timer xả đá
 4 chân, sò xả đá, cầu chì nhiệt, điện trở xả đá. Mô phỏng đồng thời hệ thống lạnh và sơ đồ mạch điện (dây có điện,
-tiếp điểm, điện áp chân timer, dòng từng nhánh, nhật ký sự kiện); 6 sự cố mạch điện kèm cách kiểm tra; R600a, R134a;
+tiếp điểm, điện áp chân timer, dòng từng nhánh, nhật ký sự kiện); 8 sự cố (mạch điện, thiếu gas, xì hết gas) kèm cách kiểm tra; R600a, R134a;
 đồ thị lgP-h, công thức tính nhiệt lượng thế số. Không cần Internet hay MQTT.
 
 CÁCH DÙNG

@@ -3,7 +3,7 @@
 Hiển thị trang mô phỏng dựng sẵn (tu_lanh_mono.html): tủ lạnh 2 cửa ngăn đông trên – ngăn mát dưới,
 một dàn lạnh có quạt và cửa gió chỉnh tay, máy nén tốc độ cố định, ống mao hàn ống hút, thermostat cơ,
 timer xả đá 4 chân, sò xả đá, cầu chì nhiệt, điện trở xả đá; mô phỏng đồng thời hệ thống lạnh và
-sơ đồ mạch điện (trạng thái tiếp điểm, điện áp chân timer, dòng điện từng nhánh), 6 sự cố mạch điện.
+sơ đồ mạch điện (trạng thái tiếp điểm, điện áp chân timer, dòng điện từng nhánh), 8 sự cố (mạch điện, thiếu gas, xì hết gas).
 Mô phỏng chạy theo thời gian ngay trong trình duyệt nên thao tác không làm tải lại trang.
 Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang.
 Bảng tính chất môi chất được tính trước bằng CoolProp trong tools/gen.py.

@@ -25,12 +25,11 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
   - tủ đạt độ: thermostat ngăn mát ngắt;
   - tủ đang xả đá;
   - ép xả đá bằng tay: xoay núm timer.
-- **6 sự cố**: cảm biến lạnh (sò) hở, cảm biến nóng đứt, đứt điện trở xả đá, motor timer không quay, thermostat dính tiếp điểm, quạt dàn lạnh hỏng; kèm biểu hiện và cách kiểm tra.
+- **8 sự cố**: cảm biến lạnh (sò) hở, cảm biến nóng đứt, đứt điện trở xả đá, motor timer không quay, thermostat dính tiếp điểm, quạt dàn lạnh hỏng, **thiếu gas** (áp suất hút thấp, SH lớn, ngăn đông không đông, dòng nhỏ), **xì hết gas** (hai phía ≈ 0 bar dư, máy chạy không tải, không lạnh); kèm biểu hiện và cách kiểm tra.
 - **Thao tác**:
   - núm thermostat ngăn mát số 1 – 7 (số 4: ngắt 2,1 °C, đóng 4,1 °C), núm cửa gió ngăn mát 1 – 4;
   - mở cửa ngăn đông / ngăn mát;
   - xoay timer sang xả đá / về làm lạnh;
-  - rút / cắm phích điện: cắm lại khi áp suất chưa cân bằng thì máy nén không khởi động, OLP nhảy.
 - **Kết quả tính toán**: đồ thị diễn biến theo thời gian, **lgP-h**, bảng điểm nút, **công thức nhiệt lượng thế số** (KaTeX), cân bằng năng lượng, nhiệt lượng riêng.
 
 ## Chân timer 4 chân
