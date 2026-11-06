@@ -131,8 +131,14 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 .agvs .air{fill:none;stroke-width:2;stroke-dasharray:6 6;opacity:.85;marker-end:url(#agvsArr)}
 @keyframes agvs-blink{0%,100%{opacity:1}50%{opacity:.25}}
 .agvs .blink{animation:agvs-blink 1s ease-in-out infinite}
-.agvs .w{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.agvs .wf{fill:none;stroke:#fff;stroke-width:1.4;stroke-dasharray:4 10;stroke-linecap:round;opacity:.95}
+.agvs .w{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.agvs .wg{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.agvs .wf{fill:none;stroke:#fff;stroke-width:4.6;stroke-dasharray:0.1 15.9;stroke-linecap:round}
+.agvs .pill rect{stroke-width:1.2}
+.agvs .pill text{font-family:var(--f-mono);font-size:10.5px;font-weight:600}
+.agvs .pv rect{fill:var(--accent-soft);stroke:var(--accent)} .agvs .pv text{fill:var(--accent)}
+.agvs .pv.off rect{fill:var(--surface);stroke:var(--line)} .agvs .pv.off text{fill:var(--muted)}
+.agvs .pi rect{fill:color-mix(in srgb,var(--warn) 16%,var(--surface));stroke:var(--warn)} .agvs .pi text{fill:var(--warn)}
 .log{display:flex;flex-direction:column;max-height:360px;overflow:auto}
 .log div{display:flex;gap:10px;font-size:13.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
 .log span{font-family:var(--f-mono);color:var(--muted);flex:none;font-size:12.5px}
@@ -775,74 +781,116 @@ function mat(cx, cy) {         // mặt timer: vòng cam 8 h làm lạnh + 12 ph
 
 /* ===================== Sơ đồ mạch điện ===================== */
 const W = {};
-function day(id, d, pha) { const g = el("g", {}); const b = el("path", { d, class: "w" }, g); const f = el("path", { d, class: "wf" }, g); W[id] = { b, f, pha }; return W[id]; }
+function day(id, d, pha, k) {     // dây dẫn: lớp sáng (khi có điện), dây, chấm dòng điện
+  const g = el("g", {});
+  const h = el("path", { d, class: "wg" }, g), b = el("path", { d, class: "w" }, g), f = el("path", { d, class: "wf" }, g);
+  W[id] = { h, b, f, pha, k: k || "", off: 0, v: 0 }; return W[id];
+}
+function cuon(x1, y1, x2, y2, n) {  // cuộn dây dạng vòng tròn nối tiếp trên đoạn thẳng
+  const L_ = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L_, uy = (y2 - y1) / L_, nx = -uy, ny = ux;
+  const a = 4, s = (L_ - 2 * a) / n; let d = `M${x1},${y1} L${x1 + ux * a},${y1 + uy * a}`;
+  for (let i = 0; i < n; i++) { const ex = x1 + ux * (a + (i + 1) * s), ey = y1 + uy * (a + (i + 1) * s); d += ` A${s / 2},${s / 2} 0 0 1 ${ex.toFixed(1)},${ey.toFixed(1)}`; }
+  return d + ` L${x2},${y2}`;
+}
+function the_(x, y, w, cls) {      // nhãn giá trị dạng viên thuốc
+  const g = el("g", { class: "pill " + cls });
+  const r = el("rect", { x: x - w / 2, y: y - 11, width: w, height: 20, rx: 10 }, g);
+  const t = el("text", { x, y: y + 3.5, "text-anchor": "middle" }, g, "");
+  return { g, r, t };
+}
 function dungMach() {
   ROOT = md; md.innerHTML = "";
   const t = (x, y, s, c, a) => el("text", Object.assign({ x, y, class: c || "t-s" }, a || {}), s);
-  const dot = (x, y) => el("circle", { cx: x, cy: y, r: 4, fill: "var(--fg)" });
-  // Thanh nguồn: L ở trên, N ở dưới
-  day("L0", "M60,60 L280,60", "L"); day("N", "M60,540 L1140,540", "N");
-  t(40, 300, "~ 220 V", "t-v", { "text-anchor": "middle", transform: "rotate(-90 40 300)" });
-  el("circle", { cx: 60, cy: 60, r: 5, fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.5 }); el("circle", { cx: 60, cy: 540, r: 5, fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.5 });
-  t(54, 46, "L", "t-m"); t(54, 566, "N", "t-m");
-  MV.pw = el("g", {}); el("rect", { x: 80, y: 556, width: 110, height: 28, rx: 6, class: "eq" }, MV.pw); MV.pwT = el("text", { x: 135, y: 575, class: "t-v", "text-anchor": "middle" }, MV.pw, "phích cắm");
-  // Nhánh đèn: công tắc cửa (đèn) – đèn
-  dot(160, 60); day("d1", "M160,60 L160,140", "L"); MV.swR = cTiepD(160, 140, "Công tắc cửa (đèn)", "mở cửa: đóng");
-  day("d2", "M160,190 L160,300", "L");
-  MV.den = el("circle", { cx: 160, cy: 320, r: 20, class: "eq" }); el("path", { d: "M146,306 L174,334 M174,306 L146,334", stroke: "var(--fg)", "stroke-width": 1.4 }); t(190, 324, "Đèn 15 W");
-  day("d3", "M160,340 L160,540", "N"); dot(160, 540);
-  // Thermostat trên đường L
-  MV.th = cTiep(280, 60, "Thermostat"); day("a2", "M330,60 L420,60", "L");
+  const dot = (x, y) => el("circle", { cx: x, cy: y, r: 4.2, fill: "var(--fg)" });
+  const defs = el("defs", {});
+  const rg = el("radialGradient", { id: "mdGlow" }, defs);
+  el("stop", { offset: "0%", "stop-color": "#ffe066", "stop-opacity": .95 }, rg); el("stop", { offset: "100%", "stop-color": "#ffe066", "stop-opacity": 0 }, rg);
+  // Nguồn và phích cắm
+  el("rect", { x: 14, y: 270, width: 34, height: 60, rx: 8, class: "eq" });
+  el("rect", { x: 23, y: 262, width: 5, height: 10, fill: "var(--fg)" }); el("rect", { x: 35, y: 262, width: 5, height: 10, fill: "var(--fg)" });
+  MV.pwT = t(56, 304, "", "t-v");
+  day("pL", "M26,270 L26,60 L60,60", "L", "tong"); day("pN", "M38,330 L38,540 L60,540", "N", "tong");
+  day("L0", "M60,60 L280,60", "L", "tong"); day("N", "M1140,540 L60,540", "N", "");
+  t(70, 48, "L", "t-m"); t(70, 532, "N", "t-m");
+  // Nhánh đèn
+  dot(160, 60); day("d1", "M160,60 L160,140", "L", "den"); MV.swR = cTiepD(160, 140, "Công tắc cửa (đèn)", "mở cửa: đóng");
+  day("d2", "M160,190 L160,298", "L", "den");
+  MV.glow = el("circle", { cx: 160, cy: 320, r: 44, fill: "url(#mdGlow)", opacity: 0 });
+  MV.den = el("circle", { cx: 160, cy: 320, r: 20, class: "eq" }); el("path", { d: "M146,306 L174,334 M174,306 L146,334", stroke: "var(--fg)", "stroke-width": 1.6 }); t(190, 316, "Đèn"); t(190, 331, "15 W", "t-s t-mu");
+  day("d3", "M160,342 L160,540", "N", "den"); dot(160, 540);
+  // Thermostat
+  MV.th = cTiep(280, 60, "Thermostat");
+  day("a2", "M330,60 L420,60", "L", "sau3");
   // Timer
-  el("rect", { x: 420, y: 24, width: 180, height: 146, rx: 6, fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.8 });
-  t(612, 108, "TIMER", "t-v", { style: "font-size:13px" });
-  [[420, 60, "3", -12, -8], [600, 60, "4", 8, -8], [450, 170, "1", 10, -6], [565, 170, "2", 10, -6]].forEach(([x, y, s, dx, dy]) => { el("circle", { cx: x, cy: y, r: 5, fill: "var(--accent-soft)", stroke: "var(--accent)", "stroke-width": 1.5 }); t(x + dx, y + dy, s, "t-m"); });
-  day("ti1", "M425,60 L500,60", "L"); dot(450, 60); dot(500, 60);
-  MV.arm = el("line", { x1: 500, y1: 60, x2: 562, y2: 60, stroke: "var(--fg)", "stroke-width": 3, "stroke-linecap": "round" });
-  dot(565, 60); dot(565, 115);
-  day("ti4", "M565,60 L595,60", "L"); day("ti2", "M565,115 L565,165", "L");
-  day("tm1", "M450,60 L450,86", "L"); MV.tmM = el("circle", { cx: 450, cy: 105, r: 18, class: "eq" }); t(450, 110, "M", "t-m", { "text-anchor": "middle" }); day("tm2", "M450,123 L450,165", "L");
-  MV.cam = el("g", { transform: "translate(515,130)" }); el("circle", { r: 18, fill: "none", stroke: "var(--muted)", "stroke-width": 1.5 }, MV.cam);
-  el("path", { d: "M0,-18 A18,18 0 0 1 2.6,-17.8", stroke: "var(--s-hv)", "stroke-width": 5, fill: "none" }, MV.cam); el("line", { x1: 0, y1: 0, x2: 0, y2: -15, stroke: "var(--muted)", "stroke-width": 2 }, MV.cam);
-  // Mạch xả đá: chân 2 → cảm biến lạnh → J (← chân 1) → cảm biến nóng → điện trở → N
-  day("x1", "M565,175 L565,230", "L"); MV.so = cTiepD(565, 230, "Cảm biến lạnh (sò)", "đóng < −5 °C, hở > +10 °C");
-  day("x2", "M565,280 L565,320", "L"); dot(565, 320);
-  day("p1", "M450,175 L450,320 L565,320", "L");
-  day("x3", "M565,320 L565,345", "L");
-  MV.cc = el("rect", { x: 557, y: 345, width: 16, height: 40, rx: 7, class: "eq" }); t(585, 362, "Cảm biến nóng"); t(585, 377, "(cầu chì nhiệt 72 °C)", "t-s t-mu");
-  day("x4", "M565,385 L565,410", "L");
-  MV.htR = el("path", { d: "M565,410 l-9,6 l18,12 l-18,12 l18,12 l-18,12 l18,12 l-9,6", fill: "none", stroke: "var(--fg)", "stroke-width": 2 }); t(585, 446, "Điện trở xả đá"); t(585, 461, "160 W ≈ 300 Ω", "t-s t-mu");
-  day("x5", "M565,482 L565,540", "N"); dot(565, 540);
-  // Sau chân 4: quạt (qua công tắc cửa), OLP, máy nén
-  day("c0", "M605,60 L860,60", "L");
-  dot(730, 60); day("q1", "M730,60 L730,140", "L"); MV.swF = cTiepD(730, 140, "Công tắc cửa (quạt)", "mở cửa: hở");
-  day("q2", "M730,190 L730,300", "L");
-  MV.qM = el("circle", { cx: 730, cy: 320, r: 20, class: "eq" }); el("path", { d: "M718,320 q6,-10 12,0 q6,10 12,0", fill: "none", stroke: "var(--fg)", "stroke-width": 1.6 }); t(758, 324, "Quạt dàn lạnh 6 W");
-  day("q3", "M730,340 L730,540", "N"); dot(730, 540);
-  MV.olp = cTiep(860, 60, "Rơ le bảo vệ (OLP)"); day("c2", "M910,60 L1000,60 L1000,205", "L");
-  el("circle", { cx: 1000, cy: 300, r: 88, class: "eq" }); t(1000, 304, "MÁY NÉN", "t-v", { "text-anchor": "middle" });
-  el("path", { d: "M1000,212 L1000,262 M1000,262 L955,318 M1000,262 L1045,318", fill: "none", stroke: "var(--fg)", "stroke-width": 1.2 });
-  el("path", { d: "M968,280 q-10,6 -4,12 q-10,6 -4,12 M1032,280 q10,6 4,12 q10,6 4,12", fill: "none", stroke: "var(--fg)", "stroke-width": 1.2 });
-  [[1000, 210, "C", 10, -6], [935, 360, "R", -22, 4], [1065, 360, "S", 12, 4]].forEach(([x, y, s, dx, dy]) => { el("circle", { cx: x, cy: y, r: 5, fill: "var(--surface)", stroke: "var(--fg)" }); t(x + dx, y + dy, s, "t-m"); });
-  el("path", { d: "M955,318 L935,355 M1045,318 L1065,355", fill: "none", stroke: "var(--fg)", "stroke-width": 1.2 });
-  day("c3", "M935,365 L935,540", "N"); dot(935, 540);
-  day("c4", "M1065,365 L1065,500 L1035,500", "N"); MV.ptc = el("rect", { x: 975, y: 490, width: 60, height: 20, rx: 3, class: "eq" }); el("path", { d: "M985,516 L1028,484 L1022,484 M1028,484 L1028,490", fill: "none", stroke: "var(--fg)", "stroke-width": 1.2 });
-  t(1005, 530, "PTC", "t-s", { "text-anchor": "middle" }); day("c5", "M975,500 L935,500", "N"); dot(935, 500);
-  // Nhãn đo
-  MV.u = {}; [["3", 336, 84], ["4", 612, 84], ["1", 336, 250], ["2", 475, 214]].forEach(([k, x, y]) => MV.u[k] = el("text", { x, y, class: "t-m", style: "font-size:10.5px;fill:var(--accent)" }, ""));
-  MV.i = {}; [["mn", 1000, 410], ["q", 800, 290], ["ht", 640, 500], ["den", 205, 290], ["tm", 380, 110]].forEach(([k, x, y]) => MV.i[k] = el("text", { x, y, class: "t-m", style: "font-size:10.5px;fill:var(--warn)", "text-anchor": "middle" }, ""));
-  MV.note = el("text", { x: 210, y: 575, class: "t-s", style: "fill:var(--muted)" }, "");
+  el("rect", { x: 420, y: 22, width: 180, height: 150, rx: 8, fill: "color-mix(in srgb,var(--accent-soft) 45%,var(--surface))", stroke: "var(--fg)", "stroke-width": 1.8 });
+  t(510, 160, "TIMER XẢ ĐÁ", "t-v", { "text-anchor": "middle", style: "font-size:11px;letter-spacing:.06em" });
+  [[420, 60, "3", -14, -9], [600, 60, "4", 8, -9], [450, 172, "1", -16, 18], [565, 172, "2", 10, 18]].forEach(([x, y, s, dx, dy]) => { el("circle", { cx: x, cy: y, r: 6, fill: "var(--surface)", stroke: "var(--accent)", "stroke-width": 2 }); t(x + dx, y + dy, s, "t-m", { style: "font-size:13px;fill:var(--accent)" }); });
+  day("ti1", "M426,60 L500,60", "L", "sau3"); dot(450, 60); dot(500, 60);
+  MV.arm = el("line", { x1: 500, y1: 60, x2: 562, y2: 60, stroke: "var(--fg)", "stroke-width": 3.4, "stroke-linecap": "round" });
+  el("circle", { cx: 565, cy: 60, r: 3.5, fill: "var(--fg)" }); el("circle", { cx: 565, cy: 115, r: 3.5, fill: "var(--fg)" });
+  day("ti4", "M565,60 L594,60", "L", "ra4"); day("ti2", "M565,115 L565,166", "L", "ht");
+  day("tm1", "M450,60 L450,87", "L", "tm"); MV.tmM = el("circle", { cx: 450, cy: 105, r: 17, class: "eq" }); t(450, 110, "M", "t-m", { "text-anchor": "middle" });
+  MV.tmK = el("circle", { cx: 450, cy: 91, r: 2.6, fill: "var(--accent)" });
+  day("tm2", "M450,123 L450,166", "L", "tm");
+  MV.cam = el("g", { transform: "translate(518,128)" }); el("circle", { r: 17, fill: "var(--surface)", stroke: "var(--muted)", "stroke-width": 1.5 }, MV.cam);
+  el("path", { d: "M0,-17 A17,17 0 0 1 2.5,-16.8", stroke: "var(--s-hv)", "stroke-width": 5, fill: "none" }, MV.cam); el("line", { x1: 0, y1: 0, x2: 0, y2: -14, stroke: "var(--muted)", "stroke-width": 2 }, MV.cam);
+  t(518, 96, "cam", "t-s t-mu", { "text-anchor": "middle", style: "font-size:9.5px" });
+  // Mạch xả đá
+  day("x1", "M565,178 L565,230", "L", "ht"); MV.so = cTiepD(565, 230, "Cảm biến lạnh (sò)", "đóng < −5 °C · hở > +10 °C");
+  day("x2", "M565,280 L565,320", "L", "ht"); dot(565, 320);
+  day("p1", "M450,178 L450,320 L565,320", "L", "tm");
+  day("x3", "M565,320 L565,345", "L", "htm");
+  MV.cc = el("rect", { x: 556, y: 345, width: 18, height: 40, rx: 8, class: "eq" }); el("line", { x1: 565, y1: 349, x2: 565, y2: 381, stroke: "var(--fg)", "stroke-width": 1 });
+  t(586, 362, "Cảm biến nóng"); t(586, 377, "cầu chì nhiệt 72 °C", "t-s t-mu");
+  day("x4", "M565,385 L565,410", "L", "htm");
+  MV.htG = el("path", { d: "M565,410 l-10,6 l20,12 l-20,12 l20,12 l-20,12 l20,12 l-10,6", fill: "none", stroke: "var(--s-ng)", "stroke-width": 9, opacity: 0, "stroke-linejoin": "round" });
+  MV.htR = el("path", { d: "M565,410 l-10,6 l20,12 l-20,12 l20,12 l-20,12 l20,12 l-10,6", fill: "none", stroke: "var(--fg)", "stroke-width": 2.2, "stroke-linejoin": "round" });
+  t(586, 446, "Điện trở xả đá"); t(586, 461, "160 W · ≈ 300 Ω", "t-s t-mu");
+  day("x5", "M565,482 L565,540", "N", "htm"); dot(565, 540);
+  // Chân 4: quạt và máy nén
+  day("c0", "M606,60 L730,60", "L", "ra4"); dot(730, 60); day("c0b", "M730,60 L860,60", "L", "mn");
+  day("q1", "M730,60 L730,140", "L", "q"); MV.swF = cTiepD(730, 140, "Công tắc cửa (quạt)", "mở cửa: hở");
+  day("q2", "M730,190 L730,298", "L", "q");
+  el("circle", { cx: 730, cy: 320, r: 21, class: "eq" });
+  MV.fan = el("g", { transform: "translate(730,320)" });
+  for (let i = 0; i < 3; i++) el("ellipse", { cx: 0, cy: -8, rx: 4, ry: 8, fill: "var(--accent)", opacity: .75, transform: `rotate(${i * 120})` }, MV.fan);
+  el("circle", { cx: 730, cy: 320, r: 2.5, fill: "var(--fg)" }); MV.fanA = 0;
+  t(760, 316, "Quạt dàn lạnh"); t(760, 331, "6 W", "t-s t-mu");
+  day("q3", "M730,342 L730,540", "N", "q"); dot(730, 540);
+  MV.olp = cTiep(860, 60, "Rơ le bảo vệ (OLP)"); el("path", { d: "M868,74 q6,-6 12,0 q6,6 12,0 q6,-6 12,0", fill: "none", stroke: "var(--s-ng)", "stroke-width": 1.4 });
+  day("c2", "M910,60 L1000,60 L1000,203", "L", "mn");
+  // Máy nén: vỏ, cuộn chạy C–R, cuộn đề C–S
+  MV.mnV = el("circle", { cx: 1000, cy: 300, r: 92, class: "eq" });
+  t(1000, 400, "MÁY NÉN", "t-v", { "text-anchor": "middle", style: "font-size:12px;letter-spacing:.06em" });
+  [[1000, 208, "C", 12, -6], [935, 362, "R", -24, 5], [1065, 362, "S", 14, 5]].forEach(([x, y, s, dx, dy]) => { el("circle", { cx: x, cy: y, r: 5.5, fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.6 }); t(x + dx, y + dy, s, "t-m", { style: "font-size:13px" }); });
+  day("k0", "M1000,214 L1000,250", "L", "mn"); dot(1000, 250);
+  day("kR", cuon(1000, 250, 939, 356, 8), "L", "mn"); day("kS", cuon(1000, 250, 1061, 356, 8), "L", "kd");
+  t(942, 288, "cuộn chạy", "t-s t-mu", { "text-anchor": "end" }); t(1058, 288, "cuộn đề", "t-s t-mu");
+  day("c3", "M935,368 L935,540", "N", "mn"); dot(935, 540);
+  day("c4", "M1065,368 L1065,500 L1037,500", "N", "kd");
+  MV.ptc = el("rect", { x: 975, y: 490, width: 62, height: 20, rx: 4, class: "eq" }); el("path", { d: "M985,518 L1028,482 M1022,482 L1028,482 L1028,488", fill: "none", stroke: "var(--fg)", "stroke-width": 1.3 });
+  t(1006, 534, "PTC", "t-s", { "text-anchor": "middle" }); day("c5", "M975,500 L935,500", "N", "kd"); dot(935, 500);
+  MV.ptcT = t(1090, 505, "", "t-s t-mu");
+  // Nhãn đo: điện áp (xanh), dòng điện (cam)
+  MV.u = {}; [["3", 375, 86], ["4", 652, 86], ["1", 396, 250], ["2", 512, 214]].forEach(([k, x, y]) => MV.u[k] = the_(x, y, 102, "pv"));
+  MV.i = {}; [["tong", 100, 86], ["den", 106, 260], ["tm", 380, 140], ["ht", 640, 506], ["q", 800, 240], ["mn", 1000, 432]].forEach(([k, x, y]) => MV.i[k] = the_(x, y, 72, "pi"));
+  MV.note = el("text", { x: 90, y: 578, class: "t-s", style: "fill:var(--muted)" }, "");
+  // Chú giải
+  const lg = [["var(--s-hv)", "Pha L có điện"], ["var(--s-am)", "Trung tính N"], ["var(--idle)", "Không có điện"]];
+  lg.forEach(([c, s], i) => { const x = 700 + i * 112; el("line", { x1: x, y1: 578, x2: x + 22, y2: 578, stroke: c, "stroke-width": 3.4, "stroke-linecap": "round" }); t(x + 28, 582, s); });
+  el("line", { x1: 1040, y1: 578, x2: 1064, y2: 578, stroke: "var(--s-hv)", "stroke-width": 3.4, "stroke-linecap": "round" });
+  el("line", { x1: 1040, y1: 578, x2: 1064, y2: 578, class: "wf", style: "stroke-dasharray:0.1 11.9" }); t(1070, 582, "chiều dòng điện");
   ROOT = sd;
 }
-function cTiep(x, y, ten) {      // tiếp điểm nằm ngang
-  el("circle", { cx: x, cy: y, r: 3.5, fill: "var(--fg)" }); el("circle", { cx: x + 50, cy: y, r: 3.5, fill: "var(--fg)" });
-  const ln = el("line", { x1: x, y1: y, x2: x + 48, y2: y - 16, stroke: "var(--fg)", "stroke-width": 2.6, "stroke-linecap": "round" });
-  el("text", { x: x + 25, y: y - 24, class: "t-s", "text-anchor": "middle" }, ten);
+function cTiep(x, y, ten) {
+  el("circle", { cx: x, cy: y, r: 3.8, fill: "var(--fg)" }); el("circle", { cx: x + 50, cy: y, r: 3.8, fill: "var(--fg)" });
+  const ln = el("line", { x1: x, y1: y, x2: x + 48, y2: y - 16, stroke: "var(--fg)", "stroke-width": 2.8, "stroke-linecap": "round" });
+  el("text", { x: x + 25, y: y - 22, class: "t-s", "text-anchor": "middle" }, ten);
   return { ln, x, y, d: "h" };
 }
-function cTiepD(x, y, ten, phu) { // tiếp điểm thẳng đứng
-  el("circle", { cx: x, cy: y, r: 3.5, fill: "var(--fg)" }); el("circle", { cx: x, cy: y + 50, r: 3.5, fill: "var(--fg)" });
-  const ln = el("line", { x1: x, y1: y, x2: x + 16, y2: y + 48, stroke: "var(--fg)", "stroke-width": 2.6, "stroke-linecap": "round" });
+function cTiepD(x, y, ten, phu) {
+  el("circle", { cx: x, cy: y, r: 3.8, fill: "var(--fg)" }); el("circle", { cx: x, cy: y + 50, r: 3.8, fill: "var(--fg)" });
+  const ln = el("line", { x1: x, y1: y, x2: x + 16, y2: y + 48, stroke: "var(--fg)", "stroke-width": 2.8, "stroke-linecap": "round" });
   el("text", { x: x + 24, y: y + 22, class: "t-s" }, ten);
   if (phu) el("text", { x: x + 24, y: y + 37, class: "t-s t-mu" }, phu);
   return { ln, x, y, d: "v" };
@@ -854,40 +902,46 @@ function datTiep(c, dong) {
 }
 function capNhatMach() {
   const M = S.M || mach(), c = S.cur || {};
-  const st = (id, coDien, dong, pha) => { const w = W[id]; if (!w) return; const p = pha || w.pha; const col = !coDien ? "var(--idle)" : (p === "N" ? "var(--s-am)" : "var(--s-hv)"); w.b.setAttribute("stroke", col); w.f.style.display = dong ? "" : "none"; };
-  const pw = M.pw;
-  st("L0", pw, M.den || M.V3); st("N", pw, false);
-  st("d1", pw, M.den); st("d2", M.den, M.den); st("d3", pw, M.den);
-  st("a2", M.V3, M.V3); st("ti1", M.V3, M.mnE || M.quatQ || M.htI);
-  st("ti4", M.V4, M.mnE || M.quatQ); st("ti2", M.V1, M.htI);
-  // motor timer: chân 3 → M → chân 1 → J
-  const tmChay = M.tmE;
-  const phJ = M.J_L ? "L" : "N";              // nút J: pha L khi sò đóng lúc xả đá, gần N (vài V) khi chỉ có dòng motor
-  st("tm1", M.V3, tmChay); st("tm2", M.J_L || tmChay, tmChay, phJ);
-  st("p1", M.J_L || tmChay, tmChay, phJ);
-  st("x1", M.V1, M.htI); st("x2", M.V1 && M.soC, M.htI);
-  st("x3", M.J_L || tmChay, M.htI || tmChay, phJ); st("x4", (M.J_L || tmChay) && M.ccC, M.htI || tmChay, phJ); st("x5", pw, M.htI || tmChay);
-  st("c0", M.V4, M.mnE || M.quatQ); st("q1", M.V4, M.quatQ); st("q2", M.quatE, M.quatQ); st("q3", pw, M.quatQ);
-  st("c2", M.mnE, M.mnE); st("c3", pw, M.mnE); st("c4", pw && M.mnE, M.mnE && S.tKd < P.tPTC); st("c5", pw && M.mnE, M.mnE && S.tKd < P.tPTC);
+  const kd = S.mn && (S.ket || S.tKd < P.tPTC) ? c.mn : 0;
+  const I = { tong: Object.values(c).reduce((a, b) => a + b, 0), den: c.den || 0, sau3: (c.mn || 0) + (c.q || 0) + (c.ht || 0) + (c.tm || 0),
+    ra4: (c.mn || 0) + (c.q || 0), q: c.q || 0, mn: c.mn || 0, kd, ht: c.ht || 0, tm: c.tm || 0, htm: (c.ht || 0) + (c.tm || 0) };
+  const st = (id, coDien, pha) => {
+    const w = W[id]; if (!w) return; const p = pha || w.pha;
+    const col = !coDien ? "var(--idle)" : (p === "N" ? "var(--s-am)" : "var(--s-hv)");
+    w.b.setAttribute("stroke", col); w.h.setAttribute("stroke", col); w.h.style.opacity = coDien ? .22 : 0;
+    const i = w.k ? I[w.k] || 0 : 0;
+    w.v = coDien && i > 0.0005 ? 18 + 26 * Math.log10(1 + i * 1000) : 0;
+    w.f.style.display = w.v > 0 ? "" : "none";
+  };
+  const pw = M.pw, phJ = M.J_L ? "L" : "N", tmChay = M.tmE;
+  st("pL", pw); st("pN", pw); st("L0", pw); st("N", pw);
+  st("d1", pw); st("d2", M.den); st("d3", pw);
+  st("a2", M.V3); st("ti1", M.V3); st("ti4", M.V4); st("ti2", M.V1);
+  st("tm1", M.V3); st("tm2", M.J_L || tmChay, phJ); st("p1", M.J_L || tmChay, phJ);
+  st("x1", M.V1); st("x2", M.V1 && M.soC); st("x3", M.J_L || tmChay, phJ); st("x4", (M.J_L || tmChay) && M.ccC, phJ); st("x5", pw);
+  st("c0", M.V4); st("c0b", M.V4); st("q1", M.V4); st("q2", M.quatE); st("q3", pw);
+  st("c2", M.mnE); st("k0", M.mnE); st("kR", M.mnE); st("kS", M.mnE); st("c3", pw); st("c4", pw); st("c5", pw);
   datTiep(MV.swR, M.cuaR); datTiep(MV.th, M.thC); datTiep(MV.olp, S.olp); datTiep(MV.swF, !M.cuaF); datTiep(MV.so, M.soC);
   MV.th.ln.classList.toggle("blink", cfg.sc === "th");
   MV.arm.setAttribute("x2", 562); MV.arm.setAttribute("y2", M.p34 ? 60 : 112);
   MV.arm.setAttribute("stroke", M.V3 ? "var(--s-hv)" : "var(--fg)");
-  MV.cam.setAttribute("transform", `translate(515,130) rotate(${S.cam / (P.tLanh + P.tXa) * 360})`);
+  MV.cam.setAttribute("transform", `translate(518,128) rotate(${S.cam / (P.tLanh + P.tXa) * 360})`);
   MV.cc.setAttribute("stroke", M.ccC ? "var(--fg)" : "var(--bad)"); MV.cc.setAttribute("stroke-dasharray", M.ccC ? "" : "4 3");
   MV.htR.setAttribute("stroke", M.htI ? "var(--s-hv)" : !M.rOk ? "var(--bad)" : "var(--fg)"); MV.htR.setAttribute("stroke-dasharray", M.rOk ? "" : "4 3");
-  MV.den.setAttribute("fill", M.den ? "#ffe066" : "var(--surface)");
-  MV.qM.setAttribute("fill", M.quatQ ? "var(--accent-soft)" : M.quatE ? "color-mix(in srgb,var(--bad) 20%,var(--surface))" : "var(--surface)");
+  MV.htG.setAttribute("opacity", M.htI ? .35 : 0); MV.htG.classList.toggle("blink", M.htI);
+  MV.den.setAttribute("fill", M.den ? "#ffe066" : "var(--surface)"); MV.glow.setAttribute("opacity", M.den ? 1 : 0);
   MV.tmM.setAttribute("fill", M.tmQ ? "var(--accent-soft)" : M.tmE ? "color-mix(in srgb,var(--bad) 20%,var(--surface))" : "var(--surface)");
+  MV.mnV.setAttribute("fill", S.mn && S.ket ? "color-mix(in srgb,var(--bad) 14%,var(--surface))" : S.mn ? "color-mix(in srgb,var(--ok) 10%,var(--surface))" : "var(--surface)");
   MV.ptc.setAttribute("fill", S.mn && S.tKd >= P.tPTC ? "color-mix(in srgb,var(--s-hv) 35%,var(--surface))" : "var(--surface)");
-  MV.pwT.textContent = pw ? "phích cắm ✓" : "đã rút điện";
-  const u = (k, v) => MV.u[k].textContent = `U${k}-N = ${v} V`;
-  u("3", M.V3 ? 220 : 0); u("4", M.V4 ? 220 : 0); u("2", M.V1 ? 220 : 0); u("1", fmt(M.U1, M.U1 > 0 && M.U1 < 20 ? 1 : 0));
-  const ia = (k, v) => MV.i[k].textContent = v > 0.0005 ? fmt(v, v < 0.1 ? 3 : 2) + " A" : "";
-  ia("mn", c.mn); ia("q", c.q); ia("ht", c.ht || (M.tmE ? c.tm : 0)); ia("den", c.den); ia("tm", c.tm);
-  MV.note.textContent = M.tmTat ? "Motor timer bị cảm biến lạnh nối tắt (hai đầu cùng điện L): timer dừng đến khi sò hở mạch."
+  MV.ptcT.textContent = !S.mn ? "" : S.ket ? "kẹt rô to" : S.tKd < P.tPTC ? "nguội – cấp đề" : "nóng – ngắt đề";
+  MV.pwT.textContent = pw ? "220 V ~" : "đã rút";
+  const u = (k, v, on) => { MV.u[k].t.textContent = `U${k}–N = ${v} V`; MV.u[k].g.classList.toggle("off", !on); };
+  u("3", M.V3 ? 220 : 0, M.V3); u("4", M.V4 ? 220 : 0, M.V4); u("2", M.V1 ? 220 : 0, M.V1); u("1", fmt(M.U1, M.U1 > 0 && M.U1 < 20 ? 1 : 0), M.U1 > 0);
+  const ia = (k, v) => { const on = v > 0.0005; MV.i[k].g.style.display = on ? "" : "none"; MV.i[k].t.textContent = on ? fmt(v, v < 0.1 ? 3 : 2) + " A" : ""; };
+  ia("tong", I.tong); ia("mn", c.mn); ia("q", c.q); ia("ht", c.ht || (M.tmE ? c.tm : 0)); ia("den", c.den); ia("tm", c.tm);
+  MV.note.textContent = M.tmTat ? "Motor timer bị cảm biến lạnh nối tắt (hai đầu cùng pha L): timer đứng đến khi sò hở mạch."
     : M.V3 && !M.veN ? "Motor timer không có đường về N (cảm biến nóng hoặc điện trở xả đá đứt): timer đứng yên."
-    : M.tmE && M.p34 ? "Dòng motor timer (vài mA) chạy qua điện trở xả đá về N – không đủ làm nóng điện trở." : "";
+    : M.tmE && M.p34 ? "Dòng motor timer (vài mA) qua cảm biến nóng, điện trở xả đá về N – không làm nóng điện trở." : "";
 }
 
 /* ===================== Cập nhật sơ đồ hệ thống ===================== */
@@ -976,7 +1030,9 @@ let tAn = performance.now();
 function hoatCanh(now) {
   const dt = Math.min(0.1, (now - tAn) / 1000); tAn = now;
   for (const k in PIPES) { const p = PIPES[k]; if (p.v > 0) { p.off = (p.off - p.v * dt) % 240; p.fl.setAttribute("stroke-dashoffset", p.off.toFixed(1)); } }
-  WOFF = (WOFF - 40 * dt) % 240; for (const k in W) W[k].f.setAttribute("stroke-dashoffset", WOFF.toFixed(1));
+  for (const k in W) { const w = W[k]; if (w.v > 0) { w.off = (w.off - w.v * dt) % 240; w.f.setAttribute("stroke-dashoffset", w.off.toFixed(1)); } }
+  if (cfg.speed > 0 && S.M && S.M.quatQ) { MV.fanA = (MV.fanA + 540 * dt) % 360; MV.fan.setAttribute("transform", `translate(730,320) rotate(${MV.fanA.toFixed(1)})`); }
+  if (cfg.speed > 0 && S.M && S.M.tmQ) { MV.tmA = ((MV.tmA || 0) + 90 * dt) % 360; MV.tmK.setAttribute("transform", `rotate(${MV.tmA.toFixed(1)} 450 105)`); }
   const M = S.M || {};
   if (cfg.speed > 0) {
     if (M.quatQ) { SV.fanE.a = (SV.fanE.a + 600 * dt) % 360; SV.fanE.rot.setAttribute("transform", `rotate(${SV.fanE.a.toFixed(1)})`); }
