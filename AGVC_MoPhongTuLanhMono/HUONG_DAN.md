@@ -25,7 +25,7 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
   - tủ đạt độ: thermostat ngăn mát ngắt;
   - tủ đang xả đá;
   - ép xả đá bằng tay: xoay núm timer.
-- **8 sự cố**: cảm biến lạnh (sò) hở, cảm biến nóng đứt, đứt điện trở xả đá, motor timer không quay, thermostat dính tiếp điểm, quạt dàn lạnh hỏng, **thiếu gas** (áp suất hút thấp, SH lớn, ngăn đông không đông, dòng nhỏ), **xì hết gas** (hai phía ≈ 0 bar dư, máy chạy không tải, không lạnh); kèm biểu hiện và cách kiểm tra.
+- **8 sự cố**: cảm biến lạnh (sò) hở, cảm biến nóng đứt, đứt điện trở xả đá, motor timer không quay, thermostat dính tiếp điểm, quạt dàn lạnh hỏng, **thiếu gas** (áp suất hút thấp, SH lớn, ngăn đông không đông, dòng nhỏ), **xì hết gas** (hai phía ≈ 0 psig, máy chạy không tải, không lạnh); kèm biểu hiện và cách kiểm tra.
 - **Thao tác**:
   - núm thermostat ngăn mát số 1 – 7 (số 4: ngắt 2,1 °C, đóng 4,1 °C), núm cửa gió ngăn mát 1 – 4;
   - mở cửa ngăn đông / ngăn mát;
@@ -43,6 +43,11 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
 - Lúc xả đá, sò còn đóng thì hai đầu motor timer cùng là pha L nên motor **đứng yên**; dàn lên +10 °C sò hở, điện trở tắt, motor quay hết đoạn cam xả đá (12 phút nhỏ giọt) rồi về 3–4.
 - Cảm biến nóng đứt hoặc điện trở xả đá đứt: motor timer mất đường về N, **timer đứng yên**; đứng ở 3–4 thì tủ không bao giờ xả đá.
 - Mở cửa: công tắc cửa (đèn) đóng – đèn sáng; công tắc cửa (quạt) hở – quạt dàn lạnh dừng.
+
+## Đơn vị áp suất
+- Đồng hồ áp suất hút – đẩy chỉ **psig** (áp suất dư như đồng hồ nạp gas; 0 psig = áp suất khí quyển, giá trị âm là chân không), kèm psia và nhiệt độ bão hòa.
+- Bảng điểm nút, công thức thế số và đồ thị lgP-h dùng **psia** (áp suất tuyệt đối); tỷ số nén tính bằng áp suất tuyệt đối.
+- Đổi: 1 bar = 14,5038 psi; psig = psia − 14,7.
 
 ## Chạy
 - Mở thẳng `tu_lanh_mono.html` bằng trình duyệt (KaTeX đã nhúng; Plotly tải từ cdnjs, dự phòng jsDelivr), hoặc

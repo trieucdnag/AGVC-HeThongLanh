@@ -356,6 +356,8 @@ const P = {
   tLanh: 8, tXa: 0.2,                          // h khoảng làm lạnh; đoạn cam xả đá 12 phút (motor chỉ quay khi sò đã hở)
   dPkd: 3.5, tOLP: 8, tOLPr: 120               // bar chênh áp không khởi động được; s OLP tác động; s OLP tự đóng lại
 };
+const PSI = 14.5038, PATM = 1.01325;          // 1 bar = 14,5038 psi; áp suất khí quyển (bar)
+const psia = Pb => Pb * PSI, psig = Pb => (Pb - PATM) * PSI;
 const TH = k => { const off = 4.5 - (k - 1) * 0.8; return { off, on: off + 2 }; };   // thermostat ngăn mát theo số núm
 const BETA = [0, 0.06, 0.09, 0.12, 0.15];       // tỉ lệ gió xuống ngăn mát theo vị trí cửa gió
 const SU_CO = {
@@ -376,7 +378,7 @@ const HUONG = {
   tm: ["Biểu hiện: timer không chuyển trạng thái. Kẹt ở 3–4: không bao giờ xả đá, tuyết bám dày. Kẹt ở 3–2: máy nén không chạy, tủ không lạnh.", "Kiểm tra: đo điện trở motor giữa chân 3 và chân 1 (thường vài kΩ); hở mạch là đứt cuộn dây. Đánh dấu vị trí núm, chờ 1 giờ xem núm có quay không."],
   th: ["Biểu hiện: máy nén chạy liên tục không nghỉ, ngăn mát xuống dưới 0 °C (rau quả đóng băng), ngăn đông rất lạnh, điện năng tăng; xả đá vẫn diễn ra theo timer.", "Kiểm tra: vặn thermostat về số nhỏ nhất (hoặc OFF) đo thông mạch 2 chân vẫn thông → thermostat dính tiếp điểm hoặc mất ga bầu cảm biến → thay."],
   tg: ["Biểu hiện: máy nén chạy gần như liên tục; ngăn đông không đông (chỉ đoạn đầu dàn lạnh lạnh và bám tuyết), ngăn mát vẫn còn mát vì thermostat đặt ở ngăn mát; áp suất hút thấp hơn bình thường (nhiều khi dưới áp suất khí quyển), áp suất đẩy thấp; dòng máy nén nhỏ hơn định mức; độ quá nhiệt ra dàn lớn, ống hút về máy nén ấm, nhiệt độ đầu đẩy cao; nghe tiếng gas xì ở đầu ống mao.", "Kiểm tra: lắp đồng hồ vào ống nạp phía hút, so áp suất hút và dòng điện với thông số hãng; tìm chỗ xì bằng bọt xà phòng hoặc máy dò (mối hàn dàn ngưng, dàn lạnh, ống mao). Hàn lại chỗ xì, thay phin lọc, hút chân không rồi nạp đúng khối lượng ghi trên nhãn (cân gas) – không nạp thêm theo cảm tính vì lượng nạp của tủ ống mao rất nhỏ."],
-  xi: ["Biểu hiện: máy nén chạy liên tục nhưng tủ hoàn toàn không lạnh; dàn lạnh và dàn ngưng bằng nhiệt độ xung quanh; dòng máy nén rất nhỏ (chạy không tải), đầu đẩy không nóng; áp suất hai phía bằng nhau ≈ áp suất khí quyển (0 bar dư).", "Kiểm tra: đồng hồ chỉ 0 bar dư cả khi máy chạy; tìm chỗ xì (thường ở dàn lạnh bị đâm thủng khi xả đá bằng dao, mối hàn, ống mao bị gãy), nạp nitơ thử kín, hàn, thay phin lọc, hút chân không kỹ (không khí, hơi ẩm đã lọt vào), nạp lại đúng khối lượng."],
+  xi: ["Biểu hiện: máy nén chạy liên tục nhưng tủ hoàn toàn không lạnh; dàn lạnh và dàn ngưng bằng nhiệt độ xung quanh; dòng máy nén rất nhỏ (chạy không tải), đầu đẩy không nóng; áp suất hai phía bằng nhau ≈ áp suất khí quyển (0 psig).", "Kiểm tra: đồng hồ chỉ 0 psig cả khi máy chạy; tìm chỗ xì (thường ở dàn lạnh bị đâm thủng khi xả đá bằng dao, mối hàn, ống mao bị gãy), nạp nitơ thử kín, hàn, thay phin lọc, hút chân không kỹ (không khí, hơi ẩm đã lọt vào), nạp lại đúng khối lượng."],
   qt: ["Biểu hiện: máy nén chạy nhưng không có gió lạnh; dàn lạnh đóng băng, ngăn mát và ngăn đông lâu lạnh; áp suất hút thấp, máy chạy liên tục.", "Kiểm tra: đóng cửa (công tắc cửa quạt đóng), đo điện áp hai đầu quạt = 220 V mà quạt không quay → thay quạt; không có điện → kiểm tra công tắc cửa quạt."]
 };
 
@@ -516,7 +518,7 @@ function buoc(h) {
     const dP = Psat(S.tk) - Psat(S.tlo);
     S.mn = true; S.tKd = 0; S.tRun = 0;
     S.ket = dP > P.dPkd;
-    ghiLog(S.ket ? `Cấp điện máy nén khi chênh áp còn ${fmt(dP, 1)} bar: rô to không quay được` : "Máy nén khởi động: PTC nguội cấp cuộn đề");
+    ghiLog(S.ket ? `Cấp điện máy nén khi chênh áp còn ${fmt(dP * PSI, 0)} psi: rô to không quay được` : "Máy nén khởi động: PTC nguội cấp cuộn đề");
   }
   if (!M.mnE && S.mn) { S.mn = false; S.tOff = 0; S.ket = false; if (M.pw) ghiLog(M.V3 ? "Máy nén dừng (timer rời 3–4)" : "Máy nén dừng"); }
   if (S.mn) {
@@ -776,23 +778,29 @@ function dongHoAp(cx, cy, ten) {
   const ticks = el("g", {}, g);
   const nd = el("line", { x1: cx, y1: cy, x2: cx, y2: cy - 44, stroke: "var(--bad)", "stroke-width": 2.5, "stroke-linecap": "round" }, g);
   el("circle", { cx, cy, r: 4, fill: "var(--fg)" }, g);
-  el("text", { x: cx, y: cy + 50, class: "t-s t-mu", "text-anchor": "middle", style: "font-size:9px" }, g, "bar tuyệt đối");
+  el("text", { x: cx, y: cy + 50, class: "t-s t-mu", "text-anchor": "middle", style: "font-size:9px" }, g, "psig (áp suất dư)");
   const v = el("text", { x: cx, y: cy + 80, class: "t-m", "text-anchor": "middle", style: "font-size:13px" }, g, "");
   const v2 = el("text", { x: cx, y: cy + 96, class: "t-s t-mu", "text-anchor": "middle" }, g, "");
   el("text", { x: cx, y: cy - 68, class: "t-v", "text-anchor": "middle", style: "font-size:12px" }, g, ten);
   return { cx, cy, nd, v, v2, ticks, max: 0 };
 }
-const THANG = [1, 2, 3, 4, 6, 10, 16, 25];
-function kim(gg, Pv) {
-  const max = THANG.find(x => x >= Pv * 1.15) || 40;
+const THANG = [30, 60, 100, 150, 250, 400, 600];        // psig, thang đồng hồ
+function kim(gg, Pv) {          // Pv: bar tuyệt đối → hiển thị psig như đồng hồ nạp gas (có vùng chân không)
+  const g = psig(Pv), gmin = -15, max = THANG.find(x => x >= g * 1.15) || 800;
+  const fr = v => (v - gmin) / (max - gmin);
   if (gg.max !== max) { gg.max = max; gg.ticks.innerHTML = ""; const R0 = ROOT; ROOT = sd;
-    for (let i = 0; i <= 10; i++) { const a = Math.PI * 0.75 + i / 10 * Math.PI * 1.5, c = Math.cos(a), s = Math.sin(a);
-      el("line", { x1: gg.cx + 50 * c, y1: gg.cy + 50 * s, x2: gg.cx + (i % 5 ? 45 : 41) * c, y2: gg.cy + (i % 5 ? 45 : 41) * s, stroke: "var(--fg)", "stroke-width": 1 }, gg.ticks);
-      if (i % 5 === 0) el("text", { x: gg.cx + 32 * c, y: gg.cy + 32 * s + 3, class: "t-s", "text-anchor": "middle", style: "font-size:9px" }, gg.ticks, fmt(max * i / 10, 0)); }
+    const ang = f => Math.PI * 0.75 + f * Math.PI * 1.5;
+    { const a0 = ang(0), a1 = ang(fr(0)); el("path", { d: `M${gg.cx + 50 * Math.cos(a0)},${gg.cy + 50 * Math.sin(a0)} A50,50 0 0 1 ${gg.cx + 50 * Math.cos(a1)},${gg.cy + 50 * Math.sin(a1)}`, fill: "none", stroke: "var(--s-am)", "stroke-width": 6, opacity: .55 }, gg.ticks); }
+    for (let i = 0; i <= 10; i++) { const a = ang(i / 10), c = Math.cos(a), s = Math.sin(a);
+      el("line", { x1: gg.cx + 50 * c, y1: gg.cy + 50 * s, x2: gg.cx + 45 * c, y2: gg.cy + 45 * s, stroke: "var(--fg)", "stroke-width": 1 }, gg.ticks); }
+    for (const v of [gmin, 0, max]) { const a = ang(fr(v)), c = Math.cos(a), s = Math.sin(a);
+      el("line", { x1: gg.cx + 50 * c, y1: gg.cy + 50 * s, x2: gg.cx + 40 * c, y2: gg.cy + 40 * s, stroke: "var(--fg)", "stroke-width": 1.6 }, gg.ticks);
+      el("text", { x: gg.cx + 31 * c, y: gg.cy + 31 * s + 3, class: "t-s", "text-anchor": "middle", style: "font-size:9px" }, gg.ticks, fmt(v, 0)); }
     ROOT = R0; }
-  const a = Math.PI * 0.75 + clamp(Pv / max, 0, 1) * Math.PI * 1.5;
+  const a = Math.PI * 0.75 + clamp(fr(g), 0, 1) * Math.PI * 1.5;
   gg.nd.setAttribute("x2", gg.cx + 44 * Math.cos(a)); gg.nd.setAttribute("y2", gg.cy + 44 * Math.sin(a));
-  gg.v.textContent = fmt(Pv, 3) + " bar"; gg.v2.textContent = "ts = " + fmt(tsat(Pv), 1) + " °C";
+  gg.v.textContent = fmt(g, 1) + " psig" + (g < 0 ? " (chân không)" : "");
+  gg.v2.textContent = fmt(psia(Pv), 1) + " psia · ts = " + fmt(tsat(Pv), 1) + " °C";
 }
 function mat(cx, cy) {         // mặt timer: vòng cam 8 h làm lạnh + 12 phút xả đá
   const g = el("g", { transform: `translate(${cx},${cy})` });
@@ -1030,7 +1038,7 @@ function capNhatSoDo() {
   SV.soI.setAttribute("fill", M.soC ? "var(--ok)" : "var(--idle)"); SV.ccI.setAttribute("stroke", M.ccC ? "var(--fg)" : "var(--bad)"); SV.ccI.setAttribute("fill", M.htI ? "var(--s-ng)" : "var(--surface)");
   SV.TF.textContent = fmt(S.TF, 1) + " °C"; SV.TR.textContent = fmt(S.TR, 1) + " °C";
   kim(SV.gL, act ? C.P0 : Psat(S.tlo)); kim(SV.gH, Psat(S.tk));
-  if (cfg.sc === "xi") { SV.gL.v2.textContent = "0 bar dư – hết gas"; SV.gH.v2.textContent = "0 bar dư – hết gas"; }
+  if (cfg.sc === "xi") { SV.gL.v2.textContent = "0 psig – hết gas"; SV.gH.v2.textContent = "0 psig – hết gas"; }
   const T = SV.tm.T, a = S.cam / T * 360; SV.tm.kimT.setAttribute("transform", `rotate(${a})`);
   SV.tm.v.textContent = M.p34 ? `3–4 · ${fmt(S.cam, 2)}/${P.tLanh} h` : `3–2 · ${fmt((S.cam - P.tLanh) * 60, 0)}/${P.tXa * 60} phút`;
   SV.tm.v2.textContent = M.tmQ ? "motor timer đang quay" : M.tmTat ? "motor bị sò nối tắt – đứng" : (cfg.sc === "tm" && M.tmE ? "motor có điện nhưng không quay" : M.V3 && !M.veN ? "motor mất đường về N – đứng" : "motor timer dừng");
@@ -1038,7 +1046,7 @@ function capNhatSoDo() {
   tg("sF", fmt(S.TR, 1) + " °C · " + (M.thC ? "đóng" : "hở")); tg("dE", fmt(S.Tc, 1) + " °C · " + (M.soC ? "đóng" : "hở")); tg("tD", act ? fmt(C.t2, 0) + " °C" : cfg.sc === "xi" ? fmt(S.tamb + (S.mn ? 6 : 0), 0) + " °C" : fmt(S.tk - 2, 0) + " °C");
   tg("tH", act ? fmt(C.t1, 1) + " °C" : "–"); tg("tA", fmt(S.tamb, 1) + " °C");
   if (act) {
-    const nt = (id, t, Pv, h) => SV.nodes[id].textContent = `Điểm ${id}: t = ${fmt(t, 1)} °C; P = ${fmt(Pv, 3)} bar; h = ${fmt(h, 1)} kJ/kg`;
+    const nt = (id, t, Pv, h) => SV.nodes[id].textContent = `Điểm ${id}: t = ${fmt(t, 1)} °C; P = ${fmt(psia(Pv), 1)} psia; h = ${fmt(h, 1)} kJ/kg`;
     nt("2", C.t2, C.Pk, C.h2); nt("3", C.t3, C.Pk, C.h3); nt("3a", C.t0, C.P0, C.h3a); nt("1a", C.t0 + C.sh1a, C.P0, C.h1a); nt("1", C.t1, C.P0, C.h1);
   }
   SV.ring.setAttribute("opacity", (S.mn && S.ket) || !S.olp || (act && (C.wet || C.t2 > 105)) ? 1 : 0); SV.ring.classList.toggle("blink", S.mn && S.ket);
@@ -1098,7 +1106,7 @@ function canhBao() {
   if (S.TR < 0) out.push(["w", "Ngăn mát dưới 0 °C – vặn thermostat về số nhỏ hơn"]);
   if (S.TF > -15 && S.t > 8 * 3600 && cfg.sc === "") out.push(["w", `Ngăn đông chưa đủ lạnh (${fmt(S.TF, 1)} °C) – chỉnh cửa gió ngăn mát nhỏ lại`]);
   if (S.stat.n > 6 * 3600 && S.stat.run / S.stat.n > 0.9) out.push(["w", "Máy nén chạy gần như liên tục"]);
-  if (cfg.sc === "xi" && S.mn) out.push(["b", "Không còn gas: áp suất hút = áp suất đẩy ≈ 0 bar dư, máy nén chạy không tải, không lạnh"]);
+  if (cfg.sc === "xi" && S.mn) out.push(["b", "Không còn gas: áp suất hút = áp suất đẩy ≈ 0 psig, máy nén chạy không tải, không lạnh"]);
   if (cfg.sc) out.push(["b", "Sự cố đang giả lập: " + SU_CO[cfg.sc][0]]);
   return out;
 }
@@ -1143,13 +1151,13 @@ function veTrend() {
 function veLgph() {
   if (!window.Plotly) return;
   const c = n => css(n), C = S.C, tr = [];
-  tr.push({ x: B.vom.h, y: B.vom.P, name: "Đường bão hòa", line: { color: c("--muted"), width: 1.6 }, hoverinfo: "skip" });
-  for (const d of B.dang_nhiet) tr.push({ x: d.h, y: d.P, mode: "lines", line: { color: c("--line"), width: 1, dash: "dot" }, showlegend: false, hoverinfo: "skip" });
-  const ann = B.dang_nhiet.map(d => ({ x: d.h[d.h.length - 1], y: Math.log10(d.P[d.P.length - 1]), text: d.t + " °C", showarrow: false, font: { size: 9, color: c("--muted") }, xanchor: "left" }));
+  tr.push({ x: B.vom.h, y: B.vom.P.map(psia), name: "Đường bão hòa", line: { color: c("--muted"), width: 1.6 }, hoverinfo: "skip" });
+  for (const d of B.dang_nhiet) tr.push({ x: d.h, y: d.P.map(psia), mode: "lines", line: { color: c("--line"), width: 1, dash: "dot" }, showlegend: false, hoverinfo: "skip" });
+  const ann = B.dang_nhiet.map(d => ({ x: d.h[d.h.length - 1], y: Math.log10(psia(d.P[d.P.length - 1])), text: d.t + " °C", showarrow: false, font: { size: 9, color: c("--muted") }, xanchor: "left" }));
   const G = S.Cdau;
-  if (G && G !== C) tr.push({ x: [G.h1, G.h2, hv(G.tk), hl(G.tk), G.h3, G.h3a, G.h3a, hv(G.t0), G.h1a, G.h1], y: [G.P0, G.Pk, G.Pk, G.Pk, G.Pk, G.Pk, G.P0, G.P0, G.P0, G.P0], mode: "lines", name: "Lúc mới khởi động (tải nặng)", line: { color: c("--s-ng"), width: 1.4, dash: "dot" }, opacity: .6, hoverinfo: "skip" });
+  if (G && G !== C) tr.push({ x: [G.h1, G.h2, hv(G.tk), hl(G.tk), G.h3, G.h3a, G.h3a, hv(G.t0), G.h1a, G.h1], y: [G.P0, G.Pk, G.Pk, G.Pk, G.Pk, G.Pk, G.P0, G.P0, G.P0, G.P0].map(psia), mode: "lines", name: "Lúc mới khởi động (tải nặng)", line: { color: c("--s-ng"), width: 1.4, dash: "dot" }, opacity: .6, hoverinfo: "skip" });
   if (C) {
-    const s = (x, y, name, col, w, dash) => tr.push({ x, y, mode: "lines", name, line: { color: col, width: w || 2.4, dash: dash || "solid" }, hoverinfo: "skip" });
+    const s = (x, y, name, col, w, dash) => tr.push({ x, y: y.map(psia), mode: "lines", name, line: { color: col, width: w || 2.4, dash: dash || "solid" }, hoverinfo: "skip" });
     const hv0 = hv(C.t0), hvk = hv(C.tk), hlk = hl(C.tk);
     s([C.h1, C.h2], [C.P0, C.Pk], "Nén 1–2", c("--fg")); s([C.h1, C.h2s], [C.P0, C.Pk], "Nén đoạn nhiệt 1–2s", "#e8b400", 1.4, "dash");
     s([C.h2, hvk], [C.Pk, C.Pk], "Làm mát hơi 2–2'", c("--s-hv")); s([hvk, hlk], [C.Pk, C.Pk], "Ngưng tụ 2'–3'", "#a61e1e");
@@ -1159,14 +1167,14 @@ function veLgph() {
     if (C.h1a > hv0) s([hv0, C.h1a], [C.P0, C.P0], "Quá nhiệt trong dàn 1'–1a", c("--s-hut"), 4);
     s([C.h1a, C.h1], [C.P0, C.P0], "Quá nhiệt hồi nhiệt 1a–1", "#63e6be", 4, "dash");
     const pts = [["1'", hv0, C.P0, C.t0], ["1a", C.h1a, C.P0, C.t0 + C.sh1a], ["1", C.h1, C.P0, C.t1], ["2s", C.h2s, C.Pk, C.t2s], ["2", C.h2, C.Pk, C.t2], ["2'", hvk, C.Pk, C.tk], ["3'", hlk, C.Pk, C.tk], ["3", C.h3, C.Pk, C.t3], ["3a", C.h3a, C.Pk, tlh(C.h3a)], ["4", C.h3a, C.P0, C.t0]];
-    tr.push({ x: pts.map(p => p[1]), y: pts.map(p => p[2]), mode: "markers+text", text: pts.map(p => p[0]), textposition: pts.map(p => p[0] === "2s" ? "bottom right" : p[0] === "2" ? "top left" : p[0] === "3a" ? "top right" : p[0] === "4" || p[0] === "1'" ? "bottom center" : "top center"),
+    tr.push({ x: pts.map(p => p[1]), y: pts.map(p => psia(p[2])), mode: "markers+text", text: pts.map(p => p[0]), textposition: pts.map(p => p[0] === "2s" ? "bottom right" : p[0] === "2" ? "top left" : p[0] === "3a" ? "top right" : p[0] === "4" || p[0] === "1'" ? "bottom center" : "top center"),
       marker: { size: 8, color: c("--surface"), line: { color: c("--fg"), width: 1.6 } }, showlegend: false, textfont: { family: "JetBrains Mono", size: 11 },
-      customdata: pts.map(p => [p[3]]), hovertemplate: "Điểm %{text}<br>t = %{customdata[0]:.1f} °C<br>P = %{y:.3f} bar<br>h = %{x:.1f} kJ/kg<extra></extra>" });
+      customdata: pts.map(p => [p[3]]), hovertemplate: "Điểm %{text}<br>t = %{customdata[0]:.1f} °C<br>P = %{y:.1f} psia<br>h = %{x:.1f} kJ/kg<extra></extra>" });
   }
   const hmin = Math.min(...B.vom.h), hmax = Math.max(...B.vom.h);
-  const Pmin = Math.max(0.05, (C ? C.P0 : Psat(S.tlo)) * 0.4), Pmax = Math.max(...B.vom.P) * 1.3;
+  const Pmin = psia(Math.max(0.05, (C ? C.P0 : Psat(S.tlo)) * 0.4)), Pmax = psia(Math.max(...B.vom.P) * 1.3);
   Plotly.react("chLgph", tr, lay({ xaxis: { title: { text: "Entanpi h (kJ/kg)" }, range: [hmin - 20, hmax + 140], gridcolor: c("--line"), color: c("--muted") },
-    yaxis: { title: { text: "Áp suất P (bar)" }, type: "log", range: [Math.log10(Pmin), Math.log10(Pmax)], tickvals: [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50], gridcolor: c("--line"), color: c("--muted") },
+    yaxis: { title: { text: "Áp suất P (psia)" }, type: "log", range: [Math.log10(Pmin), Math.log10(Pmax)], tickvals: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000], gridcolor: c("--line"), color: c("--muted") },
     annotations: ann.concat(C ? [] : [{ xref: "paper", yref: "paper", x: 0.5, y: 0.6, text: "Máy nén dừng – không có chu trình", showarrow: false, font: { size: 16, color: c("--muted") } }]),
     legend: { orientation: "h", y: -0.2, font: { size: 10.5 } }, margin: { l: 60, r: 20, t: 20, b: 50 }, title: { text: MC, x: 0.99, xanchor: "right", y: 0.97, font: { size: 13, color: c("--muted") } } }), PL);
 }
@@ -1197,8 +1205,8 @@ function bangNut() {
     ["2'", "Hơi bão hòa khô ở Pk", C.tk, C.Pk, hv(C.tk), sv(C.tk), vvs(C.tk), "1"], ["3'", "Lỏng bão hòa ở Pk", C.tk, C.Pk, hl(C.tk), sl(C.tk), 1 / rl(C.tk), "0"],
     ["3", "Ra dàn ngưng, phin lọc (quá lạnh SC)", C.t3, C.Pk, C.h3, sl(C.t3), 1 / rl(C.t3), "–"], ["3a", "Lỏng quá lạnh thêm trong ống mao (tương đương)", tlh(C.h3a), C.Pk, C.h3a, null, null, "–"],
     ["4", "Cuối ống mao, vào dàn lạnh", C.t0, C.P0, C.h3a, null, null, fmt(C.x4, 3)]];
-  $("tbNode").innerHTML = "<tr><th>Điểm</th><th class='l'>Vị trí</th><th>t (°C)</th><th>P (bar)</th><th>h (kJ/kg)</th><th>s (kJ/kg·K)</th><th>v (m³/kg)</th><th>x</th></tr>" +
-    r.map(a => `<tr><td><b>${a[0]}</b></td><td class="l">${a[1]}</td><td class="num">${fmt(a[2], 1)}</td><td class="num">${fmt(a[3], 3)}</td><td class="num">${fmt(a[4], 1)}</td><td class="num">${a[5] == null ? "–" : fmt(a[5], 4)}</td><td class="num">${a[6] == null ? "–" : fmt(a[6], 4)}</td><td class="num">${a[7]}</td></tr>`).join("");
+  $("tbNode").innerHTML = "<tr><th>Điểm</th><th class='l'>Vị trí</th><th>t (°C)</th><th>P (psia)</th><th>h (kJ/kg)</th><th>s (kJ/kg·K)</th><th>v (m³/kg)</th><th>x</th></tr>" +
+    r.map(a => `<tr><td><b>${a[0]}</b></td><td class="l">${a[1]}</td><td class="num">${fmt(a[2], 1)}</td><td class="num">${fmt(psia(a[3]), 1)}</td><td class="num">${fmt(a[4], 1)}</td><td class="num">${a[5] == null ? "–" : fmt(a[5], 4)}</td><td class="num">${a[6] == null ? "–" : fmt(a[6], 4)}</td><td class="num">${a[7]}</td></tr>`).join("");
 }
 function n_(v, d) { return fmt(v, d).replace("−", "-").replace(",", "{,}").replace(/\./g, "\\,"); }
 function congThuc() {
@@ -1206,8 +1214,8 @@ function congThuc() {
   if (!C) { e0.innerHTML = `<p class="note">Máy nén đang dừng: không có năng suất lạnh. Công thức hiển thị khi hệ thống chạy lạnh.</p>`; return; }
   const q0 = C.h1a - C.h3a, l = C.lr, qk = C.h2 - C.h3, Pel = C.N / P.etaM + 4;
   const F = [
-    ["Áp suất bay hơi, ngưng tụ", `P_0 = P_s(t_0 = ${n_(C.t0, 1)}\\,{}^\\circ C) = \\mathbf{${n_(C.P0, 3)}\\ bar};\\quad P_k = P_s(t_k = ${n_(C.tk, 1)}\\,{}^\\circ C) = \\mathbf{${n_(C.Pk, 3)}\\ bar}`],
-    ["Tỷ số nén", `\\pi = \\dfrac{P_k}{P_0} = \\dfrac{${n_(C.Pk, 3)}}{${n_(C.P0, 3)}} = \\mathbf{${n_(C.pi, 2)}}`],
+    ["Áp suất bay hơi, ngưng tụ", `P_0 = P_s(t_0 = ${n_(C.t0, 1)}\\,{}^\\circ C) = \\mathbf{${n_(psia(C.P0), 2)}\\ psia}\\ (${n_(psig(C.P0), 1)}\\ psig);\\quad P_k = P_s(t_k = ${n_(C.tk, 1)}\\,{}^\\circ C) = \\mathbf{${n_(psia(C.Pk), 1)}\\ psia}\\ (${n_(psig(C.Pk), 1)}\\ psig)`],
+    ["Tỷ số nén", `\\pi = \\dfrac{P_k}{P_0} = \\dfrac{${n_(psia(C.Pk), 1)}}{${n_(psia(C.P0), 2)}} = \\mathbf{${n_(C.pi, 2)}}\\quad (\\text{áp suất tuyệt đối})`],
     ["Lưu lượng (máy nén = ống mao)", `m = \\dfrac{\\lambda V_h n}{60\\, v_1} = \\dfrac{${n_(C.lam, 3)} \\cdot ${n_(B.Vh, 2)}\\cdot 10^{-6} \\cdot ${C.n}}{60 \\cdot ${n_(C.v1, 4)}} = \\mathbf{${n_(C.m * 1000, 3)}\\ g/s}`],
     ["Năng suất lạnh riêng", `q_0 = h_{1a} - h_4 = ${n_(C.h1a, 1)} - ${n_(C.h3a, 1)} = \\mathbf{${n_(q0, 1)}\\ kJ/kg}`],
     ["Công nén riêng", `l = \\dfrac{h_{2s}-h_1}{\\eta_i} = \\dfrac{${n_(C.h2s, 1)} - ${n_(C.h1, 1)}}{${n_(K.ETA_I, 2)}} = \\mathbf{${n_(l, 1)}\\ kJ/kg}`],
@@ -1274,7 +1282,7 @@ function giaThiet() {
     `Máy nén piston 2 cực 50 Hz (2900 vg/ph), η<sub>i</sub> = ${fmt(K.ETA_I, 2)}, λ = ${fmt(K.LAM0, 2)} − ${fmt(K.LAM_K, 3)}(π − 1), 30 % công nén tỏa qua vỏ, hiệu suất động cơ 0,78; dung tích xi lanh chọn để Q0 = 110 W ở t0 = −25 °C, tk = 42 °C.`,
     "Ống mao: m = k·√(2ρ<sub>3</sub>ΔP)·(1 + 0,04·SC), k hiệu chỉnh tại điểm định mức; độ quá lạnh thay đổi theo tải (dàn thiếu lỏng → lỏng dồn về dàn ngưng, SC tăng; dàn thừa lỏng → phía cao áp thiếu lỏng, có bọt hơi ở đầu ống mao, lưu lượng giảm). Hồi nhiệt ống mao – ống hút hiệu quả 0,55.",
     "Timer: 8 giờ làm lạnh + 12 phút đoạn cam xả đá; motor chỉ quay khi thermostat đóng và có đường về N qua cảm biến nóng, điện trở xả đá; motor đứng khi sò còn đóng lúc xả đá. Sò đóng dưới −5 °C, hở trên +10 °C; cầu chì nhiệt 72 °C. Điện trở xả đá 160 W; motor timer ≈ 16 kΩ.",
-    "Máy nén không khởi động được nếu chênh áp hai phía > 3,5 bar; OLP nhảy sau 8 s, tự đóng lại sau 2 phút. Ngưỡng chẩn đoán và giá trị điện trở là số liệu tham khảo cho giảng dạy."
+    "Áp suất hiển thị bằng psi: đồng hồ chỉ psig (áp suất dư, 0 psig = áp suất khí quyển, âm là chân không), bảng điểm nút, công thức và đồ thị lgP-h dùng psia (tuyệt đối); 1 bar = 14,5 psi. Máy nén không khởi động được nếu chênh áp hai phía > 51 psi; OLP nhảy sau 8 s, tự đóng lại sau 2 phút. Ngưỡng chẩn đoán và giá trị điện trở là số liệu tham khảo cho giảng dạy."
   ].map(x => `<li>${x}</li>`).join("");
 }
 
