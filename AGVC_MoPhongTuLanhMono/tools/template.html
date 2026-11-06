@@ -223,10 +223,10 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   </div>
   <div class="panel pad"><h3>Chân timer xả đá 4 chân (kiểu Sankyo TMDE / TMDJ – đối chiếu nhãn thực tế)</h3><ul class="k">
     <li><b>Chân 3 – chân chung (C):</b> nhận pha L sau thermostat. Bên trong nối với cần tiếp điểm và một đầu motor timer.</li>
-    <li><b>Chân 2 – nguồn N cho motor timer:</b> motor đồng bộ quay khi chân 3 có điện, tức chỉ đếm thời gian khi thermostat đóng (đếm thời gian máy làm việc).</li>
-    <li><b>Chân 4 – ra máy nén và quạt dàn lạnh:</b> tiếp điểm 3–4 đóng trong khoảng làm lạnh của vòng cam (mặc định 8 giờ).</li>
-    <li><b>Chân 1 – ra mạch xả đá:</b> tiếp điểm 3–1 đóng trong khoảng xả đá (mặc định 30 phút): sò xả đá → cầu chì nhiệt → điện trở xả đá và sưởi máng nước. Sò hở mạch khi dàn lạnh đạt khoảng +10 °C nên điện trở tắt sớm, thời gian còn lại là nhỏ giọt.</li>
-    <li>Xoay núm timer theo chiều kim đồng hồ đến khi nghe “tách”: chuyển từ 3–4 sang 3–1 (ép xả đá) hoặc ngược lại. Thợ dùng cách này để thử mạch xả đá.</li>
+    <li><b>Chân 3 – 1: nguồn motor timer.</b> Chân 1 nối N; motor đồng bộ quay khi chân 3 có điện, tức chỉ đếm thời gian khi thermostat đóng (đếm thời gian máy làm việc).</li>
+    <li><b>Chân 3 – 4: chạy lạnh.</b> Chân 4 ra máy nén (qua OLP) và quạt dàn lạnh; tiếp điểm 3–4 đóng trong khoảng làm lạnh của vòng cam (mặc định 8 giờ).</li>
+    <li><b>Chân 3 – 2: xả đá.</b> Chân 2 ra mạch xả đá; tiếp điểm 3–2 đóng trong khoảng xả đá (mặc định 30 phút): sò xả đá → cầu chì nhiệt → điện trở xả đá và sưởi máng nước. Sò hở mạch khi dàn lạnh đạt khoảng +10 °C nên điện trở tắt sớm, thời gian còn lại là nhỏ giọt.</li>
+    <li>Xoay núm timer theo chiều kim đồng hồ đến khi nghe “tách”: chuyển từ 3–4 sang 3–2 (ép xả đá) hoặc ngược lại. Thợ dùng cách này để thử mạch xả đá.</li>
   </ul></div>
 </section>
 
@@ -259,7 +259,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <li><b>Làm lạnh:</b> thermostat (bầu cảm biến trong luồng gió ngăn đông) đóng khi nhiệt độ lên đến mức cài, timer ở 3–4: máy nén và quạt dàn lạnh chạy. Gió lạnh thổi vào ngăn đông, một phần qua cửa gió xuống ngăn mát rồi hồi về dàn. Thermostat ngắt khi ngăn đông đủ lạnh.</li>
     <li><b>Ống mao:</b> tiết diện cố định nên độ quá nhiệt thay đổi theo tải: khi tủ còn nóng dàn lạnh thiếu lỏng (SH lớn, lỏng dồn về dàn ngưng, SC tăng); khi tủ đã lạnh SH nhỏ. Khi máy dừng, áp suất hai phía cân bằng qua ống mao sau vài phút, nên máy nén khởi động lại được với rơ le PTC.</li>
     <li><b>Khởi động máy nén:</b> PTC nguội có điện trở nhỏ, cấp điện cho cuộn đề; dòng khởi động lớn làm PTC nóng lên, điện trở tăng vọt, cắt cuộn đề sau khoảng 1 giây. Nếu áp suất chưa cân bằng (máy vừa dừng đã chạy lại), máy nén không khởi động được, OLP nhảy, khoảng 2 phút sau tự đóng lại.</li>
-    <li><b>Xả đá:</b> timer chỉ quay khi thermostat đóng. Sau khoảng 8 giờ đếm, tiếp điểm chuyển 3–1: máy nén, quạt dừng; điện trở xả đá có điện qua sò (sò đóng khi dàn lạnh dưới khoảng −5 °C). Tuyết tan, nhiệt độ dàn đứng ở 0 °C, sau đó tăng đến +10 °C thì sò hở mạch. Hết 30 phút, timer chuyển về 3–4. Cầu chì nhiệt (≈ 72 °C) bảo vệ khi sò bị dính.</li>
+    <li><b>Xả đá:</b> timer chỉ quay khi thermostat đóng. Sau khoảng 8 giờ đếm, tiếp điểm chuyển 3–2: máy nén, quạt dừng; điện trở xả đá có điện qua sò (sò đóng khi dàn lạnh dưới khoảng −5 °C). Tuyết tan, nhiệt độ dàn đứng ở 0 °C, sau đó tăng đến +10 °C thì sò hở mạch. Hết 30 phút, timer chuyển về 3–4. Cầu chì nhiệt (≈ 72 °C) bảo vệ khi sò bị dính.</li>
     <li><b>Cửa:</b> mở cửa ngăn mát đèn sáng; mở cửa ngăn đông quạt dàn lạnh dừng để không thổi gió lạnh ra ngoài.</li>
   </ul></div>
 </section>
@@ -359,10 +359,10 @@ const SU_CO = {
   qt: ["Quạt dàn lạnh hỏng", "không có gió lạnh"]
 };
 const HUONG = {
-  so: ["Biểu hiện: đến kỳ xả đá máy nén, quạt dừng nhưng dàn không nóng lên; tuyết bám dày dần, ngăn mát kém lạnh trước, sau đó cả ngăn đông.", "Kiểm tra: xoay timer sang xả đá, đo điện áp chân 1 – N = 220 V nhưng không có dòng qua điện trở. Tháo sò đo ở nhiệt độ phòng là hở (bình thường), làm lạnh sò dưới −5 °C vẫn hở → thay sò."],
+  so: ["Biểu hiện: đến kỳ xả đá máy nén, quạt dừng nhưng dàn không nóng lên; tuyết bám dày dần, ngăn mát kém lạnh trước, sau đó cả ngăn đông.", "Kiểm tra: xoay timer sang xả đá, đo điện áp chân 2 – N = 220 V nhưng không có dòng qua điện trở. Tháo sò đo ở nhiệt độ phòng là hở (bình thường), làm lạnh sò dưới −5 °C vẫn hở → thay sò."],
   cc: ["Biểu hiện giống hỏng sò: không xả được đá, dàn đóng tuyết, ngăn mát hết lạnh.", "Kiểm tra: đo thông mạch cầu chì nhiệt (bình thường ≈ 0 Ω). Cầu chì đứt thường do sò dính làm điện trở nung quá lâu → kiểm tra cả sò trước khi thay."],
-  dt: ["Biểu hiện: không xả được đá, chân 1 có 220 V, sò và cầu chì thông mạch nhưng không có dòng.", "Kiểm tra: đo điện trở xả đá; 160 W/220 V ≈ 300 Ω. Hở mạch (∞) → thay điện trở."],
-  tm: ["Biểu hiện: timer không chuyển trạng thái. Kẹt ở 3–4: không bao giờ xả đá, tuyết bám dày. Kẹt ở 3–1: máy nén không chạy, tủ không lạnh.", "Kiểm tra: đo điện trở motor giữa chân 3 và chân 2 (thường vài kΩ); hở mạch là đứt cuộn dây. Đánh dấu vị trí núm, chờ 1 giờ xem núm có quay không."],
+  dt: ["Biểu hiện: không xả được đá, chân 2 có 220 V, sò và cầu chì thông mạch nhưng không có dòng.", "Kiểm tra: đo điện trở xả đá; 160 W/220 V ≈ 300 Ω. Hở mạch (∞) → thay điện trở."],
+  tm: ["Biểu hiện: timer không chuyển trạng thái. Kẹt ở 3–4: không bao giờ xả đá, tuyết bám dày. Kẹt ở 3–2: máy nén không chạy, tủ không lạnh.", "Kiểm tra: đo điện trở motor giữa chân 3 và chân 1 (thường vài kΩ); hở mạch là đứt cuộn dây. Đánh dấu vị trí núm, chờ 1 giờ xem núm có quay không."],
   th: ["Biểu hiện: máy nén chạy liên tục không nghỉ, ngăn đông rất lạnh, điện năng tăng; xả đá vẫn diễn ra theo timer.", "Kiểm tra: vặn thermostat về số nhỏ nhất (hoặc OFF) đo thông mạch 2 chân vẫn thông → thermostat dính tiếp điểm hoặc mất ga bầu cảm biến → thay."],
   qt: ["Biểu hiện: máy nén chạy nhưng không có gió lạnh; dàn lạnh đóng băng, ngăn mát và ngăn đông lâu lạnh; áp suất hút thấp, máy chạy liên tục.", "Kiểm tra: đóng cửa ngăn đông (công tắc cửa), đo điện áp hai đầu quạt = 220 V mà quạt không quay → thay quạt; không có điện → kiểm tra công tắc cửa."]
 };
@@ -389,7 +389,7 @@ const KB = {
   "dat": { ten: "Tủ đạt độ", mo: "thermostat sắp ngắt máy nén",
     f() { cfg.lich = false; cfg.speed = 30;
       moi({ h0: 10, TF: TH(cfg.th).off + 0.4, TR: 3.5, Tc: TH(cfg.th).off - 8, fr: 0.1, tk: cfg.tamb + 12, tlo: TH(cfg.th).off - 9, cam: 2, thOn: true, mn: true, tRun: 900, SH: 4, SC: 3 }); } },
-  "xa": { ten: "Tủ đang xả đá", mo: "timer vừa chuyển sang 3–1",
+  "xa": { ten: "Tủ đang xả đá", mo: "timer vừa chuyển sang 3–2",
     f() { cfg.lich = false; cfg.speed = 30;
       moi({ h0: 2, TF: TH(cfg.th).off + 2, TR: 4.5, Tc: -24, fr: 0.32, tk: cfg.tamb + 10, tlo: -24, cam: P.tLanh + 0.002, thOn: true, mn: false, tOff: 0 }); } },
   "ep": { ten: "Ép xả đá bằng tay", mo: "xoay núm timer khi máy đang chạy",
@@ -485,8 +485,8 @@ function buoc(h) {
   if (M.tmQ) {
     const truoc = S.cam < P.tLanh;
     S.cam += h / 3600;
-    if (S.cam >= P.tLanh + P.tXa) { S.cam -= P.tLanh + P.tXa; ghiLog("Timer chuyển 3–1 → 3–4: kết thúc xả đá, chạy lạnh lại"); }
-    else if (truoc && S.cam >= P.tLanh) { S.nDef++; ghiLog("Timer chuyển 3–4 → 3–1: bắt đầu xả đá (máy nén, quạt dừng)"); }
+    if (S.cam >= P.tLanh + P.tXa) { S.cam -= P.tLanh + P.tXa; ghiLog("Timer chuyển 3–2 → 3–4: kết thúc xả đá, chạy lạnh lại"); }
+    else if (truoc && S.cam >= P.tLanh) { S.nDef++; ghiLog("Timer chuyển 3–4 → 3–2: bắt đầu xả đá (máy nén, quạt dừng)"); }
     M = mach();
   }
   // Máy nén: khởi động, OLP
@@ -562,8 +562,8 @@ function buoc(h) {
   st.maxF = Math.max(st.maxF, S.TF); st.maxR = Math.max(st.maxR, S.TR); st.minF = Math.min(st.minF, S.TF); st.minR = Math.min(st.minR, S.TR);
 }
 function xoayTimer(sangXa) {
-  if (sangXa) { if (S.cam < P.tLanh) { S.cam = P.tLanh + 0.001; S.nDef++; ghiLog("Xoay núm timer: chuyển 3–4 → 3–1 (ép xả đá)"); } }
-  else if (S.cam >= P.tLanh) { S.cam = 0; ghiLog("Xoay núm timer: chuyển 3–1 → 3–4 (về làm lạnh)"); }
+  if (sangXa) { if (S.cam < P.tLanh) { S.cam = P.tLanh + 0.001; S.nDef++; ghiLog("Xoay núm timer: chuyển 3–4 → 3–2 (ép xả đá)"); } }
+  else if (S.cam >= P.tLanh) { S.cam = 0; ghiLog("Xoay núm timer: chuyển 3–2 → 3–4 (về làm lạnh)"); }
 }
 
 /* ===================== Giai đoạn hiện tại ===================== */
@@ -571,10 +571,10 @@ function giaiDoan() {
   const M = S.M || mach();
   if (!M.pw) return ["MẤT ĐIỆN", "Phích cắm đã rút: toàn bộ mạch không có điện, áp suất hai phía cân bằng dần."];
   if (!M.p34) {
-    if (M.htI) return ["XẢ ĐÁ – ĐIỆN TRỞ NÓNG", `Timer ở 3–1, sò đóng: điện trở xả đá nung dàn lạnh (dàn ${fmt(S.Tc, 1)} °C, tuyết còn ${fmt(S.fr * 1000, 0)} g).`];
-    if (M.V1 && !M.soC) return ["XẢ ĐÁ – NHỎ GIỌT", `Timer ở 3–1 nhưng sò đã hở mạch: điện trở tắt, nước đá tan chảy xuống máng; còn ${fmt((P.tLanh + P.tXa - S.cam) * 60, 0)} phút đến khi timer về 3–4.`];
-    if (M.V1) return ["XẢ ĐÁ – MẠCH HỞ", "Timer ở 3–1, chân 1 có điện nhưng không có dòng qua điện trở (xem sự cố)."];
-    return ["XẢ ĐÁ – CHỜ", "Timer ở 3–1 nhưng thermostat đang hở nên mạch xả đá chưa có điện."];
+    if (M.htI) return ["XẢ ĐÁ – ĐIỆN TRỞ NÓNG", `Timer ở 3–2, sò đóng: điện trở xả đá nung dàn lạnh (dàn ${fmt(S.Tc, 1)} °C, tuyết còn ${fmt(S.fr * 1000, 0)} g).`];
+    if (M.V1 && !M.soC) return ["XẢ ĐÁ – NHỎ GIỌT", `Timer ở 3–2 nhưng sò đã hở mạch: điện trở tắt, nước đá tan chảy xuống máng; còn ${fmt((P.tLanh + P.tXa - S.cam) * 60, 0)} phút đến khi timer về 3–4.`];
+    if (M.V1) return ["XẢ ĐÁ – MẠCH HỞ", "Timer ở 3–2, chân 2 có điện nhưng không có dòng qua điện trở (xem sự cố)."];
+    return ["XẢ ĐÁ – CHỜ", "Timer ở 3–2 nhưng thermostat đang hở nên mạch xả đá chưa có điện."];
   }
   if (S.mn && S.ket) return ["MÁY NÉN KHÔNG KHỞI ĐỘNG", "Chênh áp hai phía còn lớn: rô to bị ghì, dòng khởi động kéo dài, OLP sắp nhảy."];
   if (!S.olp) return ["OLP ĐANG HỞ", `Rơ le bảo vệ quá tải nhảy, chờ nguội tự đóng lại (${fmt((P.tOLPr - S.tOlp) / 60, 1)} phút).`];
@@ -780,7 +780,7 @@ function dungMach() {
   // Timer
   el("rect", { x: 340, y: 140, width: 190, height: 300, rx: 10, fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.6, "stroke-dasharray": "6 4" });
   t(435, 460, "TIMER XẢ ĐÁ 4 CHÂN", "t-v", { "text-anchor": "middle" });
-  [[340, 170, "3"], [530, 170, "2"], [530, 300, "4"], [530, 420, "1"]].forEach(([x, y, s]) => { el("circle", { cx: x, cy: y, r: 9, fill: "var(--accent-soft)", stroke: "var(--accent)", "stroke-width": 1.5 }); t(x, y + 4, s, "t-m", { "text-anchor": "middle" }); });
+  [[340, 170, "3"], [530, 170, "1"], [530, 300, "4"], [530, 420, "2"]].forEach(([x, y, s]) => { el("circle", { cx: x, cy: y, r: 9, fill: "var(--accent-soft)", stroke: "var(--accent)", "stroke-width": 1.5 }); t(x, y + 4, s, "t-m", { "text-anchor": "middle" }); });
   day("tm1", "M349,170 L410,170", "L"); MV.tmM = el("circle", { cx: 430, cy: 170, r: 20, class: "eq" }); t(430, 175, "M", "t-m", { "text-anchor": "middle" }); day("tm2", "M450,170 L521,170", "N");
   t(430, 136, "motor đồng bộ", "t-s t-mu", { "text-anchor": "middle" });
   day("tm3", "M380,170 L380,250", "L");
@@ -813,7 +813,7 @@ function dungMach() {
   MV.htK = el("path", { d: "M840,540 l6,-7 l12,14 l12,-14 l12,14 l12,-14 l6,7", fill: "none", stroke: "var(--fg)", "stroke-width": 2 }); t(870, 566, "Sưởi máng nước 10 W", "t-s", { "text-anchor": "middle" });
   day("x6", "M900,540 L1140,540", "N");
   // Nhãn đo
-  MV.u = {}; [["3", 252, 152], ["4", 548, 288], ["1", 400, 434], ["2", 556, 160]].forEach(([k, x, y]) => MV.u[k] = el("text", { x, y, class: "t-m", style: "font-size:10.5px;fill:var(--accent)" }, ""));
+  MV.u = {}; [["3", 252, 152], ["4", 548, 288], ["2", 400, 434], ["1", 556, 160]].forEach(([k, x, y]) => MV.u[k] = el("text", { x, y, class: "t-m", style: "font-size:10.5px;fill:var(--accent)" }, ""));
   MV.i = {}; [["mn", 830, 262], ["q", 960, 386], ["ht", 1000, 480], ["den", 800, 72], ["tm", 430, 212]].forEach(([k, x, y]) => MV.i[k] = el("text", { x, y, class: "t-m", style: "font-size:10.5px;fill:var(--warn)", "text-anchor": "middle" }, ""));
   ROOT = sd;
 }
@@ -850,7 +850,7 @@ function capNhatMach() {
   MV.ptc.setAttribute("fill", S.mn && S.tKd >= P.tPTC ? "color-mix(in srgb,var(--s-hv) 35%,var(--surface))" : "var(--surface)");
   MV.pwT.textContent = pw ? "phích cắm ✓" : "đã rút điện";
   const u = (k, on) => MV.u[k].textContent = `U${k}-N = ${on ? "220" : "0"} V`;
-  u("3", M.V3); u("4", M.V4); u("1", M.V1); MV.u["2"].textContent = "chân 2 → N";
+  u("3", M.V3); u("4", M.V4); u("2", M.V1); MV.u["1"].textContent = "chân 1 → N";
   const ia = (k, v) => MV.i[k].textContent = v > 0.0005 ? fmt(v, v < 0.1 ? 3 : 2) + " A" : "";
   ia("mn", c.mn); ia("q", c.q); ia("ht", c.ht); ia("den", c.den); ia("tm", c.tm);
 }
@@ -903,7 +903,7 @@ function capNhatSoDo() {
   SV.TF.textContent = fmt(S.TF, 1) + " °C"; SV.TR.textContent = fmt(S.TR, 1) + " °C";
   kim(SV.gL, act ? C.P0 : Psat(S.tlo)); kim(SV.gH, Psat(S.tk));
   const T = SV.tm.T, a = S.cam / T * 360; SV.tm.kimT.setAttribute("transform", `rotate(${a})`);
-  SV.tm.v.textContent = M.p34 ? `3–4 · ${fmt(S.cam, 2)}/${P.tLanh} h` : `3–1 · ${fmt((S.cam - P.tLanh) * 60, 0)}/${P.tXa * 60} phút`;
+  SV.tm.v.textContent = M.p34 ? `3–4 · ${fmt(S.cam, 2)}/${P.tLanh} h` : `3–2 · ${fmt((S.cam - P.tLanh) * 60, 0)}/${P.tXa * 60} phút`;
   SV.tm.v2.textContent = M.tmQ ? "motor timer đang quay" : (cfg.sc === "tm" && M.tmE ? "motor có điện nhưng không quay" : "motor timer dừng");
   const tg = (k, v) => SV.tags[k].textContent = SV.tags[k].dataset.ten + " " + v;
   tg("sF", fmt(S.TF, 1) + " °C " + (M.thC ? "đóng" : "hở")); tg("dE", fmt(S.Tc, 1) + " °C"); tg("tD", act ? fmt(C.t2, 0) + " °C" : fmt(S.tk - 2, 0) + " °C");
@@ -920,7 +920,7 @@ function capNhatSoDo() {
   const dv = (k, on_, v) => { SV.dev[k].d.setAttribute("fill", on_ ? "var(--ok)" : "var(--idle)"); SV.dev[k].v.textContent = v; };
   const th = TH(cfg.th);
   dv("th", M.thC, `${M.thC ? "đóng" : "hở"} · số ${cfg.th}: ngắt ${fmt(th.off, 1)} °C, đóng ${fmt(th.on, 1)} °C`);
-  dv("tm", M.tmQ, M.p34 ? "3–4 (làm lạnh)" : "3–1 (xả đá)");
+  dv("tm", M.tmQ, M.p34 ? "3–4 (làm lạnh)" : "3–2 (xả đá)");
   dv("mn", S.mn && !S.ket, S.mn ? (S.ket ? "kẹt rô to" : `${P.n} vg/ph · ${fmt(S.Pel - (M.quatQ ? P.pQ : 0) - (M.tmE ? P.pTM : 0) - (M.den ? P.pDen : 0), 0)} W`) : (!S.olp ? "OLP hở" : "dừng"));
   dv("q", M.quatQ, M.quatQ ? "chạy" : M.quatE ? "có điện – không quay" : M.cuaF && M.V4 ? "dừng (cửa ngăn đông mở)" : "dừng");
   dv("so", M.soC, M.soC ? "đóng (dàn lạnh)" : "hở");
@@ -1101,7 +1101,7 @@ function the() {
 }
 function bangDo() {
   const M = S.M || mach(), c = S.cur || {}, Y = v => v ? "220 V" : "0 V";
-  const r = [["Chân 3 – N (sau thermostat)", Y(M.V3)], ["Chân 4 – N (ra máy nén, quạt)", Y(M.V4)], ["Chân 1 – N (ra mạch xả đá)", Y(M.V1)], ["Chân 2 – N", "0 V (chân N)"],
+  const r = [["Chân 3 – N (sau thermostat)", Y(M.V3)], ["Chân 4 – N (ra máy nén, quạt)", Y(M.V4)], ["Chân 2 – N (ra mạch xả đá)", Y(M.V1)], ["Chân 1 – N", "0 V (chân N)"],
     ["Dòng máy nén", fmt(c.mn, 2) + " A"], ["Dòng quạt dàn lạnh", fmt(c.q, 3) + " A"], ["Dòng điện trở xả đá + sưởi máng", fmt(c.ht, 2) + " A"], ["Dòng đèn", fmt(c.den, 3) + " A"], ["Dòng motor timer", fmt(c.tm, 3) + " A"],
     ["Dòng tổng (ampe kìm trên dây L)", fmt(Object.values(c).reduce((a, b) => a + b, 0), 2) + " A"]];
   $("tbDo").innerHTML = "<tr><th class='l'>Đo kiểm (đồng hồ vạn năng, ampe kìm)</th><th>Giá trị</th></tr>" + r.map(a => `<tr><td class="l">${a[0]}</td><td class="num">${a[1]}</td></tr>`).join("");
@@ -1110,8 +1110,8 @@ function bangDo() {
 function bangTinh() {
   const R = [["lanh", "Làm lạnh", "đóng", "3–4", "chạy", "chạy (cửa đông đóng)", "đóng (dàn lạnh)", "tắt"],
     ["nghi", "Đạt độ – máy nghỉ", "hở", "3–4 (không đếm)", "dừng", "dừng", "đóng", "tắt"],
-    ["nung", "Xả đá – điện trở nóng", "đóng", "3–1", "dừng", "dừng", "đóng → hở ở +10 °C", "bật"],
-    ["nho", "Xả đá – nhỏ giọt", "đóng", "3–1", "dừng", "dừng", "hở", "tắt"],
+    ["nung", "Xả đá – điện trở nóng", "đóng", "3–2", "dừng", "dừng", "đóng → hở ở +10 °C", "bật"],
+    ["nho", "Xả đá – nhỏ giọt", "đóng", "3–2", "dừng", "dừng", "hở", "tắt"],
     ["kd", "Khởi động máy nén", "đóng", "3–4", "PTC cấp cuộn đề ~ 1 s", "chạy", "đóng", "tắt"]];
   const [nm] = giaiDoan(); const cur = nm.startsWith("LÀM") ? "lanh" : nm.startsWith("ĐẠT") ? "nghi" : nm.includes("NÓNG") ? "nung" : nm.includes("NHỎ") ? "nho" : nm.startsWith("KHỞI") ? "kd" : "";
   $("tbState").innerHTML = "<tr><th class='l'>Giai đoạn</th><th class='l'>Thermostat</th><th class='l'>Timer</th><th class='l'>Máy nén</th><th class='l'>Quạt dàn lạnh</th><th class='l'>Sò xả đá</th><th class='l'>Điện trở xả đá</th></tr>" +
@@ -1119,7 +1119,7 @@ function bangTinh() {
 }
 function bangOhm() {
   const R = [["Điện trở xả đá 160 W / 220 V", "U²/P = 220²/160 ≈ 300 Ω", "hở mạch (∞): đứt"], ["Sưởi máng nước 10 W", "≈ 4,8 kΩ", "hở mạch: đứt"],
-    ["Motor timer (chân 3 – 2)", "vài kΩ (tùy hãng)", "∞: đứt cuộn dây"], ["Timer chân 3 – 4 / 3 – 1", "≈ 0 Ω ở vị trí tương ứng, ∞ ở vị trí kia", "không chuyển: kẹt cam, mòn tiếp điểm"],
+    ["Motor timer (chân 3 – 1)", "vài kΩ (tùy hãng)", "∞: đứt cuộn dây"], ["Timer chân 3 – 4 / 3 – 2", "≈ 0 Ω ở vị trí tương ứng, ∞ ở vị trí kia", "không chuyển: kẹt cam, mòn tiếp điểm"],
     ["Sò xả đá", "∞ ở nhiệt độ phòng; ≈ 0 Ω khi làm lạnh dưới −5 °C", "luôn ∞: hỏng; luôn 0 Ω: dính"], ["Cầu chì nhiệt", "≈ 0 Ω", "∞: đứt"],
     ["Máy nén C – R / C – S / R – S", "điển hình 18 / 28 / 46 Ω (R–S = C–R + C–S)", "∞: đứt cuộn; chạm vỏ: chập mass"], ["PTC (nguội)", "≈ 15 – 33 Ω", "∞: hỏng, máy nén không đề"], ["OLP", "≈ 0 Ω khi nguội", "∞: hỏng hoặc đang nhảy"]];
   $("tbOhm").innerHTML = "<tr><th class='l'>Đo nguội (đã rút điện)</th><th class='l'>Giá trị tham khảo</th><th class='l'>Bất thường</th></tr>" + R.map(r => `<tr><td class="l">${r[0]}</td><td class="l">${r[1]}</td><td class="l">${r[2]}</td></tr>`).join("");

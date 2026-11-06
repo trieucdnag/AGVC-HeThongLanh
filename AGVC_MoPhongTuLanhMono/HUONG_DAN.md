@@ -11,7 +11,7 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
   - gió lạnh trong hai ngăn, cửa gió, đèn, cửa mở;
   - đồng hồ áp suất hút – đẩy, mặt timer (vòng cam 8 h làm lạnh + 30 phút xả đá);
   - trạng thái 8 thiết bị, chỉ số chu trình.
-- **Sơ đồ mạch điện**: hai thanh nguồn L – N và các nhánh đèn – công tắc cửa ngăn mát, thermostat, timer 4 chân (motor đồng bộ chân 3–2, tiếp điểm 3–4 / 3–1), máy nén C – R – S, OLP, PTC, quạt dàn lạnh – công tắc cửa ngăn đông, sò xả đá – cầu chì nhiệt – điện trở xả đá – sưởi máng.
+- **Sơ đồ mạch điện**: hai thanh nguồn L – N và các nhánh đèn – công tắc cửa ngăn mát, thermostat, timer 4 chân (chân 3–1 nguồn motor timer, 3–4 chạy lạnh, 3–2 xả đá), máy nén C – R – S, OLP, PTC, quạt dàn lạnh – công tắc cửa ngăn đông, sò xả đá – cầu chì nhiệt – điện trở xả đá – sưởi máng.
   - Dây có điện tô đỏ (pha L) hoặc xanh (N), dây không có điện tô xám; nét chạy cho biết nhánh đang có dòng điện.
   - Tiếp điểm đóng / mở theo trạng thái thực.
   - Hiển thị điện áp chân 3, 4, 1 so với N và dòng điện từng nhánh.
@@ -34,9 +34,9 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
 | Chân | Nối với | Ghi chú |
 |---|---|---|
 | 3 | L sau thermostat | chân chung (C) của tiếp điểm và motor timer |
-| 2 | N | nguồn N cho motor timer – motor chỉ quay khi thermostat đóng |
-| 4 | máy nén (qua OLP), quạt dàn lạnh | tiếp điểm 3–4 đóng khi làm lạnh |
-| 1 | sò xả đá → cầu chì nhiệt → điện trở xả đá, sưởi máng | tiếp điểm 3–1 đóng khi xả đá |
+| 1 | N | 3–1: nguồn motor timer – motor chỉ quay khi thermostat đóng |
+| 4 | máy nén (qua OLP), quạt dàn lạnh | 3–4: chạy lạnh |
+| 2 | sò xả đá → cầu chì nhiệt → điện trở xả đá, sưởi máng | 3–2: xả đá |
 
 ## Chạy
 - Mở thẳng `tu_lanh_mono.html` bằng trình duyệt (KaTeX đã nhúng; Plotly tải từ cdnjs, dự phòng jsDelivr), hoặc
