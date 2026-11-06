@@ -26,3 +26,8 @@ packaging/dist/
 packaging/output/
 hivemq_password.txt
 packaging/.venv-build/
+
+# Dữ liệu trung gian khi dựng trang mô phỏng (tạo lại bằng tools/gen.py, tools/build.py)
+AGVC_*/tools/data.json
+AGVC_*/tools/package/
+AGVC_*/tools/katex-*.tgz
