@@ -68,5 +68,5 @@ python build.py                     # ghép template.html + data.json → ../tu_
 - Ống mao: m = k·√(2ρΔP)·(1 + 0,04·SC); độ quá lạnh thay đổi theo mức lỏng trong dàn lạnh.
 - Timer: 8 h làm lạnh + 12 phút đoạn cam xả đá (motor quay khi thermostat đóng và sò đã hở); motor timer ≈ 16 kΩ.
 - Sò xả đá đóng dưới −5 °C, hở trên +10 °C; cầu chì nhiệt 72 °C.
-- Máy nén không khởi động được khi chênh áp > 3,5 bar.
+- Máy nén không khởi động được khi chênh áp > 51 psi (3,5 bar).
 - Giá trị điện trở và ngưỡng chẩn đoán là số liệu tham khảo cho giảng dạy.
