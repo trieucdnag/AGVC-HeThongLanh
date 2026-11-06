@@ -1,0 +1,28 @@
+AGVC – MÔ PHỎNG TỦ LẠNH 2 CỬA INVERTER – BOARD MẠCH ĐIỀU KHIỂN
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Phần mềm mô phỏng theo thời gian tủ lạnh 2 cửa ngăn đông trên – ngăn mát dưới, một dàn lạnh, điều khiển bằng board
+mạch: máy nén BLDC biến tần qua IPM, quạt dàn lạnh và quạt dàn ngưng DC điều tốc, damper điện, 4 cảm biến NTC,
+relay – điện trở xả đá, cầu chì nhiệt, đèn LED, công tắc cửa. Mô phỏng đồng thời hệ thống lạnh và sơ đồ khối board
+(bus DC 310 V, nguồn 12 V / 5 V, điện áp chân cảm biến, tín hiệu điều khiển, nhật ký sự kiện, mã lỗi); 9 sự cố
+(cảm biến, cầu chì nhiệt, quạt, damper, máy nén – IPM, thiếu gas, xì hết gas) kèm cách kiểm tra; chế độ test;
+R600a, R134a; đồ thị lgP-h, công thức tính nhiệt lượng thế số. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng tủ lạnh Inverter" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong tu lanh Inverter" → file "AGVC - Mo phong tu lanh Inverter.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8515).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng tủ lạnh Inverter (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong tu lanh Inverter/AGVC" MoPhongTuLanhInverter --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8515
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

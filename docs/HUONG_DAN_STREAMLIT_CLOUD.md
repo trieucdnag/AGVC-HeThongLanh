@@ -50,6 +50,16 @@ Không dùng MQTT: chỉ cần chọn Python 3.12, để trống Secrets. Mô ph
 
 Không dùng MQTT: chỉ cần chọn Python 3.12, để trống Secrets.
 
+### Ứng dụng mô phỏng AGVC_MoPhongTuLanhInverter (tủ lạnh 2 cửa Inverter, board mạch)
+| Ô | Giá trị |
+|---|---|
+| Repository | `<tài-khoản>/AGVC-HeThongLanh` |
+| Branch | `main` |
+| Main file path | `AGVC_MoPhongTuLanhInverter/app.py` |
+| App URL (gợi ý) | `agvc-tulanh-inverter` |
+
+Không dùng MQTT: chỉ cần chọn Python 3.12, để trống Secrets.
+
 ## 3. Khai báo Secrets (mật khẩu) – BẮT BUỘC cho chế độ MQTT
 Trước khi bấm **Deploy**: **Advanced settings**
 - **Python version:** 3.12

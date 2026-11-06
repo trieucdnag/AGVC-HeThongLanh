@@ -40,6 +40,7 @@ MO_TA = {
     "mo-phong-may-da-vien": "Mô phỏng hệ thống lạnh máy sản xuất nước đá viên",
     "mo-phong-tu-lanh-sbs": "Mô phỏng tủ lạnh Side-by-Side Inverter – van EEV 3 ngả",
     "mo-phong-tu-lanh-mono": "Mô phỏng tủ lạnh mono 2 cửa – timer xả đá 4 chân",
+    "mo-phong-tu-lanh-inverter": "Mô phỏng tủ lạnh 2 cửa Inverter – board mạch",
 }
 
 
