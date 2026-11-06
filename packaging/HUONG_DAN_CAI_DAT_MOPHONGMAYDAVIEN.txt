@@ -1,0 +1,28 @@
+AGVC – MÔ PHỎNG HỆ THỐNG LẠNH MÁY SẢN XUẤT NƯỚC ĐÁ VIÊN
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Phần mềm mô phỏng hoạt động máy đá viên R404A một cấp nén, năng suất 1000 kg đá/ngày: máy nén piston bán kín,
+dàn ngưng giải nhiệt gió, van tiết lưu nhiệt, khay làm đá có nước tuần hoàn, van điện từ gas nóng, van điện từ
+đường lỏng, bình tách lỏng, rơ-le HP/LP/FC, van cấp – xả nước, đầu dò độ dày đá, kho chứa đá;
+chu trình làm đá (đầu, giữa, cuối mẻ) và chế độ ra đá bằng gas nóng; đồ thị lgP-h, bảng điểm nút, công thức
+tính nhiệt lượng thế số, biểu đồ nhiệt lượng; tủ điện điều khiển (đèn báo, vôn kế, ampe kế, công tắc, nút ép
+ra đá, dừng khẩn cấp). Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng máy đá viên" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong may da vien" → file "AGVC - Mo phong may da vien.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8512).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng máy đá viên (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong may da vien/AGVC" MoPhongMayDaVien --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8512
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

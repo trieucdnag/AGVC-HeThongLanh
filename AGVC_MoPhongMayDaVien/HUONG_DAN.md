@@ -17,8 +17,9 @@ Máy đá viên **R404A**, một cấp nén, dàn ngưng giải nhiệt gió, va
 - Chế độ ra đá: van điện từ gas nóng mở, bơm nước và quạt dàn ngưng dừng, viên đá rơi; lgP-h chu trình gas nóng 1–2–5–1 so với chu trình làm đá; tính lưu lượng, nhiệt xả Q x = N, nhiệt làm tan mặt tiếp xúc và làm ấm khay, thời gian ra đá so với thời gian cho phép.
 
 ## Chạy
-- Mở thẳng `may_da_vien.html` bằng trình duyệt (cần Internet để tải Plotly, KaTeX từ cdnjs), hoặc
-- `pip install -r requirements.txt` rồi `streamlit run app.py` (cổng mặc định 8501).
+- Mở thẳng `may_da_vien.html` bằng trình duyệt (KaTeX đã nhúng sẵn; Plotly tải từ cdnjs, dự phòng jsDelivr), hoặc
+- `pip install -r requirements.txt` rồi `streamlit run app.py` (cổng mặc định 8501; Plotly nhúng từ gói Python nên chạy được không cần Internet), hoặc
+- Bộ cài Windows/macOS: gói `mo-phong-may-da-vien` (cổng 8512) trong quy trình "Đóng gói bộ cài AGVC" của kho AGVC-PhanMem.
 
 ## Tính lại số liệu
 ```bash
