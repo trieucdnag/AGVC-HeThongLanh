@@ -153,6 +153,12 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 .agvs .air{fill:none;stroke-width:2;stroke-dasharray:6 6;opacity:.85;marker-end:url(#agvsArr)}
 @keyframes agvs-blink{0%,100%{opacity:1}50%{opacity:.25}}
 .agvs .blink{animation:agvs-blink 1s ease-in-out infinite}
+.xem{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.xem button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:7px 14px;cursor:pointer}
+.xem button:hover{border-color:var(--accent)}
+.xem button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.xem button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.xem span{font-size:13px;color:var(--muted)}
 </style>
 
 <div class="wrap" id="app">
@@ -239,14 +245,10 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 </section>
 
 <section aria-label="Sơ đồ mô phỏng hoạt động">
-  <h2>Sơ đồ mô phỏng hoạt động <small>màu ống theo trạng thái môi chất · dòng chảy theo lưu lượng · rê chuột lên điểm nút để xem t, P, h</small></h2>
-  <div class="panel svgwrap"><svg id="sd" class="agvs" viewBox="0 0 1200 800" role="img" aria-label="Sơ đồ hệ thống lạnh tủ lạnh Side-by-Side"></svg></div>
+  <h2>Sơ đồ mô phỏng hoạt động <small id="xemGhi" data-sd="màu ống theo trạng thái môi chất · dòng chảy theo lưu lượng · rê chuột lên điểm nút để xem t, P, h" data-md="board mạch chính · dây sáng: có điện · chấm chạy: có dòng · nét đứt: tín hiệu điều khiển"></small></h2>
+  <div class="xem" role="tablist" aria-label="Chọn sơ đồ"><button type="button" role="tab" data-x="sd" aria-selected="true">❄️ Sơ đồ hệ thống lạnh</button><button type="button" role="tab" data-x="md" aria-selected="false">⚡ Sơ đồ mạch điện</button><span>cùng một mô phỏng – chuyển qua lại bất cứ lúc nào</span></div>
+  <div class="panel svgwrap"><svg id="sd" class="agvs" viewBox="0 0 1200 800" role="img" aria-label="Sơ đồ hệ thống lạnh tủ lạnh Side-by-Side"></svg><svg id="md" style="display:none" class="agvs" viewBox="0 0 1200 720" role="img" aria-label="Sơ đồ khối board mạch tủ lạnh Side-by-Side"></svg></div>
   <div class="cards" id="cards"></div>
-</section>
-
-<section aria-label="Sơ đồ mạch điện">
-  <h2>Sơ đồ mạch điện – board mạch chính <small>dây sáng: có điện · chấm chạy: có dòng · nét đứt: tín hiệu điều khiển</small></h2>
-  <div class="panel svgwrap"><svg id="md" class="agvs" viewBox="0 0 1200 720" role="img" aria-label="Sơ đồ khối board mạch tủ lạnh Side-by-Side"></svg></div>
   <div class="two">
     <div class="panel tbl"><table id="tbDo"></table></div>
     <div class="panel pad"><h3>Nhật ký sự kiện của board</h3><div id="log" class="log"></div></div>
@@ -1716,4 +1718,12 @@ function batDau() {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { soSanhMC(); veTat(); });
 }
 batDau();
+function datXem(v) {           // ❄️ sơ đồ hệ thống lạnh / ⚡ sơ đồ mạch điện – cùng một mô phỏng
+  $("sd").style.display = v === "md" ? "none" : "";
+  $("md").style.display = v === "md" ? "" : "none";
+  document.querySelectorAll(".xem button").forEach(b => b.setAttribute("aria-selected", b.dataset.x === v ? "true" : "false"));
+  const g = $("xemGhi"); g.textContent = g.dataset[v];
+}
+document.querySelectorAll(".xem button").forEach(b => b.addEventListener("click", () => datXem(b.dataset.x)));
+datXem("sd");
 </script>

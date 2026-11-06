@@ -5,6 +5,7 @@
 Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới, **một dàn lạnh** đặt sau ngăn đông. Quạt dàn lạnh thổi gió vào ngăn đông, một phần qua **cửa gió chỉnh tay** xuống ngăn mát. Máy nén piston **tốc độ cố định** (2 cực, 50 Hz), khởi động bằng **rơ le PTC**, bảo vệ bằng **OLP**; dàn ngưng đối lưu tự nhiên, ống sưởi chống đọng sương, phin lọc, **ống mao hàn với ống hút** (hồi nhiệt), bình tích lỏng. Điều khiển bằng **thermostat cơ đặt ở ngăn mát** (ngăn đông không có thermostat – nhiệt độ ngăn đông chỉnh bằng cửa gió: mở nhỏ thì ngăn đông lạnh hơn) và **timer xả đá 4 chân**, cảm biến lạnh (sò), cảm biến nóng (cầu chì nhiệt), điện trở xả đá, công tắc cửa cho đèn và quạt. Môi chất **R600a**, **R134a**.
 
 ## Nội dung
+- **❄️ Sơ đồ hệ thống lạnh / ⚡ Sơ đồ mạch điện**: hai nút chuyển trong cùng khung mô phỏng (như mô phỏng máy điều hòa) – cùng một mô phỏng, chuyển qua lại bất cứ lúc nào; bảng đo kiểm và nhật ký sự kiện ngay bên dưới.
 - **Sơ đồ mô phỏng hệ thống lạnh**:
   - màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng;
   - dàn lạnh, dàn ngưng chia vùng theo Δh, lớp tuyết bám dàn, điện trở xả đá nóng đỏ;

@@ -12,6 +12,7 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
 Tiết lưu bằng ống mao hàn với ống hút (hồi nhiệt), bình tích lỏng, ống sưởi chống đọng sương. Môi chất **R600a**, **R134a**.
 
 ## Nội dung
+- **❄️ Sơ đồ hệ thống lạnh / ⚡ Sơ đồ mạch điện**: hai nút chuyển trong cùng khung mô phỏng (như mô phỏng máy điều hòa) – cùng một mô phỏng, chuyển qua lại bất cứ lúc nào; bảng đo kiểm và nhật ký sự kiện ngay bên dưới.
 - **Sơ đồ hệ thống lạnh**:
   - màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng (thay đổi theo tần số);
   - dàn lạnh, dàn ngưng chia vùng theo Δh, lớp tuyết bám, điện trở xả đá nóng đỏ;
