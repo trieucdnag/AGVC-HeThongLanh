@@ -38,6 +38,7 @@ MO_TA = {
     "dieu-khien-su-co-kho-lanh": "Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh",
     "mo-phong-water-chiller": "Mô phỏng điều hòa trung tâm Water Chiller giải nhiệt nước",
     "mo-phong-may-da-vien": "Mô phỏng hệ thống lạnh máy sản xuất nước đá viên",
+    "mo-phong-tu-lanh-sbs": "Mô phỏng tủ lạnh Side-by-Side Inverter – van EEV 3 ngả",
 }
 
 

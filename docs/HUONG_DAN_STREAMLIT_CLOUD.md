@@ -30,6 +30,16 @@ Streamlit Cloud tự cài thư viện theo `requirements.txt` trong thư mục c
 
 Ứng dụng này không dùng MQTT: **Advanced settings** chỉ cần chọn Python 3.12, để trống Secrets.
 
+### Ứng dụng mô phỏng AGVC_MoPhongTuLanhSBS (tủ lạnh Side-by-Side Inverter)
+| Ô | Giá trị |
+|---|---|
+| Repository | `<tài-khoản>/AGVC-HeThongLanh` |
+| Branch | `main` |
+| Main file path | `AGVC_MoPhongTuLanhSBS/app.py` |
+| App URL (gợi ý) | `agvc-tulanh-sbs` |
+
+Không dùng MQTT: chỉ cần chọn Python 3.12, để trống Secrets. Mô phỏng chạy trong trình duyệt nên thao tác không tải lại trang.
+
 ## 3. Khai báo Secrets (mật khẩu) – BẮT BUỘC cho chế độ MQTT
 Trước khi bấm **Deploy**: **Advanced settings**
 - **Python version:** 3.12

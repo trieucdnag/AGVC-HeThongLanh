@@ -1,0 +1,28 @@
+AGVC – MÔ PHỎNG TỦ LẠNH SIDE-BY-SIDE INVERTER – VAN TIẾT LƯU ĐIỆN TỬ 3 NGẢ
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Phần mềm mô phỏng theo thời gian tủ lạnh Side-by-Side hai dàn lạnh: máy nén piston biến tần, dàn ngưng quạt gió,
+ống sưởi chống đọng sương, hồi nhiệt lỏng – hơi, một van tiết lưu điện tử động cơ bước 1 đầu vào lỏng – 2 đầu ra
+cấp dàn lạnh ngăn đông và dàn lạnh ngăn mát, van một chiều ống hút dàn đông. Môi chất R600a, R134a, R290.
+Năm tình huống: hoạt động 24 h, tủ mới chạy, tủ đạt độ ngăn đông, tủ đạt độ ngăn mát, tủ đang xả đá;
+điều khiển tự động hoặc bằng tay; đồ thị lgP-h, bảng điểm nút, công thức tính nhiệt lượng thế số, đồ thị diễn
+biến theo thời gian, so sánh ba môi chất. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng tủ lạnh Side-by-Side" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong tu lanh Side-by-Side" → file "AGVC - Mo phong tu lanh Side-by-Side.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8513).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng tủ lạnh Side-by-Side (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong tu lanh Side-by-Side/AGVC" MoPhongTuLanhSBS --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8513
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
