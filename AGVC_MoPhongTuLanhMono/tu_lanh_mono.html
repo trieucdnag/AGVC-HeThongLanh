@@ -150,7 +150,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh · AGVC</div></div></div>
   <p class="author">Tác giả: <b>ThS. Lê Vĩnh Triều</b> – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang</p>
   <h1>Tủ lạnh <span>mono 2 cửa</span></h1>
-  <p class="lede">Ngăn đông ở trên, ngăn mát ở dưới, <b>một dàn lạnh</b> đặt sau ngăn đông, quạt dàn lạnh thổi gió qua cửa gió chỉnh tay xuống ngăn mát. Máy nén piston tốc độ cố định (2 cực, 50 Hz), dàn ngưng đối lưu tự nhiên, ống sưởi chống đọng sương, tiết lưu bằng <b>ống mao hàn với ống hút</b> (hồi nhiệt). Điều khiển bằng thermostat cơ và <b>timer xả đá 4 chân</b>, cảm biến lạnh (sò), cảm biến nóng (cầu chì nhiệt), điện trở xả đá, công tắc cửa cho đèn và quạt; mô phỏng đồng thời hệ thống lạnh và sơ đồ mạch điện.</p>
+  <p class="lede">Ngăn đông ở trên, ngăn mát ở dưới, <b>một dàn lạnh</b> đặt sau ngăn đông, quạt dàn lạnh thổi gió qua cửa gió chỉnh tay xuống ngăn mát. Máy nén piston tốc độ cố định (2 cực, 50 Hz), dàn ngưng đối lưu tự nhiên, ống sưởi chống đọng sương, tiết lưu bằng <b>ống mao hàn với ống hút</b> (hồi nhiệt). Điều khiển bằng <b>thermostat cơ đặt ở ngăn mát</b> (ngăn đông không có thermostat, nhiệt độ ngăn đông chỉnh bằng cửa gió) và <b>timer xả đá 4 chân</b>, cảm biến lạnh (sò), cảm biến nóng (cầu chì nhiệt), điện trở xả đá, công tắc cửa cho đèn và quạt; mô phỏng đồng thời hệ thống lạnh và sơ đồ mạch điện.</p>
 </header>
 
 <section class="panel pad" aria-label="Điều khiển mô phỏng">
@@ -171,8 +171,8 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     </div>
     <div class="grp">
       <span class="lab">Núm chỉnh</span>
-      <label class="rng">Thermostat (số càng lớn càng lạnh) <b id="vTH"></b><input type="range" id="iTH" min="1" max="7" step="1"></label>
-      <label class="rng">Cửa gió ngăn mát <b id="vDP"></b><input type="range" id="iDP" min="1" max="4" step="1"></label>
+      <label class="rng">Thermostat ngăn mát (số lớn: lạnh hơn) <b id="vTH"></b><input type="range" id="iTH" min="1" max="7" step="1"></label>
+      <label class="rng">Cửa gió ngăn mát (mở lớn: ngăn đông bớt lạnh) <b id="vDP"></b><input type="range" id="iDP" min="1" max="4" step="1"></label>
     </div>
     <div class="grp">
       <span class="lab">Môi trường và tải</span>
@@ -206,8 +206,8 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 <section aria-label="Trạng thái">
   <div class="disp">
     <div class="lcd" aria-label="Nhiệt độ hai ngăn">
-      <div class="z"><small>Ngăn đông</small><b id="lF">−18</b><i id="lFs">thermostat số 4</i></div>
-      <div class="z r"><small>Ngăn mát</small><b id="lR">3</b><i id="lRs">cửa gió 2</i></div>
+      <div class="z"><small>Ngăn đông</small><b id="lF">−18</b><i id="lFs">cửa gió 2</i></div>
+      <div class="z r"><small>Ngăn mát</small><b id="lR">3</b><i id="lRs">thermostat số 4</i></div>
       <div class="ico"><span id="icMN">● MÁY NÉN</span><span id="icQ">● QUẠT DÀN LẠNH</span><span id="icDEF">● XẢ ĐÁ</span><span id="icDOOR">● ĐÈN</span></div>
     </div>
     <div class="panel clock"><small>Thời gian mô phỏng</small><b id="clk">00:00:00</b><small id="clk2">ngày 1</small></div>
@@ -264,7 +264,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <div class="panel tbl"><table id="tbState"></table></div>
   <div class="panel tbl"><table id="tbOhm"></table></div>
   <div class="panel pad"><ul class="k">
-    <li><b>Làm lạnh:</b> thermostat (bầu cảm biến trong luồng gió ngăn đông) đóng khi nhiệt độ lên đến mức cài, timer ở 3–4: máy nén và quạt dàn lạnh chạy. Gió lạnh thổi vào ngăn đông, một phần qua cửa gió xuống ngăn mát rồi hồi về dàn. Thermostat ngắt khi ngăn đông đủ lạnh.</li>
+    <li><b>Làm lạnh:</b> thermostat đặt ở <b>ngăn mát</b> (ngăn đông không có thermostat) đóng khi ngăn mát ấm lên đến mức cài, timer ở 3–4: máy nén và quạt dàn lạnh chạy. Gió lạnh thổi vào ngăn đông, một phần qua cửa gió xuống ngăn mát rồi hồi về dàn. Thermostat ngắt khi ngăn mát đủ lạnh. Nhiệt độ ngăn đông do cửa gió quyết định: mở cửa gió nhỏ thì ngăn mát lâu đạt độ, máy chạy lâu hơn, ngăn đông lạnh hơn; mở lớn thì ngược lại.</li>
     <li><b>Ống mao:</b> tiết diện cố định nên độ quá nhiệt thay đổi theo tải: khi tủ còn nóng dàn lạnh thiếu lỏng (SH lớn, lỏng dồn về dàn ngưng, SC tăng); khi tủ đã lạnh SH nhỏ. Khi máy dừng, áp suất hai phía cân bằng qua ống mao sau vài phút, nên máy nén khởi động lại được với rơ le PTC.</li>
     <li><b>Khởi động máy nén:</b> PTC nguội có điện trở nhỏ, cấp điện cho cuộn đề; dòng khởi động lớn làm PTC nóng lên, điện trở tăng vọt, cắt cuộn đề sau khoảng 1 giây. Nếu áp suất chưa cân bằng (máy vừa dừng đã chạy lại), máy nén không khởi động được, OLP nhảy, khoảng 2 phút sau tự đóng lại.</li>
     <li><b>Xả đá:</b> timer chỉ quay khi thermostat đóng. Sau khoảng 8 giờ đếm, tiếp điểm chuyển 3–2: máy nén, quạt dừng; điện trở xả đá có điện qua cảm biến lạnh (sò đóng khi dàn lạnh dưới khoảng −5 °C), motor timer bị sò nối tắt nên dừng. Tuyết tan, nhiệt độ dàn đứng ở 0 °C, sau đó tăng đến +10 °C thì sò hở mạch: điện trở tắt, motor timer quay tiếp 12 phút (nhỏ giọt) rồi chuyển về 3–4. Cảm biến nóng (cầu chì nhiệt ≈ 72 °C) bảo vệ khi sò bị dính.</li>
@@ -356,7 +356,7 @@ const P = {
   tLanh: 8, tXa: 0.2,                          // h khoảng làm lạnh; đoạn cam xả đá 12 phút (motor chỉ quay khi sò đã hở)
   dPkd: 3.5, tOLP: 8, tOLPr: 120               // bar chênh áp không khởi động được; s OLP tác động; s OLP tự đóng lại
 };
-const TH = k => { const off = -14 - (k - 1) * 1.6; return { off, on: off + 3.5 }; };   // thermostat theo số núm
+const TH = k => { const off = 4.5 - (k - 1) * 0.8; return { off, on: off + 2 }; };   // thermostat ngăn mát theo số núm
 const BETA = [0, 0.06, 0.09, 0.12, 0.15];       // tỉ lệ gió xuống ngăn mát theo vị trí cửa gió
 const SU_CO = {
   "": ["Không sự cố", "vận hành bình thường"],
@@ -372,7 +372,7 @@ const HUONG = {
   cc: ["Biểu hiện: motor timer mất đường về N nên timer đứng yên; đứng ở 3–4 thì máy chạy lạnh mãi không xả đá, dàn đóng tuyết, ngăn mát hết lạnh trước.", "Kiểm tra: chân 3 – N có 220 V nhưng núm timer không quay; đo U1-N = 220 V (không có sụt áp qua điện trở). Đo thông mạch cảm biến nóng (bình thường ≈ 0 Ω). Cầu chì đứt thường do sò dính làm điện trở nung quá lâu → kiểm tra cả sò trước khi thay."],
   dt: ["Biểu hiện giống đứt cảm biến nóng: motor timer không có đường về N nên timer đứng yên, tủ không xả đá.", "Kiểm tra: đo điện trở xả đá; 160 W/220 V ≈ 300 Ω. Hở mạch (∞) → thay điện trở. Sau khi thay, timer quay lại bình thường."],
   tm: ["Biểu hiện: timer không chuyển trạng thái. Kẹt ở 3–4: không bao giờ xả đá, tuyết bám dày. Kẹt ở 3–2: máy nén không chạy, tủ không lạnh.", "Kiểm tra: đo điện trở motor giữa chân 3 và chân 1 (thường vài kΩ); hở mạch là đứt cuộn dây. Đánh dấu vị trí núm, chờ 1 giờ xem núm có quay không."],
-  th: ["Biểu hiện: máy nén chạy liên tục không nghỉ, ngăn đông rất lạnh, điện năng tăng; xả đá vẫn diễn ra theo timer.", "Kiểm tra: vặn thermostat về số nhỏ nhất (hoặc OFF) đo thông mạch 2 chân vẫn thông → thermostat dính tiếp điểm hoặc mất ga bầu cảm biến → thay."],
+  th: ["Biểu hiện: máy nén chạy liên tục không nghỉ, ngăn mát xuống dưới 0 °C (rau quả đóng băng), ngăn đông rất lạnh, điện năng tăng; xả đá vẫn diễn ra theo timer.", "Kiểm tra: vặn thermostat về số nhỏ nhất (hoặc OFF) đo thông mạch 2 chân vẫn thông → thermostat dính tiếp điểm hoặc mất ga bầu cảm biến → thay."],
   qt: ["Biểu hiện: máy nén chạy nhưng không có gió lạnh; dàn lạnh đóng băng, ngăn mát và ngăn đông lâu lạnh; áp suất hút thấp, máy chạy liên tục.", "Kiểm tra: đóng cửa (công tắc cửa quạt đóng), đo điện áp hai đầu quạt = 220 V mà quạt không quay → thay quạt; không có điện → kiểm tra công tắc cửa quạt."]
 };
 
@@ -391,19 +391,19 @@ function moi(o) {
 const KB = {
   "24h": { ten: "Hoạt động 24 h", mo: "lịch mở cửa, xả đá theo timer",
     f() { cfg.lich = true; cfg.speed = 600; cfg.mF = 5; cfg.mR = 12;
-      moi({ h0: 0, TF: TH(cfg.th).off + 1.5, TR: 4, Tc: -24, fr: 0.12, tk: cfg.tamb + 1, tlo: -20, cam: 3.2, thOn: false, tOff: 999 }); } },
+      moi({ h0: 0, TF: -17.5, TR: TH(cfg.th).off + 1.5, Tc: -24, fr: 0.12, tk: cfg.tamb + 1, tlo: -20, cam: 3.2, thOn: false, tOff: 999 }); } },
   "moi": { ten: "Tủ mới chạy", mo: "hai ngăn bằng nhiệt độ phòng",
     f() { cfg.lich = false; cfg.speed = 120; cfg.mF = 0; cfg.mR = 0;
       moi({ h0: 8, TF: cfg.tamb, TR: cfg.tamb, Tc: cfg.tamb, fr: 0, tk: cfg.tamb, tlo: cfg.tamb, cam: 0.05, tOff: 999 }); } },
-  "dat": { ten: "Tủ đạt độ", mo: "thermostat sắp ngắt máy nén",
+  "dat": { ten: "Tủ đạt độ", mo: "thermostat ngăn mát sắp ngắt",
     f() { cfg.lich = false; cfg.speed = 30;
-      moi({ h0: 10, TF: TH(cfg.th).off + 0.4, TR: 3.5, Tc: TH(cfg.th).off - 8, fr: 0.1, tk: cfg.tamb + 12, tlo: TH(cfg.th).off - 9, cam: 2, thOn: true, mn: true, tRun: 900, SH: 4, SC: 3 }); } },
+      moi({ h0: 10, TF: -18.5, TR: TH(cfg.th).off + 0.3, Tc: -26, fr: 0.1, tk: cfg.tamb + 12, tlo: -27, cam: 2, thOn: true, mn: true, tRun: 900, SH: 4, SC: 3 }); } },
   "xa": { ten: "Tủ đang xả đá", mo: "timer vừa chuyển sang 3–2",
     f() { cfg.lich = false; cfg.speed = 30;
-      moi({ h0: 2, TF: TH(cfg.th).off + 2, TR: 4.5, Tc: -24, fr: 0.32, tk: cfg.tamb + 10, tlo: -24, cam: P.tLanh + 0.002, thOn: true, mn: false, tOff: 0 }); } },
+      moi({ h0: 2, TF: -16.5, TR: TH(cfg.th).off + 2, Tc: -24, fr: 0.32, tk: cfg.tamb + 10, tlo: -24, cam: P.tLanh + 0.002, thOn: true, mn: false, tOff: 0 }); } },
   "ep": { ten: "Ép xả đá bằng tay", mo: "xoay núm timer khi máy đang chạy",
     f() { cfg.lich = false; cfg.speed = 10;
-      moi({ h0: 15, TF: TH(cfg.th).off + 1.2, TR: 4, Tc: TH(cfg.th).off - 8, fr: 0.2, tk: cfg.tamb + 12, tlo: TH(cfg.th).off - 9, cam: 5, thOn: true, mn: true, tRun: 600, SH: 4 });
+      moi({ h0: 15, TF: -17, TR: TH(cfg.th).off + 1.5, Tc: -25, fr: 0.2, tk: cfg.tamb + 12, tlo: -26, cam: 5, thOn: true, mn: true, tRun: 600, SH: 4 });
       setTimeout(() => { xoayTimer(true); }, 2500); } }
 };
 function ghiLog(s) { LOG.unshift([dongHo(), s]); if (LOG.length > 60) LOG.pop(); }
@@ -488,10 +488,10 @@ function buoc(h) {
   S.dongF = S.doorF > 0 || manDoor.F; S.dongR = S.doorR > 0 || manDoor.R;
   S.doorF = Math.max(0, S.doorF - h); S.doorR = Math.max(0, S.doorR - h);
 
-  // Thermostat cơ: bầu cảm biến trong luồng gió ngăn đông
+  // Thermostat cơ đặt ở ngăn mát (ngăn đông không có thermostat – nhiệt độ ngăn đông do cửa gió quyết định)
   const th = TH(cfg.th);
-  if (!S.thOn && S.TF >= th.on) { S.thOn = true; ghiLog(`Thermostat đóng (ngăn đông ${fmt(S.TF, 1)} °C ≥ ${fmt(th.on, 1)} °C)`); }
-  if (S.thOn && S.TF <= th.off) { S.thOn = false; ghiLog(`Thermostat ngắt (ngăn đông ${fmt(S.TF, 1)} °C ≤ ${fmt(th.off, 1)} °C)`); }
+  if (!S.thOn && S.TR >= th.on) { S.thOn = true; ghiLog(`Thermostat đóng (ngăn mát ${fmt(S.TR, 1)} °C ≥ ${fmt(th.on, 1)} °C)`); }
+  if (S.thOn && S.TR <= th.off) { S.thOn = false; ghiLog(`Thermostat ngắt (ngăn mát ${fmt(S.TR, 1)} °C ≤ ${fmt(th.off, 1)} °C)`); }
   // Sò xả đá
   if (!S.so && S.Tc <= P.soDong) { S.so = true; }
   if (S.so && S.Tc >= P.soHo) { S.so = false; if (S.cam >= P.tLanh) ghiLog(`Cảm biến lạnh hở mạch ở ${fmt(S.Tc, 1)} °C: ngắt điện trở, motor timer quay lại`); }
@@ -561,7 +561,7 @@ function buoc(h) {
   // Tuyết bám dàn: ẩm từ hai ngăn theo luồng gió hồi và khi mở cửa
   if (S.Tc < 0) S.fr += h * ((chay && quat ? 2.5e-6 * (1 + 2 * beta) : 0.3e-6) + (S.dongF ? 5e-5 : 0) + (S.dongR ? 7e-5 : 0));
   // Không khí hai ngăn
-  const CF = (12 + 2.0 * cfg.mF) * 1000, CR = (20 + 3.6 * cfg.mR) * 1000;
+  const CF = (18 + 2.0 * cfg.mF) * 1000, CR = (20 + 3.6 * cfg.mR) * 1000;
   const qF = P.UAwF * (S.tamb - S.TF) + P.UAm * (S.TR - S.TF) + (S.dongF ? P.UAdF * (S.tamb - S.TF) : 0) + (quat ? P.pQ : 0) + (M.htI ? (P.Qht + P.Qkhay) * 0.12 : 0) - QF;
   const qR = P.UAwR * (S.tamb - S.TR) + P.UAm * (S.TF - S.TR) + (S.dongR ? P.UAdR * (S.tamb - S.TR) : 0) + (M.den ? P.pDen * 0.8 : 0) - QR;
   S.TF += qF * h / CF; S.TR += qR * h / CR;
@@ -598,7 +598,7 @@ function giaiDoan() {
   if (!S.olp) return ["OLP ĐANG HỞ", `Rơ le bảo vệ quá tải nhảy, chờ nguội tự đóng lại (${fmt((P.tOLPr - S.tOlp) / 60, 1)} phút).`];
   if (S.mn && S.tKd < P.tPTC * 3) return ["KHỞI ĐỘNG MÁY NÉN", "PTC nguội (điện trở nhỏ) cấp điện cuộn đề, dòng khởi động lớn; PTC nóng lên và cắt cuộn đề."];
   if (S.mn) return ["LÀM LẠNH", `Thermostat đóng, timer 3–4: máy nén${M.quatQ ? " và quạt dàn lạnh" : ""} chạy${M.cuaF ? "; cửa ngăn đông mở nên quạt dừng" : ""}.`];
-  return ["ĐẠT ĐỘ – MÁY NGHỈ", `Thermostat hở (ngăn đông ≤ ${fmt(TH(cfg.th).off, 1)} °C): máy nén, quạt, motor timer cùng dừng; timer không đếm.`];
+  return ["ĐẠT ĐỘ – MÁY NGHỈ", `Thermostat ngăn mát hở (ngăn mát ≤ ${fmt(TH(cfg.th).off, 1)} °C): máy nén, quạt, motor timer cùng dừng; timer không đếm.`];
 }
 
 /* ===================== Sơ đồ hệ thống ===================== */
@@ -672,12 +672,34 @@ function dungSoDo() {
   // Ống gió xuống ngăn mát, cửa gió chỉnh tay
   el("rect", { x: 330, y: 202, width: 30, height: 26, fill: "var(--surface)", stroke: "var(--cab-edge)" });
   SV.dmp = el("line", { x1: 333, y1: 215, x2: 357, y2: 215, stroke: "var(--fg)", "stroke-width": 3, "stroke-linecap": "round" });
-  el("text", { x: 324, y: 244, class: "t-s", "text-anchor": "end" }, "cửa gió chỉnh tay");
+  el("text", { x: 366, y: 244, class: "t-s" }, "cửa gió chỉnh tay");
   SV.airF = [el("path", { d: "M332,92 Q250,60 120,80", class: "air" }), el("path", { d: "M90,150 Q200,175 370,150", class: "air" })];
   SV.airR = [el("path", { d: "M345,228 Q300,300 180,330", class: "air" }), el("path", { d: "M300,420 Q480,420 560,236", class: "air" })];
   SV.dF = el("g", { opacity: 0 }); el("rect", { x: 54, y: 54, width: 532, height: 146, fill: "var(--s-ng)", opacity: .10 }, SV.dF); el("text", { x: 200, y: 112, class: "t-l blink", style: "fill:var(--warn)" }, SV.dF, "CỬA MỞ");
   SV.dR = el("g", { opacity: 0 }); el("rect", { x: 54, y: 230, width: 532, height: 304, fill: "var(--s-ng)", opacity: .10 }, SV.dR); el("text", { x: 420, y: 420, class: "t-l blink", style: "fill:var(--warn)" }, SV.dR, "CỬA MỞ");
-  SV.den = el("circle", { cx: 470, cy: 244, r: 8, fill: "var(--idle)", stroke: "var(--fg)" }); el("text", { x: 484, y: 248, class: "t-s" }, "đèn");
+  // Hộp điều khiển ở nóc ngăn mát: thermostat (núm + bầu cảm biến), timer xả đá, đèn
+  el("rect", { x: 60, y: 232, width: 262, height: 34, rx: 6, fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.2 });
+  el("text", { x: 322, y: 278, class: "t-s t-mu", "text-anchor": "end" }, "hộp điều khiển ngăn mát");
+  SV.thK = el("g", { transform: "translate(82,249)" }); el("circle", { r: 11, fill: "var(--accent-soft)", stroke: "var(--accent)", "stroke-width": 1.5 }, SV.thK);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: -9, stroke: "var(--accent)", "stroke-width": 2.4, "stroke-linecap": "round" }, SV.thK);
+  SV.thD = el("circle", { cx: 99, cy: 240, r: 3.5, fill: "var(--idle)", stroke: "var(--fg)" });
+  el("text", { x: 106, y: 253, class: "t-v" }, "Thermostat");
+  el("path", { d: "M82,260 Q90,290 120,292", fill: "none", stroke: "var(--muted)", "stroke-width": 1, "stroke-dasharray": "2 2" }); el("circle", { cx: 124, cy: 292, r: 4, fill: "var(--surface)", stroke: "var(--muted)" });
+  el("rect", { x: 182, y: 238, width: 22, height: 22, rx: 3, fill: "var(--surface)", stroke: "var(--fg)" });
+  SV.tmI = el("line", { x1: 193, y1: 249, x2: 193, y2: 241, stroke: "var(--s-hv)", "stroke-width": 2, "stroke-linecap": "round" });
+  el("text", { x: 208, y: 253, class: "t-v" }, "Timer");
+  SV.glowR = el("circle", { cx: 296, cy: 249, r: 22, fill: "#ffe066", opacity: 0 });
+  SV.den = el("circle", { cx: 296, cy: 249, r: 9, fill: "var(--idle)", stroke: "var(--fg)" }); el("path", { d: "M290,243 L302,255 M302,243 L290,255", stroke: "var(--fg)", "stroke-width": 1 });
+  el("text", { x: 280, y: 253, class: "t-v", "text-anchor": "end" }, "Đèn");
+  // Công tắc cửa ở mép khung tủ (nhấn khi cửa đóng)
+  const ctc = (x, y, ten) => { const g = el("g", {}); el("rect", { x, y, width: 16, height: 22, rx: 3, fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.2 }, g);
+    const pl = el("rect", { x: x - 7, y: y + 8, width: 7, height: 6, rx: 1.5, fill: "var(--fg)" }, g); const d = el("circle", { cx: x + 8, cy: y + 29, r: 3.5, fill: "var(--idle)", stroke: "var(--fg)" }, g);
+    el("text", { x: x + 20, y: y + 15, class: "t-v" }, g, ten); return { pl, d, x }; };
+  SV.ctF = ctc(58, 140, "CT cửa (quạt)"); SV.ctR = ctc(58, 400, "CT cửa (đèn)");
+  // Cảm biến lạnh (sò) kẹp trên ống dàn lạnh, cảm biến nóng (cầu chì nhiệt) cạnh điện trở
+  SV.soI = el("rect", { x: 368, y: 120, width: 14, height: 12, rx: 3, fill: "var(--idle)", stroke: "var(--fg)", "stroke-width": 1.2 });
+  SV.ccI = el("rect", { x: 368, y: 160, width: 14, height: 9, rx: 4, fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.2 });
+  el("text", { x: 366, y: 168, class: "t-s", "text-anchor": "end" }, "cầu chì");
   SV.TF = el("text", { x: 260, y: 92, class: "t-l", "text-anchor": "middle", style: "font-size:28px" }, "");
   SV.TR = el("text", { x: 440, y: 360, class: "t-l", "text-anchor": "middle", style: "font-size:30px" }, "");
 
@@ -711,7 +733,7 @@ function dungSoDo() {
   el("text", { x: 234, y: 688, class: "t-s", "text-anchor": "middle" }, "PTC · OLP");
   SV.ptc = el("text", { x: 234, y: 704, class: "t-v", "text-anchor": "middle" }, "–");
   SV.tags = {}; SV.nodes = {};
-  tag("sF", 60, 140, "Thermostat", 130); tag("dE", 400, 64, "Dàn", 92); tag("tD", 22, 622, "T đẩy"); tag("tH", 420, 774, "T hút"); tag("tA", 530, 774, "T phòng");
+  tag("sF", 136, 284, "Thermostat", 150); tag("dE", 400, 64, "Sò", 132); tag("tD", 22, 622, "T đẩy"); tag("tH", 420, 774, "T hút"); tag("tA", 530, 774, "T phòng");
   node("2", 130, 628); node("3", 612, 690); node("3a", 384, 196); node("1a", 626, 120); node("1", 160, 730);
   // Bảng phải
   el("rect", { x: 650, y: 30, width: 540, height: 704, rx: 8, class: "box" });
@@ -806,11 +828,14 @@ function dungMach() {
   const rg = el("radialGradient", { id: "mdGlow" }, defs);
   el("stop", { offset: "0%", "stop-color": "#ffe066", "stop-opacity": .95 }, rg); el("stop", { offset: "100%", "stop-color": "#ffe066", "stop-opacity": 0 }, rg);
   // Nguồn và phích cắm
-  el("rect", { x: 14, y: 270, width: 34, height: 60, rx: 8, class: "eq" });
-  el("rect", { x: 23, y: 262, width: 5, height: 10, fill: "var(--fg)" }); el("rect", { x: 35, y: 262, width: 5, height: 10, fill: "var(--fg)" });
-  MV.pwT = t(56, 304, "", "t-v");
-  day("pL", "M26,270 L26,60 L60,60", "L", "tong"); day("pN", "M38,330 L38,540 L60,540", "N", "tong");
-  day("L0", "M60,60 L280,60", "L", "tong"); day("N", "M1140,540 L60,540", "N", "");
+  // Phích cắm (chui ghim): thân, hai chấu cắm, dây nguồn L – N
+  el("path", { d: "M20,276 L44,276 Q50,276 50,282 L50,318 Q50,324 44,324 L20,324 Z", class: "eq" });
+  el("rect", { x: 4, y: 286, width: 16, height: 6, rx: 2, fill: "var(--fg)" }); el("rect", { x: 4, y: 308, width: 16, height: 6, rx: 2, fill: "var(--fg)" });
+  el("line", { x1: 50, y1: 290, x2: 58, y2: 290, stroke: "var(--fg)", "stroke-width": 1.2 }); el("line", { x1: 50, y1: 310, x2: 58, y2: 310, stroke: "var(--fg)", "stroke-width": 1.2 });
+  t(28, 266, "Phích cắm", "t-v", { "text-anchor": "middle" }); t(28, 342, "(chui ghim)", "t-s t-mu", { "text-anchor": "middle" });
+  MV.pwT = t(68, 304, "", "t-v");
+  day("pL", "M58,290 L60,290 L60,60", "L", "tong"); day("pN", "M58,310 L60,310 L60,540", "N", "tong");
+  day("L0", "M60,60 L280,60", "L", "tong"); day("N", "M935,540 L60,540", "N", "");
   t(70, 48, "L", "t-m"); t(70, 532, "N", "t-m");
   // Nhánh đèn
   dot(160, 60); day("d1", "M160,60 L160,140", "L", "den"); MV.swR = cTiepD(160, 140, "Công tắc cửa (đèn)", "mở cửa: đóng");
@@ -819,7 +844,7 @@ function dungMach() {
   MV.den = el("circle", { cx: 160, cy: 320, r: 20, class: "eq" }); el("path", { d: "M146,306 L174,334 M174,306 L146,334", stroke: "var(--fg)", "stroke-width": 1.6 }); t(190, 316, "Đèn"); t(190, 331, "15 W", "t-s t-mu");
   day("d3", "M160,342 L160,540", "N", "den"); dot(160, 540);
   // Thermostat
-  MV.th = cTiep(280, 60, "Thermostat");
+  MV.th = cTiep(280, 60, "Thermostat (ngăn mát)");
   day("a2", "M330,60 L420,60", "L", "sau3");
   // Timer
   el("rect", { x: 420, y: 22, width: 180, height: 150, rx: 8, fill: "color-mix(in srgb,var(--accent-soft) 45%,var(--surface))", stroke: "var(--fg)", "stroke-width": 1.8 });
@@ -867,10 +892,11 @@ function dungMach() {
   day("kR", cuon(1000, 250, 939, 356, 8), "L", "mn"); day("kS", cuon(1000, 250, 1061, 356, 8), "L", "kd");
   t(942, 288, "cuộn chạy", "t-s t-mu", { "text-anchor": "end" }); t(1058, 288, "cuộn đề", "t-s t-mu");
   day("c3", "M935,368 L935,540", "N", "mn"); dot(935, 540);
-  day("c4", "M1065,368 L1065,500 L1037,500", "N", "kd");
-  MV.ptc = el("rect", { x: 975, y: 490, width: 62, height: 20, rx: 4, class: "eq" }); el("path", { d: "M985,518 L1028,482 M1022,482 L1028,482 L1028,488", fill: "none", stroke: "var(--fg)", "stroke-width": 1.3 });
-  t(1006, 534, "PTC", "t-s", { "text-anchor": "middle" }); day("c5", "M975,500 L935,500", "N", "kd"); dot(935, 500);
-  MV.ptcT = t(1090, 505, "", "t-s t-mu");
+  // PTC nằm trên đường N giữa chân R và chân S (như sơ đồ gốc)
+  day("c4", "M1065,368 L1065,540 L1031,540", "N", "kd");
+  MV.ptc = el("rect", { x: 969, y: 530, width: 62, height: 20, rx: 4, class: "eq" }); el("path", { d: "M979,558 L1022,522 M1016,522 L1022,522 L1022,528", fill: "none", stroke: "var(--fg)", "stroke-width": 1.3 });
+  t(1000, 516, "PTC", "t-s", { "text-anchor": "middle" }); day("c5", "M969,540 L935,540", "N", "kd");
+  MV.ptcT = t(1076, 520, "", "t-s t-mu");
   // Nhãn đo: điện áp (xanh), dòng điện (cam)
   MV.u = {}; [["3", 375, 86], ["4", 652, 86], ["1", 396, 250], ["2", 512, 214]].forEach(([k, x, y]) => MV.u[k] = the_(x, y, 102, "pv"));
   MV.i = {}; [["tong", 100, 86], ["den", 106, 260], ["tm", 380, 140], ["ht", 640, 506], ["q", 800, 240], ["mn", 1000, 432]].forEach(([k, x, y]) => MV.i[k] = the_(x, y, 72, "pi"));
@@ -934,7 +960,7 @@ function capNhatMach() {
   MV.mnV.setAttribute("fill", S.mn && S.ket ? "color-mix(in srgb,var(--bad) 14%,var(--surface))" : S.mn ? "color-mix(in srgb,var(--ok) 10%,var(--surface))" : "var(--surface)");
   MV.ptc.setAttribute("fill", S.mn && S.tKd >= P.tPTC ? "color-mix(in srgb,var(--s-hv) 35%,var(--surface))" : "var(--surface)");
   MV.ptcT.textContent = !S.mn ? "" : S.ket ? "kẹt rô to" : S.tKd < P.tPTC ? "nguội – cấp đề" : "nóng – ngắt đề";
-  MV.pwT.textContent = pw ? "220 V ~" : "đã rút";
+  MV.pwT.textContent = pw ? "~ 220 V" : "đã rút";
   const u = (k, v, on) => { MV.u[k].t.textContent = `U${k}–N = ${v} V`; MV.u[k].g.classList.toggle("off", !on); };
   u("3", M.V3 ? 220 : 0, M.V3); u("4", M.V4 ? 220 : 0, M.V4); u("2", M.V1 ? 220 : 0, M.V1); u("1", fmt(M.U1, M.U1 > 0 && M.U1 < 20 ? 1 : 0), M.U1 > 0);
   const ia = (k, v) => { const on = v > 0.0005; MV.i[k].g.style.display = on ? "" : "none"; MV.i[k].t.textContent = on ? fmt(v, v < 0.1 ? 3 : 2) + " A" : ""; };
@@ -988,14 +1014,19 @@ function capNhatSoDo() {
   SV.airR.forEach(a => { a.style.display = M.quatQ ? "" : "none"; a.setAttribute("stroke", cA(S.TR)); a.setAttribute("stroke-width", 1 + cfg.dp * 0.6); });
   const ang = [0, 60, 40, 20, 0][cfg.dp]; SV.dmp.setAttribute("transform", `rotate(${ang} 345 215)`);
   SV.dF.setAttribute("opacity", S.dongF ? 1 : 0); SV.dR.setAttribute("opacity", S.dongR ? 1 : 0);
-  SV.den.setAttribute("fill", M.den ? "#ffe066" : "var(--idle)");
+  SV.den.setAttribute("fill", M.den ? "#ffe066" : "var(--idle)"); SV.glowR.setAttribute("opacity", M.den ? .35 : 0);
+  SV.thK.setAttribute("transform", `translate(82,249) rotate(${-120 + (cfg.th - 1) * 40})`); SV.thD.setAttribute("fill", M.thC ? "var(--ok)" : "var(--idle)");
+  SV.tmI.setAttribute("transform", `rotate(${S.cam / (P.tLanh + P.tXa) * 360} 193 249)`); SV.tmI.setAttribute("stroke", M.p34 ? "var(--s-am)" : "var(--s-hv)");
+  const ctS = (c, dongCua, chuoi) => { c.pl.setAttribute("x", dongCua ? c.x - 3 : c.x - 7); c.d.setAttribute("fill", chuoi ? "var(--ok)" : "var(--idle)"); };
+  ctS(SV.ctF, !S.dongF, !M.cuaF); ctS(SV.ctR, !S.dongR, M.cuaR);
+  SV.soI.setAttribute("fill", M.soC ? "var(--ok)" : "var(--idle)"); SV.ccI.setAttribute("stroke", M.ccC ? "var(--fg)" : "var(--bad)"); SV.ccI.setAttribute("fill", M.htI ? "var(--s-ng)" : "var(--surface)");
   SV.TF.textContent = fmt(S.TF, 1) + " °C"; SV.TR.textContent = fmt(S.TR, 1) + " °C";
   kim(SV.gL, act ? C.P0 : Psat(S.tlo)); kim(SV.gH, Psat(S.tk));
   const T = SV.tm.T, a = S.cam / T * 360; SV.tm.kimT.setAttribute("transform", `rotate(${a})`);
   SV.tm.v.textContent = M.p34 ? `3–4 · ${fmt(S.cam, 2)}/${P.tLanh} h` : `3–2 · ${fmt((S.cam - P.tLanh) * 60, 0)}/${P.tXa * 60} phút`;
   SV.tm.v2.textContent = M.tmQ ? "motor timer đang quay" : M.tmTat ? "motor bị sò nối tắt – đứng" : (cfg.sc === "tm" && M.tmE ? "motor có điện nhưng không quay" : M.V3 && !M.veN ? "motor mất đường về N – đứng" : "motor timer dừng");
   const tg = (k, v) => SV.tags[k].textContent = SV.tags[k].dataset.ten + " " + v;
-  tg("sF", fmt(S.TF, 1) + " °C " + (M.thC ? "đóng" : "hở")); tg("dE", fmt(S.Tc, 1) + " °C"); tg("tD", act ? fmt(C.t2, 0) + " °C" : fmt(S.tk - 2, 0) + " °C");
+  tg("sF", fmt(S.TR, 1) + " °C · " + (M.thC ? "đóng" : "hở")); tg("dE", fmt(S.Tc, 1) + " °C · " + (M.soC ? "đóng" : "hở")); tg("tD", act ? fmt(C.t2, 0) + " °C" : fmt(S.tk - 2, 0) + " °C");
   tg("tH", act ? fmt(C.t1, 1) + " °C" : "–"); tg("tA", fmt(S.tamb, 1) + " °C");
   if (act) {
     const nt = (id, t, Pv, h) => SV.nodes[id].textContent = `Điểm ${id}: t = ${fmt(t, 1)} °C; P = ${fmt(Pv, 3)} bar; h = ${fmt(h, 1)} kJ/kg`;
@@ -1055,7 +1086,8 @@ function canhBao() {
   if (S.dongF || S.dongR) out.push(["w", `Cửa ${S.dongF ? "ngăn đông" : ""}${S.dongF && S.dongR ? " và " : ""}${S.dongR ? "ngăn mát" : ""} đang mở`]);
   if (S.fr > 0.35) out.push(["w", `Dàn lạnh bám tuyết dày ${fmt(S.fr * 1000, 0)} g – gió giảm ${fmt((1 - 1 / (1 + S.fr / P.F0)) * 100, 0)} %`]);
   if (S.TR > 8 && S.t > 6 * 3600) out.push(["w", `Ngăn mát ấm ${fmt(S.TR, 1)} °C`]);
-  if (S.TR < 0) out.push(["w", "Ngăn mát dưới 0 °C – chỉnh cửa gió nhỏ lại"]);
+  if (S.TR < 0) out.push(["w", "Ngăn mát dưới 0 °C – vặn thermostat về số nhỏ hơn"]);
+  if (S.TF > -15 && S.t > 8 * 3600 && cfg.sc === "") out.push(["w", `Ngăn đông chưa đủ lạnh (${fmt(S.TF, 1)} °C) – chỉnh cửa gió ngăn mát nhỏ lại`]);
   if (S.stat.n > 6 * 3600 && S.stat.run / S.stat.n > 0.9) out.push(["w", "Máy nén chạy gần như liên tục"]);
   if (cfg.sc) out.push(["b", "Sự cố đang giả lập: " + SU_CO[cfg.sc][0]]);
   return out;
@@ -1245,7 +1277,7 @@ function dongBo() {
   for (const [id, cur] of [["segKB", cfg.kb], ["segMC", MC], ["segSP", String(cfg.speed)], ["segSC", cfg.sc]])
     $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cur ? "true" : "false"));
   const th = TH(cfg.th);
-  const kv = [["iTH", "th", "vTH", v => `số ${v} (ngắt ${fmt(th.off, 1)} °C)`], ["iDP", "dp", "vDP", v => `vị trí ${v} (${fmt(BETA[v] * 100, 0)} % gió)`], ["iTA", "tamb", "vTA", v => fmt(v, 0) + " °C"], ["iMF", "mF", "vMF", v => fmt(v, 0) + " kg"], ["iMR", "mR", "vMR", v => fmt(v, 0) + " kg"]];
+  const kv = [["iTH", "th", "vTH", v => `số ${v} (ngăn mát ${fmt(th.off, 1)} ÷ ${fmt(th.on, 1)} °C)`], ["iDP", "dp", "vDP", v => `vị trí ${v} (${fmt(BETA[v] * 100, 0)} % gió)`], ["iTA", "tamb", "vTA", v => fmt(v, 0) + " °C"], ["iMF", "mF", "vMF", v => fmt(v, 0) + " kg"], ["iMR", "mR", "vMR", v => fmt(v, 0) + " kg"]];
   for (const [i, k, v, f] of kv) { $(i).value = cfg[k]; $(v).textContent = f(cfg[k]); }
   $("iLich").checked = cfg.lich;
   $("bDF").setAttribute("aria-pressed", manDoor.F); $("bDR").setAttribute("aria-pressed", manDoor.R);
@@ -1282,7 +1314,7 @@ function hienDongHo() {
   const [nm, ds] = giaiDoan(); $("stName").textContent = nm; $("stDesc").textContent = ds;
   const M = S.M || mach();
   $("lF").textContent = fmt(Math.round(S.TF), 0); $("lR").textContent = fmt(Math.round(S.TR), 0);
-  $("lFs").textContent = `thermostat số ${cfg.th}`; $("lRs").textContent = `cửa gió ${cfg.dp}`;
+  $("lFs").textContent = `cửa gió ${cfg.dp}`; $("lRs").textContent = `thermostat số ${cfg.th}`;
   $("icMN").classList.toggle("on", S.mn && !S.ket); $("icQ").classList.toggle("on", !!M.quatQ); $("icDEF").classList.toggle("on", !!M.htI); $("icDOOR").classList.toggle("on", !!M.den);
 }
 let last = performance.now(), lastSlow = 0, lastMid = 0;

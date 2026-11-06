@@ -2,7 +2,7 @@
 
 **Tác giả:** ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
-Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới, **một dàn lạnh** đặt sau ngăn đông. Quạt dàn lạnh thổi gió vào ngăn đông, một phần qua **cửa gió chỉnh tay** xuống ngăn mát. Máy nén piston **tốc độ cố định** (2 cực, 50 Hz), khởi động bằng **rơ le PTC**, bảo vệ bằng **OLP**; dàn ngưng đối lưu tự nhiên, ống sưởi chống đọng sương, phin lọc, **ống mao hàn với ống hút** (hồi nhiệt), bình tích lỏng. Điều khiển bằng **thermostat cơ** và **timer xả đá 4 chân**, cảm biến lạnh (sò), cảm biến nóng (cầu chì nhiệt), điện trở xả đá, công tắc cửa cho đèn và quạt. Môi chất **R600a**, **R134a**.
+Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới, **một dàn lạnh** đặt sau ngăn đông. Quạt dàn lạnh thổi gió vào ngăn đông, một phần qua **cửa gió chỉnh tay** xuống ngăn mát. Máy nén piston **tốc độ cố định** (2 cực, 50 Hz), khởi động bằng **rơ le PTC**, bảo vệ bằng **OLP**; dàn ngưng đối lưu tự nhiên, ống sưởi chống đọng sương, phin lọc, **ống mao hàn với ống hút** (hồi nhiệt), bình tích lỏng. Điều khiển bằng **thermostat cơ đặt ở ngăn mát** (ngăn đông không có thermostat – nhiệt độ ngăn đông chỉnh bằng cửa gió: mở nhỏ thì ngăn đông lạnh hơn) và **timer xả đá 4 chân**, cảm biến lạnh (sò), cảm biến nóng (cầu chì nhiệt), điện trở xả đá, công tắc cửa cho đèn và quạt. Môi chất **R600a**, **R134a**.
 
 ## Nội dung
 - **Sơ đồ mô phỏng hệ thống lạnh**:
@@ -10,10 +10,11 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
   - dàn lạnh, dàn ngưng chia vùng theo Δh, lớp tuyết bám dàn, điện trở xả đá nóng đỏ;
   - gió lạnh trong hai ngăn, cửa gió, đèn, cửa mở;
   - đồng hồ áp suất hút – đẩy, mặt timer (vòng cam 8 h làm lạnh + 12 phút xả đá);
+  - thiết bị điện đặt đúng vị trí: hộp điều khiển ở nóc ngăn mát (thermostat có bầu cảm biến, timer, đèn), công tắc cửa (quạt) ở khung ngăn đông, công tắc cửa (đèn) ở khung ngăn mát, cảm biến lạnh (sò) kẹp trên ống dàn lạnh, cảm biến nóng (cầu chì nhiệt) cạnh điện trở xả đá;
   - trạng thái 8 thiết bị, chỉ số chu trình.
 - **Sơ đồ mạch điện** (theo sơ đồ timer 4 chân thông dụng, có thêm công tắc cửa cho quạt): đường L ở trên, N ở dưới.
   - Nhánh đèn: công tắc cửa (đèn) – đèn.
-  - Thermostat → chân 3 timer; 3–4 → quạt dàn lạnh qua **công tắc cửa (quạt)** và máy nén qua rơ le bảo vệ (OLP), PTC nối R – S.
+  - Thermostat (ngăn mát) → chân 3 timer; 3–4 → quạt dàn lạnh qua **công tắc cửa (quạt)** và máy nén qua rơ le bảo vệ (OLP), PTC nối R – S.
   - 3–2 → cảm biến lạnh (sò) → cảm biến nóng (cầu chì nhiệt) → điện trở xả đá → N; motor timer nối 3–1, chân 1 về điểm giữa hai cảm biến.
   - Dây có điện tô đỏ (pha L) hoặc xanh (N), dây không có điện tô xám; nét chạy cho biết nhánh đang có dòng điện.
   - Tiếp điểm đóng / mở theo trạng thái thực; hiển thị điện áp chân 3, 4, 2, 1 so với N và dòng điện từng nhánh.
@@ -21,12 +22,12 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
 - **5 tình huống**:
   - hoạt động 24 h: lịch mở cửa, tổng kết kWh/ngày – kWh/năm;
   - tủ mới chạy;
-  - tủ đạt độ: thermostat ngắt;
+  - tủ đạt độ: thermostat ngăn mát ngắt;
   - tủ đang xả đá;
   - ép xả đá bằng tay: xoay núm timer.
 - **6 sự cố**: cảm biến lạnh (sò) hở, cảm biến nóng đứt, đứt điện trở xả đá, motor timer không quay, thermostat dính tiếp điểm, quạt dàn lạnh hỏng; kèm biểu hiện và cách kiểm tra.
 - **Thao tác**:
-  - núm thermostat số 1 – 7, núm cửa gió ngăn mát 1 – 4;
+  - núm thermostat ngăn mát số 1 – 7 (số 4: ngắt 2,1 °C, đóng 4,1 °C), núm cửa gió ngăn mát 1 – 4;
   - mở cửa ngăn đông / ngăn mát;
   - xoay timer sang xả đá / về làm lạnh;
   - rút / cắm phích điện: cắm lại khi áp suất chưa cân bằng thì máy nén không khởi động, OLP nhảy.
