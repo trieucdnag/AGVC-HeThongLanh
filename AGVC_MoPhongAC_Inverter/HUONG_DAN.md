@@ -27,6 +27,24 @@ Bên phải sơ đồ có **remote hồng ngoại** của máy Inverter. Nhấn 
 Trạng thái remote hiển thị trên sơ đồ, ở thanh bên và trong nhật ký điều khiển (cột «Remote»). Mô hình tính trạng thái xác lập,
 không có trục thời gian nên không có hẹn giờ; mô phỏng theo thời gian có hẹn giờ ở ứng dụng `AGVC_MoPhongAC_Non_Inverter`.
 
+## Sơ đồ mạch điện
+
+Chọn **⚡ Sơ đồ mạch điện** phía trên khung sơ đồ (chọn **❄️ Sơ đồ hệ thống lạnh** để quay lại). Sơ đồ thể hiện cùng trạng thái
+vận hành đang mô phỏng:
+
+![](../docs/images/mach_dien_ac_inverter.png)
+
+| Khối | Nội dung hiển thị |
+|---|---|
+| Bo mạch dàn lạnh | Aptomat, cầu chì F1, nguồn xung 12 V / 5 V, chỉnh lưu DC 310 V cho quạt DC, MCU dàn lạnh, **rơ-le cấp nguồn dàn nóng**, cảm biến TH phòng, TH dàn (điện áp, điện trở NTC), bo hiển thị – mắt nhận IR, motor đảo gió, quạt dàn lạnh DC (lệnh Vsp) |
+| Dây liên kết | 1 (L), 2 (N), 3 (S – truyền thông nối tiếp giữa hai MCU), ⏚; dòng dây 1 (ampe kìm), điện áp 1–2 |
+| Bo mạch dàn nóng | Cầu chì F2, lọc nhiễu EMI, PTC + rơ-le RY-PTC hạn dòng nạp tụ, cầu chỉnh lưu, cuộn kháng + **PFC**, tụ lọc **DC bus** (≈ 305 V khi chờ, 330 – 385 V khi PFC hoạt động), **IPM 6 IGBT** nghịch lưu ra 3 pha U-V-W (tần số, điện áp, dòng mỗi pha) cho **máy nén BLDC**, nguồn xung 15 / 12 / 5 V, MCU dàn nóng (PWM 6 kênh, EEV, quạt, bảo vệ) |
+| Ngoại vi dàn nóng | Cảm biến ngoài trời, dàn ngưng, đầu đẩy TD, ống hút; công tắc HP, LP; van EEV (số xung); van 4 ngả (không cấp điện khi làm lạnh); quạt dàn nóng DC |
+
+Dây có điện đổi màu (AC-L đỏ, AC-N xanh, DC bus hồng, 15 / 12 V cam, 5 V xanh lá, không điện xám); vạch chạy thể hiện chiều và
+độ lớn dòng điện; đường nét đứt xanh: tín hiệu điều khiển, truyền thông. Remote OFF hoặc chế độ QUẠT: rơ-le nguồn dàn nóng mở,
+toàn bộ bo mạch dàn nóng mất điện; thermo-OFF hoặc bảo vệ áp thấp: dàn nóng vẫn có điện nhưng IPM không phát xung.
+
 ## Chạy trên máy
 
 **Windows**

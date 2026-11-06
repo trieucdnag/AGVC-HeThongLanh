@@ -29,7 +29,7 @@ TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "1.6"
+PHIEN_BAN = "1.7"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Mô phỏng AC Inverter", layout="wide",
@@ -364,7 +364,11 @@ st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí 
 
 c_sd, c_rm = st.columns([5, 1.1], gap="small")
 with c_sd:
-    nhung_html(tao_html(kq, ts_ve, ht.m_dm, an_nguyen_nhan=kt, nen=nen_so_do), height=640, scrolling=False)
+    xem_so_do = st.radio("Sơ đồ hiển thị", ["he_thong", "mach_dien"], horizontal=True, key="xem_so_do",
+                         label_visibility="collapsed",
+                         format_func={"he_thong": "❄️ Sơ đồ hệ thống lạnh", "mach_dien": "⚡ Sơ đồ mạch điện"}.get)
+    nhung_html(tao_html(kq, ts_ve, ht.m_dm, an_nguyen_nhan=kt, nen=nen_so_do, xem=xem_so_do), height=640,
+               scrolling=False)
 with c_rm:
     REMOTE(key="remote", data=rm.du_lieu(ss), on_phim_change=xu_ly_remote)
     if ss.rm_bao:
