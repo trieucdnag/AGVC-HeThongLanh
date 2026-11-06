@@ -40,6 +40,16 @@ Streamlit Cloud tự cài thư viện theo `requirements.txt` trong thư mục c
 
 Không dùng MQTT: chỉ cần chọn Python 3.12, để trống Secrets. Mô phỏng chạy trong trình duyệt nên thao tác không tải lại trang.
 
+### Ứng dụng mô phỏng AGVC_MoPhongTuLanhMono (tủ lạnh mono 2 cửa, timer xả đá 4 chân)
+| Ô | Giá trị |
+|---|---|
+| Repository | `<tài-khoản>/AGVC-HeThongLanh` |
+| Branch | `main` |
+| Main file path | `AGVC_MoPhongTuLanhMono/app.py` |
+| App URL (gợi ý) | `agvc-tulanh-mono` |
+
+Không dùng MQTT: chỉ cần chọn Python 3.12, để trống Secrets.
+
 ## 3. Khai báo Secrets (mật khẩu) – BẮT BUỘC cho chế độ MQTT
 Trước khi bấm **Deploy**: **Advanced settings**
 - **Python version:** 3.12

@@ -1,0 +1,27 @@
+AGVC – MÔ PHỎNG TỦ LẠNH MONO 2 CỬA – XẢ ĐÁ TỰ ĐỘNG BẰNG TIMER 4 CHÂN
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Phần mềm mô phỏng theo thời gian tủ lạnh 2 cửa ngăn đông trên – ngăn mát dưới, một dàn lạnh có quạt và cửa gió
+chỉnh tay, máy nén tốc độ cố định khởi động bằng PTC, bảo vệ OLP, ống mao hàn ống hút, thermostat cơ, timer xả đá
+4 chân, sò xả đá, cầu chì nhiệt, điện trở xả đá. Mô phỏng đồng thời hệ thống lạnh và sơ đồ mạch điện (dây có điện,
+tiếp điểm, điện áp chân timer, dòng từng nhánh, nhật ký sự kiện); 6 sự cố mạch điện kèm cách kiểm tra; R600a, R134a;
+đồ thị lgP-h, công thức tính nhiệt lượng thế số. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng tủ lạnh mono 2 cửa" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong tu lanh mono 2 cua" → file "AGVC - Mo phong tu lanh mono 2 cua.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8514).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng tủ lạnh mono 2 cửa (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong tu lanh mono 2 cua/AGVC" MoPhongTuLanhMono --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8514
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

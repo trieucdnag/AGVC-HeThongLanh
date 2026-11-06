@@ -26,6 +26,7 @@ và **Streamlit Community Cloud**.
 | [`AGVC_MoPhongMayDaVien`](AGVC_MoPhongMayDaVien) | **Mô phỏng hoạt động** hệ thống lạnh **máy sản xuất nước đá viên** R404A một cấp nén (1000 kg/ngày): sơ đồ động, khay đá có nước tuần hoàn, đường gas nóng tách đá, lgP-h, bảng điểm nút, tính tải lạnh làm đá, công thức thế số, chu trình làm đá (giữa / đầu / cuối mẻ) và **chế độ ra đá** xả gas nóng (tính thời gian ra đá), đủ van điện từ – rơ-le bảo vệ, **tủ điện điều khiển** tương tác (đèn báo, vôn kế, ampe kế, công tắc, nút dừng khẩn) kèm chẩn đoán; chạy bằng trình duyệt hoặc Streamlit | 8501 | không dùng |
 | [`AGVC_MoPhongWaterChiller`](AGVC_MoPhongWaterChiller) | **Mô phỏng theo thời gian** điều hòa trung tâm **Water Chiller giải nhiệt nước**, máy nén **ly tâm** R134a 200 RT (IGV, bơm dầu, khởi động sao – tam giác, EXV): tháp giải nhiệt, bơm nước giải nhiệt và bơm nước lạnh 1 chạy – 1 dự phòng, van bypass ΔP, **AHU** và 3 **FCU**, không gian điều hòa; **tủ điện điều khiển** (công tắc TAY – TẮT – TỰ ĐỘNG, trình tự khởi động – dừng, liên động công tắc dòng, bảo vệ, thử rơ le nhiệt, dừng khẩn), nhật ký vận hành; chạy bằng trình duyệt hoặc Streamlit | 8501 | không dùng |
 | [`AGVC_MoPhongTuLanhSBS`](AGVC_MoPhongTuLanhSBS) | **Mô phỏng theo thời gian** tủ lạnh **Side-by-Side Inverter** hai dàn lạnh, **một van tiết lưu điện tử 3 ngả** (1 đầu vào lỏng – 2 đầu ra cấp dàn ngăn đông và dàn ngăn mát, 0 – 500 bước), van một chiều ống hút dàn đông, hồi nhiệt lỏng – hơi, ống sưởi chống đọng sương; môi chất **R600a / R134a / R290**; 5 tình huống: **hoạt động 24 h** (lịch mở cửa, tổng kết kWh/ngày), **tủ mới chạy**, **tủ đạt độ ngăn đông**, **tủ đạt độ ngăn mát**, **tủ đang xả đá**; điều khiển tự động lạnh luân phiên – kéo nhiệt – thu hồi gas – xả đá hoặc bằng tay; lgP-h, bảng điểm nút, công thức thế số, so sánh ba môi chất; chạy bằng trình duyệt hoặc Streamlit | 8501 | không dùng |
+| [`AGVC_MoPhongTuLanhMono`](AGVC_MoPhongTuLanhMono) | **Mô phỏng theo thời gian** tủ lạnh **mono 2 cửa** (ngăn đông trên – ngăn mát dưới) **một dàn lạnh**, quạt dàn lạnh, cửa gió chỉnh tay, máy nén tốc độ cố định (PTC, OLP), ống mao hàn ống hút, thermostat cơ, **xả đá tự động bằng timer 4 chân** (sò xả đá, cầu chì nhiệt, điện trở xả đá); **sơ đồ mạch điện mô phỏng hoạt động** (dây có điện, tiếp điểm, điện áp chân timer, dòng từng nhánh, nhật ký sự kiện), 6 sự cố mạch điện kèm cách kiểm tra; R600a / R134a; 5 tình huống; lgP-h, công thức thế số; chạy bằng trình duyệt hoặc Streamlit | 8501 | không dùng |
 
 | Một cấp nén | Kho đông – kho mát |
 |---|---|
@@ -72,6 +73,12 @@ và **Streamlit Community Cloud**.
 **Mô phỏng tủ lạnh Side-by-Side Inverter – van EEV 3 ngả cấp hai dàn lạnh (AGVC_MoPhongTuLanhSBS)**
 
 ![](docs/images/sodo_mophong_tu_lanh_sbs.png)
+
+**Mô phỏng tủ lạnh mono 2 cửa – xả đá tự động bằng timer 4 chân (AGVC_MoPhongTuLanhMono)**
+
+![](docs/images/sodo_mophong_tu_lanh_mono.png)
+
+![](docs/images/mach_dien_tu_lanh_mono.png)
 
 ## Chức năng chính
 - **Sơ đồ mô phỏng hoạt động** vẽ lại theo dữ liệu nhập tay hoặc MQTT: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, dàn chia vùng theo entanpi, đồng hồ áp suất, thẻ cảm biến (đánh dấu giá trị nhận từ MQTT), đèn cảnh báo.
