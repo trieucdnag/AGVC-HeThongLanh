@@ -56,6 +56,11 @@ section{display:flex;flex-direction:column;gap:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tog{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 .tog input{accent-color:var(--accent);width:16px;height:16px}
+.ops{display:flex;flex-wrap:wrap;gap:10px 26px}
+.op{display:flex;flex-direction:column;gap:5px}
+.op>span{font-size:13px;color:var(--muted)}
+.op .seg{gap:6px;flex-wrap:nowrap}
+.op .seg button{padding:6px 14px;white-space:nowrap}
 .manual{display:none}
 .is-manual .manual{display:flex}
 .disp{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
@@ -170,8 +175,9 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     </div>
     <div class="grp">
       <span class="lab">Núm chỉnh</span>
-      <label class="rng">Thermostat ngăn mát (số lớn: lạnh hơn) <b id="vTH"></b><input type="range" id="iTH" min="1" max="7" step="1"></label>
-      <label class="rng">Cửa gió ngăn mát (mở lớn: ngăn đông bớt lạnh) <b id="vDP"></b><input type="range" id="iDP" min="1" max="4" step="1"></label>
+      <label class="rng">Thermostat ngăn mát <b id="vTH"></b><input type="range" id="iTH" min="1" max="7" step="1"></label>
+      <label class="rng">Cửa gió ngăn mát <b id="vDP"></b><input type="range" id="iDP" min="1" max="4" step="1"></label>
+      <span class="note">Thermostat số lớn: ngăn mát lạnh hơn. Cửa gió mở nhỏ: ngăn đông lạnh hơn.</span>
     </div>
     <div class="grp">
       <span class="lab">Môi trường và tải</span>
@@ -180,20 +186,16 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <label class="rng">Thực phẩm ngăn mát <b id="vMR"></b><input type="range" id="iMR" min="0" max="40" step="1"></label>
       <label class="tog"><input type="checkbox" id="iLich"> Lịch sinh hoạt 24 h (mở cửa theo giờ, nhiệt độ phòng dao động ±3 °C)</label>
     </div>
-    <div class="grp">
+    <div class="grp" style="grid-column:1/-1">
       <span class="lab">Thao tác</span>
-      <div class="row">
-        <button class="btn warn" id="bDF" aria-pressed="false">Mở cửa ngăn đông</button>
-        <button class="btn warn" id="bDR" aria-pressed="false">Mở cửa ngăn mát</button>
+      <div class="ops">
+        <div class="op"><span>Cửa ngăn đông</span><div class="seg" id="segCF"></div></div>
+        <div class="op"><span>Cửa ngăn mát</span><div class="seg" id="segCR"></div></div>
+        <div class="op"><span>Núm timer</span><div class="seg" id="segTM"></div></div>
+        <div class="op"><span>Phích cắm</span><div class="seg" id="segPW"></div></div>
+        <div class="op"><span>Thực phẩm</span><div class="seg"><button type="button" id="bFoodR">+2 kg ấm vào ngăn mát</button></div></div>
       </div>
-      <div class="row">
-        <button class="btn" id="bTX">Xoay timer sang xả đá</button>
-        <button class="btn" id="bTL">Xoay timer về làm lạnh</button>
-      </div>
-      <div class="row">
-        <button class="btn" id="bPW" aria-pressed="true">Phích cắm: có điện</button>
-        <button class="btn" id="bFoodR">+2 kg thực phẩm ấm vào ngăn mát</button>
-      </div>
+    </div>
     </div>
     <div class="grp" style="grid-column:1/-1">
       <span class="lab">Giả lập sự cố mạch điện – hệ thống</span>
@@ -1276,12 +1278,16 @@ function dongBo() {
   for (const [id, cur] of [["segKB", cfg.kb], ["segMC", MC], ["segSP", String(cfg.speed)], ["segSC", cfg.sc]])
     $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cur ? "true" : "false"));
   const th = TH(cfg.th);
-  const kv = [["iTH", "th", "vTH", v => `số ${v} (ngăn mát ${fmt(th.off, 1)} ÷ ${fmt(th.on, 1)} °C)`], ["iDP", "dp", "vDP", v => `vị trí ${v} (${fmt(BETA[v] * 100, 0)} % gió)`], ["iTA", "tamb", "vTA", v => fmt(v, 0) + " °C"], ["iMF", "mF", "vMF", v => fmt(v, 0) + " kg"], ["iMR", "mR", "vMR", v => fmt(v, 0) + " kg"]];
+  const kv = [["iTH", "th", "vTH", v => `số ${v} · ${fmt(th.off, 1)} ÷ ${fmt(th.on, 1)} °C`], ["iDP", "dp", "vDP", v => `vị trí ${v} · ${fmt(BETA[v] * 100, 0)} % gió`], ["iTA", "tamb", "vTA", v => fmt(v, 0) + " °C"], ["iMF", "mF", "vMF", v => fmt(v, 0) + " kg"], ["iMR", "mR", "vMR", v => fmt(v, 0) + " kg"]];
   for (const [i, k, v, f] of kv) { $(i).value = cfg[k]; $(v).textContent = f(cfg[k]); }
   $("iLich").checked = cfg.lich;
-  $("bDF").setAttribute("aria-pressed", manDoor.F); $("bDR").setAttribute("aria-pressed", manDoor.R);
-  $("bPW").setAttribute("aria-pressed", cfg.pw); $("bPW").textContent = cfg.pw ? "Phích cắm: có điện" : "Phích cắm: đã rút";
+  capNhatNut();
   $("mcNote").textContent = `${D.moi_chat[MC].nhom} · GWP ${D.moi_chat[MC].gwp} · nạp ${D.moi_chat[MC].nap} g · xi lanh ${fmt(B.Vh, 2)} cm³`;
+}
+function capNhatNut() {        // tô màu nút theo trạng thái thực (cả khi cửa mở theo lịch sinh hoạt)
+  const dat = (id, v) => $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"));
+  dat("segCF", S.dongF || manDoor.F ? "mo" : "dong"); dat("segCR", S.dongR || manDoor.R ? "mo" : "dong");
+  dat("segTM", S.cam < P.tLanh ? "34" : "32"); dat("segPW", cfg.pw ? "on" : "off");
 }
 function ganSuKien() {
   seg("segKB", Object.entries(KB).map(([k, v]) => [k, v.ten, v.mo]), v => { cfg.kb = v; KB[v].f(); });
@@ -1291,11 +1297,15 @@ function ganSuKien() {
   const num = (i, k) => $(i).addEventListener("input", e => { cfg[k] = +e.target.value; dongBo(); });
   num("iTH", "th"); num("iDP", "dp"); num("iTA", "tamb"); num("iMF", "mF"); num("iMR", "mR");
   $("iLich").onchange = e => { cfg.lich = e.target.checked; };
-  $("bDF").onclick = () => { manDoor.F = !manDoor.F; if (manDoor.F) S.nDoor++; ghiLog(manDoor.F ? "Mở cửa ngăn đông: công tắc cửa ngắt quạt" : "Đóng cửa ngăn đông"); dongBo(); };
-  $("bDR").onclick = () => { manDoor.R = !manDoor.R; if (manDoor.R) S.nDoor++; ghiLog(manDoor.R ? "Mở cửa ngăn mát: đèn sáng" : "Đóng cửa ngăn mát"); dongBo(); };
-  $("bTX").onclick = () => { xoayTimer(true); veTat(); };
-  $("bTL").onclick = () => { xoayTimer(false); veTat(); };
-  $("bPW").onclick = () => { cfg.pw = !cfg.pw; ghiLog(cfg.pw ? "Cắm điện" : "Rút phích cắm"); dongBo(); };
+  const cua = (k, ten, mo) => {           // mo: true = mở cửa
+    if (manDoor[k] === mo && !(!mo && S["door" + k] > 0)) return;
+    manDoor[k] = mo; if (!mo) S["door" + k] = 0; if (mo) S.nDoor++;
+    ghiLog(mo ? (k === "F" ? "Mở cửa ngăn đông: công tắc cửa (quạt) hở, quạt dừng" : "Mở cửa ngăn mát: công tắc cửa (đèn) đóng, đèn sáng") : "Đóng cửa " + ten);
+  };
+  seg("segCF", [["dong", "Đóng"], ["mo", "Mở"]], v => cua("F", "ngăn đông", v === "mo"));
+  seg("segCR", [["dong", "Đóng"], ["mo", "Mở"]], v => cua("R", "ngăn mát", v === "mo"));
+  seg("segTM", [["34", "3–4 làm lạnh"], ["32", "3–2 xả đá"]], v => xoayTimer(v === "32"));
+  seg("segPW", [["on", "Cắm điện"], ["off", "Rút điện"]], v => { const on = v === "on"; if (cfg.pw !== on) { cfg.pw = on; ghiLog(on ? "Cắm phích điện" : "Rút phích cắm"); } });
   $("bFoodR").onclick = () => { const Cr = 20 + 3.6 * cfg.mR, Ca = 3.6 * 2; S.TR = (Cr * S.TR + Ca * 30) / (Cr + Ca); cfg.mR = Math.min(40, cfg.mR + 2); dongBo(); };
 }
 function veTat() { dongBo(); the(); capNhatSoDo(); capNhatMach(); bangDo(); veTrend(); veLgph(); veCanBang(); bangNut(); congThuc(); chanDoan(); bangTinh(); }
@@ -1325,7 +1335,7 @@ function tick() {
     while (t > 1e-6) { const h = Math.min(hMax, t); buoc(h); t -= h; ghiLichSu(false);
       if (cfg.kb === "24h" && S.t >= 86400 && !sumShown) { sumShown = true; cfg.speed = 0; tongKet(); dongBo(); break; } }
   }
-  hienDongHo(); capNhatSoDo(); capNhatMach();
+  hienDongHo(); capNhatSoDo(); capNhatMach(); capNhatNut();
   if (now - lastMid > 500) { lastMid = now; the(); chanDoan(); bangTinh(); bangDo(); }
   if (now - lastSlow > 1200) { lastSlow = now; veTrend(); veLgph(); veCanBang(); bangNut(); congThuc(); }
 }
