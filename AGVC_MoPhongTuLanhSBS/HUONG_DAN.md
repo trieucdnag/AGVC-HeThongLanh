@@ -5,7 +5,7 @@
 Tủ lạnh Side-by-Side (~ 600 lít) hai dàn lạnh, máy nén piston **biến tần BLDC**, dàn ngưng quạt gió dưới đáy tủ, ống sưởi chống đọng sương ở khung tủ, trao đổi nhiệt hồi nhiệt ống lỏng – ống hút và **một van tiết lưu điện tử (EEV) động cơ bước 3 ngả: 1 đầu vào lỏng – 2 đầu ra**, một đầu cấp dàn lạnh ngăn đông (F), một đầu cấp dàn lạnh ngăn mát (R). Van một chiều trên ống hút dàn ngăn đông. Môi chất chọn **R600a, R134a, R290**.
 
 ## Nội dung
-- **Sơ đồ mô phỏng hoạt động**: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, dàn lạnh và dàn ngưng chia vùng theo Δh (sôi – quá nhiệt; làm mát hơi – ngưng tụ – quá lạnh), quạt và máy nén quay theo tốc độ, lớp tuyết bám dàn, điện trở xả đá, cửa mở, gió lạnh trong hai ngăn; đồng hồ áp suất hút – đẩy; van EEV phóng to (đĩa van, cửa F/R, số bước); bo mạch điều khiển (trạng thái 8 thiết bị), chỉ số chu trình, cảnh báo.
+- **Sơ đồ mô phỏng hoạt động**: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, dàn lạnh và dàn ngưng chia vùng theo Δh (sôi – quá nhiệt; làm mát hơi – ngưng tụ – quá lạnh), quạt và máy nén quay theo tốc độ, lớp tuyết bám dàn, điện trở xả đá, cửa mở, gió lạnh trong hai ngăn; thiết bị điện đặt đúng vị trí (board chính trong khoang máy, công tắc cửa và đèn LED hai ngăn, cầu chì nhiệt cạnh điện trở xả đá, sưởi ống xả nước, khay nước xả trên ống đẩy, cảm biến F, R, F-DEF, R-DEF, A); đồng hồ áp suất hút – đẩy (psig); van EEV phóng to (đĩa van, cửa F/R, số bước); bo mạch điều khiển (trạng thái 8 thiết bị), chỉ số chu trình, cảnh báo.
 - **Màn hình cửa tủ** (nhiệt độ hai ngăn, Power Freeze, Power Cool, xả đá, cửa mở), đồng hồ thời gian mô phỏng.
 - **5 tình huống**: hoạt động 24 h (lịch mở cửa, nhiệt độ phòng dao động, xả đá tự động, tổng kết điện năng kWh/ngày – kWh/năm), tủ mới chạy (kéo nhiệt), tủ đạt độ ngăn đông, tủ đạt độ ngăn mát, tủ đang xả đá.
 - **Điều khiển tự động**: lạnh luân phiên F/R, kéo nhiệt mở cả hai cửa van, chuyển ngả F → R có thu hồi môi chất ra khỏi dàn đông, thu hồi gas trước khi dừng và trước khi xả đá, xả đá theo giờ chạy máy nén (thu hồi gas → nung đến F-DEF ≥ +10 °C → nhỏ giọt → chạy lại, quạt dàn đông trễ), xả đá tự nhiên dàn ngăn mát bằng quạt, PI độ quá nhiệt cho van EEV, số vòng máy nén theo độ lệch nhiệt độ, thời gian dừng tối thiểu 5 phút.
@@ -40,3 +40,7 @@ python build.py                     # ghép template.html + data.json → ../tu_
 
 ## Giả thiết
 ηi = 0,72; λ = 0,92 − 0,045(π − 1); hiệu quả hồi nhiệt 0,55; dung tích xi lanh chọn để chế độ lạnh ngăn đông (t0 = −27 °C, tk = 40 °C, 3000 vg/ph) đạt Q0 = 135 W cho mọi môi chất; SC 4 K (ngăn đông), 3 K (ngăn mát), 1,5 K (mở cả hai cửa); mô hình tựa ổn định, bỏ qua tổn thất áp suất đường ống. Ngưỡng chẩn đoán là giá trị điển hình dùng cho giảng dạy.
+
+## Đơn vị áp suất
+- Đồng hồ áp suất hút – đẩy chỉ **psig** (áp suất dư như đồng hồ nạp gas; 0 psig = áp suất khí quyển, giá trị âm là chân không), kèm psia và nhiệt độ bão hòa.
+- Bảng điểm nút, công thức thế số và đồ thị lgP-h dùng **psia**; tỷ số nén tính bằng áp suất tuyệt đối. 1 bar = 14,5038 psi.
