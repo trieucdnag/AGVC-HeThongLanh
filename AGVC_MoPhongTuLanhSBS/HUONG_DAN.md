@@ -6,7 +6,7 @@ Tủ lạnh Side-by-Side (~ 600 lít) hai dàn lạnh, máy nén piston **biến
 
 ## Nội dung
 - **Sơ đồ mô phỏng hoạt động**: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, dàn lạnh và dàn ngưng chia vùng theo Δh (sôi – quá nhiệt; làm mát hơi – ngưng tụ – quá lạnh), quạt và máy nén quay theo tốc độ, lớp tuyết bám dàn, điện trở xả đá, cửa mở, gió lạnh trong hai ngăn; thiết bị điện đặt đúng vị trí (board chính trong khoang máy, công tắc cửa và đèn LED hai ngăn, cầu chì nhiệt cạnh điện trở xả đá, sưởi ống xả nước, khay nước xả trên ống đẩy, cảm biến F, R, F-DEF, R-DEF, A); đồng hồ áp suất hút – đẩy (psig); van EEV phóng to (đĩa van, cửa F/R, số bước); bo mạch điều khiển (trạng thái 8 thiết bị), chỉ số chu trình, cảnh báo.
-- **Màn hình cửa tủ** (nhiệt độ hai ngăn, Power Freeze, Power Cool, xả đá, cửa mở), đồng hồ thời gian mô phỏng.
+- **Màn hình cửa tủ** (nhiệt độ hai ngăn, mã lỗi, Power Freeze, Power Cool, xả đá, cửa mở), đồng hồ thời gian mô phỏng.
 - **5 tình huống**: hoạt động 24 h (lịch mở cửa, nhiệt độ phòng dao động, xả đá tự động, tổng kết điện năng kWh/ngày – kWh/năm), tủ mới chạy (kéo nhiệt), tủ đạt độ ngăn đông, tủ đạt độ ngăn mát, tủ đang xả đá.
 - **Điều khiển tự động**: lạnh luân phiên F/R, kéo nhiệt mở cả hai cửa van, chuyển ngả F → R có thu hồi môi chất ra khỏi dàn đông, thu hồi gas trước khi dừng và trước khi xả đá, xả đá theo giờ chạy máy nén (thu hồi gas → nung đến F-DEF ≥ +10 °C → nhỏ giọt → chạy lại, quạt dàn đông trễ), xả đá tự nhiên dàn ngăn mát bằng quạt, PI độ quá nhiệt cho van EEV, số vòng máy nén theo độ lệch nhiệt độ, thời gian dừng tối thiểu 5 phút.
 - **Điều khiển bằng tay**: đặt vị trí van 0 – 500 bước, số vòng máy nén, quạt, điện trở để thấy hiện tượng ngập lỏng, hút chân không, quá nhiệt lớn, nhiệt độ đầu đẩy cao.
@@ -14,6 +14,9 @@ Tủ lạnh Side-by-Side (~ 600 lít) hai dàn lạnh, máy nén piston **biến
 - **Đồ thị lgP-h** chu trình hiện tại (có hồi nhiệt 1a–1, 3–3a) và chu trình gần nhất của chế độ lạnh ngăn đông / ngăn mát để so sánh; **bảng điểm nút**; **công thức nhiệt lượng thế số** (KaTeX) và kiểm tra cân bằng Q0 + N = Qk; biểu đồ cân bằng năng lượng, nhiệt lượng riêng.
 - **So sánh ba môi chất** tính chính xác bằng CoolProp: P0, Pk, π, q0, qv, ε, t2, dung tích xi lanh, lưu lượng, lượng nạp, nhóm an toàn, GWP.
 - **Nguyên lý điều khiển**: bản đồ vị trí van EEV, bảng trạng thái thiết bị theo từng chế độ (dòng đang chạy được tô đậm).
+- **Sơ đồ mạch điện board mạch chính** (sơ đồ khối): phích cắm → cầu chì F1, varistor → relay RY1 → cầu chì nhiệt → điện trở xả đá 220 W // sưởi máng 12 W; cầu chỉnh lưu → tụ lọc 310 V DC → IPM → máy nén BLDC 3 pha (tần số, điện áp, dòng pha); nguồn xung +12 V / +5 V → MCU; 5 cảm biến NTC (R, F, F-DEF, R-DEF, A) qua điện trở kéo lên 10 kΩ (điện áp, điện trở chân ADC hiển thị trực tiếp); công tắc cửa; ngõ ra: driver van EEV (motor bước 4 pha), 3 quạt DC (PWM, FG), đèn LED hai ngăn. Dây sáng khi có điện, chấm chạy khi có dòng, nét đứt là tín hiệu điều khiển.
+- **Bảng đo kiểm trên board** (đồng hồ vạn năng, ampe kìm), **nhật ký sự kiện** của board, **bảng NTC** (R, U theo t), **bảng mã lỗi** E1 – E8.
+- **12 sự cố** kèm biểu hiện và cách kiểm tra: cảm biến ngăn mát hở (E1 – lạnh ngăn mát theo giờ), cảm biến ngăn đông chập (E2 – chạy dự phòng), cảm biến dàn đông hở (E3 – xả đá theo thời gian), điện trở xả đá đứt (E4), quạt dàn đông / dàn mát / dàn ngưng hỏng (E5 / E6 / E7), van EEV kẹt (motor bước mất xung), van một chiều kẹt mở, máy nén – IPM không khởi động (E8), thiếu gas, xì hết gas.
 
 ## Bản đồ vị trí van EEV (giả định cho giảng dạy)
 | Bước | Trạng thái |
@@ -44,3 +47,4 @@ python build.py                     # ghép template.html + data.json → ../tu_
 ## Đơn vị áp suất
 - Đồng hồ áp suất hút – đẩy chỉ **psig** (áp suất dư như đồng hồ nạp gas; 0 psig = áp suất khí quyển, giá trị âm là chân không), kèm psia và nhiệt độ bão hòa.
 - Bảng điểm nút, công thức thế số và đồ thị lgP-h dùng **psia**; tỷ số nén tính bằng áp suất tuyệt đối. 1 bar = 14,5038 psi.
+- Mã lỗi E1 – E8, thông số NTC (5 kΩ ở 25 °C, B = 3950 K) và các ngưỡng chẩn đoán là **minh họa cho giảng dạy**, đối chiếu tài liệu sửa chữa của từng hãng.

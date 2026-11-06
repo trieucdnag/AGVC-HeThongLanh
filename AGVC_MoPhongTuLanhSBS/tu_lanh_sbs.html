@@ -62,6 +62,23 @@ section{display:flex;flex-direction:column;gap:14px}
 .op>span{font-size:13px;color:var(--muted)}
 .op .seg{gap:6px;flex-wrap:nowrap}
 .op .seg button{padding:6px 14px;white-space:nowrap}
+.agvs .w{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.agvs .wg{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.agvs .wf{fill:none;stroke:#fff;stroke-width:4.6;stroke-dasharray:0.1 15.9;stroke-linecap:round}
+.agvs .pill rect{stroke-width:1.2}
+.agvs .pill text{font-family:var(--f-mono);font-size:10.5px;font-weight:600}
+.agvs .pv rect{fill:var(--accent-soft);stroke:var(--accent)} .agvs .pv text{fill:var(--accent)}
+.agvs .pv.off rect{fill:var(--surface);stroke:var(--line)} .agvs .pv.off text{fill:var(--muted)}
+.agvs .pi rect{fill:color-mix(in srgb,var(--warn) 16%,var(--surface));stroke:var(--warn)} .agvs .pi text{fill:var(--warn)}
+.log{display:flex;flex-direction:column;max-height:360px;overflow:auto}
+.log div{display:flex;gap:10px;font-size:13.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.log span{font-family:var(--f-mono);color:var(--muted);flex:none;font-size:12.5px}
+.agvs .sig{fill:none;stroke-width:1.6;stroke-dasharray:5 4;stroke-linecap:round}
+.agvs .blk{fill:var(--surface);stroke:var(--fg);stroke-width:1.4}
+.agvs .blk.ipm{fill:color-mix(in srgb,var(--s-tg) 8%,var(--surface))}
+.agvs .blk.on{stroke:var(--ok);stroke-width:2.2}
+.agvs .pi.off rect{fill:var(--surface);stroke:var(--line)} .agvs .pi.off text{fill:var(--muted)}
+.agvs .pv.bad rect{fill:color-mix(in srgb,var(--bad) 14%,var(--surface));stroke:var(--bad)} .agvs .pv.bad text{fill:var(--bad)}
 .manual{display:none}
 .is-manual .manual{display:flex}
 .disp{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
@@ -144,7 +161,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh · AGVC</div></div></div>
   <p class="author">Tác giả: <b>ThS. Lê Vĩnh Triều</b> – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang</p>
   <h1>Tủ lạnh <span>Side-by-Side Inverter</span></h1>
-  <p class="lede">Máy nén piston biến tần (BLDC), dàn ngưng quạt gió dưới đáy tủ, ống sưởi chống đọng sương ở khung tủ, trao đổi nhiệt hồi nhiệt ống lỏng – ống hút, <b>một van tiết lưu điện tử động cơ bước: 1 đầu vào lỏng, 2 đầu ra</b> cấp cho dàn lạnh ngăn đông (F) và dàn lạnh ngăn mát (R), van một chiều trên ống hút dàn ngăn đông. Tính chất môi chất tính trước bằng CoolProp; mô phỏng chạy theo thời gian ngay trên trang.</p>
+  <p class="lede">Máy nén piston biến tần (BLDC), dàn ngưng quạt gió dưới đáy tủ, ống sưởi chống đọng sương ở khung tủ, trao đổi nhiệt hồi nhiệt ống lỏng – ống hút, <b>một van tiết lưu điện tử động cơ bước: 1 đầu vào lỏng, 2 đầu ra</b> cấp cho dàn lạnh ngăn đông (F) và dàn lạnh ngăn mát (R), van một chiều trên ống hút dàn ngăn đông. Mô phỏng đồng thời hệ thống lạnh và <b>sơ đồ mạch điện board mạch chính</b> (IPM máy nén, driver van EEV, 3 quạt DC, 5 cảm biến NTC, relay xả đá), <b>12 sự cố có mã lỗi</b> kèm cách kiểm tra. Tính chất môi chất tính trước bằng CoolProp; mô phỏng chạy theo thời gian ngay trên trang.</p>
 </header>
 
 <section class="panel pad" id="ctlPanel" aria-label="Điều khiển mô phỏng">
@@ -186,6 +203,10 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
         <label class="rng" style="min-width:250px;flex:0 1 300px">Chu kỳ xả đá (giờ chạy máy nén) <b id="vDI"></b><input type="range" id="iDI" min="4" max="16" step="1"></label>
       </div>
     </div>
+    <div class="grp" style="grid-column:1/-1">
+      <span class="lab">Giả lập sự cố board – cảm biến – hệ thống</span>
+      <div class="seg" id="segSC"></div>
+    </div>
     <div class="grp" id="grpMan">
       <span class="lab">Chế độ điều khiển</span>
       <div class="seg" id="segCT"></div>
@@ -209,6 +230,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="lcd" aria-label="Màn hình trên cửa tủ">
       <div class="z"><small>Ngăn đông</small><b id="lF">−18</b><i id="lFs">cài −18 °C</i></div>
       <div class="z r"><small>Ngăn mát</small><b id="lR">3</b><i id="lRs">cài 3 °C</i></div>
+      <div class="z"><small>Mã lỗi</small><b id="lE" style="color:#ff8a8a">--</b><i id="lEs">không lỗi</i></div>
       <div class="ico"><span id="icPF">❄ POWER FREEZE</span><span id="icPC">✱ POWER COOL</span><span id="icDEF">≋ XẢ ĐÁ</span><span id="icDOOR">▢ CỬA MỞ</span></div>
     </div>
     <div class="panel clock"><small>Thời gian mô phỏng</small><b id="clk">00:00:00</b><small id="clk2">ngày 1</small></div>
@@ -220,6 +242,15 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h2>Sơ đồ mô phỏng hoạt động <small>màu ống theo trạng thái môi chất · dòng chảy theo lưu lượng · rê chuột lên điểm nút để xem t, P, h</small></h2>
   <div class="panel svgwrap"><svg id="sd" class="agvs" viewBox="0 0 1200 800" role="img" aria-label="Sơ đồ hệ thống lạnh tủ lạnh Side-by-Side"></svg></div>
   <div class="cards" id="cards"></div>
+</section>
+
+<section aria-label="Sơ đồ mạch điện">
+  <h2>Sơ đồ mạch điện – board mạch chính <small>dây sáng: có điện · chấm chạy: có dòng · nét đứt: tín hiệu điều khiển</small></h2>
+  <div class="panel svgwrap"><svg id="md" class="agvs" viewBox="0 0 1200 720" role="img" aria-label="Sơ đồ khối board mạch tủ lạnh Side-by-Side"></svg></div>
+  <div class="two">
+    <div class="panel tbl"><table id="tbDo"></table></div>
+    <div class="panel pad"><h3>Nhật ký sự kiện của board</h3><div id="log" class="log"></div></div>
+  </div>
 </section>
 
 <section aria-label="Diễn biến theo thời gian">
@@ -258,12 +289,17 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <p class="note">Đĩa van có hai lỗ tiết lưu dẫn ra hai đầu F và R. Quay đĩa đến vùng nào thì cửa đó mở; trong vùng, độ mở tăng dần theo số bước nên van vừa <b>chuyển ngả</b> vừa <b>tiết lưu</b> giữ độ quá nhiệt ra dàn. Các vùng đóng (0 – 20 và 201 – 220 bước) dùng để thu hồi gas trước khi dừng máy, trước khi xả đá và khi chuyển từ ngả F sang ngả R. Bảng vị trí là giả định cho giảng dạy; van thực tế đối chiếu tài liệu hãng.</p>
   </div>
   <div class="panel tbl"><table id="tbState"></table></div>
+  <div class="two">
+    <div class="panel tbl"><table id="tbNTC"></table></div>
+    <div class="panel tbl"><table id="tbLoi"></table></div>
+  </div>
   <div class="panel pad"><ul class="k">
     <li><b>Lạnh luân phiên (time-sharing):</b> mỗi lúc chỉ một dàn được cấp lỏng. Lạnh ngăn mát chạy ở t0 ≈ −10 °C (áp suất hút cao, hệ số lạnh lớn), lạnh ngăn đông ở t0 ≈ −27 °C. Hai ngăn không lẫn không khí nên ngăn mát giữ ẩm, không ám mùi.</li>
     <li><b>Van một chiều</b> trên ống hút dàn ngăn đông: khi lạnh ngăn mát, áp suất hút cao hơn áp suất bão hòa trong dàn đông (đang rất lạnh); van ngăn hơi từ ống hút chảy ngược vào dàn đông rồi ngưng tụ, đọng lỏng ở đó.</li>
     <li><b>Kéo nhiệt (tủ mới chạy):</b> mở cả hai cửa van, máy nén chạy số vòng lớn nhất, hai quạt dàn lạnh cùng chạy đến khi ngăn mát gần đạt độ.</li>
     <li><b>Thu hồi gas (pump-down):</b> đóng van, máy nén chạy thêm 45 – 60 s để rút môi chất từ dàn lạnh về dàn ngưng; khi dừng máy, van đóng giữ lỏng ở phía cao áp nên lần chạy sau đạt lạnh nhanh hơn.</li>
     <li><b>Xả đá:</b> sau một số giờ chạy máy nén (mặc định 8 h): thu hồi gas → dừng máy nén, quạt → điện trở xả đá dàn đông nung đến khi cảm biến dàn F-DEF ≥ +10 °C (tối đa 45 phút) → nhỏ giọt 5 phút → chạy lại lạnh ngăn đông, quạt dàn đông trễ đến khi dàn đủ lạnh. Dàn ngăn mát xả đá tự nhiên bằng quạt khi không cấp lỏng.</li>
+    <li><b>Board mạch chính:</b> đọc 5 cảm biến NTC (ngăn mát, ngăn đông, dàn đông F-DEF, dàn mát R-DEF, môi trường) qua cầu phân áp với điện trở kéo lên 10 kΩ; điều khiển máy nén BLDC qua IPM, van EEV qua mạch driver động cơ bước, 3 quạt DC (PWM, đọc FG), relay điện trở xả đá, đèn LED. Board tự chẩn đoán: điện áp chân cảm biến (hở ≈ 5 V, chập ≈ 0 V), tín hiệu FG quạt, khởi động máy nén, thời gian xả đá; có lỗi thì hiện mã lỗi và chạy chế độ dự phòng.</li>
     <li><b>Máy nén biến tần:</b> số vòng quay theo độ lệch nhiệt độ so với cài đặt (1300 – 4300 vg/ph); thời gian dừng tối thiểu 5 phút để bảo vệ máy nén.</li>
   </ul></div>
 </section>
@@ -364,9 +400,62 @@ function doMo(s) {                     // độ mở hai cửa (0…1) theo vị
 }
 const buocF = a => Math.round(20 + clamp(a, 0, 1) * 180), buocR = a => Math.round(220 + clamp(a, 0, 1) * 180), buocK = a => Math.round(400 + clamp((a - 0.05) / 0.55, 0, 1) * 100);
 
+
+/* ===================== Sự cố, cảm biến NTC, mã lỗi ===================== */
+const SU_CO = {
+  "": ["Không sự cố", "vận hành bình thường"],
+  nR: ["Cảm biến ngăn mát hở", "E1 – lạnh ngăn mát theo giờ"],
+  nF: ["Cảm biến ngăn đông chập", "E2 – chạy dự phòng"],
+  nD: ["Cảm biến dàn đông hở", "E3 – xả đá theo thời gian"],
+  ht: ["Điện trở xả đá đứt", "E4 – xả đá quá thời gian"],
+  qF: ["Quạt dàn đông hỏng", "E5 – mất tín hiệu FG"],
+  qR: ["Quạt dàn mát hỏng", "E6 – mất tín hiệu FG"],
+  qC: ["Quạt dàn ngưng hỏng", "E7 – áp suất đẩy cao"],
+  ev: ["Van EEV kẹt", "motor bước mất xung"],
+  cv: ["Van một chiều kẹt mở", "hơi chảy ngược vào dàn đông"],
+  mn: ["Máy nén không khởi động", "E8 – lỗi máy nén / IPM"],
+  tg: ["Thiếu gas", "còn khoảng 40 % lượng nạp"],
+  xi: ["Xì hết gas", "hệ thống không còn môi chất"]
+};
+const MA_LOI = { E1: "Cảm biến ngăn mát (R-sensor) hở / chập", E2: "Cảm biến ngăn đông (F-sensor) hở / chập", E3: "Cảm biến dàn đông (F-DEF) hở / chập",
+  E4: "Xả đá quá thời gian (điện trở, cầu chì nhiệt, relay)", E5: "Quạt dàn lạnh ngăn đông không quay (mất FG)", E6: "Quạt dàn lạnh ngăn mát không quay (mất FG)",
+  E7: "Quạt dàn ngưng không quay (mất FG)", E8: "Máy nén không khởi động (máy nén, IPM, dây U-V-W)" };
+const HUONG = {
+  nR: ["Biểu hiện: bảng hiển thị báo E1; board không đọc được nhiệt độ ngăn mát nên cấp lạnh ngăn mát theo giờ (6 phút cấp – 24 phút nghỉ), ngăn mát lúc quá lạnh lúc ấm.", "Kiểm tra: rút giắc, đo điện trở cảm biến: 5 kΩ ở 25 °C, ≈ 14 kΩ ở 3 °C (xem bảng NTC); ∞ là đứt. Đo điện áp chân cảm biến trên board khi cắm giắc: hở ≈ 5 V, chập ≈ 0 V."],
+  nF: ["Biểu hiện: báo E2; board chạy lạnh ngăn đông theo chu kỳ cố định 25 phút cấp – 15 phút nghỉ với số vòng cố định, nhiệt độ ngăn đông không theo cài đặt, tốn điện.", "Kiểm tra: đo cảm biến ngăn đông ≈ 47 kΩ ở −18 °C; ≈ 0 Ω là chập (thường do nước vào mối nối) → thay cảm biến, bọc mối nối kín."],
+  nD: ["Biểu hiện: báo E3; board vẫn xả đá nhưng nung theo thời gian cố định 20 phút, có lúc chưa tan hết đá, có lúc nung quá lâu; quạt dàn đông trễ theo thời gian.", "Kiểm tra: đo cảm biến F-DEF kẹp trên ống dàn đông; ∞ là đứt dây (hay gặp ở chỗ dây đi qua lỗ thoát nước, máng nước)."],
+  ht: ["Biểu hiện: đến kỳ xả đá relay đóng (giắc điện trở có 220 V) nhưng dòng chỉ ≈ 0,05 A (qua sưởi máng); dàn không nóng, quá 45 phút board báo E4; tuyết bám dàn đông dày dần, gió yếu, ngăn đông kém lạnh.", "Kiểm tra: đo thông mạch cầu chì nhiệt (≈ 0 Ω) và điện trở xả đá (≈ 220 Ω); cầu chì nhiệt đứt thường do relay dính – kiểm tra cả relay trên board."],
+  qF: ["Biểu hiện: board cấp 12 V và xung PWM cho quạt dàn đông nhưng không nhận tín hiệu FG, báo E5; ngăn đông không có gió, dàn đông rất lạnh, áp suất hút thấp, van EEV khép lại, ngăn đông lâu lạnh.", "Kiểm tra: đo điện áp giắc quạt (12 V, chân PWM, chân FG); quay tay cánh quạt xem có kẹt đá; thay quạt DC đúng loại."],
+  qR: ["Biểu hiện: báo E6; khi lạnh ngăn mát không có gió, dàn ngăn mát rất lạnh (t0 thấp, đóng tuyết), van EEV khép nhỏ, board phải cấp lạnh ngăn mát rất lâu nên ngăn đông bị bỏ đói, ấm lên; tốn điện; quạt không chạy nên dàn ngăn mát không xả đá tự nhiên được.", "Kiểm tra: đo điện áp giắc quạt ngăn mát (12 V, PWM, FG); kiểm tra cánh quạt, đá bám; thay quạt."],
+  qC: ["Biểu hiện: báo E7; dàn ngưng chỉ giải nhiệt tự nhiên: nhiệt độ ngưng tụ, áp suất đẩy và nhiệt độ đầu đẩy tăng; biến tần tự hạ số vòng để giới hạn công suất, máy chạy lâu, tốn điện, khoang máy nóng.", "Kiểm tra: đo điện áp giắc quạt dàn ngưng; vệ sinh bụi bám dàn ngưng – khoang máy; kiểm tra cánh quạt, ổ trục."],
+  ev: ["Biểu hiện: van EEV đứng yên ở vị trí lúc hỏng (motor bước mất xung hoặc kẹt cơ). Kẹt ở vùng cửa F: ngăn mát không được cấp lỏng, ấm dần; kẹt ở vùng cửa R: ngăn đông không đông; kẹt đóng: máy nén hút chân không, không lạnh. Board thường không báo lỗi.", "Kiểm tra: đo điện trở 4 cuộn motor bước (≈ 40 – 50 Ω mỗi cuộn với van 12 V); đo xung trên giắc van khi board chuyển chế độ; khi cấp điện van chạy về 0 nghe tiếng tạch tạch – không có tiếng là motor hoặc mạch driver hỏng."],
+  cv: ["Biểu hiện: khi lạnh ngăn mát, hơi hút áp suất cao hơn chảy ngược vào dàn đông đang rất lạnh, ngưng tụ và đọng lỏng ở đó: dàn đông ấm lên, ngăn đông tăng nhiệt; dàn ngăn mát thiếu môi chất, năng suất lạnh ngăn mát giảm; mỗi lần chuyển về lạnh ngăn đông phải làm lạnh lại dàn đông nên máy chạy lâu, tốn điện. Board không báo lỗi.", "Kiểm tra: khi tủ đang lạnh ngăn mát, sờ ống hút dàn đông sau van một chiều – bình thường ấm dần, kẹt mở thì lạnh và đọng sương; thay van một chiều, hút chân không, nạp lại gas."],
+  mn: ["Biểu hiện: board cấp xung cho IPM nhưng máy nén không quay (kẹt cơ, đứt cuộn, hỏng IPM): thử khởi động 3 lần rồi báo E8, chờ 10 phút thử lại; tủ không lạnh, quạt có lúc chạy.", "Kiểm tra: rút điện, chờ tụ bus DC xả hết; đo 3 cuộn máy nén U–V, V–W, W–U phải bằng nhau (vài Ω) và không chạm vỏ; đo IPM bằng thang diode. Máy nén BLDC không thử trực tiếp bằng điện 220 V."],
+  tg: ["Biểu hiện: van EEV mở gần hết (board cố giảm độ quá nhiệt) nhưng SH ra dàn vẫn lớn, áp suất hút thấp, lỏng vào van lẫn hơi (SC ≈ 0); hai ngăn lâu lạnh, máy chạy gần như liên tục; board không báo lỗi.", "Kiểm tra: đo áp suất hút, so với thông số hãng; quan sát số bước van EEV (mở lớn bất thường); tìm chỗ xì, hàn, thay phin lọc, hút chân không, cân gas đúng khối lượng ghi trên nhãn."],
+  xi: ["Biểu hiện: máy nén chạy liên tục nhưng tủ không lạnh, dòng rất nhỏ; áp suất hai phía ≈ 0 psig; van EEV mở hết. Một số board báo lỗi chung sau nhiều giờ không hạ được nhiệt độ.", "Kiểm tra: đồng hồ chỉ 0 psig; tìm chỗ xì (nạp nitơ thử kín), hàn, thay phin lọc, hút chân không kỹ, nạp lại đúng khối lượng."]
+};
+const NTC = { R25: 5000, B: 3950, Rpu: 10000, Vcc: 5 };       // NTC 5 kΩ ở 25 °C, B = 3950 K, kéo lên 10 kΩ lên 5 V
+const Rntc = T => NTC.R25 * Math.exp(NTC.B * (1 / (T + 273.15) - 1 / 298.15));
+const Vntc = R => NTC.Vcc * R / (R + NTC.Rpu);
+const TfromV = V => { const R = NTC.Rpu * V / (NTC.Vcc - V); return 1 / (Math.log(R / NTC.R25) / NTC.B + 1 / 298.15) - 273.15; };
+function docCB(k, T) {      // điện trở, điện áp chân ADC, nhiệt độ board đọc
+  const ho = (k === "R" && cfg.sc === "nR") || (k === "D" && cfg.sc === "nD"), chap = k === "F" && cfg.sc === "nF";
+  if (ho) return { R: Infinity, V: NTC.Vcc * 0.995, T: null, ok: false, loi: "hở mạch" };
+  if (chap) return { R: 0.5, V: 0.002, T: null, ok: false, loi: "chập mạch" };
+  const R = Rntc(T), V = Vntc(R);
+  return { R, V, T: TfromV(V), ok: true, loi: "" };
+}
+let LOG = [];
+function gioDH() { const s = Math.floor(S.h0 * 3600 + S.t) % 86400, p = n => String(n).padStart(2, "0"); return `${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`; }
+function ghiLog(s) { if (!S.err) return; LOG.unshift([gioDH(), s]); if (LOG.length > 80) LOG.pop(); }
+function datLoi(code, co) {
+  if (co && !S.err[code]) { S.err[code] = true; ghiLog(`Board báo lỗi ${code}: ${MA_LOI[code]}`); }
+  if (!co && S.err[code]) { delete S.err[code]; ghiLog(`Hết lỗi ${code}`); }
+}
+
 /* ===================== Cấu hình và trạng thái ===================== */
 const cfg = { setF: -18, setR: 3, tamb: 30, mF: 10, mR: 15, lich: true, speed: 600, pf: false, pc: false, defInt: 8,
-  ct: "auto", mS: 150, mN: 2600, mFF: true, mFR: false, mFC: true, mHT: false, kb: "24h" };
+  ct: "auto", mS: 150, mN: 2600, mFF: true, mFR: false, mFC: true, mHT: false, kb: "24h", sc: "" };
 let S = {}, H = [], HL = [], sumShown = false;
 
 const LICH = [ // giờ, ngăn, giây
@@ -378,7 +467,10 @@ function moi(o) {
     toff: 9999, dF: 0, dR: 0, rpm: 0, rpmC: 0, steps: 0, stepsC: 0, aF: 0.5, aR: 0.5, aK: 0.3, nLim: 4300, SHF: 5, SHR: 4,
     fanF: false, fanR: false, fanC: false, ht: false, fanDelay: false, next: "DUNG", run: 0, E: 0, ep: false,
     doorF: 0, doorR: 0, nDoor: 0, nDef: 0, ton: 0, trip: 0, C: null, last: { F: null, R: null, K: null }, li: 0,
-    stat: { n: 0, TF: 0, TR: 0, maxF: -99, maxR: -99, P: 0 }, txt: "" }, o);
+    stat: { n: 0, TF: 0, TR: 0, maxF: -99, maxR: -99, P: 0 }, txt: "", err: {}, p: { mn: 0, qF: 0, qR: 0, qC: 0, ht: 0, bo: 0, ev: 0, den: 0 }, cur: {},
+    fanFc: false, fanRc: false, fanCc: false, htI: false, tryT: 0, nTry: 0, lock: 0, cvQ: 0, evLenh: false }, o);
+  if (S.fanF) S.fanFc = true; if (S.fanR) S.fanRc = true; if (S.fanC) S.fanCc = true; if (S.ht) S.htI = cfg.sc !== "ht";
+  LOG = [];
   H = []; sumShown = false; $("sum24").classList.remove("on");
 }
 const KB = {
@@ -404,16 +496,18 @@ const KB = {
 
 /* ===================== Mô hình hệ thống lạnh ===================== */
 const etaDC = n => 0.86 - 0.12 * Math.pow((n - 2600) / 1700, 2);
+const uaN = k => cfg.sc === "q" + k ? P.UAnat * 0.35 : P.UAnat;    // quạt hỏng: dàn trong hộc gió kín gần như không trao đổi nhiệt
 function lam(pi) { return Math.max(0.25, K.LAM0 - K.LAM_K * (pi - 1)); }
 function giaiCT(st, aF, aR, n) {
   // Chu trình tựa ổn định: tìm t0 sao cho lưu lượng máy nén = lưu lượng qua van
   const tk = st.tk, Pk = Psat(tk);
-  const sc = (aF > 0 && aR > 0) ? 1.5 : (aR > 0 ? 3 : 4);
+  const sc = cfg.sc === "tg" ? 0 : (aF > 0 && aR > 0) ? 1.5 : (aR > 0 ? 3 : 4);
+  const kN = cfg.sc === "tg" ? 0.35 : 1;          // thiếu gas: lỏng vào van lẫn hơi, lưu lượng qua van giảm
   const t3 = tk - sc, h3 = hl(t3), rho3 = rl(t3);
   const Vh = B.Vh * 1e-6;
   const coils = [];
-  if (aF > 0) coils.push({ k: "F", a: aF, kA: B.kA_F, Ta: st.TF, UA: (st.fanF ? P.UAeF : P.UAnat) / (1 + st.frF / P.F0), SH: st.SHF });
-  if (aR > 0) coils.push({ k: "R", a: aR, kA: B.kA_R, Ta: st.TR, UA: (st.fanR ? P.UAeR : P.UAnat) / (1 + st.frR / P.F0), SH: st.SHR });
+  if (aF > 0) coils.push({ k: "F", a: aF, kA: B.kA_F, Ta: st.TF, UA: (st.fanF ? P.UAeF : uaN("F")) / (1 + st.frF / P.F0), SH: st.SHF });
+  if (aR > 0) coils.push({ k: "R", a: aR, kA: B.kA_R, Ta: st.TR, UA: (st.fanR ? P.UAeR : uaN("R")) / (1 + st.frR / P.F0), SH: st.SHR });
   const tmax = Math.min(12, Math.max(...coils.map(c => c.Ta)) - 0.3, tk - 8);
   const shMix = coils.reduce((s, c) => s + c.SH, 0) / coils.length;
   function comp(t0) {
@@ -421,7 +515,7 @@ function giaiCT(st, aF, aR, n) {
     const v1 = vP0(t0, clamp(t1 - t0, 0, 90)), pi = Pk / Psat(t0);
     return lam(pi) * Vh * n / 60 / v1;
   }
-  const valve = t0 => { const dP = Math.max(0, (Pk - Psat(t0)) * 1e5); return coils.reduce((s, c) => s + c.kA * c.a * Math.sqrt(2 * rho3 * dP), 0); };
+  const valve = t0 => { const dP = Math.max(0, (Pk - Psat(t0)) * 1e5); return kN * coils.reduce((s, c) => s + c.kA * c.a * Math.sqrt(2 * rho3 * dP), 0); };
   let lo = -50, hi = tmax, t0, flag = "";
   if (comp(hi) - valve(hi) < 0) { t0 = hi; flag = "ngap"; }
   else if (comp(lo) - valve(lo) > 0) { t0 = lo; flag = "chankhong"; }
@@ -434,7 +528,7 @@ function giaiCT(st, aF, aR, n) {
     h1a = 0;
     for (const c of coils) {
       const dP = Math.max(0, (Pk - P0) * 1e5);
-      c.m = m * c.kA * c.a * Math.sqrt(2 * rho3 * dP) / mv;
+      c.m = m * kN * c.kA * c.a * Math.sqrt(2 * rho3 * dP) / mv;
       const Qav = Math.max(0.05, c.UA * (c.Ta - t0));
       const Qb = c.m * (hv0 - h3a) * 1000;
       if (Qb <= Qav) {
@@ -464,48 +558,53 @@ function giaiCT(st, aF, aR, n) {
 
 /* ===================== Bộ điều khiển ===================== */
 const setF = () => cfg.pf ? -24 : cfg.setF, setR = () => cfg.pc ? 1 : cfg.setR;
-function go(m, next) { S.mode = m; S.tm = 0; if (next) S.next = next; }
+function go(m, next) { if (S.mode !== m && CD[m]) ghiLog("Board chuyển chế độ: " + CD[m][0].toLowerCase().replace("f → r", "F → R")); S.mode = m; S.tm = 0; if (next) S.next = next; }
 function canXa() { return S.ep || S.run >= cfg.defInt * 3600; }
 function dieuKhien(h) {
   S.tm += h;
   const sF = setF(), sR = setR();
-  if (S.TF > sF + 1) S.dF = 1; if (S.TF < sF - 1) S.dF = 0;
-  if (S.TR > sR + 1) S.dR = 1; if (S.TR < sR - 0.8) S.dR = 0;
+  const cb = { R: docCB("R", S.TR), F: docCB("F", S.TF), D: docCB("D", S.TcF), E: docCB("E", S.TcR), A: docCB("A", S.tamb) }; S.cb = cb;
+  datLoi("E1", !cb.R.ok); datLoi("E2", !cb.F.ok); datLoi("E3", !cb.D.ok);
+  const TFb = cb.F.ok ? cb.F.T : sF, TRb = cb.R.ok ? cb.R.T : sR, TcFb = cb.D.ok ? cb.D.T : -20;   // board chỉ biết giá trị đọc từ cảm biến
+  if (cb.F.ok) { if (TFb > sF + 1) S.dF = 1; if (TFb < sF - 1) S.dF = 0; }
+  else { S.cyF = ((S.cyF || 0) + h) % 2400; S.dF = S.cyF < 1500 ? 1 : 0; }          // E2: lạnh ngăn đông 25 phút / nghỉ 15 phút
+  if (cb.R.ok) { if (TRb > sR + 1) S.dR = 1; if (TRb < sR - 0.8) S.dR = 0; }
+  else { S.cyR = ((S.cyR || 0) + h) % 1800; S.dR = S.cyR < 360 ? 1 : 0; }            // E1: lạnh ngăn mát 6 phút / nghỉ 24 phút
   if (cfg.ct === "man") {
     S.stepsC = cfg.mS; S.rpmC = cfg.mN >= P.nMin && S.trip <= 0 ? cfg.mN : 0;
     S.fanF = cfg.mFF; S.fanR = cfg.mFR; S.fanC = cfg.mFC; S.ht = cfg.mHT; S.mode = "TAY"; return;
   }
   if (S.mode === "TAY") go("DUNG");
   let rpm = 0, st = S.steps, fF = false, fR = false, ht = false;
-  const nF = () => clamp(P.nMin + (S.TF - (sF - 1)) * 650, P.nMin, cfg.pf ? P.nMax : 3600);
-  const nR = () => clamp(P.nMin + (S.TR - (sR - 0.8)) * 700, P.nMin, cfg.pc ? 3600 : 3000);
+  const nF = () => clamp(P.nMin + (TFb - (sF - 1)) * 650, P.nMin, cfg.pf ? P.nMax : 3600);
+  const nR = () => clamp(P.nMin + (TRb - (sR - 0.8)) * 700, P.nMin, cfg.pc ? 3600 : 3000);
   switch (S.mode) {
     case "DUNG":
       st = 0;
-      fR = S.frR > 0.005 && S.TR > 0.5 && S.TcR < S.TR - 0.3;     // quạt dàn mát xả đá tự nhiên
+      fR = S.frR > 0.005 && TRb > 0.5 && S.TcR < TRb - 0.3;     // quạt dàn mát xả đá tự nhiên
       if (S.toff >= P.tOffMin && S.trip <= 0) {
-        if (canXa() && S.TF < sF + 3) go("XA_NUNG");
-        else if (S.dF && S.dR && S.TF > sF + 8 && S.TR > sR + 5) { go("KEO"); S.ton = 0; }
-        else if (S.dR && (S.TR > sR + 2 || !S.dF)) { go("R"); S.ton = 0; S.aR = Math.min(S.aR, 0.35); }
+        if (canXa() && TFb < sF + 3) go("XA_NUNG");
+        else if (S.dF && S.dR && TFb > sF + 8 && TRb > sR + 5) { go("KEO"); S.ton = 0; }
+        else if (S.dR && (TRb > sR + 2 || !S.dF)) { go("R"); S.ton = 0; S.aR = Math.min(S.aR, 0.35); }
         else if (S.dF) { go("F"); S.ton = 0; }
       }
       break;
     case "KEO":
       rpm = P.nMax; st = buocK(S.aK); fF = fR = true;
-      if (S.TR < sR + 1.2) go(S.dF ? "F" : "THU_HOI", "DUNG");
-      else if (S.TF < sF + 1) go("R");
+      if (TRb < sR + 1.2) go(S.dF ? "F" : "THU_HOI", "DUNG");
+      else if (TFb < sF + 1) go("R");
       break;
     case "F":
-      rpm = nF(); st = buocF(S.aF); fF = !(S.fanDelay && S.TcF > S.TF - 4 && S.tm < 300); if (!fF) S.fanDelay = S.fanDelay && true; else S.fanDelay = false;
-      fR = S.frR > 0.005 && S.TR > 0.5 && S.TcR < S.TR - 0.3;
-      if (canXa() && S.tm > 300 && S.TF < sF + 2) go("THU_HOI", "XA_NUNG");
+      rpm = nF(); st = buocF(S.aF); fF = !(S.fanDelay && TcFb > TFb - 4 && S.tm < 300); if (!fF) S.fanDelay = S.fanDelay && true; else S.fanDelay = false;
+      fR = S.frR > 0.005 && TRb > 0.5 && S.TcR < TRb - 0.3;
+      if (canXa() && S.tm > 300 && TFb < sF + 2) go("THU_HOI", "XA_NUNG");
       else if (!S.dF) go(S.dR ? "CHUYEN" : "THU_HOI", S.dR ? "R" : "DUNG");
-      else if (S.dR && (S.TR > sR + 2.5 || S.tm > 2700)) go("CHUYEN", "R");
+      else if (S.dR && (TRb > sR + 2.5 || S.tm > 2700)) go("CHUYEN", "R");
       break;
     case "R":
       rpm = nR(); st = buocR(S.aR); fR = true;
       if (!S.dR) { if (S.dF) go("F"); else go("THU_HOI", "DUNG"); }
-      else if (S.dF && S.TF > sF + 4 && S.tm > 1500) go("F");
+      else if (S.dF && TFb > sF + 4 && S.tm > 1500) go("F");
       break;
     case "CHUYEN":
       rpm = P.nMin; st = 210; fF = true;
@@ -517,7 +616,8 @@ function dieuKhien(h) {
       break;
     case "XA_NUNG":
       ht = true; st = 0;
-      if (S.TcF >= 10 || S.tm >= P.tXaMax) go("XA_NHO");
+      if (cb.D.ok ? TcFb >= 10 : S.tm >= 1200) { if (cb.D.ok) datLoi("E4", false); go("XA_NHO"); }
+      else if (S.tm >= P.tXaMax) { datLoi("E4", true); go("XA_NHO"); }
       break;
     case "XA_NHO":
       st = 0;
@@ -528,7 +628,7 @@ function dieuKhien(h) {
   const Cc = S.C && !S.C.pump ? S.C : null;
   if (Cc && (Cc.N > P.Nmax || Cc.tk > P.tkMax)) S.nLim = Math.max(P.nMin, S.nLim - 25 * h); else S.nLim = Math.min(P.nMax, S.nLim + 8 * h);
   rpm = rpm > 0 ? Math.min(rpm, S.nLim) : 0;
-  if (S.trip > 0) rpm = 0;
+  if (S.trip > 0 || S.lock > 0) rpm = 0;
   // Bộ điều khiển độ quá nhiệt (PI rời rạc theo chu kỳ 3 s)
   S.li += h;
   if (S.li >= 3 && S.rpm > 0) {
@@ -560,6 +660,23 @@ function buoc(h) {
   S.dongF = mF; S.dongR = mR;
 
   dieuKhien(h);
+  // Chấp hành theo sự cố: board ra lệnh (…c), thiết bị có thực hiện hay không
+  S.fanFc = S.fanF; S.fanRc = S.fanR; S.fanCc = S.fanC;
+  if (cfg.sc === "qF") S.fanF = false; if (cfg.sc === "qR") S.fanR = false; if (cfg.sc === "qC") S.fanC = false;
+  for (const [k, e] of [["F", "E5"], ["R", "E6"], ["C", "E7"]]) {
+    const mat = S["fan" + k + "c"] && !S["fan" + k]; S["fg" + k] = mat ? (S["fg" + k] || 0) + h : 0;
+    if (S["fg" + k] > 30) datLoi(e, true); if (cfg.sc !== "q" + k) datLoi(e, false);
+  }
+  S.htI = S.ht && cfg.sc !== "ht";
+  S.evLenh = Math.abs(S.stepsC - S.steps) > 0.5;
+  if (cfg.sc === "ev") S.stepsC = S.steps;          // motor bước mất xung: van đứng yên
+  if (S.lock > 0) S.lock -= h;
+  if (S.rpmC > 0 && cfg.sc === "mn") {
+    S.rpmC = 0; S.tryT += h;
+    if (S.tryT >= 10) { S.tryT = 0; S.nTry++; ghiLog(`Khởi động máy nén lần ${S.nTry}: không nhận được tín hiệu vị trí rô to`);
+      if (S.nTry >= 3) { S.nTry = 0; S.lock = 600; datLoi("E8", true); ghiLog("Báo E8, ngưng cấp xung IPM – chờ 10 phút thử lại"); } }
+  } else if (S.rpmC <= 0) S.tryT = 0;
+  if (cfg.sc !== "mn") { datLoi("E8", false); S.lock = Math.min(S.lock, 0); }
   // Cơ cấu chấp hành: động cơ bước, biến tần tăng/giảm tốc
   const ds = S.stepsC - S.steps; S.steps += clamp(ds, -P.rate * h, P.rate * h);
   if (S.rpmC <= 0) S.rpm = 0;
@@ -571,8 +688,8 @@ function buoc(h) {
 
   // Hệ thống lạnh
   let QF = 0, QR = 0, C = null;
-  const tMc = S.tamb + (on ? 3 : 1);
-  if (on && (aF > 0 || aR > 0)) {
+  const tMc = S.tamb + (on ? 3 : 1), coGas = cfg.sc !== "xi";
+  if (on && coGas && (aF > 0 || aR > 0)) {
     C = giaiCT(S, aF, aR, S.rpm);
     for (const c of C.coils) { if (c.k === "F") { QF = c.Q; S.SHF += (c.SHeq - S.SHF) * Math.min(1, h / 25); } else { QR = c.Q; S.SHR += (c.SHeq - S.SHR) * Math.min(1, h / 25); } }
     S.tlo = C.t0;
@@ -580,7 +697,7 @@ function buoc(h) {
     S.tk += (tkT - S.tk) * Math.min(1, h / 90);
     if (C.t2 > 115 && cfg.ct === "man") { S.trip = 300; }
     if (!C.wet && S.ton > 180 && C.h3a > hl(C.t0)) { if (aF > 0 && aR > 0) S.last.K = C; else if (aR > 0) S.last.R = C; else S.last.F = C; }   // chỉ lưu chu trình đã ổn định
-  } else if (on) {                      // thu hồi gas: van đóng, máy nén rút hơi phía hạ áp
+  } else if (on && coGas) {             // thu hồi gas: van đóng, máy nén rút hơi phía hạ áp
     S.tlo = Math.max(-48, S.tlo - h * 0.18 * S.rpm / 2000);
     const t0 = S.tlo, Pk = Psat(S.tk), pi = Pk / Psat(t0), t1 = Math.min(S.tamb, t0 + 30);
     const v1 = vP0(t0, t1 - t0), m = lam(pi) * B.Vh * 1e-6 * S.rpm / 60 / v1 * 0.4;
@@ -595,6 +712,10 @@ function buoc(h) {
     S.tlo += (tT - S.tlo) * Math.min(1, h / 150);
     if (S.tlo > S.tk) S.tlo = S.tk;
   }
+  if (!coGas) { S.tk = S.tlo = tsat(PATM); S.SHF = S.SHR = 0; }   // xì hết gas: hai phía bằng áp suất khí quyển
+  // van một chiều kẹt mở: khi lạnh ngăn mát, hơi hút chảy ngược vào dàn đông, ngưng tụ ở đó
+  S.cvQ = 0;
+  if (cfg.sc === "cv" && C && !C.pump && aR > 0 && aF === 0) { S.cvQ = Math.max(0, 60 * (C.t0 - S.TcF)); QR *= 0.7; for (const c of C.coils) if (c.k === "R") c.Q *= 0.7; }
   S.C = C;
   if (S.trip > 0) S.trip -= h;
 
@@ -603,15 +724,15 @@ function buoc(h) {
   let QaF, QaR;      // nhiệt không khí truyền cho dàn (W)
   if (actF) { S.TcF += (C.t0 + 0.5 - S.TcF) * Math.min(1, h / 20); QaF = QF; }
   else {
-    const UA = (S.fanF ? P.UAeF : P.UAnat) / (1 + S.frF / P.F0);
+    const UA = (S.fanF ? P.UAeF : uaN("F")) / (1 + S.frF / P.F0);
     QaF = UA * (S.TF - S.TcF);
-    let net = QaF + (S.ht ? P.Qht * 0.9 : 0);
+    let net = QaF + (S.htI ? P.Qht * 0.9 : 0) + S.cvQ;
     if (S.TcF >= 0 && S.frF > 0 && net > 0) { S.frF = Math.max(0, S.frF - net * h / 334000); S.TcF = 0; }
     else S.TcF += net * h / (P.CcF + S.frF * 2100);
   }
   if (actR) { S.TcR += (C.t0 + 0.5 - S.TcR) * Math.min(1, h / 20); QaR = QR; }
   else {
-    const UA = (S.fanR ? P.UAeR : P.UAnat) / (1 + S.frR / P.F0);
+    const UA = (S.fanR ? P.UAeR : uaN("R")) / (1 + S.frR / P.F0);
     QaR = UA * (S.TR - S.TcR);
     if (S.TcR >= 0 && S.frR > 0 && QaR > 0) { S.frR = Math.max(0, S.frR - QaR * h / 334000); S.TcR = 0; }
     else S.TcR += QaR * h / (P.CcR + S.frR * 2100);
@@ -621,11 +742,14 @@ function buoc(h) {
   if (S.TcR < 0) S.frR += h * (0.7e-6 * (actR ? 1 : 0.2) + (mR ? 1.0e-4 : 0));
   // Không khí hai ngăn (gộp nhiệt dung vỏ trong, kệ và thực phẩm)
   const CF = (25 + 2.0 * cfg.mF) * 1000, CR = (40 + 3.6 * cfg.mR) * 1000;
-  const qF = P.UAwF * (S.tamb - S.TF) + P.UAm * (S.TR - S.TF) + (mF ? P.UAdF * (S.tamb - S.TF) : 0) + (S.fanF ? P.pF : 0) + (S.ht ? P.Qht * 0.1 : 0) - QaF;
+  const qF = P.UAwF * (S.tamb - S.TF) + P.UAm * (S.TR - S.TF) + (mF ? P.UAdF * (S.tamb - S.TF) : 0) + (S.fanF ? P.pF : 0) + (S.htI ? P.Qht * 0.1 : 0) - QaF;
   const qR = P.UAwR * (S.tamb - S.TR) + P.UAm * (S.TF - S.TR) + (mR ? P.UAdR * (S.tamb - S.TR) : 0) + (S.fanR ? P.pR : 0) - QaR;
   S.TF += qF * h / CF; S.TR += qR * h / CR;
   // Điện năng
-  S.Pel = (on && C ? C.N / etaDC(S.rpm) + 7 : 0) + P.pBo + (S.fanF ? P.pF : 0) + (S.fanR ? P.pR : 0) + (S.fanC ? P.pC : 0) + (S.ht ? P.Qht + P.Qkhay : 0);
+  S.p = { mn: on && C ? C.N / etaDC(S.rpm) + 7 : (on ? 25 : 0), qF: S.fanF ? P.pF : 0, qR: S.fanR ? P.pR : 0, qC: S.fanC ? P.pC : 0, ht: S.ht ? (S.htI ? P.Qht + P.Qkhay : P.Qkhay) : 0,
+    bo: P.pBo, ev: S.evLenh ? 1.5 : 0, den: (S.dongF ? 1.5 : 0) + (S.dongR ? 2 : 0) };
+  S.Pel = S.p.mn + S.p.qF + S.p.qR + S.p.qC + S.p.ht + S.p.bo + S.p.ev + S.p.den;
+  S.cur = { mn: S.p.mn / (220 * 0.65), ht: S.p.ht / 220, dc: (S.p.qF + S.p.qR + S.p.qC + S.p.bo + S.p.ev + S.p.den) / (220 * 0.55) }; S.cur.tong = S.cur.mn + S.cur.ht + S.cur.dc;
   S.E += S.Pel * h / 3.6e6;
   const st = S.stat; st.n += h; st.TF += S.TF * h; st.TR += S.TR * h; st.P += S.Pel * h; st.run = (st.run || 0) + (on ? h : 0);
   st.maxF = Math.max(st.maxF, S.TF); st.maxR = Math.max(st.maxR, S.TR); st.minF = Math.min(st.minF ?? 99, S.TF); st.minR = Math.min(st.minR ?? 99, S.TR);
@@ -647,7 +771,8 @@ const CD = {
 
 /* ===================== Dựng sơ đồ SVG ===================== */
 const sd = $("sd");
-function el(tag, at, par, txt) { if (typeof par === "string") { txt = par; par = null; } const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; (par || sd).appendChild(e); return e; }
+let ROOT = sd;
+function el(tag, at, par, txt) { if (typeof par === "string") { txt = par; par = null; } const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; (par || ROOT).appendChild(e); return e; }
 const PIPES = {};
 function ong(id, d, kind, thin, gap) {
   const g = el("g", {});
@@ -902,17 +1027,224 @@ const THANG = [30, 60, 100, 150, 250, 400, 600];        // psig, thang đồng h
 function kim(gg, Pv) {          // Pv: bar tuyệt đối → hiển thị psig như đồng hồ nạp gas (có vùng chân không)
   const g = psig(Pv), gmin = -15, max = THANG.find(x => x >= g * 1.15) || 800;
   const fr = v => (v - gmin) / (max - gmin), ang = f => Math.PI * 0.75 + f * Math.PI * 1.5;
-  if (gg.max !== max) { gg.max = max; gg.ticks.innerHTML = "";
+  if (gg.max !== max) { gg.max = max; gg.ticks.innerHTML = ""; const R0 = ROOT; ROOT = sd;
     { const a0 = ang(0), a1 = ang(fr(0)); el("path", { d: `M${gg.cx + 50 * Math.cos(a0)},${gg.cy + 50 * Math.sin(a0)} A50,50 0 0 1 ${gg.cx + 50 * Math.cos(a1)},${gg.cy + 50 * Math.sin(a1)}`, fill: "none", stroke: "var(--s-am)", "stroke-width": 6, opacity: .55 }, gg.ticks); }
     for (let i = 0; i <= 10; i++) { const a = ang(i / 10), c = Math.cos(a), s = Math.sin(a);
       el("line", { x1: gg.cx + 50 * c, y1: gg.cy + 50 * s, x2: gg.cx + 45 * c, y2: gg.cy + 45 * s, stroke: "var(--fg)", "stroke-width": 1 }, gg.ticks); }
     for (const v of [gmin, 0, max]) { const a = ang(fr(v)), c = Math.cos(a), s = Math.sin(a);
       el("line", { x1: gg.cx + 50 * c, y1: gg.cy + 50 * s, x2: gg.cx + 40 * c, y2: gg.cy + 40 * s, stroke: "var(--fg)", "stroke-width": 1.6 }, gg.ticks);
-      el("text", { x: gg.cx + 31 * c, y: gg.cy + 31 * s + 3, class: "t-s", "text-anchor": "middle", style: "font-size:9px" }, gg.ticks, fmt(v, 0)); } }
+      el("text", { x: gg.cx + 31 * c, y: gg.cy + 31 * s + 3, class: "t-s", "text-anchor": "middle", style: "font-size:9px" }, gg.ticks, fmt(v, 0)); } ROOT = R0; }
   const a = ang(clamp(fr(g), 0, 1));
   gg.nd.setAttribute("x2", gg.cx + 44 * Math.cos(a)); gg.nd.setAttribute("y2", gg.cy + 44 * Math.sin(a));
   gg.v.textContent = fmt(g, 1) + " psig" + (g < 0 ? " (chân không)" : "");
   gg.v2.textContent = fmt(psia(Pv), 1) + " psia · ts = " + fmt(tsat(Pv), 1) + " °C";
+}
+
+
+/* ===================== Sơ đồ mạch điện board ===================== */
+const md = $("md"), MV = {}, W = {};
+function day(id, d, pha, k) {     // dây dẫn: lớp sáng (khi có điện), dây, chấm dòng điện
+  const g = el("g", {});
+  const h = el("path", { d, class: "wg" }, g), b = el("path", { d, class: "w" }, g), f = el("path", { d, class: "wf" }, g);
+  W[id] = { h, b, f, pha, k: k || "", off: 0, v: 0 }; return W[id];
+}
+function the_(x, y, w, cls) {      // nhãn giá trị dạng viên thuốc
+  const g = el("g", { class: "pill " + cls });
+  const r = el("rect", { x: x - w / 2, y: y - 11, width: w, height: 20, rx: 10 }, g);
+  const t = el("text", { x, y: y + 3.5, "text-anchor": "middle" }, g, "");
+  return { g, r, t };
+}
+function khoi(x, y, w, h, ten, phu, cls) {
+  const g = el("g", {});
+  const r = el("rect", { x, y, width: w, height: h, rx: 6, class: "blk " + (cls || "") }, g);
+  el("text", { x: x + w / 2, y: y + 16, class: "t-v", "text-anchor": "middle" }, g, ten);
+  el("text", { x: x + w / 2, y: y + 32, class: "t-s t-mu", "text-anchor": "middle" }, g, phu || "");
+  return { g, r };
+}
+function cTiep(x, y, ten) {
+  el("circle", { cx: x, cy: y, r: 3.8, fill: "var(--fg)" }); el("circle", { cx: x + 50, cy: y, r: 3.8, fill: "var(--fg)" });
+  const ln = el("line", { x1: x, y1: y, x2: x + 48, y2: y - 16, stroke: "var(--fg)", "stroke-width": 2.8, "stroke-linecap": "round" });
+  if (ten) el("text", { x: x + 25, y: y - 22, class: "t-s", "text-anchor": "middle" }, ten);
+  return { ln, x, y };
+}
+function datTiep(c, dong) { c.ln.setAttribute("x2", c.x + 48); c.ln.setAttribute("y2", dong ? c.y : c.y - 16); c.ln.setAttribute("stroke", dong ? "var(--ok)" : "var(--fg)"); }
+const MAU_D = { L: "var(--s-hv)", N: "var(--s-am)", D: "var(--s-tg)", V12: "var(--s-ng)", V5: "var(--s-hut)", S: "var(--accent)" };
+const zz = (x, y, n) => { let d = `M${x},${y} l6,-9`; for (let i = 0; i < n; i++) d += " l12,18 l12,-18"; return d + " l6,9"; };
+function dungMach() {
+  ROOT = md; md.innerHTML = "";
+  const t = (x, y, s, c, a) => el("text", Object.assign({ x, y, class: c || "t-s" }, a || {}), s);
+  const dot = (x, y) => el("circle", { cx: x, cy: y, r: 3.8, fill: "var(--fg)" });
+  const gap = d => el("path", { d, class: "gap", style: "stroke-width:9" });
+  const defs = el("defs", {}); const rg = el("radialGradient", { id: "mdGlow" }, defs);
+  el("stop", { offset: "0%", "stop-color": "#ffe066", "stop-opacity": .95 }, rg); el("stop", { offset: "100%", "stop-color": "#ffe066", "stop-opacity": 0 }, rg);
+  const sig = (id, d) => { const g = el("g", {}); el("path", { d, class: "gap", style: "stroke-width:7" }, g);
+    W[id] = { h: el("path", { d, class: "wg" }, g), b: el("path", { d, class: "sig" }, g), f: el("path", { d, class: "wf", style: "display:none" }, g), pha: "S", k: "", off: 0, v: 0 }; };
+  // Board
+  el("rect", { x: 140, y: 30, width: 676, height: 612, rx: 12, fill: "color-mix(in srgb,var(--s-hut) 7%,var(--surface))", stroke: "var(--s-hut)", "stroke-width": 2, "stroke-dasharray": "8 5" });
+  t(478, 634, "BOARD MẠCH CHÍNH (main PCB)", "t-v", { "text-anchor": "middle", style: "font-size:13px;letter-spacing:.06em;fill:var(--s-hut)" });
+  // Phích cắm, nguồn AC
+  el("path", { d: "M18,48 L42,48 Q48,48 48,54 L48,100 Q48,106 42,106 L18,106 Z", class: "eq" });
+  el("rect", { x: 2, y: 60, width: 16, height: 6, rx: 2, fill: "var(--fg)" }); el("rect", { x: 2, y: 86, width: 16, height: 6, rx: 2, fill: "var(--fg)" });
+  t(26, 40, "Phích cắm", "t-v", { "text-anchor": "middle" }); t(26, 122, "~ 220 V", "t-s t-mu", { "text-anchor": "middle" });
+  day("aL", "M48,66 L150,66", "L", "tong"); day("aN", "M48,92 L180,92", "N", "tong");
+  t(66, 58, "L", "t-m", { "text-anchor": "middle" }); t(66, 108, "N", "t-m", { "text-anchor": "middle" });
+  el("rect", { x: 150, y: 59, width: 26, height: 14, rx: 6, class: "eq" }); t(163, 52, "cầu chì F1", "t-s", { "text-anchor": "middle" });
+  day("aL2", "M176,66 L230,66", "L", "tong"); dot(230, 66);
+  el("path", { d: "M118,66 L118,72 M118,86 L118,92", stroke: "var(--fg)", "stroke-width": 1.4 }); el("rect", { x: 113, y: 72, width: 10, height: 14, rx: 2, fill: "var(--surface)", stroke: "var(--fg)" });
+  dot(118, 66); dot(118, 92); t(118, 122, "varistor", "t-s t-mu", { "text-anchor": "middle" });
+  // Relay xả đá → cầu chì nhiệt → điện trở xả đá // sưởi máng → N
+  day("rL", "M230,66 L250,66", "L", "ht");
+  MV.rly = cTiep(250, 66, "Relay RY1 (xả đá)"); day("rO", "M300,66 L760,66", "L", "ht");
+  MV.cc = el("rect", { x: 760, y: 58, width: 34, height: 16, rx: 7, class: "eq" }); t(777, 92, "cầu chì nhiệt", "t-s", { "text-anchor": "middle" });
+  day("rO2", "M794,66 L830,66", "L", "ht"); day("rO3", "M812,66 L812,36 L830,36", "L", "ht"); dot(812, 66);
+  MV.ht1 = el("path", { d: zz(830, 66, 4), fill: "none", stroke: "var(--fg)", "stroke-width": 2.2 }); t(956, 90, "Điện trở xả đá 220 W", "t-s");
+  MV.ht2 = el("path", { d: zz(830, 36, 4), fill: "none", stroke: "var(--fg)", "stroke-width": 2.2 }); t(956, 42, "Sưởi máng 12 W", "t-s");
+  day("rJ", "M926,36 L944,36 L944,66", "N", "ht"); dot(944, 66);
+  gap("M90,59 L90,73");
+  day("rN", "M926,66 L1180,66 L1180,16 L90,16 L90,92", "N", "ht"); dot(90, 92);
+  // Chỉnh lưu – tụ – IPM – máy nén
+  day("iL", "M230,66 L230,150 L280,150", "L", "mn"); day("iN", "M180,92 L180,180 L280,180", "N", "mn");
+  khoi(280, 132, 96, 64, "Cầu chỉnh lưu", "AC → DC");
+  day("dc1", "M376,150 L420,150", "D", "mn"); day("dc2", "M376,180 L420,180", "D", "mn");
+  khoi(420, 132, 86, 64, "Tụ lọc", "bus DC");
+  MV.uDC = the_(463, 214, 96, "pv");
+  day("dc3", "M506,150 L560,150", "D", "mn"); day("dc4", "M506,180 L560,180", "D", "mn");
+  MV.ipm = khoi(560, 120, 130, 88, "IPM", "6 IGBT – nghịch lưu", "ipm");
+  MV.ipmT = t(625, 190, "", "t-m", { "text-anchor": "middle", style: "font-size:11px" });
+  [["U", 160], ["V", 184], ["W", 208]].forEach(([s, y]) => { day("p" + s, `M690,${y - 24} L980,${y - 24}`, "D", "mn"); t(860, y - 30, s, "t-m"); });
+  el("circle", { cx: 1060, cy: 190, r: 58, class: "eq" }); t(1060, 264, "Máy nén BLDC 3 pha", "t-v", { "text-anchor": "middle" });
+  MV.mnV = el("circle", { cx: 1060, cy: 190, r: 52, fill: "none", stroke: "var(--line)", "stroke-width": 1 });
+  el("path", { d: "M980,136 L1010,136 L1060,190 M980,160 L1010,160 L1060,190 M980,184 L1060,190", fill: "none", stroke: "var(--fg)", "stroke-width": 1.4 });
+  MV.rotor = el("g", { transform: "translate(1078,190)" }); el("circle", { r: 15, fill: "var(--accent-soft)", stroke: "var(--accent)" }, MV.rotor);
+  el("text", { x: 0, y: 4, "text-anchor": "middle", class: "t-m", style: "font-size:10px" }, MV.rotor, "N S"); MV.rotA = 0;
+  MV.iMN = the_(1060, 288, 160, "pi");
+  // Nguồn xung → +12 V, +5 V
+  day("sL", "M230,150 L230,270 L280,270", "L", "dc"); day("sN", "M180,180 L180,300 L280,300", "N", "dc"); dot(230, 150); dot(180, 180);
+  khoi(280, 252, 110, 66, "Nguồn xung", "SMPS → 12 V, 5 V");
+  day("v12", "M390,268 L720,268 L720,564", "V12", "dc"); MV.u12 = the_(470, 268, 70, "pv");
+  day("v5", "M390,302 L540,302 L540,350", "V5", "dc"); MV.u5 = the_(470, 302, 64, "pv");
+  // Vi điều khiển
+  khoi(400, 350, 210, 262, "Vi điều khiển (MCU)", "đọc cảm biến · ra lệnh");
+  MV.mcuT = t(505, 420, "", "t-m", { "text-anchor": "middle", style: "font-size:11px" });
+  MV.mcuT2 = t(505, 440, "", "t-s", { "text-anchor": "middle" });
+  MV.mcuT3 = t(505, 458, "", "t-s", { "text-anchor": "middle" });
+  MV.mcuE = t(505, 484, "", "t-m", { "text-anchor": "middle", style: "font-size:13px;fill:var(--bad)" });
+  t(505, 604, "ADC ← cảm biến · ngõ vào ← công tắc cửa", "t-s t-mu", { "text-anchor": "middle", style: "font-size:9.5px" });
+  sig("sIPM", "M590,350 L590,330 L640,330 L640,208"); t(648, 322, "PWM 6 kênh → IPM", "t-s t-mu");
+  sig("sRY", "M440,350 L440,232 L268,232 L268,84"); t(276, 226, "transistor → cuộn relay", "t-s t-mu");
+  // Ngõ ra 12 V
+  MV.oT = {};
+  const ra = (k, y, ten) => {
+    day("o" + k, `M720,${y - 16} L793,${y - 16} L793,${y - 10}`, "V12", k); dot(720, y - 16);
+    sig("s" + k, `M610,${y} L780,${y}`);
+    el("rect", { x: 780, y: y - 10, width: 26, height: 20, rx: 3, class: "eq" }); t(793, y + 4, k === "ev" ? "DRV" : "Q", "t-m", { "text-anchor": "middle", style: "font-size:" + (k === "ev" ? 8 : 10) + "px" });
+    day("x" + k, `M806,${y} L1088,${y}`, "V12", k);
+    t(826, y - 5, ten, "t-v"); MV.oT[k] = t(826, y + 13, "", "t-s t-mu");
+  };
+  ra("ev", 380, "Van EEV 3 ngả – motor bước 4 pha"); ra("qF", 420, "Quạt dàn đông DC 12 V (PWM, FG)"); ra("qR", 460, "Quạt dàn mát DC 12 V (PWM, FG)");
+  ra("qC", 500, "Quạt dàn ngưng DC 12 V (PWM, FG)"); ra("dF", 540, "Đèn LED ngăn đông"); ra("dR", 580, "Đèn LED ngăn mát");
+  const qIcon = y => { const g = el("g", { transform: `translate(1110,${y})` }); el("circle", { r: 16, fill: "var(--surface)", stroke: "var(--fg)" }, g);
+    const r = el("g", {}, g); for (let i = 0; i < 3; i++) el("ellipse", { cx: 0, cy: -6.5, rx: 3.3, ry: 6.5, fill: "var(--accent)", opacity: .75, transform: `rotate(${i * 120})` }, r); return { rot: r, a: 0 }; };
+  { const g = el("g", { transform: "translate(1110,380)" }); el("circle", { r: 15, fill: "var(--accent-soft)", stroke: "var(--fg)" }, g);
+    MV.evArm = el("line", { x1: 0, y1: 0, x2: 0, y2: -11, stroke: "var(--accent)", "stroke-width": 2.6, "stroke-linecap": "round" }, g); }
+  MV.fF = qIcon(420); MV.fR = qIcon(460); MV.fC = qIcon(500);
+  MV.led = {};
+  for (const [k, y] of [["dF", 540], ["dR", 580]]) MV.led[k] = { glow: el("circle", { cx: 1110, cy: y, r: 26, fill: "url(#mdGlow)", opacity: 0 }), r: el("rect", { x: 1092, y: y - 6, width: 36, height: 12, rx: 5, fill: "var(--surface)", stroke: "var(--fg)" }) };
+  // Cảm biến NTC – điện trở kéo lên 10 kΩ – chân ADC
+  MV.cb = {};
+  [["R", 384, "R-sensor (ngăn mát)"], ["F", 418, "F-sensor (ngăn đông)"], ["D", 452, "F-DEF (dàn đông)"], ["E", 486, "R-DEF (dàn mát)"], ["A", 520, "A-sensor (môi trường)"]].forEach(([k, y, ten]) => {
+    t(14, y - 10, ten, "t-s");
+    el("path", { d: `M14,${y} L22,${y} M14,${y - 5} L14,${y + 5} M10,${y - 3} L10,${y + 3}`, stroke: "var(--fg)", "stroke-width": 1.4 });
+    el("rect", { x: 26, y: y - 6, width: 40, height: 12, rx: 3, class: "eq" }); el("path", { d: `M22,${y + 11} L70,${y - 11}`, stroke: "var(--fg)", "stroke-width": 1.2 });
+    day("c" + k, `M66,${y} L400,${y}`, "V5", "");
+    el("rect", { x: 136, y: y - 5, width: 8, height: 10, fill: "var(--surface)", stroke: "var(--fg)" });
+    dot(214, y); el("path", { d: `M214,${y} L214,${y - 4}`, stroke: "var(--s-hut)", "stroke-width": 1.6 });
+    el("rect", { x: 210, y: y - 17, width: 8, height: 13, rx: 1.5, fill: "var(--surface)", stroke: "var(--fg)" });
+    el("path", { d: `M214,${y - 17} L214,${y - 20} L222,${y - 20}`, stroke: "var(--s-hut)", "stroke-width": 1.6, fill: "none" }); t(224, y - 17, "+5V", "t-s", { style: "font-size:9px;fill:var(--s-hut)" });
+    MV.cb[k] = the_(310, y, 116, "pv");
+  });
+  t(46, 352, "NTC", "t-s t-mu", { "text-anchor": "middle", style: "font-size:9px" }); t(140, 352, "giắc", "t-s t-mu", { "text-anchor": "middle", style: "font-size:9px" }); t(214, 352, "R kéo lên 10 kΩ", "t-s t-mu", { "text-anchor": "middle", style: "font-size:9px" });
+  // Công tắc cửa (một đầu nối mass, đầu kia về ngõ vào MCU)
+  MV.ct = {};
+  [["F", 564, "CT cửa ngăn đông"], ["R", 596, "CT cửa ngăn mát"]].forEach(([k, y, ten]) => {
+    t(14, y - 10, ten, "t-s");
+    el("path", { d: `M14,${y} L22,${y} M14,${y - 5} L14,${y + 5} M10,${y - 3} L10,${y + 3}`, stroke: "var(--fg)", "stroke-width": 1.4 });
+    el("path", { d: `M22,${y} L60,${y}`, stroke: "var(--fg)", "stroke-width": 1.6 });
+    MV.ct[k] = cTiep(60, y, "");
+    day("d" + k, `M110,${y} L400,${y}`, "V5", "");
+  });
+  MV.note = el("text", { x: 150, y: 662, class: "t-v", style: "fill:var(--bad)" }, "");
+  const lg = [["var(--s-hv)", "AC – L"], ["var(--s-am)", "AC – N"], ["var(--s-tg)", "DC 310 V"], ["var(--s-ng)", "+12 V"], ["var(--s-hut)", "+5 V · cảm biến"], ["var(--idle)", "Không có điện"]];
+  lg.forEach(([c, s], i) => { const x = 820 + (i % 3) * 124, y = 660 + Math.floor(i / 3) * 22; el("line", { x1: x, y1: y, x2: x + 22, y2: y, stroke: c, "stroke-width": 3.4, "stroke-linecap": "round" }); t(x + 28, y + 4, s); });
+  el("line", { x1: 820, y1: 704, x2: 842, y2: 704, stroke: "var(--accent)", "stroke-width": 1.6, "stroke-dasharray": "5 4" }); t(848, 708, "Tín hiệu điều khiển từ MCU");
+  ROOT = sd;
+}
+function capNhatMach() {
+  const c = S.cur || {}, p = S.p || {}, cb = S.cb || {}, on = S.rpm > 0;
+  const I = { tong: c.tong || 0, mn: c.mn || 0, ht: c.ht || 0, dc: c.dc || 0, ev: p.ev / 12 || 0, qF: p.qF / 12 || 0, qR: p.qR / 12 || 0, qC: p.qC / 12 || 0, dF: S.dongF ? 0.12 : 0, dR: S.dongR ? 0.16 : 0 };
+  const st = (id, co) => {
+    const w = W[id]; if (!w) return; const col = !co ? "var(--idle)" : MAU_D[w.pha];
+    w.b.setAttribute("stroke", col); w.h.setAttribute("stroke", col); w.h.style.opacity = co ? .2 : 0;
+    const i = w.k ? I[w.k] || 0 : 0; w.v = co && i > 0.0005 ? 18 + 26 * Math.log10(1 + i * 1000) : 0; w.f.style.display = w.v > 0 ? "" : "none";
+  };
+  ["aL", "aN", "aL2", "iL", "iN", "sL", "sN", "rL", "dc1", "dc2", "dc3", "dc4", "v12", "v5", "rN"].forEach(id => st(id, true));
+  st("rO", S.ht); st("rO2", S.ht); st("rO3", S.ht); st("rJ", true);
+  ["pU", "pV", "pW"].forEach(id => st(id, on));
+  const evMove = Math.abs(S.stepsC - S.steps) > 0.5 || (cfg.sc === "ev" && S.evLenh);
+  st("oev", true); st("xev", evMove);
+  for (const k of ["qF", "qR", "qC"]) { st("o" + k, true); st("x" + k, !!S["fan" + k.slice(1) + "c"]); }
+  st("odF", true); st("xdF", S.dongF); st("odR", true); st("xdR", S.dongR);
+  for (const k of ["R", "F", "D", "E", "A"]) st("c" + k, true);
+  st("dF", true); st("dR", true);
+  const sg = (id, on_) => { const w = W[id]; w.b.setAttribute("stroke", on_ ? "var(--accent)" : "var(--idle)"); w.h.setAttribute("stroke", "var(--accent)"); w.h.style.opacity = on_ ? .18 : 0; };
+  sg("sIPM", on || (S.tryT > 0)); sg("sRY", S.ht); sg("sev", evMove); sg("sqF", S.fanFc); sg("sqR", S.fanRc); sg("sqC", S.fanCc); sg("sdF", S.dongF); sg("sdR", S.dongR);
+  datTiep(MV.rly, S.ht); datTiep(MV.ct.F, !S.dongF); datTiep(MV.ct.R, !S.dongR);
+  MV.ht1.setAttribute("stroke", S.htI ? "var(--s-hv)" : "var(--fg)"); MV.ht2.setAttribute("stroke", S.ht ? "var(--s-hv)" : "var(--fg)");
+  MV.ht1.setAttribute("stroke-dasharray", cfg.sc === "ht" ? "5 4" : "");
+  MV.ipm.r.classList.toggle("on", on);
+  MV.ipmT.textContent = on ? `${fmt(S.rpm / 30, 0)} Hz · ${fmt(40 + S.rpm * 0.034, 0)} V` : (S.lock > 0 ? "lỗi E8 – chờ" : S.tryT > 0 ? "đang thử khởi động" : "nghỉ");
+  MV.mnV.setAttribute("stroke", on ? "var(--ok)" : (cfg.sc === "mn" && (S.tryT > 0 || S.lock > 0)) ? "var(--bad)" : "var(--line)");
+  const pha = on ? p.mn / (1.732 * (40 + S.rpm * 0.034) * 0.9) : 0;
+  MV.iMN.t.textContent = on ? `${fmt(pha, 2)} A/pha · ${fmt(p.mn, 0)} W` : "dừng"; MV.iMN.g.classList.toggle("off", !on);
+  MV.uDC.t.textContent = "310 V DC"; MV.u12.t.textContent = "+12,0 V"; MV.u5.t.textContent = "+5,0 V";
+  MV.mcuT.textContent = (CD[S.mode] || ["–"])[0];
+  const v = (x, n) => x && x.ok ? fmt(x.T, n) : "lỗi";
+  MV.mcuT2.textContent = `F ${v(cb.F, 1)} · R ${v(cb.R, 1)} · A ${v(cb.A, 0)} °C`;
+  MV.mcuT3.textContent = `F-DEF ${v(cb.D, 1)} · R-DEF ${v(cb.E, 1)} °C`;
+  const loi = Object.keys(S.err || {}); MV.mcuE.textContent = loi.length ? "Mã lỗi: " + loi.join(" ") : "";
+  for (const k of ["R", "F", "D", "E", "A"]) { const x = cb[k]; if (!x) continue; MV.cb[k].t.textContent = `${fmt(x.V, 2)} V · ${x.ok ? fmt(x.R / 1000, 1) + " kΩ" : x.loi}`; MV.cb[k].g.classList.toggle("bad", !x.ok); }
+  const [aF, aR] = doMo(S.steps), vg = VUNG.find(z => Math.round(S.steps) >= z[0] && Math.round(S.steps) <= z[1]);
+  MV.oT.ev.textContent = `${Math.round(S.steps)} bước · ${vg ? vg[2] : ""}${cfg.sc === "ev" ? " · KẸT" : evMove ? " · đang chạy" : ""}`;
+  MV.oT.ev.style.fill = cfg.sc === "ev" ? "var(--bad)" : "";
+  MV.evArm.setAttribute("transform", `rotate(${S.steps / 500 * 300 - 150})`);
+  const fanT = (k, ten) => { const cmd = S["fan" + k + "c"], run = S["fan" + k]; MV.oT["q" + k].textContent = cmd ? (run ? "chạy · FG có xung" : "có 12 V · không quay · FG mất xung") : "dừng"; MV.oT["q" + k].style.fill = cmd && !run ? "var(--bad)" : ""; };
+  fanT("F"); fanT("R"); fanT("C");
+  MV.oT.dF.textContent = S.dongF ? "sáng – cửa ngăn đông mở" : "tắt"; MV.oT.dR.textContent = S.dongR ? "sáng – cửa ngăn mát mở" : "tắt";
+  for (const k of ["dF", "dR"]) { const on_ = k === "dF" ? S.dongF : S.dongR; MV.led[k].r.setAttribute("fill", on_ ? "#ffe066" : "var(--surface)"); MV.led[k].glow.setAttribute("opacity", on_ ? 1 : 0); }
+  MV.note.textContent = S.ht && !S.htI ? "Relay đã đóng nhưng điện trở xả đá hở mạch – chỉ còn dòng qua sưởi máng 12 W." :
+    ["F", "R", "C"].some(k => S["fan" + k + "c"] && !S["fan" + k]) ? "Board cấp 12 V, PWM cho quạt nhưng không nhận tín hiệu FG." :
+    cfg.sc === "mn" && (S.tryT > 0 || S.lock > 0) ? "IPM cấp xung nhưng máy nén không quay (không có sức phản điện động)." :
+    cfg.sc === "ev" ? "Board vẫn xuất xung cho van EEV nhưng van không đổi vị trí." : "";
+}
+function bangDo() {
+  const c = S.cur || {}, cb = S.cb || {}, on = S.rpm > 0;
+  const r = [["Điện áp vào board (L – N)", "220 V AC"], ["Bus DC sau chỉnh lưu (tụ lọc)", "310 V DC"], ["Ngõ ra nguồn xung", "+12 V · +5 V"],
+    ["Điện áp ra IPM (U – V – W)", on ? `${fmt(40 + S.rpm * 0.034, 0)} V AC · ${fmt(S.rpm / 30, 0)} Hz` : "0 V"], ["Dòng AC vào tủ (ampe kìm)", fmt(c.tong, 2) + " A"],
+    ["Ngõ relay RY1 → điện trở xả đá", S.ht ? "220 V AC" : "0 V"], ["Dòng điện trở xả đá + sưởi máng", fmt(c.ht, 2) + " A" + (S.ht && !S.htI ? " (chỉ sưởi máng – điện trở xả đá hở)" : "")],
+    ["Giắc van EEV (4 pha, 12 V)", `${Math.round(S.steps)} bước${Math.abs(S.stepsC - S.steps) > 0.5 ? " · đang xuất xung" : ""}${cfg.sc === "ev" ? " · van kẹt" : ""}`]];
+  for (const [k, ten] of [["F", "Giắc quạt dàn đông"], ["R", "Giắc quạt dàn mát"], ["C", "Giắc quạt dàn ngưng"]]) r.push([ten, S["fan" + k + "c"] ? `12 V · PWM · FG ${S["fan" + k] ? "có xung" : "không có"}` : "0 V"]);
+  r.push(["Giắc đèn LED ngăn đông / ngăn mát", `${S.dongF ? "12 V" : "0 V"} / ${S.dongR ? "12 V" : "0 V"}`]);
+  for (const [k, ten] of [["R", "R-sensor"], ["F", "F-sensor"], ["D", "F-DEF"], ["E", "R-DEF"], ["A", "A-sensor"]]) { const x = cb[k]; if (x) r.push([`Chân ${ten} (so với mass)`, `${fmt(x.V, 2)} V · ${x.ok ? fmt(x.R / 1000, 2) + " kΩ ⇒ " + fmt(x.T, 1) + " °C" : x.loi}`]); }
+  $("tbDo").innerHTML = "<tr><th class='l'>Đo kiểm trên board (đồng hồ vạn năng, ampe kìm)</th><th class='l'>Giá trị</th></tr>" + r.map(a => `<tr><td class="l">${a[0]}</td><td class="l num">${a[1]}</td></tr>`).join("");
+  $("log").innerHTML = LOG.slice(0, 18).map(([t, s]) => `<div><span>${t}</span>${s}</div>`).join("") || "<div class='note'>Chưa có sự kiện.</div>";
+}
+function bangNTC() {
+  const T = [-30, -25, -18, -10, 0, 3, 10, 25, 40];
+  $("tbNTC").innerHTML = "<tr><th>t (°C)</th><th>R NTC (kΩ)</th><th>U chân ADC (V)</th></tr>" +
+    T.map(t => { const R = Rntc(t); return `<tr><td class="num">${fmt(t, 0)}</td><td class="num">${fmt(R / 1000, 1)}</td><td class="num">${fmt(Vntc(R), 2)}</td></tr>`; }).join("") +
+    `<tr><td class="l" colspan="3" style="white-space:normal">NTC 5 kΩ ở 25 °C, B = 3950 K, điện trở kéo lên 10 kΩ lên 5 V (giá trị điển hình – mỗi hãng khác nhau). Hở mạch: ≈ 5 V; chập: ≈ 0 V.</td></tr>`;
+  $("tbLoi").innerHTML = "<tr><th class='l'>Mã lỗi (minh họa)</th><th class='l'>Nội dung</th></tr>" + Object.entries(MA_LOI).map(([k, v]) => `<tr><td class="l"><b>${k}</b></td><td class="l" style="white-space:normal">${v}</td></tr>`).join("") +
+    `<tr><td class="l" colspan="2" style="white-space:normal">Van EEV kẹt, van một chiều kẹt, thiếu gas, xì gas thường không có mã lỗi riêng – chẩn đoán bằng áp suất, nhiệt độ, số bước van. Mã lỗi và cách hiển thị khác nhau theo hãng – đối chiếu tài liệu sửa chữa từng model.</td></tr>`;
 }
 
 /* ===================== Cập nhật sơ đồ ===================== */
@@ -968,8 +1300,8 @@ function capNhatSoDo() {
   // tuyết, điện trở
   SV.frF.setAttribute("opacity", clamp(S.frF / 0.35, 0, 1) * 0.75);
   SV.frR.setAttribute("opacity", clamp(S.frR / 0.2, 0, 1) * 0.65);
-  SV.htF.setAttribute("stroke", S.ht ? "var(--s-hv)" : "var(--idle)");
-  SV.htF.classList.toggle("blink", S.ht);
+  SV.htF.setAttribute("stroke", S.htI ? "var(--s-hv)" : "var(--idle)");
+  SV.htF.classList.toggle("blink", S.htI);
   // gió
   const cA = t => t < -10 ? "var(--s-am)" : t < 8 ? "var(--accent)" : "var(--s-ng)";
   SV.airF.forEach(a => { a.style.display = S.fanF ? "" : "none"; a.setAttribute("stroke", cA(S.TF)); });
@@ -979,7 +1311,7 @@ function capNhatSoDo() {
   ctS(SV.ctF, S.dongF); ctS(SV.ctR, S.dongR);
   for (const [L_, mo] of [[SV.ledF, S.dongF], [SV.ledR, S.dongR]]) { L_.r.setAttribute("fill", mo ? "#ffe066" : "var(--idle)"); L_.glow.setAttribute("opacity", mo ? .35 : 0); }
   SV.htD.setAttribute("stroke", S.ht ? "var(--s-hv)" : "var(--idle)");
-  SV.cc.setAttribute("fill", S.ht ? "var(--s-ng)" : "var(--surface)");
+  SV.cc.setAttribute("fill", S.htI ? "var(--s-ng)" : "var(--surface)"); SV.cc.setAttribute("stroke", cfg.sc === "ht" ? "var(--bad)" : "var(--fg)");
   SV.TF.textContent = fmt(S.TF, 1) + " °C"; SV.TR.textContent = fmt(S.TR, 1) + " °C";
   // EEV
   SV.eevArm.setAttribute("transform", `rotate(${S.steps / 500 * 300 - 150})`);
@@ -990,6 +1322,7 @@ function capNhatSoDo() {
   // đồng hồ
   const Plo = C ? C.P0 : Psat(S.tlo), Phi = Psat(S.tk);
   kim(SV.gL, Plo); kim(SV.gH, Phi);
+  if (cfg.sc === "xi") { SV.gL.v2.textContent = "0 psig – hết gas"; SV.gH.v2.textContent = "0 psig – hết gas"; }
   // thẻ cảm biến
   const tg = (k, v) => SV.tags[k].textContent = SV.tags[k].dataset.ten + " " + v;
   tg("sF", fmt(S.TF, 1) + " °C"); tg("sR", fmt(S.TR, 1) + " °C"); tg("dF", fmt(S.TcF, 1) + " °C"); tg("dR", fmt(S.TcR, 1) + " °C");
@@ -1001,21 +1334,22 @@ function capNhatSoDo() {
     nt("1aF", cF ? C.t0 + cF.SHeq : C.t0, C.P0, cF ? cF.h1 : NaN); nt("1a", C.t0 + C.sh1a, C.P0, C.h1a); nt("1", C.t1, C.P0, C.h1);
   }
   // máy nén, quạt
-  SV.ring.setAttribute("opacity", act && (C.t2 > 105 || C.wet) || S.trip > 0 ? 1 : 0); SV.ring.classList.toggle("blink", !!(act && (C.t2 > 105 || C.wet)));
+  SV.ring.setAttribute("opacity", act && (C.t2 > 105 || C.wet) || S.trip > 0 || S.lock > 0 || S.tryT > 0 ? 1 : 0); SV.ring.classList.toggle("blink", !!(act && (C.t2 > 105 || C.wet)));
   SV.hz.textContent = on ? fmt(S.rpm / 30, 0) + " Hz" : "0 Hz";
   // bo mạch
   const [nm, ds] = CD[S.mode] || ["–", ""];
   const canh = canhBao();
-  SV.lamp.setAttribute("fill", canh.filter(c => c[0] !== "o").length ? "var(--warn)" : S.mode.startsWith("XA") ? "var(--s-tg)" : on ? "var(--ok)" : "var(--muted)");
-  SV.lampT.textContent = nm;
+  const loi = Object.keys(S.err);
+  SV.lamp.setAttribute("fill", loi.length || canh.some(c => c[0] === "b") ? "var(--bad)" : canh.filter(c => c[0] !== "o").length ? "var(--warn)" : S.mode.startsWith("XA") ? "var(--s-tg)" : on ? "var(--ok)" : "var(--muted)");
+  SV.lampT.textContent = nm + (loi.length ? " · " + loi.join(" ") : "");
   const dv = (k, on_, v) => { SV.dev[k].d.setAttribute("fill", on_ ? "var(--ok)" : "var(--idle)"); SV.dev[k].v.textContent = v; };
-  dv("mn", on, on ? `${fmt(S.rpm, 0)} vg/ph · ${fmt(S.Pel, 0)} W` : (S.toff < P.tOffMin ? `dừng – chờ ${fmt((P.tOffMin - S.toff) / 60, 1)} phút` : "dừng"));
-  dv("ev", aF > 0 || aR > 0, `${Math.round(S.steps)} bước – ${vung ? vung[2] : ""}`);
-  dv("qF", S.fanF, S.fanF ? "chạy" : (S.fanDelay && S.mode === "F" ? "trễ sau xả đá" : "dừng"));
-  dv("qR", S.fanR, S.fanR ? (S.mode === "R" || S.mode === "KEO" ? "chạy" : "chạy – xả đá tự nhiên dàn R") : "dừng");
-  dv("qC", S.fanC, S.fanC ? "chạy" : "dừng");
-  dv("ht", S.ht, S.ht ? `nung ${fmt(P.Qht + P.Qkhay, 0)} W · tuyết ${fmt(S.frF * 1000, 0)} g` : "tắt");
-  dv("cv", !!cF, cF ? "mở (dàn F đang cấp lỏng)" : "đóng – cách ly dàn F");
+  dv("mn", on, on ? `${fmt(S.rpm, 0)} vg/ph · ${fmt(S.p.mn, 0)} W` : S.lock > 0 ? "lỗi E8 – chờ thử lại" : S.tryT > 0 ? "đang thử khởi động – không quay" : (S.toff < P.tOffMin ? `dừng – chờ ${fmt((P.tOffMin - S.toff) / 60, 1)} phút` : "dừng"));
+  dv("ev", aF > 0 || aR > 0, `${Math.round(S.steps)} bước – ${vung ? vung[2] : ""}${cfg.sc === "ev" ? " (kẹt)" : ""}`);
+  dv("qF", S.fanF, S.fanF ? "chạy" : S.fanFc ? "có lệnh – không quay (E5)" : (S.fanDelay && S.mode === "F" ? "trễ sau xả đá" : "dừng"));
+  dv("qR", S.fanR, S.fanR ? (S.mode === "R" || S.mode === "KEO" ? "chạy" : "chạy – xả đá tự nhiên dàn R") : S.fanRc ? "có lệnh – không quay (E6)" : "dừng");
+  dv("qC", S.fanC, S.fanC ? "chạy" : S.fanCc ? "có lệnh – không quay (E7)" : "dừng");
+  dv("ht", S.ht, S.ht ? (S.htI ? `nung ${fmt(P.Qht + P.Qkhay, 0)} W · tuyết ${fmt(S.frF * 1000, 0)} g` : "relay đóng – điện trở hở, chỉ sưởi máng 12 W") : "tắt");
+  dv("cv", !!cF, cfg.sc === "cv" ? "kẹt mở – hơi chảy ngược vào dàn F" : cF ? "mở (dàn F đang cấp lỏng)" : "đóng – cách ly dàn F");
   dv("df", false, `${fmt(S.run / 3600, 1)} / ${cfg.defInt} h`);
   if (act) {
     SV.cs.Q0.textContent = fmt(C.Q0, 0) + " W"; SV.cs.N.textContent = fmt(C.N, 0) + " W"; SV.cs.Qk.textContent = fmt(C.Qk, 0) + " W";
@@ -1035,6 +1369,9 @@ function hoatCanh(now) {
   const sp = cfg.speed > 0;
   const rp = (q, on, w) => { if (on && sp) { q.a = (q.a + w * dt) % 360; q.rot.setAttribute("transform", `rotate(${q.a.toFixed(1)})`); } };
   rp(SV.fanF, S.fanF, 600); rp(SV.fanR, S.fanR, 600); rp(SV.fanC, S.fanC, 720);
+  rp(MV.fF, S.fanF, 600); rp(MV.fR, S.fanR, 600); rp(MV.fC, S.fanC, 720);
+  for (const k in W) { const w = W[k]; if (w.v > 0) { w.off = (w.off - w.v * dt) % 240; w.f.setAttribute("stroke-dashoffset", w.off.toFixed(1)); } }
+  if (S.rpm > 0 && sp) { MV.rotA = (MV.rotA + (120 + S.rpm / 10) * dt) % 360; MV.rotor.setAttribute("transform", `translate(1078,190) rotate(${MV.rotA.toFixed(1)} -18 0)`); }
   if (S.rpm > 0 && sp) { SV.rotA = ((SV.rotA || 0) + S.rpm / 60 * 360 * dt * 0.15) % 360; SV.rot.setAttribute("transform", `translate(140,700) rotate(${SV.rotA.toFixed(1)})`); }
   requestAnimationFrame(hoatCanh);
 }
@@ -1062,6 +1399,10 @@ function canhBao() {
   if (S.frF > 0.3 && !S.mode.startsWith("XA")) out.push(["w", `Dàn ngăn đông bám tuyết dày ${fmt(S.frF * 1000, 0)} g – UA giảm ${fmt((1 - 1 / (1 + S.frF / P.F0)) * 100, 0)} %`]);
   if (S.TF > setF() + 6 && S.mode !== "KEO" && S.t > 3600 * 6) out.push(["w", "Ngăn đông chưa đạt độ sau thời gian dài"]);
   if (S.TR < 0) out.push(["w", "Ngăn mát dưới 0 °C – thực phẩm có thể đóng băng"]);
+  if (S.TR > setR() + 5 && S.t > 6 * 3600 && S.mode !== "KEO") out.push(["w", `Ngăn mát ấm ${fmt(S.TR, 1)} °C`]);
+  if (cfg.sc === "xi" && S.rpm > 0) out.push(["b", "Không còn gas: áp suất hút = áp suất đẩy ≈ 0 psig, máy nén chạy không tải, không lạnh"]);
+  for (const k of Object.keys(S.err)) out.unshift(["b", `${k}: ${MA_LOI[k]}`]);
+  if (cfg.sc) out.push(["b", "Sự cố đang giả lập: " + SU_CO[cfg.sc][0]]);
   return out;
 }
 function nhanXet() {
@@ -1203,9 +1544,9 @@ function congThuc() {
 }
 function the() {
   const C = S.C, act = C && !C.pump;
-  const it = [["Ngăn đông", fmt(S.TF, 1), "°C"], ["Ngăn mát", fmt(S.TR, 1), "°C"], ["Nhiệt độ phòng", fmt(S.tamb, 1), "°C"], ["t0 bay hơi", act || (C && C.pump) ? fmt(C.t0, 1) : fmt(S.tlo, 1), "°C"], ["tk ngưng tụ", fmt(S.tk, 1), "°C"],
+  const it = [["Ngăn đông", fmt(S.TF, 1), "°C"], ["Ngăn mát", fmt(S.TR, 1), "°C"], ["t0 bay hơi", act || (C && C.pump) ? fmt(C.t0, 1) : fmt(S.tlo, 1), "°C"], ["tk ngưng tụ", fmt(S.tk, 1), "°C"],
     ["Máy nén", fmt(S.rpm, 0), "vg/ph"], ["Van EEV", Math.round(S.steps), "bước"], ["Công suất điện", fmt(S.Pel, 0), "W"], ["Năng suất lạnh", act ? fmt(C.Q0, 0) : "0", "W"],
-    ["t đẩy", C ? fmt(C.t2, 0) : "–", "°C"], ["Điện năng", fmt(S.E, 3), "kWh"], ["Tuyết dàn F", fmt(S.frF * 1000, 0), "g"]];
+    ["Điện năng", fmt(S.E, 3), "kWh"], ["Tuyết dàn F", fmt(S.frF * 1000, 0), "g"]];
   $("cards").innerHTML = it.map(a => `<div class="card"><span class="k">${a[0]}</span><span class="v">${a[1]}<i>${a[2]}</i></span></div>`).join("");
 }
 function bangTrangThai() {
@@ -1237,6 +1578,7 @@ function vmapCN() { const x = 30 + S.steps / 500 * 940; $("vmk").setAttribute("d
 function chanDoan() {
   const a = canhBao().map(c => ({ c: c[0] === "b" ? "b" : c[0] === "w" ? "w" : "", t: c[0] === "b" ? "Cảnh báo" : c[0] === "w" ? "Lưu ý" : "Thông tin", d: c[1] }));
   if (!a.some(x => x.c)) a.unshift({ c: "", t: "Vận hành bình thường", d: "Không có dấu hiệu bất thường theo ngưỡng giảng dạy." });
+  if (cfg.sc && HUONG[cfg.sc]) a.push({ c: "w", t: "Biểu hiện và cách kiểm tra – " + SU_CO[cfg.sc][0], d: HUONG[cfg.sc].join(" ") });
   const nx = nhanXet().map(c => ({ c: "", t: c[1], d: c[2] }));
   $("alerts").innerHTML = a.concat(nx).map(x => `<div class="al ${x.c}"><b>${x.t}</b>${x.d}</div>`).join("");
 }
@@ -1289,7 +1631,7 @@ function seg(id, items, get, set) {
   }
 }
 function dongBo() {
-  for (const [id, cur] of [["segKB", cfg.kb], ["segMC", MC], ["segSP", String(cfg.speed)], ["segCT", cfg.ct]])
+  for (const [id, cur] of [["segKB", cfg.kb], ["segMC", MC], ["segSP", String(cfg.speed)], ["segCT", cfg.ct], ["segSC", cfg.sc]])
     $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cur ? "true" : "false"));
   const kv = [["iSF", "setF", "vSF", v => fmt(v, 0) + " °C"], ["iSR", "setR", "vSR", v => fmt(v, 0) + " °C"], ["iTA", "tamb", "vTA", v => fmt(v, 0) + " °C"], ["iMF", "mF", "vMF", v => fmt(v, 0) + " kg"], ["iMR", "mR", "vMR", v => fmt(v, 0) + " kg"], ["iDI", "defInt", "vDI", v => fmt(v, 0) + " h"], ["iMS", "mS", "vMS", v => v + " bước"], ["iMN", "mN", "vMN", v => v < P.nMin ? "dừng" : fmt(v, 0) + " vg/ph"]];
   for (const [i, k, v, f] of kv) { $(i).value = cfg[k]; $(v).textContent = f(cfg[k]); }
@@ -1321,14 +1663,16 @@ function ganSuKien() {
   const cua = (k, mo) => {           // mo: true = mở cửa
     if (manDoor[k] === mo && !(!mo && S["door" + k] > 0)) return;
     manDoor[k] = mo; if (!mo) S["door" + k] = 0; if (mo) S.nDoor++;
+    ghiLog(mo ? `Mở cửa ${k === "F" ? "ngăn đông" : "ngăn mát"}: công tắc cửa hở, board bật đèn LED` : `Đóng cửa ${k === "F" ? "ngăn đông" : "ngăn mát"}`);
     S.dongF = S.doorF > 0 || manDoor.F; S.dongR = S.doorR > 0 || manDoor.R;
   };
+  seg("segSC", Object.entries(SU_CO).map(([k, v]) => [k, v[0], v[1]]), () => cfg.sc, v => { cfg.sc = v; ghiLog(v ? "Giả lập sự cố: " + SU_CO[v][0] + (v === "ev" ? ` – van đứng yên ở ${Math.round(S.steps)} bước` : "") : "Bỏ giả lập sự cố"); veTat(); });
   seg("segCF", [["dong", "Đóng"], ["mo", "Mở"]], () => "", v => cua("F", v === "mo"));
   seg("segCR", [["dong", "Đóng"], ["mo", "Mở"]], () => "", v => cua("R", v === "mo"));
-  $("bDef").onclick = () => { S.ep = true; capNhatNut(); };
+  $("bDef").onclick = () => { S.ep = true; ghiLog("Ép xả đá: board thu hồi gas rồi đóng relay điện trở"); capNhatNut(); };
   $("bFoodR").onclick = () => { const Cr = 40 + 3.6 * cfg.mR, Ca = 3.6 * 2; S.TR = (Cr * S.TR + Ca * 30) / (Cr + Ca); cfg.mR = Math.min(60, cfg.mR + 2); dongBo(); };
 }
-function veTat() { dongBo(); the(); capNhatSoDo(); veTrend(); veLgph(); veCanBang(); bangNut(); congThuc(); chanDoan(); bangTrangThai(); vmapCN(); }
+function veTat() { dongBo(); the(); capNhatSoDo(); capNhatMach(); bangDo(); veTrend(); veLgph(); veCanBang(); bangNut(); congThuc(); chanDoan(); bangTrangThai(); vmapCN(); }
 
 /* ===================== Vòng lặp ===================== */
 function ghiLichSu(force) {
@@ -1350,6 +1694,7 @@ function hienDongHo() {
   $("lFs").textContent = `cài ${fmt(setF(), 0)} °C`; $("lRs").textContent = `cài ${fmt(setR(), 0)} °C`;
   $("icPF").classList.toggle("on", cfg.pf); $("icPC").classList.toggle("on", cfg.pc); $("icDEF").classList.toggle("on", S.mode.startsWith("XA"));
   $("icDOOR").classList.toggle("on", !!(S.dongF || S.dongR));
+  const loi = Object.keys(S.err); $("lE").textContent = loi.length ? loi[0] : "--"; $("lEs").textContent = loi.length ? (loi.length > 1 ? loi.join(" ") : "xem bảng mã lỗi") : "không lỗi";
 }
 let last = performance.now(), lastSlow = 0, lastMid = 0;
 function tick() {
@@ -1359,12 +1704,12 @@ function tick() {
     while (t > 1e-6) { const h = Math.min(1, t); buoc(h); t -= h; ghiLichSu(false);
       if (cfg.kb === "24h" && S.t >= 86400 && !sumShown) { sumShown = true; cfg.speed = 0; tongKet(); dongBo(); break; } }
   }
-  hienDongHo(); capNhatSoDo(); vmapCN(); capNhatNut();
-  if (now - lastMid > 500) { lastMid = now; the(); chanDoan(); bangTrangThai(); }
+  hienDongHo(); capNhatSoDo(); capNhatMach(); vmapCN(); capNhatNut();
+  if (now - lastMid > 500) { lastMid = now; the(); chanDoan(); bangTrangThai(); bangDo(); }
   if (now - lastSlow > 1200) { lastSlow = now; veTrend(); veLgph(); veCanBang(); bangNut(); congThuc(); }
 }
 function batDau() {
-  dungSoDo(); vmap(); giaThiet(); ganSuKien(); soSanhMC();
+  dungSoDo(); dungMach(); vmap(); giaThiet(); bangNTC(); ganSuKien(); soSanhMC();
   KB["24h"].f(); buoc(0.001); ghiLichSu(true); veTat();
   setInterval(tick, 120);
   requestAnimationFrame(hoatCanh);

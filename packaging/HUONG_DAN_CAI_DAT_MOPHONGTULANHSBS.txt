@@ -6,7 +6,8 @@ Phần mềm mô phỏng theo thời gian tủ lạnh Side-by-Side hai dàn lạ
 ống sưởi chống đọng sương, hồi nhiệt lỏng – hơi, một van tiết lưu điện tử động cơ bước 1 đầu vào lỏng – 2 đầu ra
 cấp dàn lạnh ngăn đông và dàn lạnh ngăn mát, van một chiều ống hút dàn đông. Môi chất R600a, R134a, R290.
 Năm tình huống: hoạt động 24 h, tủ mới chạy, tủ đạt độ ngăn đông, tủ đạt độ ngăn mát, tủ đang xả đá;
-điều khiển tự động hoặc bằng tay; đồ thị lgP-h, bảng điểm nút, công thức tính nhiệt lượng thế số, đồ thị diễn
+điều khiển tự động hoặc bằng tay; sơ đồ mạch điện board mạch chính mô phỏng hoạt động (IPM, driver van EEV,
+quạt DC, cảm biến NTC, relay xả đá), 12 sự cố có mã lỗi kèm cách kiểm tra; đồ thị lgP-h, bảng điểm nút, công thức tính nhiệt lượng thế số, đồ thị diễn
 biến theo thời gian, so sánh ba môi chất. Không cần Internet hay MQTT.
 
 CÁCH DÙNG

@@ -4,7 +4,7 @@ Hiển thị trang mô phỏng dựng sẵn (tu_lanh_sbs.html): máy nén biến
 ống sưởi chống đọng sương, hồi nhiệt lỏng – hơi, một van EEV động cơ bước 1 đầu vào – 2 đầu ra
 cấp cho dàn lạnh ngăn đông và dàn lạnh ngăn mát, van một chiều trên ống hút dàn đông.
 Năm tình huống: hoạt động 24 h, tủ mới chạy, tủ đạt độ ngăn đông, tủ đạt độ ngăn mát,
-tủ đang xả đá; ba môi chất R600a, R134a, R290. Mô phỏng chạy theo thời gian ngay trong
+tủ đang xả đá; ba môi chất R600a, R134a, R290; sơ đồ mạch điện board mạch chính, 12 sự cố có mã lỗi. Mô phỏng chạy theo thời gian ngay trong
 trình duyệt nên thao tác không làm tải lại trang.
 Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang.
 Bảng tính chất môi chất được tính trước bằng CoolProp trong tools/gen.py.
