@@ -29,7 +29,7 @@ TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "1.7"
+PHIEN_BAN = "1.8"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Mô phỏng AC Inverter", layout="wide",
@@ -102,6 +102,10 @@ MAC_DINH = dict(
     xung_eev=XUNG_DM, che_do_eev="Manual", sh_dat=SH_DAT_MD, td_dk=TD_DK_MD, luong_gas=100, ban_dan_nong=0, ban_dan_lanh=0,
     nghet_tiet_luu=0, may_nen_yeu=0, kich_ban="Vận hành bình thường",
     che_do_kt=False, dap_an=None, su_co_an={}, ket_qua_kt=None, rm_bao="",
+    # mô phỏng theo thời gian
+    che_do_mp="thoi_gian", tg_reset=0, tg_bao="", tg_qn=100, tg_ql=100,
+    dien_tich=16, so_nguoi=2, cach_nhiet="Trung bình", nang=False, tn_max=35.0, bien_thien=False,
+    t_dau=31.0, rh_dau=70, gio_dau=13,
     **rm.MAC_DINH,
 )
 for k, v in MAC_DINH.items():
@@ -127,6 +131,8 @@ def ap_dung_kich_ban():
     for k, v in {**MAC_DINH_SU_CO, **KICH_BAN[ten]}.items():
         st.session_state[k] = int(round(v))
     st.session_state.xung_eev = XUNG_DM
+    st.session_state.tg_qn = int(round(KICH_BAN[ten].get("quat_nong", 100)))
+    st.session_state.tg_ql = int(round(KICH_BAN[ten].get("quat_lanh", 100)))
 
 
 def ve_xung_dinh_muc():
@@ -141,11 +147,13 @@ def tao_su_co_ngau_nhien():
         lo, hi = GIOI_HAN[k]
         an[k] = float(np.clip(goc + (v - goc) * random.uniform(0.75, 1.15), lo, hi))
     st.session_state.update(che_do_kt=True, dap_an=ten, su_co_an=an, ket_qua_kt=None,
-                            quat_nong=100, quat_lanh=100, xung_eev=XUNG_DM)
+                            quat_nong=100, quat_lanh=100, xung_eev=XUNG_DM,
+                            tg_reset=st.session_state.tg_reset + 1)
 
 
 def thoat_kiem_tra():
-    st.session_state.update(che_do_kt=False, dap_an=None, su_co_an={}, ket_qua_kt=None)
+    st.session_state.update(che_do_kt=False, dap_an=None, su_co_an={}, ket_qua_kt=None,
+                            tg_reset=st.session_state.tg_reset + 1)
     st.session_state.kich_ban = "Vận hành bình thường"
     ap_dung_kich_ban()
 
@@ -181,6 +189,18 @@ cong_suat = sb.selectbox("Năng suất lạnh định mức", [9000, 12000, 1800
 don_vi = sb.selectbox("Đơn vị áp suất hiển thị", ["bar (dư)", "psi (dư)", "kgf/cm² (dư)", "MPa (tuyệt đối)"])
 nen_so_do = sb.radio("Nền sơ đồ mô phỏng", ["trang", "den"], horizontal=True, key="nen_so_do",
                      format_func=lambda v: "⬛ Đen" if v == "den" else "⬜ Trắng")
+
+sb.radio("Chế độ mô phỏng", ["thoi_gian", "xac_lap"], key="che_do_mp",
+         format_func={"thoi_gian": "⏱️ Theo thời gian – remote, phòng, bo mạch",
+                       "xac_lap": "📊 Trạng thái xác lập – đặt thông số tay"}.get,
+         help="Theo thời gian: bật máy bằng remote, máy tự đổi tần số, quạt, van EEV theo nhiệt độ phòng; "
+              "tua nhanh +10 phút, +1 giờ. Trạng thái xác lập: đặt tay tần số, quạt, số xung EEV, nhiệt độ – "
+              "xem đồ thị lgP-h, điểm trạng thái, so sánh với máy chuẩn.")
+if st.session_state.che_do_mp == "thoi_gian":
+    from core.che_do_thoi_gian import hien_thi as _tg_hien_thi
+    _tg_hien_thi(st, sb, moi_chat, cong_suat, don_vi, nen_so_do, lay_he_thong, KICH_BAN, GIOI_HAN,
+                 tao_su_co_ngau_nhien, thoat_kiem_tra, ap_dung_kich_ban)
+    st.stop()
 
 sb.markdown("### 🎛️ Chế độ vận hành")
 kt = st.session_state.che_do_kt
@@ -361,6 +381,9 @@ SO_LE = 0 if DV == "psi" else (3 if DV == "MPa" else 2)
 # Giao diện chính
 # --------------------------------------------------------------------------
 st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Inverter – van tiết lưu điện tử EEV")
+if ss.tg_bao:
+    st.info(ss.tg_bao)
+    ss.tg_bao = ""
 
 c_sd, c_rm = st.columns([5, 1.1], gap="small")
 with c_sd:

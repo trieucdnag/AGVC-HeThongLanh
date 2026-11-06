@@ -4,9 +4,36 @@ Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, T
 
 ![](../docs/images/sodo_mophong_ac_inverter.png)
 
-Ứng dụng mô phỏng hệ thống lạnh một cấp nén hơi dùng van tiết lưu điện tử (EEV). Sơ đồ hoạt cảnh thể hiện dòng môi chất theo pha, máy nén rôto, quạt dàn nóng, quạt dàn lạnh, van EEV, mắt ga, phin lọc và bộ đồng hồ nạp gas. Kèm đồ thị lgP-h, bảng điểm trạng thái, 8 kịch bản sự cố và chế độ kiểm tra chẩn đoán cho sinh viên.
+Ứng dụng mô phỏng hệ thống lạnh một cấp nén hơi dùng van tiết lưu điện tử (EEV). Sơ đồ hoạt cảnh thể hiện dòng môi chất theo pha, máy nén rôto, quạt dàn nóng, quạt dàn lạnh, van EEV, mắt ga, phin lọc và bộ đồng hồ nạp gas. Kèm đồ thị lgP-h, bảng điểm trạng thái, 8 kịch bản sự cố và chế độ kiểm tra chẩn đoán cho sinh viên; có thêm chế độ **mô phỏng theo thời gian** (remote, phòng, bo mạch) như app Non-Inverter.
 
 Ứng dụng **không dùng MQTT**, không cần `config.json` hay Secrets.
+
+## Hai chế độ mô phỏng
+
+Chọn ở thanh bên, mục **Chế độ mô phỏng**:
+
+| Chế độ | Dùng để |
+|---|---|
+| **⏱️ Theo thời gian – remote, phòng, bo mạch** (mặc định, giống app Non-Inverter) | Bật máy bằng remote, quan sát máy tự điều chỉnh theo thời gian: tần số máy nén, van EEV, quạt DC, nhiệt độ – độ ẩm phòng; tua nhanh, nhật ký, đồ thị diễn biến, lgP-h trực tiếp, sơ đồ mạch điện cập nhật liên tục |
+| **📊 Trạng thái xác lập – đặt thông số tay** | Đặt tay tần số, quạt, số xung EEV, nhiệt độ; xem đồ thị lgP-h, bảng điểm trạng thái, so sánh với máy chuẩn, dấu hiệu sự cố |
+
+### Mô phỏng theo thời gian
+
+![](../docs/images/thoi_gian_ac_inverter.png)
+
+- **Thanh điều khiển:** ⏸ Tạm dừng · tốc độ ×1 … ×180 · ⏩ +10 phút · ⏩ +1 giờ · đồng hồ ngày – giờ · ↺ Khởi động lại ·
+  🔊 tiếng bíp · 📌 **Phân tích trạng thái này** (chuyển trạng thái đang chạy sang chế độ Trạng thái xác lập: tần số, quạt,
+  nhiệt độ phòng, ngoài trời).
+- **Remote:** ON/OFF, MODE (AUTO – COOL – DRY – FAN), TEMP ▲▼, FAN, SWING, SLEEP, TURBO, **ECO**, TIMER ON/OFF, LIGHT.
+- **Bo mạch dàn lạnh:** thermostat theo Δt = phòng − đặt (chạy khi Δt ≥ +0,5 K, thermo-OFF khi Δt ≤ −1 K), trễ bảo vệ 3 phút,
+  tần số yêu cầu 20 – 100 Hz theo Δt gửi qua dây S, quạt DC Auto, chống đóng băng, Sleep, Turbo 20 phút, ECO ≤ 70 Hz, DRY ≤ 45 Hz.
+- **Bo mạch dàn nóng:** khởi động mềm (0,5 Hz/s trong 60 s đầu), đổi tần số ≤ 1 Hz/s, van EEV giữ độ quá nhiệt 5 K
+  (~16 xung/s, vị trí chờ 200 xung), quạt DC theo tần số và nhiệt độ ngoài trời, hạn chế tần số khi TD/áp ngưng cao,
+  bảo vệ LP · HP · TD → dừng máy nén 3 phút rồi tự chạy lại, màn hình dàn lạnh nhấp nháy mã lỗi.
+- **Phòng và thời tiết:** diện tích, số người, cách nhiệt, nắng hướng Tây, ngoài trời cố định hoặc thay đổi theo giờ; trạng thái ban đầu.
+- **Sự cố:** chọn kịch bản hoặc chỉnh mức độ khi máy đang chạy; chế độ kiểm tra tạo sự cố ẩn và khởi động lại mô phỏng.
+  Mỗi tình trạng thiết bị mới cần lập bảng trạng thái xác lập (tính song song trên các nhân CPU, khoảng 10 – 60 giây, chỉ lần đầu);
+  máy chuẩn có bảng lập sẵn nên mở ngay.
 
 ## Remote điều khiển
 
@@ -100,6 +127,11 @@ core/mo_hinh.py             Mô hình nhiệt động tựa ổn định (CoolPr
 core/so_do.py               Chuyển kết quả tính sang dữ liệu cho sơ đồ
 core/so_do_template.html    Sơ đồ SVG + hoạt cảnh JavaScript
 core/nhat_ky.py             Diễn giải quyết định điều khiển, nhật ký CSV/TXT
+core/che_do_thoi_gian.py    Giao diện chế độ mô phỏng theo thời gian
+core/thoi_gian.py           Lập bảng trạng thái xác lập (song song nhiều tiến trình), dữ liệu cho component
+core/thoi_gian_template.html  Component thời gian thực: remote, bo mạch, sơ đồ, mạch điện, đồ thị, nhật ký
+core/luoi_chuan.py          Bảng trạng thái xác lập lập sẵn của máy chuẩn (3 môi chất × 4 công suất)
+core/tinh_chat.py           Đa thức tính chất môi chất gửi cho JavaScript
 ```
 
 Các hằng số van EEV (`XUNG_MAX`, `XUNG_CHET`, `XUNG_DM`) và ngưỡng bảo vệ (`TD_BAO_VE`, `hp_trip`, `lp_trip`) đặt ở đầu `core/mo_hinh.py`.

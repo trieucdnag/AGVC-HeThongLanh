@@ -154,4 +154,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # tiến trình con (tính song song bảng trạng thái của ứng dụng mô phỏng) – phải gọi đầu tiên trong bản đóng gói
+    import multiprocessing
+    multiprocessing.freeze_support()
+    os.environ["AGVC_SONG_SONG"] = "1"
     main()
