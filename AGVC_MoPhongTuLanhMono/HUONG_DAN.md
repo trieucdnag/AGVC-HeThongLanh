@@ -9,7 +9,7 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
   - màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng;
   - dàn lạnh, dàn ngưng chia vùng theo Δh, lớp tuyết bám dàn, điện trở xả đá nóng đỏ;
   - gió lạnh trong hai ngăn, cửa gió, đèn, cửa mở;
-  - đồng hồ áp suất hút – đẩy, mặt timer (vòng cam 8 h làm lạnh + 30 phút xả đá);
+  - đồng hồ áp suất hút – đẩy, mặt timer (vòng cam 8 h làm lạnh + 12 phút xả đá);
   - trạng thái 8 thiết bị, chỉ số chu trình.
 - **Sơ đồ mạch điện** (theo sơ đồ timer 4 chân thông dụng, có thêm công tắc cửa cho quạt): đường L ở trên, N ở dưới.
   - Nhánh đèn: công tắc cửa (đèn) – đèn.
