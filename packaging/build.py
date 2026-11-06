@@ -46,7 +46,7 @@ TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai 
        "MoPhongWaterChiller": "Mo phong Water Chiller", "MoPhongMayDaVien": "Mo phong may da vien",
        "MoPhongTuLanhSBS": "Mo phong tu lanh Side-by-Side",
        "MoPhongTuLanhMono": "Mo phong tu lanh mono 2 cua",
-       "MoPhongTuLanhInverter": "Mo phong tu lanh Inverter"}
+       "MoPhongTuLanhInverter": "Mo phong tu lanh 2 cua Inverter"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
 # Mỗi ứng dụng một bộ cài riêng: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
@@ -71,7 +71,7 @@ GOI = {
     "mo-phong-may-da-vien": _goi("AGVC_MoPhongMayDaVien", "AGVC Mo phong may da vien"),
     "mo-phong-tu-lanh-sbs": _goi("AGVC_MoPhongTuLanhSBS", "AGVC Mo phong tu lanh Side-by-Side"),
     "mo-phong-tu-lanh-mono": _goi("AGVC_MoPhongTuLanhMono", "AGVC Mo phong tu lanh mono 2 cua"),
-    "mo-phong-tu-lanh-inverter": _goi("AGVC_MoPhongTuLanhInverter", "AGVC Mo phong tu lanh Inverter"),
+    "mo-phong-tu-lanh-inverter": _goi("AGVC_MoPhongTuLanhInverter", "AGVC Mo phong tu lanh 2 cua Inverter"),
 }
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.

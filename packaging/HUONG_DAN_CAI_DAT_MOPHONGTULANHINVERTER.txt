@@ -10,14 +10,14 @@ relay – điện trở xả đá, cầu chì nhiệt, đèn LED, công tắc c�
 R600a, R134a; đồ thị lgP-h, công thức tính nhiệt lượng thế số. Không cần Internet hay MQTT.
 
 CÁCH DÙNG
-- Windows: mở biểu tượng "AGVC - Mô phỏng tủ lạnh Inverter" trên Desktop hoặc Start Menu.
-- macOS: mở Applications → "AGVC Mo phong tu lanh Inverter" → file "AGVC - Mo phong tu lanh Inverter.command".
+- Windows: mở biểu tượng "AGVC - Mô phỏng tủ lạnh 2 cửa Inverter" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong tu lanh 2 cua Inverter" → file "AGVC - Mo phong tu lanh 2 cua Inverter.command".
 - Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8515).
 - ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
 
 WEBAPP CHO PHÒNG THỰC HÀNH
-- Windows: Start Menu → "AGVC - Mô phỏng tủ lạnh Inverter (phòng lab, mạng LAN)".
-- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong tu lanh Inverter/AGVC" MoPhongTuLanhInverter --lan
+- Windows: Start Menu → "AGVC - Mô phỏng tủ lạnh 2 cửa Inverter (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong tu lanh 2 cua Inverter/AGVC" MoPhongTuLanhInverter --lan
 - Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8515
 - Lần đầu, Windows hỏi tường lửa: chọn Allow.
 
