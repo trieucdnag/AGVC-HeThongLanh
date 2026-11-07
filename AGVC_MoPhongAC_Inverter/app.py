@@ -29,7 +29,7 @@ TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "2.1"
+PHIEN_BAN = "2.2"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Mô phỏng AC Inverter", layout="wide",
@@ -176,7 +176,7 @@ with sb:
         f"<div style='display:flex;align-items:center;gap:10px;line-height:1.3'>{_img}"
         f"<div style='font-size:.86em'><b>{TRUONG}</b><br>{DON_VI}</div></div>"
         f"<div style='text-align:center;line-height:1.45;margin-top:10px'>"
-        f"<span style='font-size:1.05em'><b>Mô phỏng máy điều hòa Inverter – van EEV</b></span><br>"
+        f"<span style='font-size:1.05em'><b>Mô phỏng máy điều hòa Inverter</b></span><br>"
         f"Tác giả: <b>{TAC_GIA}</b><br><span style='font-size:.9em'>{CHUC_VU}</span></div>",
         unsafe_allow_html=True)
     st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
@@ -377,7 +377,7 @@ SO_LE = 0 if DV == "psi" else (3 if DV == "MPa" else 2)
 # --------------------------------------------------------------------------
 # Giao diện chính
 # --------------------------------------------------------------------------
-st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Inverter – van tiết lưu điện tử EEV")
+st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Inverter")
 def ve_thoi_gian():
     st.session_state.update(che_do_mp="thoi_gian", tg_reset=st.session_state.tg_reset + 1)
 
