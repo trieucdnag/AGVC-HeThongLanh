@@ -59,20 +59,8 @@ section{display:flex;flex-direction:column;gap:14px}
 .tog input{accent-color:var(--accent);width:16px;height:16px}
 .thanh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .thanh select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:6px 8px}
-.thanh select.chedo{font-weight:600;border-color:var(--accent)}
 .thanh .dh{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:15px;padding:4px 10px;border-radius:6px;background:var(--accent-soft)}
 .thanh .nho{font-size:13px;color:var(--muted)}
-.tay{display:none;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 12px;border:1px solid var(--s-ng);border-radius:10px;background:color-mix(in srgb,var(--s-ng) 7%,transparent);font-size:14px}
-.tay.on{display:flex}
-.tay label{display:flex;align-items:center;gap:6px}
-.tay input[type=range]{width:140px;accent-color:var(--s-ng)}
-.tay .gt{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;min-width:64px}
-.tay .nhom{display:flex;align-items:center;gap:4px}
-.tay .nhom button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:3px 10px;cursor:pointer}
-.tay .nhom button.on{background:var(--s-ng);border-color:var(--s-ng);color:#fff;font-weight:600}
-.tay .an{display:none}
-.tay .xuong{flex-basis:100%;height:0}
-.tay .tt{flex-basis:100%;font-size:13px;color:var(--muted)}
 .ops{display:flex;flex-wrap:wrap;gap:10px 26px}
 .op{display:flex;flex-direction:column;gap:5px}
 .op>span{font-size:13px;color:var(--muted)}
@@ -193,20 +181,6 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
         <button type="button" class="btn" id="bT60" title="Chạy nhanh 1 giờ">⏩ +1 giờ</button>
         <span class="dh" id="clkBar">–</span>
         <button type="button" class="btn" id="bDatLai" title="Tủ mới cắm điện: ngăn đông, ngăn mát, dàn lạnh bằng nhiệt độ môi trường">↺ Khởi động lại</button>
-        <select class="chedo" id="selCheDo" title="Auto: nhiệt độ hai ngăn tự diễn biến theo tải nhiệt. Manual: tự đặt nhiệt độ phòng, nhiệt độ hai ngăn (giữ cố định), tuyết bám dàn lạnh, bẩn dàn ngưng, tốc độ quạt">
-          <option value="auto">Chế độ Auto – Vận hành tự động</option><option value="tay">Chế độ Manual – Đặt điều kiện vận hành</option></select>
-      </div>
-      <div class="tay" id="pTay">
-        <b>⚙️ MANUAL</b>
-        <label>Nhiệt độ phòng <input type="range" id="tTN" min="16" max="43" step="0.5"><span class="gt" id="gTN"></span></label>
-        <label>Ngăn đông giữ <input type="range" id="tTF" min="-26" max="30" step="0.5"><span class="gt" id="gTF"></span></label>
-        <label>Ngăn mát giữ <input type="range" id="tTR" min="-2" max="30" step="0.5"><span class="gt" id="gTR"></span></label>
-        <span class="xuong"></span>
-        <label>Tuyết bám dàn lạnh <input type="range" id="tFR" min="0" max="600" step="10"><span class="gt" id="gFR"></span></label>
-        <label>Bẩn dàn ngưng <input type="range" id="tBN" min="0" max="100" step="5"><span class="gt" id="gBN"></span></label>
-        <span class="nhom">Quạt dàn lạnh <button type="button" data-tq="auto" class="on">Auto</button><button type="button" data-tq="tay">Manual</button>
-          <label class="an" id="oQ"><input type="range" id="tQ" min="0" max="120" step="5"><span class="gt" id="gQ"></span></label></span>
-        <span class="tt" id="tayTT"></span>
       </div>
     </div>
     <div class="grp">
@@ -1339,26 +1313,10 @@ function dongBo() {
   const kv = [["iTH", "th", "vTH", v => `số ${v} · ${fmt(th.off, 1)} ÷ ${fmt(th.on, 1)} °C`], ["iDP", "dp", "vDP", v => `vị trí ${v} · ${fmt(BETA[v] * 100, 0)} % gió`], ["iTA", "tamb", "vTA", v => fmt(v, 0) + " °C"], ["iMF", "mF", "vMF", v => fmt(v, 0) + " kg"], ["iMR", "mR", "vMR", v => fmt(v, 0) + " kg"]];
   for (const [i, k, v, f] of kv) { $(i).value = cfg[k]; $(v).textContent = f(cfg[k]); }
   $("iLich").checked = cfg.lich;
-  $("selToc").value = String(cfg.speed); $("selCheDo").value = cfg.che;
+  $("selToc").value = String(cfg.speed);
   $("bChay").textContent = cfg.chay ? "⏸ Tạm dừng" : "▶ Chạy";
-  $("pTay").classList.toggle("on", TAY()); $("grpMT").style.opacity = TAY() ? .45 : 1;
-  const T = cfg.tay;
-  for (const [i, k, g, f] of [["tTN", "tn", "gTN", v => fmt(v, 1) + " °C"], ["tTF", "tF", "gTF", v => fmt(v, 1) + " °C"], ["tTR", "tR", "gTR", v => fmt(v, 1) + " °C"],
-    ["tFR", "fr", "gFR", v => fmt(v, 0) + " g"], ["tBN", "bn", "gBN", v => fmt(v, 0) + " %"], ["tQ", "q", "gQ", v => fmt(v, 0) + " %"]]) { $(i).value = T[k]; $(g).textContent = f(T[k]); }
-  document.querySelectorAll("#pTay [data-tq]").forEach(b => b.classList.toggle("on", b.dataset.tq === T.qm));
-  $("oQ").classList.toggle("an", T.qm !== "tay");
-  capNhatTay();
   capNhatNut();
   $("mcNote").textContent = `${D.moi_chat[MC].nhom} · GWP ${D.moi_chat[MC].gwp} · nạp ${D.moi_chat[MC].nap} g · xi lanh ${fmt(B.Vh, 2)} cm³`;
-}
-function capNhatTay() {        // dòng giải thích Chế độ Manual
-  if (!TAY()) return;
-  const T = cfg.tay, th = TH(cfg.th);
-  $("tayTT").textContent = `Quạt dàn lạnh ${T.qm === "tay" ? "Manual " + fmt(T.q, 0) + " % (L ≈ 70 %, định mức 100 %)" : "Auto (theo timer, công tắc cửa)"} · bẩn dàn ngưng ${fmt(T.bn, 0)} %. `
-    + (T.tR >= th.on ? `Ngăn mát ${fmt(T.tR, 1)} °C ≥ ${fmt(th.on, 1)} °C (thermostat số ${cfg.th} đóng): máy nén chạy liên tục, trừ lúc timer ở 3–2 xả đá.`
-      : T.tR <= th.off ? `Ngăn mát ${fmt(T.tR, 1)} °C ≤ ${fmt(th.off, 1)} °C: thermostat ngắt, máy nén nghỉ – tăng nhiệt độ ngăn mát hoặc vặn thermostat số lớn hơn để chạy máy.`
-      : `Ngăn mát nằm trong vi sai thermostat (${fmt(th.off, 1)} ÷ ${fmt(th.on, 1)} °C): máy nén giữ trạng thái chạy/dừng hiện tại.`)
-    + " Dùng để quan sát đặc tính ống mao: áp suất, độ quá nhiệt, dòng điện thay đổi theo tải mà không phải chờ tủ thay đổi.";
 }
 function chayNhanh(giay) {       // ⏩ chạy nhanh
   for (let t = 0; t < giay; t++) { buoc(1); ghiLichSu(false); }
@@ -1377,16 +1335,6 @@ function ganSuKien() {
   $("selToc").onchange = e => { cfg.speed = +e.target.value; cfg.chay = true; dongBo(); };
   $("bT10").onclick = () => chayNhanh(600); $("bT60").onclick = () => chayNhanh(3600);
   $("bDatLai").onclick = () => { khoiDong(); buoc(0.01); ghiLichSu(true); cfg.chay = true; dongBo(); veTat(); };
-  $("selCheDo").onchange = e => {
-    cfg.che = e.target.value;
-    if (TAY()) { const T = cfg.tay; T.tn = Math.round(cfg.tamb * 2) / 2; T.tF = Math.round(S.TF * 2) / 2; T.tR = Math.round(S.TR * 2) / 2; T.fr = Math.round(S.fr * 100) * 10;
-      cfg.lich = false; ghiLog("Chế độ Manual – đặt điều kiện vận hành: nhiệt độ phòng, nhiệt độ hai ngăn giữ cố định"); }
-    else ghiLog("Chế độ Auto – vận hành tự động: nhiệt độ hai ngăn tự diễn biến theo tải nhiệt");
-    dongBo(); veTat();
-  };
-  const tayN = (i, k) => $(i).addEventListener("input", e => { cfg.tay[k] = +e.target.value; dongBo(); });
-  tayN("tTN", "tn"); tayN("tTF", "tF"); tayN("tTR", "tR"); tayN("tFR", "fr"); tayN("tBN", "bn"); tayN("tQ", "q");
-  document.querySelectorAll("#pTay [data-tq]").forEach(b => b.onclick = () => { cfg.tay.qm = b.dataset.tq; ghiLog(`Manual: quạt dàn lạnh ${b.dataset.tq === "tay" ? "điều khiển tay " + cfg.tay.q + " %" : "Auto (theo timer, công tắc cửa)"}`); dongBo(); });
   seg("segSC", Object.entries(SU_CO).map(([k, v]) => [k, v[0], v[1]]), v => { cfg.sc = v; if (v) ghiLog("Giả lập sự cố: " + SU_CO[v][0]); });
   const num = (i, k) => $(i).addEventListener("input", e => { cfg[k] = +e.target.value; dongBo(); });
   num("iTH", "th"); num("iDP", "dp"); num("iTA", "tamb"); num("iMF", "mF"); num("iMR", "mR");
@@ -1417,7 +1365,7 @@ function ghiLichSu(force) {
 }
 function hienDongHo() {
   const s = Math.floor(S.h0 * 3600 + S.t), d = Math.floor(s / 86400);
-  $("clk").textContent = dongHo(); $("clk2").textContent = `ngày ${d + 1} · đã chạy ${fmt(S.t / 3600, 2)} h · ×${cfg.speed}${cfg.chay ? "" : " · tạm dừng"}${TAY() ? " · Manual" : ""}`;
+  $("clk").textContent = dongHo(); $("clk2").textContent = `ngày ${d + 1} · đã chạy ${fmt(S.t / 3600, 2)} h · ×${cfg.speed}${cfg.chay ? "" : " · tạm dừng"}`;
   $("clkBar").textContent = dongHo();
   const [nm, ds] = giaiDoan(); $("stName").textContent = nm; $("stDesc").textContent = ds;
   const M = S.M || mach();
