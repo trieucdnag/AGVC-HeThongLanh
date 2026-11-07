@@ -73,7 +73,10 @@ App mở ở chế độ theo thời gian. Nút **📌 Phân tích trạng thái
 
 ## Sơ đồ mạch điện
 
-Chọn **⚡ Sơ đồ mạch điện** phía trên khung sơ đồ (chọn **❄️ Sơ đồ hệ thống lạnh** để quay lại):
+Phía trên khung sơ đồ có 3 nút: **❄️ Sơ đồ hệ thống lạnh** · **⚡ Sơ đồ mạch điện 1** · **⚡ Sơ đồ mạch điện 2**. Hai sơ đồ mạch điện là
+hai kiểu đấu dây thường gặp của máy Non-Inverter, cùng một mô phỏng, chuyển qua lại bất cứ lúc nào.
+
+### Sơ đồ mạch điện 1 – nguồn cấp ở dàn lạnh, dây liên kết 1 · N · ⏚
 
 ![](../docs/images/mach_dien_ac_non_inverter.png)
 
@@ -86,6 +89,22 @@ Chọn **⚡ Sơ đồ mạch điện** phía trên khung sơ đồ (chọn **�
 | Dàn nóng | OLP – máy nén C / R / S – tụ máy nén; quạt dàn nóng PSC 1 tốc độ – tụ quạt |
 
 Dây có điện đổi màu (L đỏ, N xanh, 12 V cam, 5 V xanh lá, không điện xám); vạch chạy thể hiện chiều và độ lớn dòng điện.
+
+### Sơ đồ mạch điện 2 – nguồn cấp ở dàn nóng, dây liên kết 1 · 2 · S · ⏚, dàn nóng có rơ-le
+
+![](../docs/images/mach_dien2_ac_non_inverter.png)
+
+| Khối | Nội dung hiển thị |
+|---|---|
+| Nguồn dàn nóng | Nguồn 1 pha 220 V vào **CB (aptomat 2P) đặt ở dàn nóng** → cầu đấu dàn nóng **L · N · 1 · 2 · S**; L nối tắt sang 1, N sang 2 |
+| Dây liên kết | **1 (L), 2 (N)** cấp điện cho bo mạch dàn lạnh; **S** – dây điều khiển 220 V; ⏚ nối vỏ. Hiển thị dòng dây 1, điện áp 1–2, S–2 |
+| Bo mạch dàn lạnh | Cầu chì F1, nguồn xung, MCU, ULN2003, **RY1 đóng pha L ra dây S**, rơ-le quạt dàn lạnh H – M – L, cảm biến NTC |
+| Rơ-le dàn nóng (RY-DN) | **Cuộn hút 220 V nối S – N**; tiếp điểm cấp L cho quạt dàn nóng và máy nén (qua OLP) |
+| Tải dàn nóng | Quạt dàn nóng PSC – tụ quạt; OLP – máy nén C / R / S – tụ máy nén |
+
+Khác sơ đồ 1: dòng máy nén **không đi qua dây liên kết và RY1 của bo mạch dàn lạnh** – dây S chỉ mang dòng cuộn hút (≈ 0,03 A);
+dàn lạnh nhận điện chờ qua dây 1 – 2 nên **phải ngắt CB ở dàn nóng** trước khi sửa chữa. Trễ 3 phút, thermo-OFF, chống đóng băng:
+RY1 mở → S = 0 V → rơ-le dàn nóng nhả; OLP ngắt: rơ-le dàn nóng vẫn hút, quạt dàn nóng vẫn chạy, chân C máy nén mất điện.
 
 ## Chạy trên máy
 

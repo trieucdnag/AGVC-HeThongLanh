@@ -71,6 +71,8 @@ và **Streamlit Community Cloud**.
 
 ![](docs/images/mach_dien_ac_non_inverter.png)
 
+![](docs/images/mach_dien2_ac_non_inverter.png)
+
 **Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh (AGVC_DieuKhienSuCoKhoLanh)**
 
 ![](docs/images/sodo_dieu_khien_su_co_kho_lanh.png)
