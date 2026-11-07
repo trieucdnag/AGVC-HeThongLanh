@@ -734,6 +734,8 @@ function dungSoDo() {
   for (const y of [300, 380]) el("line", { x1: 58, x2: 582, y1: y, y2: y, stroke: "var(--cab-edge)", "stroke-width": 3 });
   el("rect", { x: 62, y: 440, width: 516, height: 74, rx: 6, fill: "none", stroke: "var(--cab-edge)", "stroke-width": 2 });
   el("text", { x: 320, y: 482, class: "t-s t-mu", "text-anchor": "middle" }, "hộc rau quả");
+  SV.TF = el("text", { x: 260, y: 92, class: "t-l", "text-anchor": "middle", style: "font-size:28px" }, "");
+  SV.TR = el("text", { x: 440, y: 360, class: "t-l", "text-anchor": "middle", style: "font-size:30px" }, "");
   [[70, 104, 50, 22], [130, 108, 40, 18], [190, 100, 60, 26], [160, 164, 60, 14], [160, 278, 40, 20], [240, 268, 70, 30], [350, 276, 50, 22], [90, 352, 50, 26], [170, 356, 80, 22], [300, 350, 60, 28], [80, 486, 90, 24], [200, 490, 70, 20]]
     .forEach(([x, y, w, hh]) => el("rect", { x, y, width: w, height: hh, rx: 3, fill: "var(--cab-edge)", opacity: .35 }));
   // Dàn lạnh, quạt DC, điện trở, cầu chì nhiệt
@@ -888,6 +890,7 @@ function capNhatSoDo() {
   SV.dmp.setAttribute("transform", `rotate(${S.dmp * 70} 345 215)`);
   SV.dmpT.textContent = `Damper điện ${S.dmp > 0.95 ? "mở" : S.dmp < 0.05 ? "đóng" : "đang chạy"}${cfg.sc === "dp" && S.dmpLenh ? " (kẹt)" : ""}`;
   SV.dF.setAttribute("opacity", S.dongF ? 1 : 0); SV.dR.setAttribute("opacity", S.dongR ? 1 : 0);
+  SV.TF.textContent = fmt(S.TF, 1) + " °C"; SV.TR.textContent = fmt(S.TR, 1) + " °C";
   SV.den.setAttribute("fill", S.dongR ? "#ffe066" : "var(--idle)"); SV.glowR.setAttribute("opacity", S.dongR ? .35 : 0);
   const ctS = (c, dongCua) => { c.pl.setAttribute("x", dongCua ? c.x - 3 : c.x - 7); c.d.setAttribute("fill", dongCua ? "var(--idle)" : "var(--warn)"); };
   ctS(SV.ctF, !S.dongF); ctS(SV.ctR, !S.dongR);
