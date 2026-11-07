@@ -34,9 +34,11 @@ App mở ở chế độ theo thời gian. Nút **📌 Phân tích trạng thái
   bảo vệ LP · HP · TD → dừng máy nén 3 phút rồi tự chạy lại, màn hình dàn lạnh nhấp nháy mã lỗi.
 - **Chế độ Auto – Vận hành tự động / Chế độ Manual – Đặt điều kiện vận hành** (ô chọn trên thanh điều khiển):
   - **Auto:** phòng 16 m², 2 người, cách nhiệt trung bình, ngoài trời 35 °C; nhiệt độ phòng tự diễn biến theo tải nhiệt.
-  - **Manual:** người vận hành đặt **nhiệt độ ngoài trời** (24 – 44 °C) và **nhiệt độ gió vào dàn lạnh** (16 – 36 °C), giữ cố định;
-    **van EEV Auto** (bo mạch giữ SH 5 K) hoặc **Manual** (đặt 0 – 450 xung). Van Manual: app lập bảng trạng thái theo số xung cho
-    nhiệt độ đã đặt (vài giây, lần đầu), kim van chạy dần tới vị trí đặt ~16 xung/s.
+  - **Manual:** người vận hành đặt **nhiệt độ ngoài trời** (24 – 44 °C), **nhiệt độ gió vào dàn lạnh** (16 – 36 °C) – giữ cố định –,
+    **độ bẩn dàn lạnh**, **độ bẩn dàn nóng** (0 – 100 %); **van EEV Auto** (bo mạch giữ SH 5 K) hoặc **Manual** (0 – 450 xung);
+    **quạt dàn lạnh Auto** (remote, bo mạch) hoặc **Manual** (20 – 100 %); **quạt dàn nóng Auto** (theo tần số, nhiệt độ ngoài trời)
+    hoặc **Manual** (0 – 100 % khi máy nén chạy). Mỗi điều kiện mới, app lập bảng trạng thái (4 – 12 giây, lần đầu); kim van EEV
+    chạy dần tới vị trí đặt ~16 xung/s.
 - **Sự cố:** chọn kịch bản hoặc chỉnh mức độ khi máy đang chạy; chế độ kiểm tra tạo sự cố ẩn và khởi động lại mô phỏng.
   Mỗi tình trạng thiết bị mới cần lập bảng trạng thái xác lập (tính song song trên các nhân CPU, khoảng 10 – 60 giây, chỉ lần đầu);
   máy chuẩn có bảng lập sẵn nên mở ngay.

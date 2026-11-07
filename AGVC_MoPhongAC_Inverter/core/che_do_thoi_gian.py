@@ -32,17 +32,24 @@ def _dinh_muc(_lay_he_thong, mc: str, btu: int):
 
 
 @st.cache_data(max_entries=60, show_spinner=False)
-def _luoi_tay(_lay_he_thong, mc: str, btu: int, su_co: tuple, tn: float, tp: float) -> dict:
-    return tg.lap_luoi_tay(_lay_he_thong(mc, btu), btu, dict(su_co), tn, tp)
+def _luoi_tay(_lay_he_thong, mc: str, btu: int, su_co: tuple, tn: float, tp: float, eev_tay: bool, qn) -> dict:
+    return tg.lap_luoi_tay(_lay_he_thong(mc, btu), btu, dict(su_co), tn, tp, eev_tay, qn)
 
 
 def _nhan_tay():
-    """Chế độ Manual, van EEV đặt tay: trình duyệt yêu cầu bảng trạng thái tại (t ngoài trời, t gió vào dàn lạnh)."""
+    """Chế độ Manual: trình duyệt yêu cầu bảng trạng thái cho điều kiện đặt tay (t ngoài trời, t gió vào dàn lạnh,
+    độ bẩn hai dàn, quạt dàn nóng, chế độ van EEV)."""
     ss = st.session_state
     v = (ss.get("tg_mp") or {}).get("tay") or {}
     if not v:
         return
-    ss.tg_tay = None if v.get("tat") else (round(float(v["tn"]) * 2) / 2, round(float(v["tp"]) * 2) / 2)
+    if v.get("tat"):
+        ss.tg_tay = None
+        return
+    qn = float(v.get("qn", -1))
+    ss.tg_tay = dict(tn=round(float(v["tn"]) * 2) / 2, tp=round(float(v["tp"]) * 2) / 2,
+                     bl=float(int(v.get("bl", 0))), bn=float(int(v.get("bn", 0))),
+                     qn=qn if qn >= 0 else -1.0, eev="tay" if v.get("eev") == "tay" else "auto")
 
 
 def _nhan_chup():
@@ -53,6 +60,8 @@ def _nhan_chup():
     f = int(v.get("f", 0))
     chay = bool(v.get("chay")) and f > 0
     eev_tay = v.get("eev") == "manual"
+    if not ss.che_do_kt and v.get("bl") is not None:          # độ bẩn hai dàn đặt ở Chế độ Manual
+        ss.ban_dan_lanh, ss.ban_dan_nong = int(v["bl"]), int(v["bn"])
     ss.update(che_do_mp="xac_lap", che_do_ht="Manual", che_do_eev="Manual" if eev_tay else "Auto", chay=chay,
               xung_eev=int(np.clip(v.get("xung", ss.xung_eev), 0, 450)) if eev_tay else ss.xung_eev,
               tan_so=int(np.clip(f if chay else 60, 15, 100)),
@@ -110,9 +119,15 @@ def hien_thi(st_, sb, moi_chat, cong_suat, don_vi, nen, lay_he_thong, KICH_BAN, 
                               ss.t_dau, ss.rh_dau, ss.gio_dau)
     dv = {"bar": "bar", "psi": "psi", "kgf/cm²": "kgf", "MPa": "MPa"}.get(don_vi.split(" ")[0], "bar")
     luoi_tay = None
-    if ss.get("tg_tay"):
-        with st.spinner("Đang lập bảng trạng thái cho van EEV đặt tay (chế độ Manual)…"):
-            luoi_tay = _luoi_tay(lay_he_thong, moi_chat, cong_suat, tuple(sorted(su_co.items())), *ss.tg_tay)
+    T = ss.get("tg_tay")
+    if isinstance(T, dict):
+        sc_tay = dict(su_co)                    # độ bẩn hai dàn theo Chế độ Manual (chế độ kiểm tra: không thấp hơn sự cố ẩn)
+        sc_tay["ban_dan_lanh"] = max(sc_tay.get("ban_dan_lanh", 0.0), T["bl"]) if kt else T["bl"]
+        sc_tay["ban_dan_nong"] = max(sc_tay.get("ban_dan_nong", 0.0), T["bn"]) if kt else T["bn"]
+        with st.spinner("Đang lập bảng trạng thái cho điều kiện đặt ở Chế độ Manual (vài giây, lần đầu)…"):
+            luoi_tay = _luoi_tay(lay_he_thong, moi_chat, cong_suat, tuple(sorted(sc_tay.items())), T["tn"], T["tp"],
+                                 T["eev"] == "tay", T["qn"] if T["qn"] >= 0 else None)
+        luoi_tay = dict(luoi_tay, bl=T["bl"], bn=T["bn"], qn=T["qn"], eev=T["eev"])
     D = tg.du_lieu(ht, kq_dm, luoi, phong, su_co, kt, nen, dv, ss.tg_reset, cong_suat, luoi_tay)
 
     # ------------------------------ giao diện chính ------------------------------

@@ -81,20 +81,29 @@ def _hang(ht: HeThongLanh, base: ThongSo, ql: float, f: float, gh_qn: float, gh_
     return kq
 
 
-def lap_luoi_tay(ht: HeThongLanh, btu: int, su_co: dict, tn: float, tp: float) -> dict:
-    """Chế độ Manual: bảng trạng thái xác lập với SỐ XUNG EEV ĐẶT TAY tại nhiệt độ ngoài trời tn, gió vào dàn lạnh tp
-    cố định – theo (quạt DL, tần số, số xung). Điểm rơ-le áp thấp ngắt: mượn điểm chạy gần nhất, đánh dấu lp = 1."""
+LUOI_QL_TAY = [20.0, 40.0, 70.0, 100.0]          # % quạt dàn lạnh (Chế độ Manual: quạt chỉnh tay xuống tới 20 %)
+
+
+def lap_luoi_tay(ht: HeThongLanh, btu: int, su_co: dict, tn: float, tp: float, eev_tay: bool = True,
+                 qn: float | None = None) -> dict:
+    """Chế độ Manual: bảng trạng thái xác lập tại nhiệt độ ngoài trời tn, gió vào dàn lạnh tp cố định, theo
+    (quạt DL, tần số, số xung EEV). su_co: tình trạng thiết bị (đã gồm độ bẩn hai dàn đặt ở Chế độ Manual).
+    eev_tay=False: van EEV Auto – một điểm theo số xung, cột xung là số xung bo mạch chọn.
+    qn: tốc độ quạt dàn nóng đặt tay (%); None = Auto theo tần số, nhiệt độ ngoài trời.
+    Điểm rơ-le áp thấp ngắt: mượn điểm chạy gần nhất, đánh dấu lp = 1."""
     base = _co_so(ht.mc, btu, su_co)
     gh_qn, gh_ql = float(su_co.get("quat_nong", 100.0)), float(su_co.get("quat_lanh", 100.0))
+    ds_x = LUOI_X if eev_tay else [0.0]
     out = {k: [] for k in TRUONG}
-    for ql in LUOI_QL:
+    for ql in LUOI_QL_TAY:
         for f in LUOI_F:
+            q_n = min(qn, gh_qn) if qn is not None else quat_nong_auto(f, tn, gh_qn)
             hang, z = [], None
-            for x in reversed(LUOI_X):                          # từ van mở lớn về nhỏ: nghiệm trước làm điểm khởi động
-                ts = replace(base, che_do_eev="manual", xung_eev=x, tan_so=f, t_ngoai=tn, t_phong=tp,
-                             quat_lanh=min(ql, gh_ql), quat_nong=quat_nong_auto(f, tn, gh_qn))
+            for x in reversed(ds_x):                            # từ van mở lớn về nhỏ: nghiệm trước làm điểm khởi động
+                ts = replace(base, che_do_eev="manual" if eev_tay else "auto", xung_eev=x, tan_so=f, t_ngoai=tn,
+                             t_phong=tp, quat_lanh=min(ql, gh_ql), quat_nong=q_n)
                 try:
-                    k = ht._tinh_co_dinh(ts, z_doan=z)
+                    k = ht._tinh_co_dinh(ts, z_doan=z) if eev_tay else ht._tinh_auto(ts)
                 except Exception:                                # noqa: BLE001 – điểm không giải được
                     k = None
                 if k is not None and k.dang_chay and k.z:
@@ -115,10 +124,11 @@ def lap_luoi_tay(ht: HeThongLanh, btu: int, su_co: dict, tn: float, tp: float) -
                 dT = max(tp - k.Te, 0.01)
                 phi = min(0.98, max(k.SH, 0) / dT) ** 1.5 if k.SH > 0 else 0.0
                 v = dict(Te=k.Te, Tc=k.Tc, SH=k.SH, SC=k.SC, x3=k.x_vao_van, x1=k.x_ra_dan_lanh, m=k.m, Qo=k.Qo,
-                         W=k.W, I=k.I, T2=k.T_day, phi=phi, xung=x, lp=lp, vuot=1.0 if k.vuot_mien else 0.0)
+                         W=k.W, I=k.I, T2=k.T_day, phi=phi, xung=x if eev_tay else k.xung, lp=lp,
+                         vuot=1.0 if k.vuot_mien else 0.0)
                 for key in TRUONG:
                     out[key].append(round(float(v[key]), 5))
-    return dict(tn=tn, tp=tp, q=LUOI_QL, f=LUOI_F, x=LUOI_X, v=out)
+    return dict(tn=tn, tp=tp, q=LUOI_QL_TAY, f=LUOI_F, x=ds_x, v=out)
 
 
 _HT_TIEN_TRINH = {}
@@ -196,6 +206,7 @@ def du_lieu(ht: HeThongLanh, kq_dm, luoi: dict, phong: dict, su_co: dict, an: bo
         vom=dict(zip(("h", "P"), vom_bao_hoa(ht.fl))),
         phong=phong,
         sc=dict(quat_nong=float(su_co.get("quat_nong", 100.0)), quat_lanh=float(su_co.get("quat_lanh", 100.0))),
+        ban=dict(bl=0.0 if an else float(su_co.get("ban_dan_lanh", 0.0)), bn=0.0 if an else float(su_co.get("ban_dan_nong", 0.0))),
         an=bool(an), nen=nen, dv=don_vi, reset=int(reset),
         thang=list(THANG_DONG_HO.get(ht.mc, (350, 800))), thang_bar=THANG_BAR.get(ht.mc, 45),
     )

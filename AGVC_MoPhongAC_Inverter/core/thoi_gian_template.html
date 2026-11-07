@@ -31,6 +31,9 @@
 .mono .tay input[type=range]{width:130px; accent-color:var(--cam);}
 .mono .tay .gt{font-variant-numeric:tabular-nums; font-weight:700; min-width:62px;}
 .mono .tay .nhom button{padding:2px 10px;}
+.mono .tay .hg{display:flex; flex-wrap:wrap; gap:6px 22px; align-items:center; flex-basis:100%;}
+.mono .tay .nhom{display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+.mono .tay .nhom .tn{min-width:96px;}
 .mono .tay .nhom button.on{background:var(--cam); border-color:var(--cam); color:#fff; font-weight:600;}
 .mono .tay .an{display:none;}
 .mono .tay .tt{font-size:11.5px; color:var(--chu-mo);}
@@ -121,7 +124,7 @@ const MAU = {V_H:"var(--V_H)", M_H:"var(--M_H)", L_H:"var(--L_H)", M_L:"var(--M_
 const NET = {V_H:"2 15", V_L:"2 13", M_H:"11 7 2 7", M_L:"11 7 2 7", L_H:"22 5", OFF:"0 1"};
 const TOC = {V_H:1.0, V_L:1.55, M_H:0.55, M_L:0.8, L_H:0.22, OFF:0};
 const MODE_TEN = {auto:"TỰ ĐỘNG", cool:"LÀM LẠNH", dry:"HÚT ẨM", fan:"QUẠT"};
-const QUAT_TEN = {auto:"Tự động", thap:"Thấp (L)", vua:"Vừa (M)", cao:"Cao (H)", turbo:"Turbo", off:"Dừng"};
+const QUAT_TEN = {auto:"Tự động", thap:"Thấp (L)", vua:"Vừa (M)", cao:"Cao (H)", turbo:"Turbo", off:"Dừng", tay:"Manual"};
 const TRE_3P = 180;
 const TT_TEN = {max:"Tần số cao nhất", giam:"Giảm dần tần số theo nhiệt độ phòng", min:"Giữ nhiệt – tần số thấp nhất", turbo:"TURBO – tần số cao nhất",
   eco:"ECO – giới hạn tần số", dry:"DRY – hút ẩm, giới hạn tần số", gh:"Hạn chế tần số (bảo vệ TD / áp cao)", thermo_off:"Thermo-OFF – máy nén tạm dừng",
@@ -172,9 +175,9 @@ function noiSuy(G, ql, f, tn, tp){
 /* bảng van EEV đặt tay (chế độ Manual): nội suy theo (quạt DL, tần số, số xung) tại t ngoài trời, t gió vào cố định */
 function noiSuyTay(G, ql, f, x){
   const NF = G.f.length, NX = G.x.length;
-  const [a0, a] = viTri(G.q, ql), [b0, b] = viTri(G.f, f), [c0, c] = viTri(G.x, x);
+  const [a0, a] = viTri(G.q, ql), [b0, b] = viTri(G.f, f), [c0, c] = NX > 1 ? viTri(G.x, x) : [0, 0];
   const o = {}; for (const k of TRUONG) o[k] = 0;
-  for (let ia = 0; ia < 2; ia++) for (let ib = 0; ib < 2; ib++) for (let ic = 0; ic < 2; ic++){
+  for (let ia = 0; ia < 2; ia++) for (let ib = 0; ib < 2; ib++) for (let ic = 0; ic < (NX > 1 ? 2 : 1); ic++){
     const w = (ia ? a : 1 - a) * (ib ? b : 1 - b) * (ic ? c : 1 - c);
     if (w <= 1e-9) continue;
     const k = ((a0 + ia) * NF + (b0 + ib)) * NX + (c0 + ic);
@@ -184,7 +187,9 @@ function noiSuyTay(G, ql, f, x){
 }
 const cheDoTay = D => !!(D.tay && D.tay.on);
 const eevTay = D => cheDoTay(D) && D.tay.eev === "tay";
-const bangTayOk = D => !!(D.G2 && D.G2.tn === D.tay.tn && D.G2.tp === D.tay.tp);
+const qnYeuCau = T => T.qnm === "tay" ? T.qn : -1;       // quạt dàn nóng gửi cho Python: % đặt tay, −1 = Auto
+const bangTayOk = D => { const T = D.tay, G = D.G2;
+  return !!(T && G && G.tn === T.tn && G.tp === T.tp && G.bl === T.bl && G.bn === T.bn && G.qn === qnYeuCau(T) && G.eev === T.eev); };
 
 /* ------------------------------------------------------------------ *
  *  Trạng thái mô phỏng
@@ -304,13 +309,14 @@ function buoc(S, D, dt){
     else if (!S.cmd){ ql = C.ql_off; qin = "thap"; }
     else { ql = kep(60 + 40 * dtp / 3, 60, 100); qin = "auto"; }
   }
+  if (TAY && U.on && D.tay.qlm === "tay"){ ql = D.tay.ql; qin = "tay"; }    // Manual: quạt dàn lạnh chỉnh tay
   ql = Math.min(ql, D.sc.quat_lanh);
   S.ql = ql; S.qin = ql > 0 ? qin : "off"; S.mode_tt = U.on ? mode : "off"; S.td = td;
   // ---- quạt dàn nóng (%) ----
-  S.qn = S.chay ? Math.min(D.sc.quat_nong, kep(35 + 65 * S.f / 90 + 2 * (tn - 35), 35, 100)) : 0;
+  S.qn = S.chay ? Math.min(D.sc.quat_nong, TAY && D.tay.qnm === "tay" ? D.tay.qn : kep(35 + 65 * S.f / 90 + 2 * (tn - 35), 35, 100)) : 0;
   S.qout = S.chay;                                   // có lệnh chạy quạt (quạt hỏng: có lệnh nhưng 0 v/ph)
   // ---- trạng thái môi chất (bảng xác lập) ----
-  const ss = EVT && bangTayOk(D) ? noiSuyTay(D.G2, Math.max(ql, 40), Math.max(S.f, C.f_min), S.xung)
+  const ss = TAY && bangTayOk(D) ? noiSuyTay(D.G2, Math.max(ql, 20), Math.max(S.f, C.f_min), S.xung)
                                  : noiSuy(D.G, Math.max(ql, 40), Math.max(S.f, C.f_min), tn, S.Ta);
   if (ss.lp > 0.5){ ss.Te = D.tc_fn.tsat(C.lp) - 2; ss.Qo *= 0.3; ss.SH = Math.max(ss.SH, 20); ss.m *= 0.3; }
   S.ss = ss; S.vuot = S.chay && ss.vuot > 0.5;
@@ -1268,29 +1274,43 @@ function datEevTay(root, v){
   ghi(root._S, v === "tay" ? `Manual: van EEV chuyển sang điều khiển tay – giữ ${T.xung} xung` : "Manual: van EEV chuyển về Auto – bo mạch giữ độ quá nhiệt", "rm");
   veTay(root); guiTay(root);
 }
+function datQuatTay(root, k, v){
+  const T = root._tay, m = k + "m"; if (T[m] === v) return;
+  T[m] = v;
+  const S = root._S;
+  if (v === "tay" && S){ T[k] = kep(Math.round((k === "ql" ? (S.ql || 100) : (S.qn || 100)) / 5) * 5, k === "ql" ? 20 : 0, 100);
+    root.querySelector(".r-" + k).value = T[k]; }
+  ghi(S, `Manual: quạt dàn ${k === "ql" ? "lạnh" : "nóng"} ${v === "tay" ? "điều khiển tay " + T[k] + " %" : "Auto (bo mạch điều khiển)"}`, "rm");
+  veTay(root); guiTay(root);
+}
 function veTay(root){
   const T = root._tay, q = s => root.querySelector(s);
   q(".g-tn").textContent = f1(T.tn) + " °C"; q(".g-tp").textContent = f1(T.tp) + " °C";
+  q(".g-bl").textContent = T.bl + " %"; q(".g-bn").textContent = T.bn + " %";
+  q(".g-ql").textContent = T.ql + " %"; q(".g-qn").textContent = T.qn + " %";
   q(".g-x").textContent = `${T.xung} xung · ${f2(T.xung / 100)} vòng`;
   root.querySelectorAll(".tay [data-e]").forEach(b => b.classList.toggle("on", b.dataset.e === T.eev));
+  root.querySelectorAll(".tay [data-tq]").forEach(b => { const [k, v] = b.dataset.tq.split(":"); b.classList.toggle("on", T[k + "m"] === v); });
   root.querySelectorAll(".tay .o-x").forEach(e => e.classList.toggle("an", T.eev !== "tay"));
+  q(".tay .o-ql").classList.toggle("an", T.qlm !== "tay"); q(".tay .o-qn").classList.toggle("an", T.qnm !== "tay");
   capNhatTay(root);
 }
 function capNhatTay(root){
   const T = root._tay, D = root._D, e = root.querySelector(".tay .tt");
   if (!e || !D) return;
   if (!T.on){ e.textContent = ""; return; }
-  if (T.eev !== "tay"){ e.textContent = "Van EEV Auto: bo mạch tự giữ độ quá nhiệt 5 K."; return; }
-  e.textContent = bangTayOk(D) ? `Bảng trạng thái van đặt tay: sẵn sàng (${f1(T.tn)} °C / ${f1(T.tp)} °C)`
-                               : "⏳ Đang lập bảng trạng thái cho van đặt tay ở nhiệt độ này (vài giây)…";
+  e.textContent = (bangTayOk(D) ? "Bảng trạng thái: sẵn sàng · " : "⏳ Đang lập bảng trạng thái cho điều kiện này (vài giây)… · ")
+    + `Van EEV ${T.eev === "tay" ? "Manual " + T.xung + " xung" : "Auto (giữ SH 5 K)"} · quạt dàn lạnh ${T.qlm === "tay" ? "Manual " + T.ql + " %" : "Auto (remote, bo mạch)"}`
+    + ` · quạt dàn nóng ${T.qnm === "tay" ? "Manual " + T.qn + " % khi máy nén chạy" : "Auto (theo tần số, nhiệt độ ngoài trời)"}.`;
 }
-/* gửi yêu cầu lập bảng van EEV đặt tay cho Python (chỉ khi cần) */
+/* gửi yêu cầu lập bảng Chế độ Manual cho Python (chỉ khi cần) */
 function guiTay(root){
   const T = root._tay, D = root._D;
   if (!D || !root._send) return;
-  if (T.on && T.eev === "tay"){
-    const key = T.tn + "|" + T.tp;
-    if (!bangTayOk(D) && root._yc !== key){ root._yc = key; root._send("tay", {tn:T.tn, tp:T.tp}); }
+  if (T.on){
+    const key = [T.tn, T.tp, T.bl, T.bn, qnYeuCau(T), T.eev].join("|");
+    if (!bangTayOk(D) && root._yc !== key){ root._yc = key;
+      root._send("tay", {tn:T.tn, tp:T.tp, bl:T.bl, bn:T.bn, qn:qnYeuCau(T), eev:T.eev}); }
   } else if (root._yc){ root._yc = null; root._send("tay", {tat:1}); }
 }
 
@@ -1311,12 +1331,21 @@ function khoiTao(root){
       <option value="auto">Chế độ Auto – Vận hành tự động</option><option value="tay">Chế độ Manual – Đặt điều kiện vận hành</option></select>
   </div>
   <div class="tay">
-    <b>⚙️ MANUAL</b>
-    <label>Nhiệt độ ngoài trời <input type="range" class="r-tn" min="24" max="44" step="0.5" value="35"><span class="gt g-tn"></span></label>
-    <label>Gió vào dàn lạnh <input type="range" class="r-tp" min="16" max="36" step="0.5" value="27"><span class="gt g-tp"></span></label>
-    <span class="nhom">Van EEV <button data-e="auto" class="on">Auto</button><button data-e="tay">Manual</button></span>
-    <label class="o-x an">Số xung <input type="range" class="r-x" min="0" max="450" step="5" value="270"><span class="gt g-x"></span></label>
-    <button data-k="xdm" class="o-x an" title="Về số xung định mức">↺ 270 xung</button>
+    <div class="hg"><b>⚙️ MANUAL</b>
+      <label>Nhiệt độ ngoài trời <input type="range" class="r-tn" min="24" max="44" step="0.5" value="35"><span class="gt g-tn"></span></label>
+      <label>Gió vào dàn lạnh <input type="range" class="r-tp" min="16" max="36" step="0.5" value="27"><span class="gt g-tp"></span></label></div>
+    <div class="hg">
+      <label>Bẩn dàn lạnh <input type="range" class="r-bl" min="0" max="100" step="5" value="0"><span class="gt g-bl"></span></label>
+      <label>Bẩn dàn nóng <input type="range" class="r-bn" min="0" max="100" step="5" value="0"><span class="gt g-bn"></span></label></div>
+    <div class="hg">
+      <span class="nhom"><span class="tn">Van EEV</span><button data-e="auto" class="on">Auto</button><button data-e="tay">Manual</button>
+        <label class="o-x an"><input type="range" class="r-x" min="0" max="450" step="5" value="270"><span class="gt g-x"></span></label>
+        <button data-k="xdm" class="o-x an" title="Về số xung định mức">↺ 270 xung</button></span></div>
+    <div class="hg">
+      <span class="nhom"><span class="tn">Quạt dàn lạnh</span><button data-tq="ql:auto" class="on">Auto</button><button data-tq="ql:tay">Manual</button>
+        <label class="o-ql an"><input type="range" class="r-ql" min="20" max="100" step="5" value="100"><span class="gt g-ql"></span></label></span>
+      <span class="nhom"><span class="tn">Quạt dàn nóng</span><button data-tq="qn:auto" class="on">Auto</button><button data-tq="qn:tay">Manual</button>
+        <label class="o-qn an"><input type="range" class="r-qn" min="0" max="100" step="5" value="100"><span class="gt g-qn"></span></label></span></div>
     <span class="tt"></span>
   </div>
   <div class="hang1">
@@ -1354,6 +1383,7 @@ function khoiTao(root){
   root.addEventListener("click", e => {
     const x = e.target.closest("[data-x]"); if (x){ datXem(root, x.dataset.x); return; }
     const be = e.target.closest("[data-e]"); if (be){ datEevTay(root, be.dataset.e); return; }
+    const bq = e.target.closest("[data-tq]"); if (bq){ datQuatTay(root, ...bq.dataset.tq.split(":")); return; }
     const b = e.target.closest("[data-r],[data-k]"); if (!b) return;
     if (b.dataset.r){ nhanPhim(root, b.dataset.r); return; }
     const k = b.dataset.k, S = root._S, D = root._D;
@@ -1365,24 +1395,32 @@ function khoiTao(root){
       ghi(S, "Manual: đặt van EEV về định mức 270 xung", "rm"); }
     else if (k === "chup"){
       root._send("chup", {tp:Math.round(S.Ta * 10) / 10, tn:Math.round(S.tn * 10) / 10, f:Math.round(S.f), ql:Math.round(S.ql), qn:Math.round(S.qn),
-        gio:gioPhut(D, S.t, true), chay:S.chay, eev:eevTay(D) ? "manual" : "auto", xung:Math.round(S.xung)});
+        gio:gioPhut(D, S.t, true), chay:S.chay, eev:eevTay(D) ? "manual" : "auto", xung:Math.round(S.xung),
+        bl:cheDoTay(D) ? D.tay.bl : null, bn:cheDoTay(D) ? D.tay.bn : null});
     }
   });
   root.querySelector(".toc").addEventListener("change", e => { root._tocDo = +e.target.value; });
-  root._tay = {on:false, tn:35, tp:27, eev:"auto", xung:270};
+  root._tay = {on:false, tn:35, tp:27, bl:0, bn:0, eev:"auto", xung:270, qlm:"auto", ql:100, qnm:"auto", qn:100};
   root.querySelector(".chedo").addEventListener("change", e => {
     const T = root._tay; T.on = e.target.value === "tay";
     root.querySelector(".tay").classList.toggle("on", T.on);
-    ghi(root._S, T.on ? `Chuyển sang chế độ MANUAL: ngoài trời ${f1(T.tn)} °C, gió vào dàn lạnh ${f1(T.tp)} °C, van EEV ${T.eev === "tay" ? "Manual " + T.xung + " xung" : "Auto"}`
+    if (T.on && root._D && root._D.ban){                 // độ bẩn ban đầu lấy theo tình trạng thiết bị ở thanh bên
+      T.bl = Math.round(root._D.ban.bl / 5) * 5; T.bn = Math.round(root._D.ban.bn / 5) * 5;
+      root.querySelector(".r-bl").value = T.bl; root.querySelector(".r-bn").value = T.bn;
+    }
+    ghi(root._S, T.on ? `Chuyển sang chế độ MANUAL: ngoài trời ${f1(T.tn)} °C, gió vào dàn lạnh ${f1(T.tp)} °C, bẩn dàn lạnh ${T.bl} %, bẩn dàn nóng ${T.bn} %, van EEV ${T.eev === "tay" ? "Manual " + T.xung + " xung" : "Auto"}`
                       : "Chuyển sang chế độ AUTO: phòng tự diễn biến theo tải nhiệt", "rm");
     veTay(root); guiTay(root);
   });
-  [["r-tn", "tn"], ["r-tp", "tp"], ["r-x", "xung"]].forEach(([c, k]) => {
+  const TEN_TAY = {tn:"nhiệt độ ngoài trời", tp:"nhiệt độ gió vào dàn lạnh", bl:"độ bẩn dàn lạnh", bn:"độ bẩn dàn nóng",
+                   xung:"van EEV", ql:"quạt dàn lạnh", qn:"quạt dàn nóng"};
+  const DV_TAY = k => k === "tn" || k === "tp" ? " °C" : k === "xung" ? " xung" : " %";
+  [["r-tn", "tn"], ["r-tp", "tp"], ["r-bl", "bl"], ["r-bn", "bn"], ["r-x", "xung"], ["r-ql", "ql"], ["r-qn", "qn"]].forEach(([c, k]) => {
     const r = root.querySelector("." + c);
     r.addEventListener("input", () => { root._tay[k] = +r.value; veTay(root); });
     r.addEventListener("change", () => {
       const T = root._tay;
-      ghi(root._S, k === "xung" ? `Manual: đặt van EEV ${T.xung} xung` : `Manual: ${k === "tn" ? "nhiệt độ ngoài trời" : "nhiệt độ gió vào dàn lạnh"} ${f1(T[k])} °C`, "rm");
+      ghi(root._S, `Manual: đặt ${TEN_TAY[k]} ${k === "tn" || k === "tp" ? f1(T[k]) : T[k]}${DV_TAY(k)}`, "rm");
       guiTay(root);
     });
   });
@@ -1435,7 +1473,7 @@ export default function (component){
   datXem(root, root._xem || "sd");
   veRemote(root);
   root.querySelector(".nk .ds")._n = -1;
-  if (bangTayOk(D)) root._yc = D.tay.tn + "|" + D.tay.tp;
+  if (bangTayOk(D)) root._yc = [D.tay.tn, D.tay.tp, D.tay.bl, D.tay.bn, qnYeuCau(D.tay), D.tay.eev].join("|");
   guiTay(root); capNhatTay(root);
 }
 </script>
