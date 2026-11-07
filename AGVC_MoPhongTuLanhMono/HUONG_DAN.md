@@ -20,17 +20,19 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
   - Dây có điện tô đỏ (pha L) hoặc xanh (N), dây không có điện tô xám; nét chạy cho biết nhánh đang có dòng điện.
   - Tiếp điểm đóng / mở theo trạng thái thực; hiển thị điện áp chân 3, 4, 2, 1 so với N và dòng điện từng nhánh.
 - **Bảng đo kiểm** (đồng hồ vạn năng, ampe kìm), **nhật ký sự kiện** (thermostat đóng/ngắt, timer chuyển tiếp điểm, sò hở mạch, PTC, OLP…), **bảng điện trở đo nguội** của từng phần tử.
-- **Tình huống vận hành**: Chế độ Auto (5 trạng thái ban đầu: hoạt động 24 h, tủ mới chạy, tủ đạt độ, tủ đang xả đá, ép xả đá bằng tay) và Chế độ Manual – đặt điều kiện vận hành (xem mục bên dưới).
+- **Tình huống vận hành**: Chế độ Auto và Chế độ Manual – đặt điều kiện vận hành (xem mục bên dưới); chạy đủ 24 h ở Chế độ Auto thì hiện tổng kết kWh/ngày – kWh/năm.
 - **8 sự cố**: cảm biến lạnh (sò) hở, cảm biến nóng đứt, đứt điện trở xả đá, motor timer không quay, thermostat dính tiếp điểm, quạt dàn lạnh hỏng, **thiếu gas** (áp suất hút thấp, SH lớn, ngăn đông không đông, dòng nhỏ), **xì hết gas** (hai phía ≈ 0 psig, máy chạy không tải, không lạnh); kèm biểu hiện và cách kiểm tra.
 - **Thao tác**:
   - núm thermostat ngăn mát số 1 – 7 (số 4: ngắt 2,1 °C, đóng 4,1 °C), núm cửa gió ngăn mát 1 – 4;
   - mở cửa ngăn đông / ngăn mát;
   - xoay timer sang xả đá / về làm lạnh;
+  - cảm biến lạnh (sò): **Tự động** (đóng < −5 °C, hở > +10 °C) / **Đóng** (nối tắt hai đầu dây – thử điện trở xả đá khi dàn còn ấm; giữ lâu thì dàn nóng quá 72 °C làm đứt cảm biến nóng) / **Mở** (tháo một đầu dây – điện trở không nóng, motor timer quay hết đoạn xả đá);
 - **Kết quả tính toán**: đồ thị diễn biến theo thời gian, **lgP-h**, bảng điểm nút, **công thức nhiệt lượng thế số** (KaTeX), cân bằng năng lượng, nhiệt lượng riêng.
 
 ## Tình huống vận hành (như mô phỏng máy điều hòa Non-Inverter)
-- Thanh công cụ: **⏸ Tạm dừng / ▶ Chạy**, **tốc độ** (×1 – ×1800), **⏩ +10 phút**, **⏩ +1 giờ**, đồng hồ mô phỏng, **↺ Khởi động lại**, ô chọn chế độ.
-- **Chế độ Auto – Vận hành tự động** (mặc định): nhiệt độ hai ngăn tự diễn biến theo tải nhiệt (nhiệt độ phòng, thực phẩm, lịch mở cửa 24 h). Chọn **trạng thái ban đầu**: hoạt động 24 h (tổng kết kWh/ngày), tủ mới chạy, tủ đạt độ, tủ đang xả đá, ép xả đá bằng tay.
+- Thanh công cụ: **⏸ Tạm dừng / ▶ Chạy**, **tốc độ** (×1 – ×1800, mặc định ×10), **⏩ +10 phút**, **⏩ +1 giờ**, đồng hồ mô phỏng, **↺ Khởi động lại** (tủ mới cắm điện: ngăn đông, ngăn mát, dàn lạnh bằng nhiệt độ môi trường), ô chọn chế độ.
+- Mở phần mềm: tủ bắt đầu từ nhiệt độ môi trường, tốc độ ×10.
+- **Chế độ Auto – Vận hành tự động** (mặc định): nhiệt độ hai ngăn tự diễn biến theo tải nhiệt (nhiệt độ phòng, thực phẩm, lịch mở cửa 24 h).
 - **Chế độ Manual – Đặt điều kiện vận hành**: tự đặt nhiệt độ phòng (16 – 43 °C), **nhiệt độ ngăn đông, ngăn mát giữ cố định**, lượng tuyết bám dàn lạnh (0 – 600 g, giữ trong lúc chạy lạnh), độ bẩn dàn ngưng (0 – 100 %), quạt dàn lạnh Auto (theo timer, công tắc cửa) hoặc Manual 0 – 120 %. Thermostat, timer, sò, OLP, sự cố vẫn hoạt động như thường: ngăn mát ≥ điểm đóng của thermostat thì máy nén chạy liên tục. Dùng để quan sát **đặc tính ống mao** – áp suất, độ quá nhiệt, dòng điện thay đổi theo tải mà không phải chờ tủ thay đổi.
 
 ## Chân timer 4 chân
