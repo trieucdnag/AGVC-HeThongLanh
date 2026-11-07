@@ -28,10 +28,17 @@ Tiết lưu bằng ống mao hàn với ống hút (hồi nhiệt), bình tích 
   - MCU → transistor/IPM → quạt, damper, LED, relay (nét đứt: tín hiệu điều khiển);
   - dây sáng khi có điện, chấm chạy khi có dòng.
 - **Bảng đo kiểm** trên board, **nhật ký sự kiện** của board, **bảng NTC** (R, U theo t), **bảng mã lỗi**.
-- **5 tình huống**: hoạt động 24 h (tổng kết kWh/ngày – kWh/năm), tủ mới chạy (kéo nhiệt), tủ đạt độ, tủ đang xả đá, chế độ test.
+- **Tình huống vận hành**: Chế độ Auto và Chế độ Manual – đặt điều kiện vận hành (xem mục bên dưới); chạy đủ 24 h ở Chế độ Auto thì hiện tổng kết kWh/ngày – kWh/năm.
 - **9 sự cố**: cảm biến ngăn mát hở (E1), cảm biến ngăn đông chập (E2 – chạy dự phòng), cảm biến dàn lạnh hở (E3 – xả đá theo giờ), cầu chì nhiệt đứt (E4), quạt dàn lạnh hỏng (E5), damper kẹt đóng, máy nén/IPM không khởi động (E6), thiếu gas, xì hết gas; kèm biểu hiện và cách kiểm tra.
 - **Thao tác**: cài đặt nhiệt độ ngăn đông, ngăn mát, chu kỳ xả đá; mở/đóng cửa; chế độ test của board (ép chạy lạnh, ép xả đá).
 - **Kết quả tính toán**: đồ thị diễn biến (nhiệt độ, tần số, quạt, damper, công suất, tuyết), **lgP-h**, bảng điểm nút, **công thức nhiệt lượng thế số** (KaTeX), cân bằng năng lượng.
+
+## Tình huống vận hành (như mô phỏng máy điều hòa)
+- Thanh công cụ: **⏸ Tạm dừng / ▶ Chạy**, **tốc độ** (×1 – ×1800, mặc định ×10), **⏩ +10 phút**, **⏩ +1 giờ**, đồng hồ mô phỏng, **↺ Khởi động lại** (tủ mới cắm điện: ngăn đông, ngăn mát, dàn lạnh bằng nhiệt độ môi trường), ô chọn chế độ.
+- Mở phần mềm: tủ bắt đầu từ nhiệt độ môi trường, tốc độ ×10.
+- **Chế độ Auto – Vận hành tự động** (mặc định): nhiệt độ hai ngăn tự diễn biến theo tải nhiệt (nhiệt độ phòng, thực phẩm, lịch mở cửa 24 h).
+- **Chế độ Manual – Đặt điều kiện vận hành**: tự đặt nhiệt độ phòng (16 – 43 °C), **nhiệt độ ngăn đông, ngăn mát giữ cố định**, tuyết bám dàn lạnh (0 – 600 g, giữ trong lúc chạy lạnh), bẩn dàn ngưng (0 – 100 %), **máy nén Auto / Manual 43 – 143 Hz**, **quạt dàn lạnh Auto / Manual 0 – 100 %**. Board vẫn quyết định chạy – dừng, xả đá, damper, mã lỗi; giá trị Manual áp dụng khi board cho máy nén / quạt chạy. Dùng để quan sát ảnh hưởng của tần số, tải nhiệt, bẩn dàn ngưng tới áp suất, độ quá nhiệt, công suất điện và hệ số lạnh mà không phải chờ tủ thay đổi.
+- Ép chạy lạnh / ép xả đá: mục Thao tác → Chế độ test của board.
 
 ## Thuật toán board (mô hình giảng dạy)
 | Chế độ | Máy nén | Quạt dàn lạnh | Damper | Relay xả đá |
