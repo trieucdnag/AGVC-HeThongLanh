@@ -2,6 +2,8 @@
 
 Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
+📘 **Hướng dẫn sử dụng chi tiết (Word, có hình minh họa):** [HuongDan_SuDung_AGVC_MoPhongAC_Inverter.docx](HuongDan_SuDung_AGVC_MoPhongAC_Inverter.docx)
+
 ![](../docs/images/sodo_mophong_ac_inverter.png)
 
 Ứng dụng mô phỏng hệ thống lạnh một cấp nén hơi dùng van tiết lưu điện tử (EEV). Sơ đồ hoạt cảnh thể hiện dòng môi chất theo pha, máy nén rôto, quạt dàn nóng, quạt dàn lạnh, van EEV, mắt ga, phin lọc và bộ đồng hồ nạp gas. Kèm đồ thị lgP-h, bảng điểm trạng thái, 9 kịch bản sự cố (có hư hỏng van EEV – kim van kẹt) và chế độ kiểm tra chẩn đoán cho sinh viên; có thêm chế độ **mô phỏng theo thời gian** (remote, phòng, bo mạch) như app Non-Inverter.
@@ -113,13 +115,13 @@ Nên dùng Python 3.12. Trình chiếu cho sinh viên trong mạng LAN: thêm `-
 
 | Nhóm | Thông số |
 |---|---|
-| Cấu hình | Môi chất R32 / R410A / R22; năng suất 9.000–24.000 BTU/h; đơn vị áp suất; nền sơ đồ trắng (mặc định) hoặc đen |
+| Cấu hình | Môi chất R32 / R410A / R22; năng suất 9.000–24.000 BTU/h; nền sơ đồ trắng (mặc định) hoặc đen; áp suất hiển thị theo bar dư |
 | Vận hành – Manual | Chạy/dừng máy nén, tần số 15–100 Hz, tốc độ quạt dàn nóng, quạt dàn lạnh, nhiệt độ phòng, ngoài trời |
 | Vận hành – Auto | Như điều khiển bằng remote: bật/tắt, nhiệt độ phòng cài đặt (mặc định 24 °C), nhiệt độ trong phòng – gió hồi, nhiệt độ ngoài trời. Bộ điều khiển chọn tần số máy nén theo Δt = phòng − cài đặt (Δt ≤ 0: 20 Hz giữ nhiệt; tăng tuyến tính đến 100 Hz khi Δt ≥ 4 K; Δt ≤ −1 K: thermo-OFF), quạt dàn lạnh 60–100 % theo Δt, quạt dàn nóng theo tần số và nhiệt độ ngoài trời, EEV Auto |
 | Cảm biến | Dàn nóng: TH ngoài trời (gió vào dàn nóng), TD (đường nén, ngay đầu đẩy máy nén), TH lỏng (ống lỏng trước phin lọc, van EEV), TH hút (ống hút trước bình tách lỏng). Dàn lạnh: TH dàn (giữa dàn lạnh), TH phòng (gió hồi). Hiển thị trên sơ đồ hệ thống lạnh ở cả hai chế độ; máy nén dừng thì cảm biến đọc nhiệt độ môi trường |
 | Van EEV – Manual | Người vận hành đặt 0–450 xung = 0–4,5 vòng kim van (100 xung/vòng). Dưới 30 xung van đóng kín; 270 xung là điểm định mức (SH ≈ 6 K) |
 | Van EEV – Auto | Bộ điều khiển tự tính số xung: xung tiền định theo tần số máy nén, nhiệt độ phòng, ngoài trời + hiệu chỉnh giữ độ quá nhiệt mục tiêu (cảm biến TH dàn, TH hút) + mở thêm van khi nhiệt độ đầu đẩy (cảm biến TD) vượt ngưỡng. Giới hạn 50–450 xung; máy nén dừng thì về vị trí chờ 200 xung |
-| Sự cố | Thiếu gas, dư gas, dàn nóng bẩn, quạt dàn nóng hỏng, nghẹt van/phin lọc, dàn lạnh bẩn, quạt dàn lạnh yếu, máy nén yếu |
+| Sự cố | Thiếu gas, dư gas, dàn nóng bẩn, quạt dàn nóng hỏng, nghẹt van/phin lọc, dàn lạnh bẩn, quạt dàn lạnh yếu, máy nén yếu, hư hỏng van EEV (kim van kẹt, vị trí kẹt 0 – 450 xung) |
 | Kiểm tra | Tạo sự cố ngẫu nhiên, ẩn nguyên nhân; sinh viên chọn chẩn đoán và kiểm tra đáp án |
 | Nhật ký điều khiển | Tab «📜 Nhật ký điều khiển»: diễn giải từng quyết định của bộ điều khiển (công thức, số liệu); tự ghi mỗi khi thay đổi chế độ, thông số, tình trạng thiết bị (tối đa 500 bản ghi); tải CSV (Excel) hoặc TXT |
 
