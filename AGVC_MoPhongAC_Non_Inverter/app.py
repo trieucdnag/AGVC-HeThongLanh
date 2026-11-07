@@ -18,7 +18,7 @@ import streamlit as st
 import CoolProp.CoolProp as CP
 
 from core.mo_hinh import (MayMono, TinhTrang, KICH_BAN, MAC_DINH_SU_CO, GIOI_HAN, TEN_THONG_SO, MOI_CHAT,
-                          QUAT_LANH, TEN_QUAT, LUOI_TP, LUOI_TN, LUOI_Q, TE_DM, TC_DM, SH_DM, SC_DM,
+                          QUAT_LANH, TEN_QUAT, LUOI_TP, LUOI_TN, LUOI_Q, LUOI_QTAY, TE_DM, TC_DM, SH_DM, SC_DM,
                           T_PHONG_DM, T_NGOAI_DM, diem_trang_thai)
 from core.tinh_chat import vom_bao_hoa, P_ATM
 from core import giao_dien as gd
@@ -62,6 +62,11 @@ def giai(moi_chat: str, cong_suat: int, tp: float, tn: float, q: str, tt: TinhTr
     return {k: (float(v) if isinstance(v, (float, np.floating)) else v) for k, v in r.items()}
 
 
+@st.cache_data(max_entries=200, show_spinner=False)
+def lay_luoi_tay(moi_chat: str, cong_suat: int, tp: float, tn: float, tt: TinhTrang) -> dict:
+    return lay_may(moi_chat, cong_suat).luoi_tay(tp, tn, tt)
+
+
 @st.cache_data(show_spinner=False)
 def logo_base64() -> str:
     import base64
@@ -75,7 +80,7 @@ def fmt(v, n=1):
 # --------------------------------------------------------------------------
 MAC_DINH = dict(
     kich_ban="Vận hành bình thường", che_do_kt=False, dap_an=None, su_co_an={}, ket_qua_kt=None, reset=0,
-    vi_sai=2.0, pt_tp=27.0, pt_tn=35.0, pt_q="cao", che_do_mp="thoi_gian", tg_bao="",
+    vi_sai=2.0, pt_tp=27.0, pt_tn=35.0, pt_q="cao", che_do_mp="thoi_gian", tg_bao="", tg_tay=None,
     **{k: v for k, v in MAC_DINH_SU_CO.items()},
 )
 for k, v in MAC_DINH.items():
@@ -112,11 +117,27 @@ def xu_ly_chup():
     ss.pt_tp = float(np.clip(round(v.get("tp", 27) * 2) / 2, 14, 36))
     ss.pt_tn = float(np.clip(round(v.get("tn", 35) * 2) / 2, 18, 46))
     ss.pt_q = v.get("q", "cao") if v.get("q") in QUAT_LANH else "cao"
+    tay = ""
+    if v.get("tay") and not ss.che_do_kt:          # Chế độ Manual: chuyển độ bẩn hai dàn, quạt dàn nóng sang tình trạng thiết bị
+        ss.ban_dan_lanh = float(np.clip(round(v.get("bl", 0)), 0, 100))
+        ss.ban_dan_nong = float(np.clip(round(v.get("bn", 0)), 0, 100))
+        ss.quat_nong = float(np.clip(round(min(v.get("qn", 100), ss.quat_nong)), 0, 100))
+        tay = (f" Từ Chế độ Manual: bẩn dàn lạnh {ss.ban_dan_lanh:.0f} %, bẩn dàn nóng {ss.ban_dan_nong:.0f} %, "
+               f"quạt dàn nóng {ss.quat_nong:.0f} % (ghi vào Tình trạng thiết bị ở thanh bên)"
+               + (f"; quạt dàn lạnh đặt tay {v.get('ql_tay'):.0f} % – lấy mức gần nhất" if v.get("ql_tay") else "") + ".")
     ss.che_do_mp = "xac_lap"
     ss.tg_bao = (f"📌 Đã nhận trạng thái lúc **{v.get('gio', '')}** từ mô phỏng theo thời gian: gió hồi {fmt(ss.pt_tp)} °C, "
                  f"ngoài trời {fmt(ss.pt_tn)} °C, quạt dàn lạnh {TEN_QUAT.get(ss.pt_q, '')}"
                  + ("" if v.get("chay") else " (lúc đó máy nén không chạy – trang này tính giả định máy nén đang chạy)")
-                 + ". Bấm ⏱️ Quay lại mô phỏng theo thời gian để mô phỏng tiếp (mô phỏng bắt đầu lại từ đầu).")
+                 + "." + tay + " Bấm ⏱️ Quay lại mô phỏng theo thời gian để mô phỏng tiếp (mô phỏng bắt đầu lại từ đầu).")
+
+
+def xu_ly_tay():
+    """Chế độ Manual: trình duyệt yêu cầu bảng trạng thái tại (t gió vào, t ngoài trời, độ bẩn hai dàn, quạt dàn nóng)."""
+    v = (ss.get("mono") or {}).get("tay") or {}
+    if not v:
+        return
+    ss.tg_tay = None if v.get("tat") else tuple(round(float(v[k]) * 2) / 2 for k in ("tp", "tn", "bl", "bn", "qn"))
 
 
 def ve_thoi_gian():
@@ -240,14 +261,24 @@ rơ-le máy nén + quạt dàn nóng (cùng một dây cấp ra cầu đấu dà
 # ==========================================================================
 if not XAC_LAP:
     phong = gd.thong_so_phong(**PHONG_MD)
+    luoi_tay = None
+    if ss.tg_tay:
+        tp_, tn_, bl_, bn_, qn_ = ss.tg_tay
+        hl = dict(ban_dan_lanh=max(gia_tri["ban_dan_lanh"], bl_) if kt else bl_,
+                  ban_dan_nong=max(gia_tri["ban_dan_nong"], bn_) if kt else bn_,
+                  quat_nong=min(gia_tri["quat_nong"], qn_))
+        tt_tay = TinhTrang(**{**gia_tri, **hl})
+        luoi_tay = dict(tp=tp_, tn=tn_, bl=bl_, bn=bn_, qn=qn_, f=LUOI_QTAY,
+                        v=lay_luoi_tay(moi_chat, cong_suat, tp_, tn_, tt_tay),
+                        sc=dict(ban_lanh=hl["ban_dan_lanh"], quat_nong=hl["quat_nong"]))
     st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Non-Inverter")
     st.caption("Bấm **ON/OFF** trên remote để bật máy. Máy nén tốc độ cố định chạy – dừng theo thermostat (có trễ bảo vệ 3 phút); "
                "quạt dàn nóng 1 tốc độ chạy cùng máy nén; quạt dàn lạnh 3 tốc độ (L – M – H, Auto, Turbo); tiết lưu bằng ống mao. "
                "Đổi tình trạng thiết bị ở thanh bên khi máy đang chạy để quan sát phản ứng của hệ thống. "
                "Chọn **Chế độ Manual – Đặt điều kiện vận hành** trên thanh công cụ của mô phỏng để tự đặt nhiệt độ ngoài trời và "
                "nhiệt độ gió vào dàn lạnh (giữ cố định).")
-    MONO(key="mono", data=gd.du_lieu(may, luoi, phong, gia_tri, ss.vi_sai, kt, nen, don_vi, ss.reset),
-         on_chup_change=xu_ly_chup)
+    MONO(key="mono", data=gd.du_lieu(may, luoi, phong, gia_tri, ss.vi_sai, kt, nen, don_vi, ss.reset, luoi_tay),
+         on_chup_change=xu_ly_chup, on_tay_change=xu_ly_tay)
     khung_chan_doan()
     with st.expander("ℹ️ Remote, bo mạch điều khiển và mô hình theo thời gian", expanded=False):
         bo_mach_remote()
@@ -256,8 +287,9 @@ if not XAC_LAP:
 ngoài trời {fmt(PHONG_MD['tn_max'])} °C, phòng ban đầu {fmt(PHONG_MD['t_dau'])} °C – {PHONG_MD['rh_dau']} %; nhiệt độ phòng tự diễn biến theo tải nhiệt.
 
 **Chế độ Manual – Đặt điều kiện vận hành** (ô chọn trên thanh công cụ của mô phỏng): nhiệt độ ngoài trời (24 – 44 °C) và nhiệt độ
-gió vào dàn lạnh – gió hồi (16 – 36 °C) giữ cố định theo thanh trượt, phòng không còn tự diễn biến; remote, thermostat, trễ 3 phút,
-quạt, OLP vẫn hoạt động như thường. Gió vào ≥ t đặt + vi sai/2: máy nén chạy liên tục; gió vào ≤ t đặt − vi sai/2: thermo-OFF.
+gió vào dàn lạnh – gió hồi (16 – 36 °C) giữ cố định theo thanh trượt, phòng không còn tự diễn biến; đặt độ bẩn dàn lạnh, dàn nóng
+(0 – 100 %); quạt dàn lạnh Auto (remote, bo mạch) hoặc Manual 30 – 110 % (L ≈ 70 %, M ≈ 85 %, H = 100 %, Turbo ≈ 110 %); quạt dàn
+nóng Auto (chạy cùng máy nén) hoặc Manual 0 – 100 %. Remote, thermostat, trễ 3 phút, OLP vẫn hoạt động như thường. Gió vào ≥ t đặt + vi sai/2: máy nén chạy liên tục; gió vào ≤ t đặt − vi sai/2: thermo-OFF.
 Dùng để quan sát **đặc tính ống mao** – độ quá nhiệt, áp suất thay đổi theo tải (đổi gió vào, ngoài trời, tốc độ quạt) mà không
 phải chờ phòng thay đổi.
 

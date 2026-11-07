@@ -45,7 +45,7 @@ def thong_so_phong(dien_tich: float, so_nguoi: int, cach_nhiet: str, nang: bool,
 
 
 def du_lieu(may: MayMono, luoi: dict, phong: dict, su_co: dict, vi_sai: float, an: bool, nen: str,
-            don_vi: str, reset: int) -> dict:
+            don_vi: str, reset: int, luoi_tay: dict | None = None) -> dict:
     btu = may.btu
     return dict(
         cfg=dict(mc=may.ten_mc, btu_txt=f"{btu:,} BTU/h".replace(",", "."), kw=may.Qo_dm, ong_mao=list(may.ong_mao),
@@ -53,12 +53,13 @@ def du_lieu(may: MayMono, luoi: dict, phong: dict, su_co: dict, vi_sai: float, a
                  p_qn=P_QUAT_NONG * btu / 12000, p_ql=P_QUAT_LANH * btu / 12000, quat=QUAT_LANH,
                  m_gio=may.V_lanh * RHO_KK, c_nong=may.C_nong, tu_nen=TU_MAY_NEN.get(btu, 30),
                  tu_quat=TU_QUAT.get(btu, 2.0)),
-        G=dict(tp=LUOI_TP, tn=LUOI_TN, q=LUOI_Q, f=luoi),
+        G=dict(tp=LUOI_TP, tn=LUOI_TN, q=LUOI_Q, f=luoi), G2=luoi_tay,
         tc={k: v for k, v in he_so(may.mc.fl).items() if k != "rv" and k != "rl" and k != "dhis"},
         vom=dict(zip(("h", "P"), vom_bao_hoa(may.mc.fl))),
         phong=phong,
         sc=dict(tu=su_co.get("tu_may_nen", 0.0), quat_nong=su_co.get("quat_nong", 100.0),
                 quat_lanh=su_co.get("quat_lanh", 100.0), ban_lanh=su_co.get("ban_dan_lanh", 0.0),
+                ban_nong=0.0 if an else su_co.get("ban_dan_nong", 0.0),
                 dai_ong_mao=su_co.get("dai_ong_mao", 100.0)),
         vs=float(vi_sai), an=bool(an), nen=nen, dv=don_vi, reset=int(reset),
         thang=list(THANG_DONG_HO.get(may.ten_mc, (350, 800))), thang_bar=THANG_BAR.get(may.ten_mc, 45),

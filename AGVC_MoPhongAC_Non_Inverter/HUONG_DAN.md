@@ -50,7 +50,10 @@ App mở ở chế độ theo thời gian. Nút **📌 Phân tích trạng thái
 - **Chế độ Auto – Vận hành tự động / Chế độ Manual – Đặt điều kiện vận hành** (ô chọn trên thanh điều khiển):
   - **Auto:** phòng 16 m², 2 người, cách nhiệt trung bình, ngoài trời 35 °C; nhiệt độ phòng tự diễn biến theo tải nhiệt.
   - **Manual:** người vận hành đặt **nhiệt độ ngoài trời** (24 – 44 °C) và **nhiệt độ gió vào dàn lạnh** (16 – 36 °C), giữ cố định;
-    remote, thermostat, trễ 3 phút, quạt, OLP vẫn hoạt động. Dùng để khảo sát **đặc tính ống mao** theo tải mà không phải chờ phòng
+    **độ bẩn dàn lạnh**, **độ bẩn dàn nóng** (0 – 100 %); **quạt dàn lạnh** Auto (remote, bo mạch) hoặc Manual 30 – 110 %
+    (L ≈ 70 %, M ≈ 85 %, H = 100 %, Turbo ≈ 110 %); **quạt dàn nóng** Auto (chạy cùng máy nén) hoặc Manual 0 – 100 %.
+    Remote, thermostat, trễ 3 phút, OLP vẫn hoạt động. Mỗi tổ hợp điều kiện mới, app lập bảng trạng thái (dưới 1 giây).
+    Bấm 📌 Phân tích trạng thái này: độ bẩn hai dàn, tốc độ quạt dàn nóng chuyển vào mục Tình trạng thiết bị ở thanh bên. Dùng để khảo sát **đặc tính ống mao** theo tải mà không phải chờ phòng
     thay đổi: gió vào thấp, quạt thấp → độ quá nhiệt về 0, hơi ẩm về máy nén; gió vào cao → độ quá nhiệt lớn, đầu đẩy nóng.
 - **Sự cố:** chọn kịch bản hoặc chỉnh mức độ khi máy đang chạy; chế độ kiểm tra tạo sự cố ẩn và khởi động lại mô phỏng.
 

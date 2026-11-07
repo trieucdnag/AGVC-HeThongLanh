@@ -50,6 +50,8 @@ P_QUAT_LANH, P_QUAT_NONG = 0.035, 0.065   # kW
 LUOI_TP = [float(v) for v in range(12, 39, 2)]   # nhiệt độ gió hồi (°C)
 LUOI_TN = [float(v) for v in range(15, 48, 2)]   # nhiệt độ ngoài trời (°C)
 LUOI_Q = ["thap", "vua", "cao", "turbo"]
+# Chế độ Manual (t ngoài trời, t gió vào cố định): bảng theo tỉ lệ lưu lượng gió dàn lạnh (quạt đặt tay 30 – 110 %)
+LUOI_QTAY = [0.30, 0.45, 0.60, 0.70, 0.85, 1.00, 1.12]
 # ống mao tham khảo theo công suất: (đường kính trong mm, dài mm)
 ONG_MAO = {9000: (1.2, 700), 12000: (1.4, 850), 18000: (1.6, 900), 24000: (1.8, 1000)}
 
@@ -275,6 +277,22 @@ class MayMono:
                     vuot.append(int(r["vuot"] or not r["hoi_tu"]))
         out = {k: v for k, v in out.items()}
         out["vuot"] = vuot
+        return out
+
+    def luoi_tay(self, tp: float, tn: float, tt: TinhTrang = TinhTrang()) -> dict:
+        """Chế độ Manual: bảng trạng thái xác lập tại t gió vào tp, t ngoài trời tn cố định, theo tỉ lệ lưu lượng gió
+        dàn lạnh (LUOI_QTAY) – tình trạng thiết bị tt đã gồm độ bẩn hai dàn, tốc độ quạt dàn nóng đặt tay."""
+        truong = ["Te", "Tc", "SH", "SC", "x3", "x1", "x4", "m", "Qo", "W", "I", "T2", "h1", "h2", "h3", "phi"]
+        out = {k: [] for k in truong}
+        vuot, z = [], None
+        for q in reversed(LUOI_QTAY):                    # từ gió lớn về nhỏ: nghiệm trước làm điểm khởi động
+            r = self.giai(tp, tn, q, tt, z)
+            z = r["z"]
+            for k in truong:
+                out[k].append(round(float(r[k]), 4))
+            vuot.append(int(r["vuot"] or not r["hoi_tu"]))
+        out = {k: v[::-1] for k, v in out.items()}
+        out["vuot"] = vuot[::-1]
         return out
 
 

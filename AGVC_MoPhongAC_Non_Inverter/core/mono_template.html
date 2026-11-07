@@ -30,7 +30,13 @@
 .mono .tay label{display:flex; align-items:center; gap:6px;}
 .mono .tay input[type=range]{width:130px; accent-color:var(--cam);}
 .mono .tay .gt{font-variant-numeric:tabular-nums; font-weight:700; min-width:62px;}
-.mono .tay .tt{font-size:11.5px; color:var(--chu-mo);}
+.mono .tay .tt{font-size:11.5px; color:var(--chu-mo); flex-basis:100%;}
+.mono .tay .nhom{display:flex; align-items:center; gap:4px;}
+.mono .tay .nhom button{padding:2px 10px;}
+.mono .tay .nhom button.on{background:var(--cam); border-color:var(--cam); color:#fff; font-weight:600;}
+.mono .tay .an{display:none;}
+.mono .tay .xuong{flex-basis:100%; height:0;}
+.mono .tay .nhom label{margin-left:6px;}
 .mono select.chedo{font-weight:600;}
 .mono button{font:inherit; font-size:13px; background:var(--nut); color:var(--nut-chu); border:1px solid var(--vien);
   border-radius:7px; padding:4px 10px; cursor:pointer;}
@@ -164,6 +170,28 @@ function noiSuy(G, q, tn, tp){
  *  Trạng thái mô phỏng
  * ------------------------------------------------------------------ */
 const cheDoTay = D => !!(D.tay && D.tay.on);
+const qnYeuCau = T => T.qnm === "tay" ? T.qn : 100;            // lệnh tốc độ quạt dàn nóng gửi cho Python (%)
+const bangTayOk = D => { const T = D.tay, G = D.G2;
+  return !!(T && G && G.tp === T.tp && G.tn === T.tn && G.bl === T.bl && G.bn === T.bn && G.qn === qnYeuCau(T)); };
+/* bảng Chế độ Manual: nội suy theo tỉ lệ lưu lượng gió dàn lạnh (t gió vào, t ngoài trời cố định) */
+function noiSuyTay(G, f){
+  const [i, a] = viTri(G.f, f), o = {};
+  for (const k of TRUONG){ const v = G.v[k]; o[k] = v[i] * (1 - a) + v[i + 1] * a; }
+  o.vuot = (G.v.vuot[i] && a < .8) || (G.v.vuot[i + 1] && a > .2);
+  return o;
+}
+const MUC_Q = ["thap", "vua", "cao", "turbo"];
+const qGan = (C, f) => MUC_Q.reduce((a, b) => Math.abs(C.quat[b] - f) < Math.abs(C.quat[a] - f) ? b : a);
+/* tình trạng thiết bị hiệu lực: Chế độ Manual thay độ bẩn hai dàn, tốc độ quạt dàn nóng */
+function apDungTay(D){
+  const T = D.tay, g = D.sc_goc;
+  if (!g) return;
+  if (!cheDoTay(D)){ D.sc = g; return; }
+  D.sc = Object.assign({}, g, bangTayOk(D) ? D.G2.sc
+    : {ban_lanh:D.an ? Math.max(g.ban_lanh, T.bl) : T.bl, quat_nong:Math.min(g.quat_nong, qnYeuCau(T))});
+  D.cfg.quat.tay = T.ql / 100;
+  QUAT_TEN.tay = `Manual ${f0(T.ql)} %`;
+}
 function tNgoai(D, t){
   if (cheDoTay(D)) return D.tay.tn;
   const p = D.phong; if (!p.bien_thien) return p.tn_max;
@@ -262,6 +290,7 @@ function buoc(S, D, dt){
     else if (mode === "fan") qin = "vua";
     else { const d = S.Ta - td; qin = d > 2 ? "cao" : d > 1 ? "vua" : "thap"; }
   }
+  if (TAY && D.tay.qlm === "tay" && U.on && !(mode === "dry" && !S.cmd)) qin = "tay";
   S.qin = qin; S.mode_tt = U.on ? mode : "off"; S.td = td;
   S.qout = S.cmd;                                  // quạt dàn nóng chạy theo rơ-le máy nén (1 tốc độ)
   // ---- dàn nóng: OLP, tụ máy nén ----
@@ -276,7 +305,7 @@ function buoc(S, D, dt){
   }
   // ---- trạng thái môi chất ----
   const q = qin === "off" ? "thap" : qin;
-  const ss = noiSuy(D.G, q, tn, S.Ta);
+  const ss = TAY && bangTayOk(D) ? noiSuyTay(D.G2, C.quat[q]) : noiSuy(D.G, q === "tay" ? qGan(C, C.quat.tay) : q, tn, S.Ta);
   S.ss = ss; S.vuot = S.chay && ss.vuot;
   const d = S.d, a = (tau) => Math.min(1, dt / tau);
   const Teq = Math.min(S.Ta, tn) + 0.3 * Math.abs(tn - S.Ta);
@@ -830,7 +859,8 @@ function capNhatMach(root, dt){
   const Iqn = S.qout ? (D.sc.quat_nong > 0 ? 0.30 : 0.45) : 0;
   const Imn = coMN ? d.I : 0, Iaux = S.chay ? 0.3 * d.I : 0;
   const Iout = Imn + Iqn, Ism = 0.04 + (cmd ? 0.01 : 0) + (S.qin !== "off" ? 0.01 : 0), Itot = Iout + Iql + Ism;
-  const ry = {H:S.qin === "cao" || S.qin === "turbo", M:S.qin === "vua", L:S.qin === "thap"};
+  const qr_ = S.qin === "tay" ? qGan(C, C.quat.tay) : S.qin;
+  const ry = {H:qr_ === "cao" || qr_ === "turbo", M:qr_ === "vua", L:qr_ === "thap"};
   const quay = U.on && U.swing;
   const st = (id, on, I) => {
     const w = M.W[id]; if (!w) return;
@@ -890,7 +920,7 @@ function capNhatMach(root, dt){
   M.tOLP.setAttribute("style", S.olp ? "fill:var(--do);font-weight:700" : S.th > 100 ? "fill:var(--cam)" : "");
   M.tQN.textContent = !S.qout ? "không điện – dừng" : D.sc.quat_nong <= 0 ? "có điện – KHÔNG QUAY" : `${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph`;
   M.tQN.setAttribute("style", S.qout && D.sc.quat_nong <= 0 ? "fill:var(--do);font-weight:700" : "");
-  M.tQL.textContent = S.qin === "off" ? "dừng" : `cấp ${S.qin === "turbo" ? "H (Turbo)" : {thap:"L", vua:"M", cao:"H"}[S.qin]} · ${f0(C.rpm_l * C.quat[S.qin] * D.sc.quat_lanh / 100)} v/ph`;
+  M.tQL.textContent = S.qin === "off" ? "dừng" : `cấp ${S.qin === "tay" ? `Manual ${f0(C.quat.tay * 100)} %` : S.qin === "turbo" ? "H (Turbo)" : {thap:"L", vua:"M", cao:"H"}[S.qin]} · ${f0(C.rpm_l * C.quat[S.qin] * D.sc.quat_lanh / 100)} v/ph`;
   M.tSw.textContent = quay ? "đang đảo" : U.on ? "đứng yên" : "–";
   M.tMN.textContent = S.chay ? `chạy · ${f2(d.W)} kW` : S.LR ? "KÊU Ù – không quay" : cmd && S.olp ? "OLP ngắt – mất điện" : "dừng";
   M.tMN.setAttribute("style", S.LR || (cmd && S.olp) ? "fill:var(--do);font-weight:700" : S.chay ? "fill:var(--xanh)" : "");
@@ -902,8 +932,9 @@ function capNhatMach(root, dt){
     t.textContent = loi ? ten : chuan; t.setAttribute("style", loi ? "fill:var(--do);font-weight:700" : "");
   };
   hong(M.tuMN, M.tTuMN, D.sc.tu, `${C.tu_nen} µF`, D.sc.tu >= 100 ? `${C.tu_nen} µF – HỎNG (hở)` : `còn ${f0(C.tu_nen * (1 - D.sc.tu / 100))} / ${C.tu_nen} µF`);
-  hong(M.tuQN, M.tTuQN, 100 - D.sc.quat_nong, `tụ ${String(C.tu_quat).replace(".", ",")} µF`, D.sc.quat_nong <= 0 ? "tụ HỎNG" : "tụ YẾU");
-  hong(M.tuQL, M.tTuQL, 100 - D.sc.quat_lanh, "tụ", "tụ YẾU");
+  const g = D.sc_goc || D.sc;                       // tụ quạt: theo tình trạng thiết bị, không theo tốc độ đặt tay
+  hong(M.tuQN, M.tTuQN, 100 - g.quat_nong, `tụ ${String(C.tu_quat).replace(".", ",")} µF`, g.quat_nong <= 0 ? "tụ HỎNG" : "tụ YẾU");
+  hong(M.tuQL, M.tTuQL, 100 - g.quat_lanh, "tụ", "tụ YẾU");
   M.led.setAttribute("fill", U.on && U.light ? "#2f9e44" : "#444");
   // MCU
   const md = S.mode_tt;
@@ -1050,7 +1081,7 @@ function capNhatSoDo(root, dtThuc){
   R.tTuyet.textContent = op > 0 ? "❄ Dàn lạnh đóng tuyết" : "";
   R.tMao.textContent = S.chay ? `vào ${f1(d.Tc - (d.x3 > 0.002 ? 0 : d.SC))} °C` : "";
   R.tMao2.textContent = S.chay ? `ra ${f1(d.Te)} °C` : "";
-  R.tQN.textContent = !S.qout ? "Dừng" : D.sc.quat_nong <= 0 ? "Có điện – KHÔNG QUAY" : `1 tốc độ · ${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph`;
+  R.tQN.textContent = !S.qout ? "Dừng" : D.sc.quat_nong <= 0 ? "Có điện – KHÔNG QUAY" : `${cheDoTay(D) && D.tay.qnm === "tay" ? "Manual " + f0(D.tay.qn) + " %" : "1 tốc độ"} · ${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph`;
   R.tQN.setAttribute("style", S.qout && D.sc.quat_nong <= 0 ? "fill:var(--do);font-weight:700" : "");
   R.tQL.textContent = S.qin === "off" ? "Dừng" : `${QUAT_TEN[S.qin]} · ${f0(C.rpm_l * C.quat[S.qin] * D.sc.quat_lanh / 100)} v/ph`;
   R.tNen.textContent = S.chay ? `${f1(d.I)} A · ${f2(d.W)} kW` : S.LR ? `KÊU Ù – ${f1(d.I)} A` : S.olp ? "OLP đang ngắt" : "Dừng";
@@ -1080,7 +1111,7 @@ function capNhatSoDo(root, dtThuc){
     [S.thermo ? "#f08c00" : null, U.on && (S.mode_tt === "cool" || S.mode_tt === "dry") ? (S.thermo ? "Thermostat: GỌI LẠNH" : `Thermostat: ĐẠT (cắt ≤ ${f1(tdh - D.vs / 2)}, đóng ≥ ${f1(tdh + D.vs / 2)})`) : "Thermostat: –"],
     [S.cmd ? "#2f9e44" : null, `Rơ-le máy nén + quạt DN: ${S.cmd ? "ĐÓNG" : "MỞ"}`],
     [S.cho > 0 ? "#f08c00" : null, `Trễ 3 phút: ${S.cho > 0 ? "đang chờ, còn " + Math.ceil(S.cho) + " s" : "sẵn sàng"}`],
-    [S.qin !== "off" ? "#2f9e44" : null, `Quạt dàn lạnh: ${QUAT_TEN[S.qin]}${U.on && U.fan === "auto" && S.mode_tt === "cool" && !U.turbo && !U.sleep ? " (Auto)" : ""}`],
+    [S.qin !== "off" ? "#2f9e44" : null, `Quạt dàn lạnh: ${QUAT_TEN[S.qin]}${U.on && U.fan === "auto" && S.mode_tt === "cool" && !U.turbo && !U.sleep && S.qin !== "tay" ? " (Auto)" : ""}`],
     [S.AF ? "#1c7ed6" : null, `Chống đóng băng: ${S.AF ? "ĐANG TÁC ĐỘNG" : S.af_t > 0 ? "theo dõi " + Math.round(S.af_t) + " s" : "bình thường"}`],
     [U.hen_on !== null || U.hen_off !== null ? "#f08c00" : null, `Hẹn giờ: ${hg}`],
     [U.on && U.sleep ? "#4dabf7" : null, `Sleep: ${U.on && U.sleep ? "+" + Math.min(2, Math.floor((S.t - U.t_sleep) / 3600)) + " K, quạt thấp" : "tắt"}`],
@@ -1227,18 +1258,34 @@ function taiCSV(root){
 function veTay(root){
   const T = root._tay, q = s => root.querySelector(s);
   q(".g-tn").textContent = f1(T.tn) + " °C"; q(".g-tp").textContent = f1(T.tp) + " °C";
+  q(".g-bl").textContent = T.bl + " %"; q(".g-bn").textContent = T.bn + " %";
+  q(".g-ql").textContent = T.ql + " %"; q(".g-qn").textContent = T.qn + " %";
+  root.querySelectorAll(".tay [data-tq]").forEach(b => { const [k, v] = b.dataset.tq.split(":"); b.classList.toggle("on", T[k + "m"] === v); });
+  q(".o-ql").classList.toggle("an", T.qlm !== "tay"); q(".o-qn").classList.toggle("an", T.qnm !== "tay");
+  if (root._D) apDungTay(root._D);
   capNhatTay(root);
+}
+/* gửi yêu cầu lập bảng Chế độ Manual cho Python (chỉ khi cần) */
+function guiTay(root){
+  const T = root._tay, D = root._D;
+  if (!D || !root._send) return;
+  if (T.on){
+    const key = [T.tp, T.tn, T.bl, T.bn, qnYeuCau(T)].join("|");
+    if (!bangTayOk(D) && root._yc !== key){ root._yc = key; root._send("tay", {tp:T.tp, tn:T.tn, bl:T.bl, bn:T.bn, qn:qnYeuCau(T)}); }
+  } else if (root._yc){ root._yc = null; root._send("tay", {tat:1}); }
 }
 function capNhatTay(root){
   const T = root._tay, S = root._S, D = root._D, e = root.querySelector(".tay .tt");
   if (!e || !S || !D) return;
   if (!T.on){ e.textContent = ""; return; }
   const vs = D.vs / 2, td = tDatHL(S);
-  e.textContent = !S.U.on ? "Phòng giữ cố định – bấm ON/OFF trên remote để chạy máy."
+  e.textContent = (bangTayOk(D) ? "" : "⏳ Đang lập bảng trạng thái cho điều kiện này… · ")
+    + `Quạt dàn lạnh ${T.qlm === "tay" ? "Manual " + T.ql + " %" : "Auto (remote, bo mạch)"} · quạt dàn nóng ${T.qnm === "tay" ? "Manual " + T.qn + " %" : "Auto (chạy cùng máy nén)"}. `
+    + (!S.U.on ? "Phòng giữ cố định – bấm ON/OFF trên remote để chạy máy."
     : S.U.mode === "fan" ? "Chế độ QUẠT: máy nén không chạy."
     : T.tp >= td + vs ? `Gió vào ${f1(T.tp)} °C ≥ đặt + ${f1(vs)} K: thermostat cho máy nén chạy liên tục.`
     : T.tp <= td - vs ? `Gió vào ${f1(T.tp)} °C ≤ đặt − ${f1(vs)} K: thermostat ngắt máy nén (thermo-OFF).`
-    : "Gió vào nằm trong vi sai thermostat: máy nén giữ trạng thái chạy/dừng hiện tại.";
+    : "Gió vào nằm trong vi sai thermostat: máy nén giữ trạng thái chạy/dừng hiện tại.");
 }
 function khoiTao(root){
   root.innerHTML = `
@@ -1260,6 +1307,14 @@ function khoiTao(root){
     <b>⚙️ MANUAL</b>
     <label>Nhiệt độ ngoài trời <input type="range" class="r-tn" min="24" max="44" step="0.5" value="35"><span class="gt g-tn"></span></label>
     <label>Gió vào dàn lạnh <input type="range" class="r-tp" min="16" max="36" step="0.5" value="27"><span class="gt g-tp"></span></label>
+    <span class="xuong"></span>
+    <label>Bẩn dàn lạnh <input type="range" class="r-bl" min="0" max="100" step="5" value="0"><span class="gt g-bl"></span></label>
+    <label>Bẩn dàn nóng <input type="range" class="r-bn" min="0" max="100" step="5" value="0"><span class="gt g-bn"></span></label>
+    <span class="xuong"></span>
+    <span class="nhom">Quạt dàn lạnh <button data-tq="ql:auto" class="on">Auto</button><button data-tq="ql:tay">Manual</button>
+      <label class="o-ql an"><input type="range" class="r-ql" min="30" max="110" step="5" value="100" title="L ≈ 70 %, M ≈ 85 %, H = 100 %, Turbo ≈ 110 %"><span class="gt g-ql"></span></label></span>
+    <span class="nhom">Quạt dàn nóng <button data-tq="qn:auto" class="on">Auto</button><button data-tq="qn:tay">Manual</button>
+      <label class="o-qn an"><input type="range" class="r-qn" min="0" max="100" step="5" value="100"><span class="gt g-qn"></span></label></span>
     <span class="tt"></span>
   </div>
   <div class="hang1">
@@ -1295,6 +1350,12 @@ function khoiTao(root){
   root._am = true;
   root.addEventListener("click", e => {
     const x = e.target.closest("[data-x]"); if (x){ datXem(root, x.dataset.x); return; }
+    const tq = e.target.closest("[data-tq]");
+    if (tq){ const [k, v] = tq.dataset.tq.split(":"), T = root._tay;
+      if (T[k + "m"] !== v){ T[k + "m"] = v;
+        ghi(root._S, `Manual: quạt dàn ${k === "ql" ? "lạnh" : "nóng"} ${v === "tay" ? "điều khiển tay " + T[k] + " %" : "Auto (bo mạch / rơ-le điều khiển)"}`, "rm");
+        veTay(root); guiTay(root); }
+      return; }
     const b = e.target.closest("[data-r],[data-k]"); if (!b) return;
     if (b.dataset.r){ nhanPhim(root, b.dataset.r); return; }
     const k = b.dataset.k, S = root._S, D = root._D;
@@ -1303,22 +1364,32 @@ function khoiTao(root){
     else if (k === "dat_lai"){ root._S = trangThaiDau(D); veRemote(root); root.querySelector(".nk .ds")._n = -1; }
     else if (k === "csv") taiCSV(root);
     else if (k === "chup"){
-      root._send("chup", {tp:Math.round(S.Ta * 10) / 10, tn:Math.round(S.tn * 10) / 10, q:S.qin === "off" ? "cao" : S.qin, gio:gioPhut(D, S.t, true), chay:S.chay});
+      const T = root._tay;
+      root._send("chup", {tp:Math.round(S.Ta * 10) / 10, tn:Math.round(S.tn * 10) / 10,
+        q:S.qin === "off" ? "cao" : S.qin === "tay" ? qGan(D.cfg, D.cfg.quat.tay) : S.qin, gio:gioPhut(D, S.t, true), chay:S.chay,
+        tay:T.on, bl:T.bl, bn:T.bn, qn:qnYeuCau(T), ql_tay:T.on && T.qlm === "tay" ? T.ql : 0});
     }
   });
   root.querySelector(".toc").addEventListener("change", e => { root._tocDo = +e.target.value; });
-  root._tay = {on:false, tn:35, tp:27};
+  root._tay = {on:false, tn:35, tp:27, bl:0, bn:0, qlm:"auto", ql:100, qnm:"auto", qn:100};
   root.querySelector(".chedo").addEventListener("change", e => {
-    const T = root._tay; T.on = e.target.value === "tay";
+    const T = root._tay, D = root._D; T.on = e.target.value === "tay";
+    if (T.on && D && D.sc_goc){                       // độ bẩn ban đầu lấy theo tình trạng thiết bị ở thanh bên
+      T.bl = D.an ? 0 : Math.round(D.sc_goc.ban_lanh / 5) * 5; T.bn = D.an ? 0 : Math.round(D.sc_goc.ban_nong / 5) * 5;
+      root.querySelector(".r-bl").value = T.bl; root.querySelector(".r-bn").value = T.bn;
+    }
     root.querySelector(".tay").classList.toggle("on", T.on);
-    ghi(root._S, T.on ? `Chuyển sang chế độ MANUAL: ngoài trời ${f1(T.tn)} °C, gió vào dàn lạnh ${f1(T.tp)} °C`
+    ghi(root._S, T.on ? `Chuyển sang chế độ MANUAL: ngoài trời ${f1(T.tn)} °C, gió vào dàn lạnh ${f1(T.tp)} °C, bẩn dàn lạnh ${T.bl} %, bẩn dàn nóng ${T.bn} %`
                       : "Chuyển sang chế độ AUTO: phòng tự diễn biến theo tải nhiệt", "rm");
-    veTay(root);
+    veTay(root); guiTay(root);
   });
-  [["r-tn", "tn"], ["r-tp", "tp"]].forEach(([c, k]) => {
-    const r = root.querySelector("." + c);
+  const TEN_TAY = {tn:"nhiệt độ ngoài trời", tp:"nhiệt độ gió vào dàn lạnh", bl:"độ bẩn dàn lạnh", bn:"độ bẩn dàn nóng",
+                   ql:"tốc độ quạt dàn lạnh", qn:"tốc độ quạt dàn nóng"};
+  const DV_TAY = k => k === "tn" || k === "tp" ? " °C" : " %";
+  ["tn", "tp", "bl", "bn", "ql", "qn"].forEach(k => {
+    const r = root.querySelector(".r-" + k);
     r.addEventListener("input", () => { root._tay[k] = +r.value; veTay(root); });
-    r.addEventListener("change", () => ghi(root._S, `Manual: ${k === "tn" ? "nhiệt độ ngoài trời" : "nhiệt độ gió vào dàn lạnh"} ${f1(root._tay[k])} °C`, "rm"));
+    r.addEventListener("change", () => { ghi(root._S, `Manual: ${TEN_TAY[k]} ${k === "tn" || k === "tp" ? f1(root._tay[k]) : root._tay[k]}${DV_TAY(k)}`, "rm"); guiTay(root); });
   });
   veTay(root);
   root.querySelector(".am").addEventListener("change", e => { root._am = e.target.checked; });
@@ -1360,6 +1431,9 @@ export default function (component){
   const D = data;
   D.tc_fn = tinhChat(D.tc);
   D.tay = root._tay;
+  D.sc_goc = D.sc;
+  D.cfg.quat = Object.assign({}, D.cfg.quat);
+  apDungTay(D);
   const moi = !root._D || root._D.reset !== D.reset;
   root._D = D;
   root.classList.toggle("sang", D.nen === "trang");
@@ -1368,6 +1442,7 @@ export default function (component){
   veMach(root);
   datXem(root, root._xem || "sd");
   veRemote(root);
+  guiTay(root); capNhatTay(root);
   root.querySelector(".nk .ds")._n = -1;
 }
 </script>
