@@ -26,6 +26,7 @@ LUOI_QL = [40.0, 100.0]                          # % tốc độ quạt dàn l�
 LUOI_F = [20.0, 40.0, 60.0, 80.0, 100.0]         # Hz
 LUOI_TN = [24.0, 34.0, 44.0]                     # °C ngoài trời
 LUOI_TP = [16.0, 21.0, 26.0, 31.0, 36.0]         # °C gió hồi
+LUOI_X = [30.0, 60.0, 100.0, 150.0, 200.0, 250.0, 300.0, 375.0, 450.0]   # xung EEV (chế độ Manual, van đặt tay)
 TRUONG = ["Te", "Tc", "SH", "SC", "x3", "x1", "m", "Qo", "W", "I", "T2", "phi", "xung", "lp", "vuot"]
 SO_DIEM = len(LUOI_QL) * len(LUOI_F) * len(LUOI_TN) * len(LUOI_TP)
 
@@ -78,6 +79,46 @@ def _hang(ht: HeThongLanh, base: ThongSo, ql: float, f: float, gh_qn: float, gh_
                      W=k.W, I=k.I, T2=k.T_day, phi=phi, xung=k.xung, lp=lp, vuot=1.0 if k.vuot_mien else 0.0)
             kq.append({key: round(float(v[key]), 5) for key in TRUONG})
     return kq
+
+
+def lap_luoi_tay(ht: HeThongLanh, btu: int, su_co: dict, tn: float, tp: float) -> dict:
+    """Chế độ Manual: bảng trạng thái xác lập với SỐ XUNG EEV ĐẶT TAY tại nhiệt độ ngoài trời tn, gió vào dàn lạnh tp
+    cố định – theo (quạt DL, tần số, số xung). Điểm rơ-le áp thấp ngắt: mượn điểm chạy gần nhất, đánh dấu lp = 1."""
+    base = _co_so(ht.mc, btu, su_co)
+    gh_qn, gh_ql = float(su_co.get("quat_nong", 100.0)), float(su_co.get("quat_lanh", 100.0))
+    out = {k: [] for k in TRUONG}
+    for ql in LUOI_QL:
+        for f in LUOI_F:
+            hang, z = [], None
+            for x in reversed(LUOI_X):                          # từ van mở lớn về nhỏ: nghiệm trước làm điểm khởi động
+                ts = replace(base, che_do_eev="manual", xung_eev=x, tan_so=f, t_ngoai=tn, t_phong=tp,
+                             quat_lanh=min(ql, gh_ql), quat_nong=quat_nong_auto(f, tn, gh_qn))
+                try:
+                    k = ht._tinh_co_dinh(ts, z_doan=z)
+                except Exception:                                # noqa: BLE001 – điểm không giải được
+                    k = None
+                if k is not None and k.dang_chay and k.z:
+                    z = k.z
+                hang.append((x, k))
+            hang.reverse()
+            chay = [(x, k) for x, k in hang if k is not None and k.dang_chay]
+            for x, k in hang:
+                lp = 0.0
+                if k is None or not k.dang_chay:
+                    lp = 1.0
+                    k = min(chay, key=lambda a: abs(a[0] - x))[1] if chay else None
+                if k is None:
+                    v = {"lp": 1.0, "Te": -25.0, "Tc": tn, "x1": 1.0, "SH": 20.0, "xung": x}
+                    for key in TRUONG:
+                        out[key].append(v.get(key, 0.0))
+                    continue
+                dT = max(tp - k.Te, 0.01)
+                phi = min(0.98, max(k.SH, 0) / dT) ** 1.5 if k.SH > 0 else 0.0
+                v = dict(Te=k.Te, Tc=k.Tc, SH=k.SH, SC=k.SC, x3=k.x_vao_van, x1=k.x_ra_dan_lanh, m=k.m, Qo=k.Qo,
+                         W=k.W, I=k.I, T2=k.T_day, phi=phi, xung=x, lp=lp, vuot=1.0 if k.vuot_mien else 0.0)
+                for key in TRUONG:
+                    out[key].append(round(float(v[key]), 5))
+    return dict(tn=tn, tp=tp, q=LUOI_QL, f=LUOI_F, x=LUOI_X, v=out)
 
 
 _HT_TIEN_TRINH = {}
@@ -140,7 +181,7 @@ def thong_so_phong(dien_tich: float, so_nguoi: int, cach_nhiet: str, nang: bool,
 
 
 def du_lieu(ht: HeThongLanh, kq_dm, luoi: dict, phong: dict, su_co: dict, an: bool, nen: str, don_vi: str,
-            reset: int, btu: int) -> dict:
+            reset: int, btu: int, luoi_tay: dict | None = None) -> dict:
     k = btu / 12000
     mc = MOI_CHAT[ht.mc]
     return dict(
@@ -150,7 +191,7 @@ def du_lieu(ht: HeThongLanh, kq_dm, luoi: dict, phong: dict, su_co: dict, an: bo
                  f_min=F_MIN_AUTO, f_max=F_MAX_AUTO, f_eco=F_MAX_ECO, f_dry=F_MAX_DRY, ql_rm=QUAT_RM, ql_dry=QL_DRY,
                  ql_off=QL_THERMO_OFF, dt_max=DT_MAX, dt_tat=DT_TAT, sleep_dt=SLEEP_DT, xung_max=XUNG_MAX,
                  xung_cho=XUNG_CHO, td_bv=TD_BAO_VE, hp=mc["hp_trip"], lp=mc["lp_trip"]),
-        G=dict(q=LUOI_QL, f=LUOI_F, tn=LUOI_TN, tp=LUOI_TP, v=luoi),
+        G=dict(q=LUOI_QL, f=LUOI_F, tn=LUOI_TN, tp=LUOI_TP, v=luoi), G2=luoi_tay,
         tc={kk: v for kk, v in he_so(ht.fl).items() if kk not in ("rv", "rl", "dhis")},
         vom=dict(zip(("h", "P"), vom_bao_hoa(ht.fl))),
         phong=phong,

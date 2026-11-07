@@ -30,7 +30,11 @@ Chọn ở thanh bên, mục **Chế độ mô phỏng**:
 - **Bo mạch dàn nóng:** khởi động mềm (0,5 Hz/s trong 60 s đầu), đổi tần số ≤ 1 Hz/s, van EEV giữ độ quá nhiệt 5 K
   (~16 xung/s, vị trí chờ 200 xung), quạt DC theo tần số và nhiệt độ ngoài trời, hạn chế tần số khi TD/áp ngưng cao,
   bảo vệ LP · HP · TD → dừng máy nén 3 phút rồi tự chạy lại, màn hình dàn lạnh nhấp nháy mã lỗi.
-- **Phòng và thời tiết:** diện tích, số người, cách nhiệt, nắng hướng Tây, ngoài trời cố định hoặc thay đổi theo giờ; trạng thái ban đầu.
+- **Chế độ Auto / Manual** (ô chọn trên thanh điều khiển):
+  - **Auto:** phòng 16 m², 2 người, cách nhiệt trung bình, ngoài trời 35 °C; nhiệt độ phòng tự diễn biến theo tải nhiệt.
+  - **Manual:** người vận hành đặt **nhiệt độ ngoài trời** (24 – 44 °C) và **nhiệt độ gió vào dàn lạnh** (16 – 36 °C), giữ cố định;
+    **van EEV Auto** (bo mạch giữ SH 5 K) hoặc **Manual** (đặt 0 – 450 xung). Van Manual: app lập bảng trạng thái theo số xung cho
+    nhiệt độ đã đặt (vài giây, lần đầu), kim van chạy dần tới vị trí đặt ~16 xung/s.
 - **Sự cố:** chọn kịch bản hoặc chỉnh mức độ khi máy đang chạy; chế độ kiểm tra tạo sự cố ẩn và khởi động lại mô phỏng.
   Mỗi tình trạng thiết bị mới cần lập bảng trạng thái xác lập (tính song song trên các nhân CPU, khoảng 10 – 60 giây, chỉ lần đầu);
   máy chuẩn có bảng lập sẵn nên mở ngay.
@@ -63,10 +67,10 @@ vận hành đang mô phỏng:
 
 | Khối | Nội dung hiển thị |
 |---|---|
-| Bo mạch dàn lạnh | Aptomat, cầu chì F1, nguồn xung 12 V / 5 V, chỉnh lưu DC 310 V cho quạt DC, MCU dàn lạnh, **rơ-le cấp nguồn dàn nóng**, cảm biến TH phòng, TH dàn (điện áp, điện trở NTC), bo hiển thị – mắt nhận IR, motor đảo gió, quạt dàn lạnh DC (lệnh Vsp) |
-| Dây liên kết | 1 (L), 2 (N), 3 (S – truyền thông nối tiếp giữa hai MCU), ⏚; dòng dây 1 (ampe kìm), điện áp 1–2 |
+| Bo mạch dàn lạnh | Aptomat, cầu chì F1, nguồn xung 12 V / 5 V, chỉnh lưu DC 310 V cho quạt DC, MCU dàn lạnh, **rơ-le cấp nguồn dàn nóng**, cảm biến TH phòng, TH dàn (điện trở R, điện áp U, nhiệt độ quy đổi), bo hiển thị – mắt nhận IR, **ULN2004** + motor đảo gió (động cơ bước 12 V, 5 dây), **IC driver BLDC** + quạt dàn lạnh 3 dây U-V-W (lệnh Vsp) |
+| Dây liên kết | 1 (L), 2 (N), 3 (S – truyền thông nối tiếp giữa hai MCU), ⏚; dòng dây 1, điện áp 1–2 |
 | Bo mạch dàn nóng | Cầu chì F2, lọc nhiễu EMI, PTC + rơ-le RY-PTC hạn dòng nạp tụ, cầu chỉnh lưu, cuộn kháng + **PFC**, tụ lọc **DC bus** (≈ 305 V khi chờ, 330 – 385 V khi PFC hoạt động), **IPM 6 IGBT** nghịch lưu ra 3 pha U-V-W (tần số, điện áp, dòng mỗi pha) cho **máy nén BLDC**, nguồn xung 15 / 12 / 5 V, MCU dàn nóng (PWM 6 kênh, EEV, quạt, bảo vệ) |
-| Ngoại vi dàn nóng | Cảm biến ngoài trời, dàn ngưng, đầu đẩy TD, ống hút; công tắc HP, LP; van EEV (số xung); quạt dàn nóng DC. Máy 1 chiều lạnh – không có van 4 ngả đảo chiều |
+| Ngoại vi dàn nóng | Cảm biến NTC ngoài trời, ống lỏng (trước phin lọc), đầu đẩy TD, ống hút – mỗi cảm biến hiển thị R (kΩ), U (V) và nhiệt độ quy đổi; công tắc HP, LP; **ULN2003** + van EEV 5 dây (COM +12 V, Φ1 – Φ4); **IC driver BLDC** + quạt dàn nóng 3 dây U-V-W. Máy 1 chiều lạnh – không có van 4 ngả đảo chiều |
 
 Dây có điện đổi màu (AC-L đỏ, AC-N xanh, DC bus hồng, 15 / 12 V cam, 5 V xanh lá, không điện xám); vạch chạy thể hiện chiều và
 độ lớn dòng điện; đường nét đứt xanh: tín hiệu điều khiển, truyền thông. Remote OFF hoặc chế độ QUẠT: rơ-le nguồn dàn nóng mở,
@@ -112,7 +116,7 @@ Nên dùng Python 3.12. Trình chiếu cho sinh viên trong mạng LAN: thêm `-
 | Cấu hình | Môi chất R32 / R410A / R22; năng suất 9.000–24.000 BTU/h; đơn vị áp suất; nền sơ đồ trắng (mặc định) hoặc đen |
 | Vận hành – Manual | Chạy/dừng máy nén, tần số 15–100 Hz, tốc độ quạt dàn nóng, quạt dàn lạnh, nhiệt độ phòng, ngoài trời |
 | Vận hành – Auto | Như điều khiển bằng remote: bật/tắt, nhiệt độ phòng cài đặt (mặc định 24 °C), nhiệt độ trong phòng – gió hồi, nhiệt độ ngoài trời. Bộ điều khiển chọn tần số máy nén theo Δt = phòng − cài đặt (Δt ≤ 0: 20 Hz giữ nhiệt; tăng tuyến tính đến 100 Hz khi Δt ≥ 4 K; Δt ≤ −1 K: thermo-OFF), quạt dàn lạnh 60–100 % theo Δt, quạt dàn nóng theo tần số và nhiệt độ ngoài trời, EEV Auto |
-| Cảm biến | Dàn nóng: TH ngoài trời (gió vào dàn nóng), TH dàn ngưng (giữa dàn), TD (đầu đẩy), TH hút (ống hút trước bình tách lỏng), TH lỏng (gas lỏng trước van tiết lưu). Dàn lạnh: TH dàn (giữa dàn lạnh), TH phòng (gió hồi). Hiển thị trên sơ đồ hệ thống lạnh ở cả hai chế độ; máy nén dừng thì cảm biến đọc nhiệt độ môi trường |
+| Cảm biến | Dàn nóng: TH ngoài trời (gió vào dàn nóng), TD (đường nén, ngay đầu đẩy máy nén), TH lỏng (ống lỏng trước phin lọc, van EEV), TH hút (ống hút trước bình tách lỏng). Dàn lạnh: TH dàn (giữa dàn lạnh), TH phòng (gió hồi). Hiển thị trên sơ đồ hệ thống lạnh ở cả hai chế độ; máy nén dừng thì cảm biến đọc nhiệt độ môi trường |
 | Van EEV – Manual | Người vận hành đặt 0–450 xung = 0–4,5 vòng kim van (100 xung/vòng). Dưới 30 xung van đóng kín; 270 xung là điểm định mức (SH ≈ 6 K) |
 | Van EEV – Auto | Bộ điều khiển tự tính số xung: xung tiền định theo tần số máy nén, nhiệt độ phòng, ngoài trời + hiệu chỉnh giữ độ quá nhiệt mục tiêu (cảm biến TH dàn, TH hút) + mở thêm van khi nhiệt độ đầu đẩy (cảm biến TD) vượt ngưỡng. Giới hạn 50–450 xung; máy nén dừng thì về vị trí chờ 200 xung |
 | Sự cố | Thiếu gas, dư gas, dàn nóng bẩn, quạt dàn nóng hỏng, nghẹt van/phin lọc, dàn lạnh bẩn, quạt dàn lạnh yếu, máy nén yếu |

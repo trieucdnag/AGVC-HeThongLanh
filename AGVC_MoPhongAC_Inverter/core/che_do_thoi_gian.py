@@ -31,6 +31,20 @@ def _dinh_muc(_lay_he_thong, mc: str, btu: int):
     return k
 
 
+@st.cache_data(max_entries=60, show_spinner=False)
+def _luoi_tay(_lay_he_thong, mc: str, btu: int, su_co: tuple, tn: float, tp: float) -> dict:
+    return tg.lap_luoi_tay(_lay_he_thong(mc, btu), btu, dict(su_co), tn, tp)
+
+
+def _nhan_tay():
+    """Chế độ Manual, van EEV đặt tay: trình duyệt yêu cầu bảng trạng thái tại (t ngoài trời, t gió vào dàn lạnh)."""
+    ss = st.session_state
+    v = (ss.get("tg_mp") or {}).get("tay") or {}
+    if not v:
+        return
+    ss.tg_tay = None if v.get("tat") else (round(float(v["tn"]) * 2) / 2, round(float(v["tp"]) * 2) / 2)
+
+
 def _nhan_chup():
     ss = st.session_state
     v = (ss.get("tg_mp") or {}).get("chup") or {}
@@ -38,7 +52,9 @@ def _nhan_chup():
         return
     f = int(v.get("f", 0))
     chay = bool(v.get("chay")) and f > 0
-    ss.update(che_do_mp="xac_lap", che_do_ht="Manual", che_do_eev="Auto", chay=chay,
+    eev_tay = v.get("eev") == "manual"
+    ss.update(che_do_mp="xac_lap", che_do_ht="Manual", che_do_eev="Manual" if eev_tay else "Auto", chay=chay,
+              xung_eev=int(np.clip(v.get("xung", ss.xung_eev), 0, 450)) if eev_tay else ss.xung_eev,
               tan_so=int(np.clip(f if chay else 60, 15, 100)),
               quat_lanh=int(np.clip(v.get("ql", 100), 0, 100)) if v.get("ql", 0) > 0 else 100,
               quat_nong=int(np.clip(v.get("qn", 100), 0, 100)) if chay else 100,
@@ -47,7 +63,7 @@ def _nhan_chup():
     ss.tg_bao = (f"📌 Đã nhận trạng thái lúc **{v.get('gio', '')}** từ mô phỏng theo thời gian: phòng {v.get('tp')} °C, "
                  f"ngoài trời {v.get('tn')} °C, máy nén {f} Hz, quạt dàn lạnh {v.get('ql')} %, quạt dàn nóng {v.get('qn')} % "
                  + ("" if chay else "(lúc đó máy nén không chạy – đặt sẵn 60 Hz, máy nén tắt) ")
-                 + "– chế độ vận hành Manual, van EEV Auto. Chọn lại ⏱️ Theo thời gian ở thanh bên để mô phỏng tiếp "
+                 + f"– chế độ vận hành Manual, van EEV {'Manual ' + str(int(v.get('xung', 0))) + ' xung' if eev_tay else 'Auto'}. Chọn lại ⏱️ Theo thời gian ở thanh bên để mô phỏng tiếp "
                    "(mô phỏng bắt đầu lại từ đầu).")
 
 
@@ -56,18 +72,6 @@ def hien_thi(st_, sb, moi_chat, cong_suat, don_vi, nen, lay_he_thong, KICH_BAN, 
     ss = st.session_state
     kt = ss.che_do_kt
     # ------------------------------ thanh bên ------------------------------
-    sb.markdown("### 🏠 Phòng và thời tiết")
-    sb.slider("Diện tích phòng (m²)", 8, 40, key="dien_tich", help="Trần cao 3 m. Máy 12.000 BTU/h phù hợp phòng 15–20 m².")
-    sb.slider("Số người trong phòng", 0, 8, key="so_nguoi")
-    sb.selectbox("Mức cách nhiệt phòng", list(tg.CACH_NHIET), key="cach_nhiet")
-    sb.toggle("Phòng hướng Tây (nắng chiều)", key="nang")
-    sb.slider("Nhiệt độ ngoài trời cao nhất (°C)", 25.0, 44.0, step=0.5, key="tn_max", format="%.1f")
-    sb.toggle("Nhiệt độ ngoài trời thay đổi theo giờ trong ngày", key="bien_thien",
-              help="Cao nhất lúc 15 giờ, thấp hơn 8 K lúc 3 giờ sáng. Tắt: giữ không đổi.")
-    with sb.expander("Trạng thái ban đầu (áp dụng khi ↺ Khởi động lại)"):
-        st.slider("Nhiệt độ phòng ban đầu (°C)", 24.0, 36.0, step=0.5, key="t_dau", format="%.1f")
-        st.slider("Độ ẩm phòng ban đầu (%)", 40, 90, key="rh_dau")
-        st.slider("Giờ bắt đầu mô phỏng", 0, 23, key="gio_dau")
     if not kt:
         sb.markdown("### 🛠️ Kịch bản sự cố")
         sb.selectbox("Chọn kịch bản", list(KICH_BAN), key="kich_ban", on_change=ap_dung_kich_ban)
@@ -84,8 +88,8 @@ def hien_thi(st_, sb, moi_chat, cong_suat, don_vi, nen, lay_he_thong, KICH_BAN, 
         sb.button("Tạo sự cố ngẫu nhiên (ẩn nguyên nhân)", on_click=tao_su_co_ngau_nhien, width="stretch")
     else:
         sb.markdown("### 🎓 Chế độ kiểm tra đang bật")
-        sb.info("Nguyên nhân sự cố đã được ẩn, mô phỏng khởi động lại. Bật máy bằng remote, quan sát đồng hồ áp suất, "
-                "ampe kìm, tần số máy nén, số xung EEV, nhiệt độ gió cấp… rồi chẩn đoán ở khung bên dưới.")
+        sb.info("Nguyên nhân sự cố đã được ẩn, mô phỏng khởi động lại. Bật máy bằng remote, quan sát đồng hồ áp suất, dòng điện, "
+                "tần số máy nén, số xung EEV, nhiệt độ gió cấp… rồi chẩn đoán ở khung bên dưới.")
         sb.button("Thoát chế độ kiểm tra", on_click=thoat_kiem_tra, width="stretch")
 
     # ------------------------------ dữ liệu ------------------------------
@@ -102,16 +106,22 @@ def hien_thi(st_, sb, moi_chat, cong_suat, don_vi, nen, lay_he_thong, KICH_BAN, 
     phong = tg.thong_so_phong(ss.dien_tich, ss.so_nguoi, ss.cach_nhiet, ss.nang, ss.tn_max, ss.bien_thien,
                               ss.t_dau, ss.rh_dau, ss.gio_dau)
     dv = {"bar": "bar", "psi": "psi", "kgf/cm²": "kgf", "MPa": "MPa"}.get(don_vi.split(" ")[0], "bar")
-    D = tg.du_lieu(ht, kq_dm, luoi, phong, su_co, kt, nen, dv, ss.tg_reset, cong_suat)
+    luoi_tay = None
+    if ss.get("tg_tay"):
+        with st.spinner("Đang lập bảng trạng thái cho van EEV đặt tay (chế độ Manual)…"):
+            luoi_tay = _luoi_tay(lay_he_thong, moi_chat, cong_suat, tuple(sorted(su_co.items())), *ss.tg_tay)
+    D = tg.du_lieu(ht, kq_dm, luoi, phong, su_co, kt, nen, dv, ss.tg_reset, cong_suat, luoi_tay)
 
     # ------------------------------ giao diện chính ------------------------------
     st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Inverter – van tiết lưu điện tử EEV")
     st.caption("Bấm **ON/OFF** trên remote để bật máy. Bo mạch dàn lạnh so sánh nhiệt độ phòng với nhiệt độ đặt và gửi lệnh "
                "tần số qua dây truyền thông; bo mạch dàn nóng khởi động mềm máy nén biến tần, đổi tần số dần dần, điều khiển "
                "van EEV giữ độ quá nhiệt, quạt DC theo tần số và nhiệt độ ngoài trời, bảo vệ áp thấp – áp cao – nhiệt độ đầu đẩy. "
-               "Đổi tình trạng thiết bị ở thanh bên khi máy đang chạy để quan sát phản ứng của hệ thống.")
+               "Đổi tình trạng thiết bị ở thanh bên khi máy đang chạy để quan sát phản ứng của hệ thống. "
+               "Chọn **Chế độ Manual** trên thanh công cụ của mô phỏng để tự đặt nhiệt độ ngoài trời, nhiệt độ gió vào "
+               "dàn lạnh và điều khiển van EEV Auto hoặc Manual (đặt số xung).")
     comp = st.components.v2.component("agvc_inverter_tg", html="<div></div>", css=tg.CSS, js=tg.JS)
-    comp(key="tg_mp", data=D, on_chup_change=_nhan_chup)
+    comp(key="tg_mp", data=D, on_chup_change=_nhan_chup, on_tay_change=_nhan_tay)
 
     if kt:
         with st.container(border=True):
@@ -145,6 +155,13 @@ def hien_thi(st_, sb, moi_chat, cong_suat, don_vi, nen, lay_he_thong, KICH_BAN, 
 - **Quạt dàn nóng DC:** 35 – 100 % theo tần số và nhiệt độ ngoài trời.
 - **Hạn chế tần số:** khi TD > {tg.TD_BAO_VE - 10:.0f} °C hoặc áp ngưng > 92 % ngưỡng áp cao, tần số giảm dần.
 - **Bảo vệ:** TD ≥ {tg.TD_BAO_VE:.0f} °C, áp cao, áp thấp kéo dài 20 s → dừng máy nén, chờ 3 phút rồi tự chạy lại; màn hình dàn lạnh nhấp nháy mã lỗi.
+
+**Chế độ Manual** (thanh công cụ của mô phỏng): nhiệt độ ngoài trời và nhiệt độ gió vào dàn lạnh (gió hồi) giữ cố định
+theo thanh trượt – phòng không còn tự diễn biến; remote, thermostat, tần số, quạt vẫn do bo mạch điều khiển như thường.
+Van EEV **Auto**: bo mạch giữ độ quá nhiệt {SH_DAT_MD:.0f} K. Van EEV **Manual**: người vận hành đặt số xung 0 – {tg.XUNG_MAX};
+Python lập thêm bảng trạng thái xác lập theo số xung ({len(tg.LUOI_X)} mức) cho nhiệt độ đã đặt, trình duyệt nội suy theo vị trí
+kim van thực tế (động cơ bước chạy ~16 xung/s). Đóng van quá nhỏ: SH tăng, áp thấp giảm, rơ-le LP có thể ngắt; mở quá lớn: SH ≈ 0,
+hơi ẩm về máy nén, TD giảm.
 
 **Mô hình:** Python lập bảng {len(tg.LUOI_QL)} × {len(tg.LUOI_F)} × {len(tg.LUOI_TN)} × {len(tg.LUOI_TP)} trạng thái xác lập
 (quạt dàn lạnh × tần số × ngoài trời × gió hồi, van EEV tự động) cho tình trạng thiết bị đang chọn; trình duyệt nội suy theo
