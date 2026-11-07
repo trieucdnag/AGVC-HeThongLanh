@@ -65,7 +65,7 @@
 @keyframes mono-rung{0%{transform:translate(0,0)}25%{transform:translate(1.2px,-.6px)}50%{transform:translate(-1px,.8px)}75%{transform:translate(.8px,1px)}100%{transform:translate(0,0)}}
 .mono .rung{animation:mono-rung .09s infinite;}
 /* ---------------- remote ---------------- */
-.mono .rm{zoom:.5; flex:0 0 212px; width:212px; background:linear-gradient(#f4f6f8,#dfe4e9); border-radius:34px 34px 46px 46px;
+.mono .rm{zoom:.5; align-self:center; flex:0 0 212px; width:212px; background:linear-gradient(#f4f6f8,#dfe4e9); border-radius:34px 34px 46px 46px;
   border:1px solid #9aa5b1; box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 2px 0 #fff; padding:14px 14px 22px; color:#212529; user-select:none;}
 .mono .rm .dau{display:flex; justify-content:space-between; align-items:center; font-size:10px; color:#6b7785; padding:0 6px 6px; letter-spacing:.6px;}
 .mono .rm .led{width:9px; height:9px; border-radius:50%; background:#5c1a1a; box-shadow:inset 0 0 2px #000;}
@@ -1013,34 +1013,34 @@ function veMach2(root){
   chu(20, 22, "SƠ ĐỒ CẤP NGUỒN CỤC NÓNG – NGUỒN CẤP Ở DÀN NÓNG · DÂY LIÊN KẾT 3 DÂY 1 – 2 – S (+ ⏚)", {class:"td", style:"font-size:12px"});
 
   // ---------------- dàn nóng: nguồn, aptomat, cầu đấu L N 1 2 S ----------------
-  chu(760, 50, "NGUỒN 1 PHA ~220 V · 50 Hz", {class:"td", style:"font-size:11px"});
-  chu(700, 50, "L", {class:"td", "text-anchor":"middle"}); chu(740, 50, "N", {class:"td", "text-anchor":"middle"});
-  el("circle", {cx:700, cy:58, r:4, fill:"var(--khung)", stroke:"var(--chu)", "stroke-width":1.4}); el("circle", {cx:740, cy:58, r:4, fill:"var(--khung)", stroke:"var(--chu)", "stroke-width":1.4});
-  day("sL", "M700,62 V66", "L"); day("sN", "M740,62 V66", "N");
-  M.cb1 = tiep(700, 66, true); M.cb2 = tiep(740, 66, true);
-  el("line", {x1:694, y1:86, x2:746, y2:86, stroke:"var(--chu-mo)", "stroke-dasharray":"3 3"});
-  chu(752, 90, "CB (aptomat 2P) dàn nóng", n10);
-  pill("U0", 800, 70, 92, "pv"); pill("Itong", 800, 108, 92, "pi"); chu(850, 112, "dòng tổng", n10);
-  cauDau(640, [120, 170, 220, 270, 320], ["L", "N", "1", "2", "S"], "cầu đấu dàn nóng");
-  day("cL", "M700,106 V120 H640", "L");                  // CB → L
-  day("cN", "M740,106 V170 H640", "N");                  // CB → N
-  cham(664, 120); cham(676, 170);
-  day("j1", "M664,120 V220 H640", "L");                  // nối tắt L – 1 (cấp nguồn dàn lạnh)
-  day("j2", "M676,170 V270 H640", "N");                  // nối tắt N – 2
-  chu(684, 240, "L–1, N–2 nối tắt", {class:"nho", style:"font-size:9.5px"});
+  chu(672, 50, "NGUỒN 1 PHA ~220 V · 50 Hz", {class:"td", style:"font-size:11px"});
+  chu(620, 50, "N", {class:"td", "text-anchor":"middle"}); chu(650, 50, "L", {class:"td", "text-anchor":"middle"});
+  el("circle", {cx:620, cy:58, r:4, fill:"var(--khung)", stroke:"var(--chu)", "stroke-width":1.4}); el("circle", {cx:650, cy:58, r:4, fill:"var(--khung)", stroke:"var(--chu)", "stroke-width":1.4});
+  day("sL", "M650,62 V66", "L"); day("sN", "M620,62 V66", "N");
+  M.cb1 = tiep(650, 66, true); M.cb2 = tiep(620, 66, true);
+  el("line", {x1:614, y1:86, x2:656, y2:86, stroke:"var(--chu-mo)", "stroke-dasharray":"3 3"});
+  chu(662, 90, "CB (aptomat 2P)", n10);
+  pill("U0", 800, 70, 92, "pv"); pill("Itong", 800, 98, 92, "pi"); chu(850, 102, "dòng tổng", n10);
+  cauDau(690, [120, 170, 220, 270, 320], ["L", "N", "1", "2", "S"], "cầu đấu dàn nóng");
+  day("cL", "M650,106 V120 H690", "L");                  // CB → L (vào bên trái cầu đấu)
+  day("cN", "M620,106 V170 H690", "N");                  // CB → N (vào bên trái cầu đấu)
+  cham(714, 120); cham(726, 170);
+  day("j1", "M714,120 V220 H690", "L");                  // nối tắt L – 1 (cấp nguồn dàn lạnh)
+  day("j2", "M726,170 V270 H690", "N");                  // nối tắt N – 2
+  chu(736, 298, "L–1, N–2 nối tắt", {class:"nho", style:"font-size:9.5px"});
   // ---------------- rơ-le dàn nóng ----------------
   el("rect", {x:770, y:124, width:112, height:128, rx:8, fill:"none", stroke:"var(--chu-mo)", "stroke-dasharray":"4 3"}, L("nen"));
   chu(826, 266, "RƠ-LE DÀN NÓNG (RY-DN)", {class:"nho", "text-anchor":"middle", style:"fill:var(--chu);font-weight:700"});
-  day("rL", "M700,110 H780 V140 H790", "L"); cham(700, 110);
+  day("rL", "M690,120 H780 V140 H790", "L");
   M.ryDN = tiep(790, 140);
   M.cuon = el("rect", {x:800, y:200, width:30, height:16, rx:3, fill:"var(--hop)", stroke:"var(--chu)", "stroke-width":1.2});
   el("path", {d:"M804,208 q4,-6 8,0 q4,6 8,0", fill:"none", stroke:"var(--chu)", "stroke-width":1.1});
   el("line", {x1:815, y1:150, x2:815, y2:198, stroke:"var(--chu-mo)", "stroke-dasharray":"3 3"});
   chu(826, 232, "cuộn hút 220 V (S – N)", Object.assign({"text-anchor":"middle"}, n10));
   M.tRY = chu(826, 246, "", {class:"nho", "text-anchor":"middle", style:"font-size:9.5px;font-weight:700"});
-  day("cS", "M640,320 H760 V208 H800", "L");             // S → cuộn hút
+  day("cS", "M690,320 H760 V208 H800", "L");             // S → cuộn hút
   day("cuN", "M830,208 H860 V170", "N"); cham(860, 170);
-  day("Nb", "M740,170 H880", "N");                       // thanh N tải dàn nóng
+  day("Nb", "M690,170 H880", "N");                       // thanh N tải dàn nóng
   // ---------------- tải dàn nóng: quạt, OLP, máy nén, tụ ----------------
   day("O1", "M830,140 H900", "L"); cham(900, 140);
   day("O2", "M900,140 H1020", "L");
@@ -1080,14 +1080,14 @@ function veMach2(root){
 
   // ---------------- dây liên kết 1 – 2 – S – ⏚ ----------------
   cauDau(478, [90, 140, 190, 240], ["1", "2", "S", "⏚"], "cầu đấu dàn lạnh");
-  day("x1", "M478,90 H572 V220 H640", "L");
-  day("x2", "M478,140 H556 V270 H640", "N");
-  day("xS", "M478,190 H540 V320 H640", "L");
-  el("path", {d:"M478,240 H524 V372 H630", fill:"none", stroke:"#2f9e44", "stroke-width":2, "stroke-dasharray":"6 3"});
-  chu(630, 386, "⏚ nối vỏ", {class:"nho", "text-anchor":"end"});
+  day("x1", "M478,90 H572 V220 H690", "L");
+  day("x2", "M478,140 H556 V270 H690", "N");
+  day("xS", "M478,190 H540 V320 H690", "L");
+  el("path", {d:"M478,240 H524 V372 H680", fill:"none", stroke:"#2f9e44", "stroke-width":2, "stroke-dasharray":"6 3"});
+  chu(680, 386, "⏚ nối vỏ", {class:"nho", "text-anchor":"end"});
   chu(556, 70, "Dây liên kết 1 · 2 · S · ⏚", {class:"nho", "text-anchor":"middle", style:"fill:var(--chu);font-weight:700"});
-  pill("I1", 606, 220, 62, "pi"); pill("U12", 606, 270, 66, "pv"); pill("US", 606, 320, 66, "pv");
-  chu(606, 240, "dòng dây 1", {class:"nho", "text-anchor":"middle", style:"font-size:9.5px"});
+  pill("I1", 636, 220, 62, "pi"); pill("U12", 636, 270, 66, "pv"); pill("US", 636, 320, 66, "pv");
+  chu(636, 240, "dòng dây 1", {class:"nho", "text-anchor":"middle", style:"font-size:9.5px"});
 
   // ---------------- bo mạch dàn lạnh ----------------
   day("b1", "M478,90 H352", "L");                        // từ cầu đấu 1 vào bo
