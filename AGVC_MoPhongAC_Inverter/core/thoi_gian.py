@@ -35,7 +35,7 @@ P_QUAT_NONG, P_QUAT_LANH = 0.040, 0.025          # kW quạt DC ở 100 % (máy 
 THANG_DONG_HO = {"R32": (350, 800), "R410A": (350, 800), "R22": (150, 500)}   # psi
 THANG_BAR = {"R32": 45, "R410A": 45, "R22": 30}
 CACH_NHIET = {"Tốt": 0.005, "Trung bình": 0.007, "Kém": 0.011}   # kW/K trên 1 m² sàn
-SU_CO_LUOI = ("luong_gas", "ban_dan_nong", "ban_dan_lanh", "nghet_tiet_luu", "may_nen_yeu", "quat_nong", "quat_lanh")
+SU_CO_LUOI = ("luong_gas", "ban_dan_nong", "ban_dan_lanh", "nghet_tiet_luu", "may_nen_yeu", "eev_ket", "quat_nong", "quat_lanh")
 
 
 def quat_nong_auto(f: float, tn: float, gioi_han: float) -> float:

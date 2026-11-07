@@ -4,13 +4,13 @@ Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, T
 
 ![](../docs/images/sodo_mophong_ac_inverter.png)
 
-Ứng dụng mô phỏng hệ thống lạnh một cấp nén hơi dùng van tiết lưu điện tử (EEV). Sơ đồ hoạt cảnh thể hiện dòng môi chất theo pha, máy nén rôto, quạt dàn nóng, quạt dàn lạnh, van EEV, mắt ga, phin lọc và bộ đồng hồ nạp gas. Kèm đồ thị lgP-h, bảng điểm trạng thái, 8 kịch bản sự cố và chế độ kiểm tra chẩn đoán cho sinh viên; có thêm chế độ **mô phỏng theo thời gian** (remote, phòng, bo mạch) như app Non-Inverter.
+Ứng dụng mô phỏng hệ thống lạnh một cấp nén hơi dùng van tiết lưu điện tử (EEV). Sơ đồ hoạt cảnh thể hiện dòng môi chất theo pha, máy nén rôto, quạt dàn nóng, quạt dàn lạnh, van EEV, mắt ga, phin lọc và bộ đồng hồ nạp gas. Kèm đồ thị lgP-h, bảng điểm trạng thái, 9 kịch bản sự cố (có hư hỏng van EEV – kim van kẹt) và chế độ kiểm tra chẩn đoán cho sinh viên; có thêm chế độ **mô phỏng theo thời gian** (remote, phòng, bo mạch) như app Non-Inverter.
 
 Ứng dụng **không dùng MQTT**, không cần `config.json` hay Secrets.
 
 ## Hai chế độ mô phỏng
 
-Chọn ở thanh bên, mục **Chế độ mô phỏng**:
+App mở ở chế độ theo thời gian. Nút **📌 Phân tích trạng thái này** chuyển sang chế độ trạng thái xác lập; nút **⏱️ Quay lại mô phỏng theo thời gian** để trở lại. Áp suất hiển thị theo bar (dư), đồng hồ ghi cả psi:
 
 | Chế độ | Dùng để |
 |---|---|
@@ -30,7 +30,7 @@ Chọn ở thanh bên, mục **Chế độ mô phỏng**:
 - **Bo mạch dàn nóng:** khởi động mềm (0,5 Hz/s trong 60 s đầu), đổi tần số ≤ 1 Hz/s, van EEV giữ độ quá nhiệt 5 K
   (~16 xung/s, vị trí chờ 200 xung), quạt DC theo tần số và nhiệt độ ngoài trời, hạn chế tần số khi TD/áp ngưng cao,
   bảo vệ LP · HP · TD → dừng máy nén 3 phút rồi tự chạy lại, màn hình dàn lạnh nhấp nháy mã lỗi.
-- **Chế độ Auto / Manual** (ô chọn trên thanh điều khiển):
+- **Chế độ Auto – Vận hành tự động / Chế độ Manual – Đặt điều kiện vận hành** (ô chọn trên thanh điều khiển):
   - **Auto:** phòng 16 m², 2 người, cách nhiệt trung bình, ngoài trời 35 °C; nhiệt độ phòng tự diễn biến theo tải nhiệt.
   - **Manual:** người vận hành đặt **nhiệt độ ngoài trời** (24 – 44 °C) và **nhiệt độ gió vào dàn lạnh** (16 – 36 °C), giữ cố định;
     **van EEV Auto** (bo mạch giữ SH 5 K) hoặc **Manual** (đặt 0 – 450 xung). Van Manual: app lập bảng trạng thái theo số xung cho

@@ -29,7 +29,7 @@ TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "2.0"
+PHIEN_BAN = "2.1"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Mô phỏng AC Inverter", layout="wide",
@@ -100,7 +100,7 @@ MAC_DINH = dict(
     chay=True, tan_so=60, quat_nong=100, quat_lanh=100, t_phong=27.0, t_ngoai=35.0,
     che_do_ht="Manual", t_dat=T_DAT_MD,
     xung_eev=XUNG_DM, che_do_eev="Manual", sh_dat=SH_DAT_MD, td_dk=TD_DK_MD, luong_gas=100, ban_dan_nong=0, ban_dan_lanh=0,
-    nghet_tiet_luu=0, may_nen_yeu=0, kich_ban="Vận hành bình thường",
+    nghet_tiet_luu=0, may_nen_yeu=0, eev_ket=0, kich_ban="Vận hành bình thường",
     che_do_kt=False, dap_an=None, su_co_an={}, ket_qua_kt=None, rm_bao="",
     # mô phỏng theo thời gian
     che_do_mp="thoi_gian", tg_reset=0, tg_bao="", tg_qn=100, tg_ql=100,
@@ -113,7 +113,7 @@ for k, v in MAC_DINH.items():
 
 GIOI_HAN = {  # (min, max) của từng thanh trượt sự cố
     "luong_gas": (40, 140), "ban_dan_nong": (0, 100), "ban_dan_lanh": (0, 100),
-    "nghet_tiet_luu": (0, 90), "may_nen_yeu": (0, 80), "quat_nong": (0, 100), "quat_lanh": (0, 100),
+    "nghet_tiet_luu": (0, 90), "may_nen_yeu": (0, 80), "quat_nong": (0, 100), "quat_lanh": (0, 100), "eev_ket": (0, 450),
 }
 
 
@@ -186,16 +186,10 @@ sb.markdown("### ⚙️ Cấu hình hệ thống")
 moi_chat = sb.selectbox("Môi chất lạnh", list(MOI_CHAT), index=0)
 cong_suat = sb.selectbox("Năng suất lạnh định mức", [9000, 12000, 18000, 24000], index=1,
                          format_func=lambda v: f"{v:,} BTU/h ({v * 0.000293071:.1f} kW)".replace(",", "."))
-don_vi = sb.selectbox("Đơn vị áp suất hiển thị", ["bar (dư)", "psi (dư)", "kgf/cm² (dư)", "MPa (tuyệt đối)"])
+don_vi = "bar (dư)"                     # đơn vị áp suất hiển thị cố định (đồng hồ hiển thị cả psi và bar)
 nen_so_do = sb.radio("Nền sơ đồ mô phỏng", ["trang", "den"], horizontal=True, key="nen_so_do",
                      format_func=lambda v: "⬛ Đen" if v == "den" else "⬜ Trắng")
 
-sb.radio("Chế độ mô phỏng", ["thoi_gian", "xac_lap"], key="che_do_mp",
-         format_func={"thoi_gian": "⏱️ Theo thời gian – remote, phòng, bo mạch",
-                       "xac_lap": "📊 Trạng thái xác lập – đặt thông số tay"}.get,
-         help="Theo thời gian: bật máy bằng remote, máy tự đổi tần số, quạt, van EEV theo nhiệt độ phòng; "
-              "tua nhanh +10 phút, +1 giờ. Trạng thái xác lập: đặt tay tần số, quạt, số xung EEV, nhiệt độ – "
-              "xem đồ thị lgP-h, điểm trạng thái, so sánh với máy chuẩn.")
 if st.session_state.che_do_mp == "thoi_gian":
     from core.che_do_thoi_gian import hien_thi as _tg_hien_thi
     _tg_hien_thi(st, sb, moi_chat, cong_suat, don_vi, nen_so_do, lay_he_thong, KICH_BAN, GIOI_HAN,
@@ -266,6 +260,9 @@ if not kt:
         st.slider("Mức bẩn dàn lạnh / lọc gió (%)", 0, 100, key="ban_dan_lanh")
         st.slider("Mức nghẹt van tiết lưu / phin lọc (%)", 0, 90, key="nghet_tiet_luu")
         st.slider("Mức suy giảm máy nén (%)", 0, 80, key="may_nen_yeu")
+        st.slider("Van EEV hỏng – kim van kẹt tại (xung)", 0, 450, step=5, key="eev_ket",
+                  help="Cuộn dây / động cơ bước của van EEV hỏng: kim van đứng yên tại vị trí này, bo mạch vẫn phát xung "
+                       "nhưng van không đổi độ mở. 0 = van bình thường.")
         if HT_AUTO:
             st.slider("Quạt dàn nóng – tốc độ tối đa còn đạt (%)", 0, 100, key="quat_nong",
                       help="Chế độ Auto tự chọn tốc độ quạt; giá trị này mô phỏng quạt hỏng/yếu (giới hạn tốc độ).")
@@ -381,6 +378,13 @@ SO_LE = 0 if DV == "psi" else (3 if DV == "MPa" else 2)
 # Giao diện chính
 # --------------------------------------------------------------------------
 st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Inverter – van tiết lưu điện tử EEV")
+def ve_thoi_gian():
+    st.session_state.update(che_do_mp="thoi_gian", tg_reset=st.session_state.tg_reset + 1)
+
+
+st.button("⏱️ Quay lại mô phỏng theo thời gian", on_click=ve_thoi_gian,
+          help="Trang này phân tích trạng thái xác lập (lgP-h, điểm trạng thái, so sánh). Quay lại mô phỏng theo thời gian "
+               "(remote, bo mạch, chế độ Auto / Manual) – mô phỏng bắt đầu lại từ đầu.")
 if ss.tg_bao:
     st.info(ss.tg_bao)
     ss.tg_bao = ""
@@ -441,7 +445,7 @@ if chay:
 TEN_SU_CO = {"luong_gas": ("Lượng gas", "%", 100), "ban_dan_nong": ("Bẩn dàn nóng", "%", 0),
              "ban_dan_lanh": ("Bẩn dàn lạnh", "%", 0), "nghet_tiet_luu": ("Nghẹt tiết lưu", "%", 0),
              "may_nen_yeu": ("Máy nén yếu", "%", 0), "quat_nong": ("Quạt DN tối đa", "%", 100),
-             "quat_lanh": ("Quạt DL tối đa", "%", 100)}
+             "quat_lanh": ("Quạt DL tối đa", "%", 100), "eev_ket": ("EEV kẹt tại", "xung", 0)}
 _su_co = [f"{TEN_SU_CO[k][0]} {gia_tri[k]:.0f} {TEN_SU_CO[k][1]}" for k in TEN_SU_CO
           if abs(gia_tri[k] - TEN_SU_CO[k][2]) > 0.5 and not (k in ("quat_nong", "quat_lanh") and not HT_AUTO)]
 _ban_ghi = ban_ghi(kq, ts, "; ".join(_su_co) if _su_co else "Bình thường", an=kt)
@@ -689,6 +693,8 @@ with tab4:
             ["Dàn lạnh bẩn / lọc gió tắc", "↓↓", "↓", "≈ mục tiêu", "↓", "↓", "↓↓", "Gió cấp yếu, lạnh sâu"],
             ["Quạt dàn lạnh yếu", "↓↓", "↓", "≈ mục tiêu", "↓", "↓", "↓↓", "Gió cấp yếu; dàn lạnh đóng tuyết"],
             ["Máy nén yếu (hở van, mòn)", "↑", "↓", "≈ mục tiêu", "≈", "↓", "↓", "Chênh áp Pk – Po nhỏ; năng suất lạnh giảm"],
+            ["Hư hỏng van EEV (kẹt gần đóng)", "↓↓", "≈", "↑↑ (không giữ được)", "↑", "↓", "↑↑ (450)",
+             "Bo mạch phát xung nhưng SH không đổi; không nghe tiếng tích tích khi bật/tắt máy; đo cuộn dây EEV hở mạch hoặc lệch điện trở; TD rất cao"],
         ], columns=["Tình trạng", "Áp hút", "Áp đẩy", "Độ quá nhiệt", "Độ quá lạnh", "Dòng điện", "Xung EEV", "Dấu hiệu khác"]),
             hide_index=True, width="stretch")
         st.caption("EEV mở tối đa mà độ quá nhiệt vẫn cao: thiếu gas (độ quá lạnh ≈ 0, mắt ga có bọt) hoặc nghẹt đường lỏng "
@@ -705,6 +711,7 @@ with tab4:
             ["Dàn lạnh bẩn / lọc gió tắc", "↓", "↓", "↓↓ (≈ 0)", "↓", "↓", "Gió cấp yếu; đường hút đọng sương"],
             ["Quạt dàn lạnh yếu", "↓↓", "↓", "↓↓ (≈ 0)", "↓", "↓", "Gió cấp yếu, lạnh sâu; dàn lạnh đóng tuyết"],
             ["Máy nén yếu (hở van, mòn)", "↑↑", "↓", "↓ (≈ 0)", "↓ (≈ 0)", "↓", "Chênh áp Pk – Po nhỏ; năng suất lạnh, COP giảm; đầu đẩy không nóng"],
+            ["Hư hỏng van EEV (kẹt gần đóng)", "↓↓", "≈", "↑↑", "↑", "↓", "Đổi số xung nhưng áp hút, SH không đổi; đo cuộn dây EEV hở mạch / lệch điện trở; TD rất cao"],
         ], columns=["Tình trạng", "Áp hút", "Áp đẩy", "Độ quá nhiệt", "Độ quá lạnh", "Dòng điện", "Dấu hiệu khác"]),
             hide_index=True, width="stretch")
         st.caption("Thiếu gas và nghẹt tiết lưu đều có áp hút thấp, độ quá nhiệt cao: thiếu gas có độ quá lạnh ≈ 0, mắt ga có bọt; "

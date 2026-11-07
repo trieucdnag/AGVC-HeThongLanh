@@ -11,7 +11,7 @@ import streamlit as st
 from .mo_hinh import ThongSo, MAC_DINH_SU_CO, SH_DAT_MD, TD_DK_MD
 from . import thoi_gian as tg
 
-SU_CO_TG = ("luong_gas", "ban_dan_nong", "ban_dan_lanh", "nghet_tiet_luu", "may_nen_yeu", "quat_nong", "quat_lanh")
+SU_CO_TG = ("luong_gas", "ban_dan_nong", "ban_dan_lanh", "nghet_tiet_luu", "may_nen_yeu", "eev_ket", "quat_nong", "quat_lanh")
 
 
 @st.cache_data(max_entries=40, show_spinner=False)
@@ -63,7 +63,7 @@ def _nhan_chup():
     ss.tg_bao = (f"📌 Đã nhận trạng thái lúc **{v.get('gio', '')}** từ mô phỏng theo thời gian: phòng {v.get('tp')} °C, "
                  f"ngoài trời {v.get('tn')} °C, máy nén {f} Hz, quạt dàn lạnh {v.get('ql')} %, quạt dàn nóng {v.get('qn')} % "
                  + ("" if chay else "(lúc đó máy nén không chạy – đặt sẵn 60 Hz, máy nén tắt) ")
-                 + f"– chế độ vận hành Manual, van EEV {'Manual ' + str(int(v.get('xung', 0))) + ' xung' if eev_tay else 'Auto'}. Chọn lại ⏱️ Theo thời gian ở thanh bên để mô phỏng tiếp "
+                 + f"– chế độ vận hành Manual, van EEV {'Manual ' + str(int(v.get('xung', 0))) + ' xung' if eev_tay else 'Auto'}. Bấm ⏱️ Quay lại mô phỏng theo thời gian để mô phỏng tiếp "
                    "(mô phỏng bắt đầu lại từ đầu).")
 
 
@@ -81,6 +81,9 @@ def hien_thi(st_, sb, moi_chat, cong_suat, don_vi, nen, lay_he_thong, KICH_BAN, 
             st.slider("Mức bẩn dàn lạnh / lọc gió (%)", 0, 100, key="ban_dan_lanh")
             st.slider("Mức nghẹt van tiết lưu / phin lọc (%)", 0, 90, key="nghet_tiet_luu")
             st.slider("Mức suy giảm máy nén (%)", 0, 80, key="may_nen_yeu")
+            st.slider("Van EEV hỏng – kim van kẹt tại (xung)", 0, 450, step=5, key="eev_ket",
+                      help="Cuộn dây / động cơ bước của van EEV hỏng: kim van đứng yên tại vị trí này, bo mạch vẫn phát xung "
+                           "nhưng van không đổi độ mở. 0 = van bình thường.")
             st.slider("Quạt dàn nóng – tốc độ tối đa còn đạt (%)", 0, 100, key="tg_qn")
             st.slider("Quạt dàn lạnh – tốc độ tối đa còn đạt (%)", 0, 100, key="tg_ql")
             st.caption("Mỗi tình trạng thiết bị mới cần lập lại bảng trạng thái xác lập (khoảng 10 – 60 giây tùy máy, chỉ lần đầu).")
@@ -118,7 +121,7 @@ def hien_thi(st_, sb, moi_chat, cong_suat, don_vi, nen, lay_he_thong, KICH_BAN, 
                "tần số qua dây truyền thông; bo mạch dàn nóng khởi động mềm máy nén biến tần, đổi tần số dần dần, điều khiển "
                "van EEV giữ độ quá nhiệt, quạt DC theo tần số và nhiệt độ ngoài trời, bảo vệ áp thấp – áp cao – nhiệt độ đầu đẩy. "
                "Đổi tình trạng thiết bị ở thanh bên khi máy đang chạy để quan sát phản ứng của hệ thống. "
-               "Chọn **Chế độ Manual** trên thanh công cụ của mô phỏng để tự đặt nhiệt độ ngoài trời, nhiệt độ gió vào "
+               "Chọn **Chế độ Manual – Đặt điều kiện vận hành** trên thanh công cụ của mô phỏng để tự đặt nhiệt độ ngoài trời, nhiệt độ gió vào "
                "dàn lạnh và điều khiển van EEV Auto hoặc Manual (đặt số xung).")
     comp = st.components.v2.component("agvc_inverter_tg", html="<div></div>", css=tg.CSS, js=tg.JS)
     comp(key="tg_mp", data=D, on_chup_change=_nhan_chup, on_tay_change=_nhan_tay)

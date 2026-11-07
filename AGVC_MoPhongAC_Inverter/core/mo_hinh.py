@@ -100,6 +100,7 @@ class ThongSo:
     ban_dan_lanh: float = 0.0     # % mức bẩn dàn lạnh / lọc gió
     nghet_tiet_luu: float = 0.0   # % mức nghẹt van tiết lưu / phin lọc
     may_nen_yeu: float = 0.0      # % suy giảm máy nén (hở van, mòn)
+    eev_ket: float = 0.0          # xung, van EEV hỏng (cuộn dây / động cơ bước): kim van kẹt tại vị trí này; 0 = bình thường
 
 
 @dataclass
@@ -176,6 +177,11 @@ def _phi(u: float) -> float:
 def _s_tu_u(u: float, dT: float) -> float:
     """Đổi biến: u>=0 -> độ quá nhiệt; u<0 -> hơi ẩm (s âm)."""
     return u * dT if u >= 0 else u * 25.0
+
+
+def xung_thuc(ts) -> float:
+    """Vị trí thực của kim van: bằng số xung bo mạch phát, trừ khi van hỏng (kim kẹt tại ts.eev_ket)."""
+    return ts.eev_ket if getattr(ts, "eev_ket", 0.0) > 0 else ts.xung_eev
 
 
 def do_mo_eev(xung: float) -> float:
@@ -347,7 +353,7 @@ class HeThongLanh:
         f = ts.tan_so
         yeu = ts.may_nen_yeu / 100
         k_nghet = 1 - 0.92 * nghet
-        mo_eev = max(do_mo_eev(ts.xung_eev), 0.005)   # van đóng vẫn rò rất nhỏ
+        mo_eev = max(do_mo_eev(xung_thuc(ts)), 0.005)   # van đóng vẫn rò rất nhỏ; van hỏng: kim kẹt, bỏ qua lệnh xung
 
         def van(s, Pc, Pe, rho3, x3):
             mo = mo_eev
@@ -658,10 +664,10 @@ class HeThongLanh:
         kq.canh_bao = [c for c in kq.canh_bao if "Van tiết lưu điện tử đã mở tối đa" not in c]
         if bao_hoa == "max":
             kq.canh_bao.append(f"EEV đã mở tối đa {XUNG_MAX} xung nhưng độ quá nhiệt vẫn cao hơn mục tiêu – "
-                               "kiểm tra thiếu gas hoặc nghẹt đường lỏng.")
+                               "kiểm tra thiếu gas, nghẹt đường lỏng hoặc van EEV (cuộn dây, kim van kẹt).")
         elif bao_hoa == "min":
             kq.canh_bao.append(f"EEV đã đóng về mức nhỏ nhất {XUNG_MIN_AUTO} xung nhưng độ quá nhiệt vẫn thấp hơn "
-                               "mục tiêu – kiểm tra dư gas, dàn lạnh bẩn, quạt dàn lạnh.")
+                               "mục tiêu – kiểm tra dư gas, dàn lạnh bẩn, quạt dàn lạnh hoặc van EEV kẹt mở.")
         if bv:
             kq.canh_bao.append(f"Nhiệt độ đầu đẩy vượt {ts.td_dk:.0f} °C – bộ điều khiển mở thêm EEV để hạ TD "
                                f"(độ quá nhiệt giảm còn {kq.SH:.1f} K).")
@@ -687,7 +693,7 @@ class HeThongLanh:
         d = {"1": diem(Pe, hv_e), "2": diem(Pc, hv_c), "3": diem(Pc, hl_c), "4": diem(Pe, hl_c)}
         return KetQua(
             dang_chay=False, hoi_tu=True, moi_chat=self.mc, Te=Te, Tc=ts.t_ngoai, Pe=Pe, Pc=Pc,
-            do_mo_van=do_mo_eev(ts.xung_eev), t_gio_lanh_ra=ts.t_phong, t_gio_nong_ra=ts.t_ngoai,
+            do_mo_van=do_mo_eev(xung_thuc(ts)), t_gio_lanh_ra=ts.t_phong, t_gio_nong_ra=ts.t_ngoai,
             T_day=d["2"].T, diem=d, ngat="LP",
             canh_bao=["Rơ-le áp thấp đã ngắt máy nén: van tiết lưu gần như đóng kín, môi chất không cấp "
                       "đủ vào dàn lạnh nên áp suất hút tụt dưới ngưỡng bảo vệ. Phía cao áp vẫn giữ áp suất "
@@ -710,7 +716,7 @@ class HeThongLanh:
         }
         return KetQua(
             dang_chay=False, hoi_tu=True, moi_chat=self.mc, Te=T, Tc=T, Pe=P, Pc=P,
-            do_mo_van=do_mo_eev(ts.xung_eev), t_gio_lanh_ra=ts.t_phong, t_gio_nong_ra=ts.t_ngoai,
+            do_mo_van=do_mo_eev(xung_thuc(ts)), t_gio_lanh_ra=ts.t_phong, t_gio_nong_ra=ts.t_ngoai,
             T_day=T, diem=d,
             canh_bao=["Máy nén dừng: áp suất hai phía cân bằng (áp suất tĩnh)."],
         )
@@ -762,9 +768,10 @@ KICH_BAN = {
     "Dàn lạnh bẩn / lọc gió tắc": {"ban_dan_lanh": 80.0},
     "Quạt dàn lạnh yếu": {"quat_lanh": 30.0},
     "Máy nén yếu (hở van, mòn)": {"may_nen_yeu": 60.0},
+    "Hư hỏng van tiết lưu EEV (kẹt, không đổi vị trí)": {"eev_ket": 170.0},
 }
 
 MAC_DINH_SU_CO = {
     "luong_gas": 100.0, "ban_dan_nong": 0.0, "ban_dan_lanh": 0.0,
-    "nghet_tiet_luu": 0.0, "may_nen_yeu": 0.0, "quat_nong": 100.0, "quat_lanh": 100.0,
+    "nghet_tiet_luu": 0.0, "may_nen_yeu": 0.0, "quat_nong": 100.0, "quat_lanh": 100.0, "eev_ket": 0.0,
 }
