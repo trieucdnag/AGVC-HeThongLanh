@@ -65,7 +65,7 @@
 @keyframes mono-rung{0%{transform:translate(0,0)}25%{transform:translate(1.2px,-.6px)}50%{transform:translate(-1px,.8px)}75%{transform:translate(.8px,1px)}100%{transform:translate(0,0)}}
 .mono .rung{animation:mono-rung .09s infinite;}
 /* ---------------- remote ---------------- */
-.mono .rm{flex:0 0 212px; width:212px; background:linear-gradient(#f4f6f8,#dfe4e9); border-radius:34px 34px 46px 46px;
+.mono .rm{zoom:.5; flex:0 0 212px; width:212px; background:linear-gradient(#f4f6f8,#dfe4e9); border-radius:34px 34px 46px 46px;
   border:1px solid #9aa5b1; box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 2px 0 #fff; padding:14px 14px 22px; color:#212529; user-select:none;}
 .mono .rm .dau{display:flex; justify-content:space-between; align-items:center; font-size:10px; color:#6b7785; padding:0 6px 6px; letter-spacing:.6px;}
 .mono .rm .led{width:9px; height:9px; border-radius:50%; background:#5c1a1a; box-shadow:inset 0 0 2px #000;}
@@ -966,7 +966,7 @@ function capNhatMach(root, dt){
   M.note[0].setAttribute("style", S.LR || (cmd && S.olp) ? "fill:var(--do);font-weight:600" : "");
 }
 /* ------------------------------------------------------------------ *
- *  Sơ đồ mạch điện 2: nguồn cấp ở dàn nóng, dây liên kết 1 – 2 – S,
+ *  Sơ đồ cấp nguồn cục nóng: nguồn cấp ở dàn nóng, dây liên kết 1 – 2 – S,
  *  dàn nóng có rơ-le (cuộn hút S – N) đóng điện máy nén + quạt dàn nóng
  * ------------------------------------------------------------------ */
 function veMach2(root){
@@ -1010,7 +1010,7 @@ function veMach2(root){
   chu(420, 592, "TẢI DÀN LẠNH", {"text-anchor":"middle", style:"font-size:12px;font-weight:700;fill:var(--chu-mo)"});
   el("rect", {x:604, y:30, width:488, height:572, rx:12, fill:"none", stroke:"var(--vien)", "stroke-width":1.5, "stroke-dasharray":"8 5"}, L("nen"));
   chu(848, 592, "DÀN NÓNG – nguồn cấp, rơ-le dàn nóng", {"text-anchor":"middle", style:"font-size:12px;font-weight:700;fill:var(--chu-mo)"});
-  chu(20, 22, "SƠ ĐỒ MẠCH ĐIỆN 2 – NGUỒN CẤP Ở DÀN NÓNG · DÂY LIÊN KẾT 3 DÂY 1 – 2 – S (+ ⏚)", {class:"td", style:"font-size:12px"});
+  chu(20, 22, "SƠ ĐỒ CẤP NGUỒN CỤC NÓNG – NGUỒN CẤP Ở DÀN NÓNG · DÂY LIÊN KẾT 3 DÂY 1 – 2 – S (+ ⏚)", {class:"td", style:"font-size:12px"});
 
   // ---------------- dàn nóng: nguồn, aptomat, cầu đấu L N 1 2 S ----------------
   chu(760, 50, "NGUỒN 1 PHA ~220 V · 50 Hz", {class:"td", style:"font-size:11px"});
@@ -1142,7 +1142,7 @@ function veMach2(root){
   M.tQL = chu(412, 402, "", Object.assign({"text-anchor":"middle"}, n10));
   pill("QL", 412, 420, 70, "pi");
   chu(412, 452, "Motor đảo gió, bo hiển thị:", Object.assign({"text-anchor":"middle"}, n10));
-  chu(412, 465, "như sơ đồ mạch điện 1", Object.assign({"text-anchor":"middle"}, n10));
+  chu(412, 465, "như sơ đồ cấp nguồn cục lạnh", Object.assign({"text-anchor":"middle"}, n10));
   // ---------------- chú giải, ghi chú ----------------
   [["var(--dL)", "AC – pha L"], ["var(--dN)", "AC – trung tính N"], ["var(--d12)", "+12 V"], ["var(--d5)", "+5 V · cảm biến"], ["var(--dOff)", "Không có điện"]].forEach(([c, s], i) => {
     const x = 20 + i * 150; el("line", {x1:x, y1:626, x2:x + 24, y2:626, stroke:c, "stroke-width":3.4, "stroke-linecap":"round"}); chu(x + 30, 630, s, {class:"nho"}); });
@@ -1614,7 +1614,7 @@ function khoiTao(root){
   </div>
   <div class="hang1">
     <div class="sodo">
-      <div class="xem"><button data-x="sd" class="on">❄️ Sơ đồ hệ thống lạnh</button><button data-x="md" title="Nguồn cấp ở dàn lạnh – dây liên kết 1 · N · ⏚">⚡ Sơ đồ mạch điện 1</button><button data-x="md2" title="Nguồn cấp ở dàn nóng – dây liên kết 1 · 2 · S · ⏚, dàn nóng có rơ-le">⚡ Sơ đồ mạch điện 2</button>
+      <div class="xem"><button data-x="sd" class="on">❄️ Sơ đồ hệ thống lạnh</button><button data-x="md" title="Nguồn cấp ở dàn lạnh – dây liên kết 1 · N · ⏚">⚡ Sơ đồ cấp nguồn cục lạnh</button><button data-x="md2" title="Nguồn cấp ở dàn nóng – dây liên kết 1 · 2 · S · ⏚, dàn nóng có rơ-le">⚡ Sơ đồ cấp nguồn cục nóng</button>
         <span>cùng một mô phỏng – chuyển qua lại bất cứ lúc nào</span></div>
       <svg class="sd" viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg"></svg>
       <svg class="md md1" viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg" style="display:none"></svg>

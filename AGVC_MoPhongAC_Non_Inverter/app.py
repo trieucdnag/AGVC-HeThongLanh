@@ -293,8 +293,8 @@ nóng Auto (chạy cùng máy nén) hoặc Manual 0 – 100 %. Remote, thermosta
 Dùng để quan sát **đặc tính ống mao** – độ quá nhiệt, áp suất thay đổi theo tải (đổi gió vào, ngoài trời, tốc độ quạt) mà không
 phải chờ phòng thay đổi.
 
-**Sơ đồ mạch điện 1 / 2** (nút phía trên khung sơ đồ): sơ đồ 1 – nguồn cấp ở dàn lạnh, RY1 đưa pha L qua dây 1 sang dàn nóng;
-sơ đồ 2 – nguồn cấp ở dàn nóng qua CB, dây 1 – 2 cấp điện cho dàn lạnh, RY1 đưa 220 V ra dây S điều khiển cuộn hút rơ-le dàn nóng,
+**Sơ đồ cấp nguồn cục lạnh / 2** (nút phía trên khung sơ đồ): sơ đồ cấp nguồn cục lạnh – nguồn cấp ở dàn lạnh, RY1 đưa pha L qua dây 1 sang dàn nóng;
+sơ đồ cấp nguồn cục nóng – nguồn cấp ở dàn nóng qua CB, dây 1 – 2 cấp điện cho dàn lạnh, RY1 đưa 220 V ra dây S điều khiển cuộn hút rơ-le dàn nóng,
 tiếp điểm rơ-le dàn nóng cấp điện cho máy nén (qua OLP) và quạt dàn nóng.
 
 **Mô hình:** Python lập bảng {len(LUOI_TP)} × {len(LUOI_TN)} × {len(LUOI_Q)} trạng thái xác lập (gió hồi × ngoài trời × tốc độ quạt

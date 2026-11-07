@@ -73,10 +73,10 @@ App mở ở chế độ theo thời gian. Nút **📌 Phân tích trạng thái
 
 ## Sơ đồ mạch điện
 
-Phía trên khung sơ đồ có 3 nút: **❄️ Sơ đồ hệ thống lạnh** · **⚡ Sơ đồ mạch điện 1** · **⚡ Sơ đồ mạch điện 2**. Hai sơ đồ mạch điện là
-hai kiểu đấu dây thường gặp của máy Non-Inverter, cùng một mô phỏng, chuyển qua lại bất cứ lúc nào.
+Phía trên khung sơ đồ có 3 nút: **❄️ Sơ đồ hệ thống lạnh** · **⚡ Sơ đồ cấp nguồn cục lạnh** · **⚡ Sơ đồ cấp nguồn cục nóng**. Hai sơ đồ mạch điện là
+hai kiểu cấp nguồn, đấu dây thường gặp của máy Non-Inverter, cùng một mô phỏng, chuyển qua lại bất cứ lúc nào.
 
-### Sơ đồ mạch điện 1 – nguồn cấp ở dàn lạnh, dây liên kết 1 · N · ⏚
+### Sơ đồ cấp nguồn cục lạnh – nguồn cấp ở dàn lạnh, dây liên kết 1 · N · ⏚
 
 ![](../docs/images/mach_dien_ac_non_inverter.png)
 
@@ -90,7 +90,7 @@ hai kiểu đấu dây thường gặp của máy Non-Inverter, cùng một mô 
 
 Dây có điện đổi màu (L đỏ, N xanh, 12 V cam, 5 V xanh lá, không điện xám); vạch chạy thể hiện chiều và độ lớn dòng điện.
 
-### Sơ đồ mạch điện 2 – nguồn cấp ở dàn nóng, dây liên kết 1 · 2 · S · ⏚, dàn nóng có rơ-le
+### Sơ đồ cấp nguồn cục nóng – nguồn cấp ở dàn nóng, dây liên kết 1 · 2 · S · ⏚, dàn nóng có rơ-le
 
 ![](../docs/images/mach_dien2_ac_non_inverter.png)
 
@@ -102,7 +102,7 @@ Dây có điện đổi màu (L đỏ, N xanh, 12 V cam, 5 V xanh lá, không đ
 | Rơ-le dàn nóng (RY-DN) | **Cuộn hút 220 V nối S – N**; tiếp điểm cấp L cho quạt dàn nóng và máy nén (qua OLP) |
 | Tải dàn nóng | Quạt dàn nóng PSC – tụ quạt; OLP – máy nén C / R / S – tụ máy nén |
 
-Khác sơ đồ 1: dòng máy nén **không đi qua dây liên kết và RY1 của bo mạch dàn lạnh** – dây S chỉ mang dòng cuộn hút (≈ 0,03 A);
+Khác sơ đồ cấp nguồn cục lạnh: dòng máy nén **không đi qua dây liên kết và RY1 của bo mạch dàn lạnh** – dây S chỉ mang dòng cuộn hút (≈ 0,03 A);
 dàn lạnh nhận điện chờ qua dây 1 – 2 nên **phải ngắt CB ở dàn nóng** trước khi sửa chữa. Trễ 3 phút, thermo-OFF, chống đóng băng:
 RY1 mở → S = 0 V → rơ-le dàn nóng nhả; OLP ngắt: rơ-le dàn nóng vẫn hút, quạt dàn nóng vẫn chạy, chân C máy nén mất điện.
 
