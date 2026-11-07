@@ -58,6 +58,10 @@ section{display:flex;flex-direction:column;gap:14px}
 .tog{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 .tog input{accent-color:var(--accent);width:16px;height:16px}
 .ops{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:flex-end}
+.thanh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.thanh select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:6px 8px}
+.thanh .dh{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:15px;padding:4px 10px;border-radius:6px;background:var(--accent-soft)}
+.thanh .nho{font-size:13px;color:var(--muted)}
 .op{display:flex;flex-direction:column;gap:5px}
 .op>span{font-size:13px;color:var(--muted)}
 .op .seg{gap:6px;flex-wrap:nowrap}
@@ -174,17 +178,21 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <div class="ctl">
     <div class="grp" style="grid-column:1/-1">
       <span class="lab">Tình huống vận hành</span>
-      <div class="seg" id="segKB"></div>
+      <div class="thanh">
+        <button type="button" class="btn" id="bChay" title="Chạy / tạm dừng mô phỏng">⏸ Tạm dừng</button>
+        <span class="nho">Tốc độ</span>
+        <select id="selToc" title="Tốc độ thời gian mô phỏng"><option value="1">×1 (thời gian thực)</option><option value="10">×10</option><option value="30">×30</option>
+          <option value="120">×120</option><option value="600">×600</option><option value="1800">×1800</option></select>
+        <button type="button" class="btn" id="bT10" title="Chạy nhanh 10 phút">⏩ +10 phút</button>
+        <button type="button" class="btn" id="bT60" title="Chạy nhanh 1 giờ">⏩ +1 giờ</button>
+        <span class="dh" id="clkBar">–</span>
+        <button type="button" class="btn" id="bDatLai" title="Tủ mới cắm điện: ngăn đông, ngăn mát, dàn lạnh bằng nhiệt độ môi trường">↺ Khởi động lại</button>
+      </div>
     </div>
     <div class="grp">
       <span class="lab">Môi chất</span>
       <div class="seg" id="segMC"></div>
       <span class="note" id="mcNote"></span>
-    </div>
-    <div class="grp">
-      <span class="lab">Tốc độ thời gian mô phỏng</span>
-      <div class="seg" id="segSP"></div>
-      <span class="note">×600: 24 giờ mô phỏng trong khoảng 2,4 phút.</span>
     </div>
     <div class="grp">
       <span class="lab">Cài đặt nhiệt độ</span>
@@ -456,8 +464,9 @@ function datLoi(code, co) {
 }
 
 /* ===================== Cấu hình và trạng thái ===================== */
-const cfg = { setF: -18, setR: 3, tamb: 30, mF: 10, mR: 15, lich: true, speed: 600, pf: false, pc: false, defInt: 8,
-  ct: "auto", mS: 150, mN: 2600, mFF: true, mFR: false, mFC: true, mHT: false, kb: "24h", sc: "" };
+const cfg = { setF: -18, setR: 3, tamb: 30, mF: 10, mR: 15, lich: true, speed: 10, chay: true, pf: false, pc: false, defInt: 8,
+  ct: "auto", mS: 150, mN: 2600, mFF: true, mFR: false, mFC: true, mHT: false, sc: "" };
+const dangChay = () => cfg.chay && cfg.speed > 0;
 let S = {}, H = [], HL = [], sumShown = false;
 
 const LICH = [ // giờ, ngăn, giây
@@ -475,26 +484,12 @@ function moi(o) {
   LOG = [];
   H = []; sumShown = false; $("sum24").classList.remove("on");
 }
-const KB = {
-  "24h": { ten: "Hoạt động 24 h", mo: "lịch sinh hoạt, mở cửa, xả đá tự động",
-    f() { cfg.lich = true; cfg.speed = 600; cfg.mF = 10; cfg.mR = 15;
-      moi({ h0: 0, TF: cfg.setF + 0.3, TR: cfg.setR + 0.4, TcF: cfg.setF - 2, TcR: cfg.setR - 1, frF: 0.12, frR: 0.02, tk: cfg.tamb + 2, tlo: cfg.setR - 1, run: 5 * 3600, mode: "DUNG", toff: 9999 }); } },
-  "moi": { ten: "Tủ mới chạy", mo: "hai ngăn bằng nhiệt độ phòng, kéo nhiệt",
-    f() { cfg.lich = false; cfg.speed = 120; cfg.mF = 0; cfg.mR = 0;
-      moi({ h0: 8, TF: cfg.tamb, TR: cfg.tamb, TcF: cfg.tamb, TcR: cfg.tamb, frF: 0, frR: 0, tk: cfg.tamb, tlo: cfg.tamb, run: 0, mode: "DUNG", toff: 9999 }); } },
-  "datF": { ten: "Tủ đạt độ ngăn đông", mo: "ngăn đông vừa đạt, ngăn mát còn ấm",
-    f() { cfg.lich = false; cfg.speed = 30;
-      moi({ h0: 10, TF: cfg.setF - 0.9, TR: cfg.setR + 3.5, TcF: cfg.setF - 9, TcR: cfg.setR + 2, frF: 0.08, frR: 0.02, tk: cfg.tamb + 10, tlo: cfg.setF - 9, run: 2 * 3600,
-        mode: "F", tm: 600, dF: 1, rpm: 1600, rpmC: 1600, steps: 110, stepsC: 110, aF: 0.5, fanF: true, fanC: true }); } },
-  "datR": { ten: "Tủ đạt độ ngăn mát", mo: "ngăn mát vừa đạt, ngăn đông còn ấm",
-    f() { cfg.lich = false; cfg.speed = 30;
-      moi({ h0: 14, TF: cfg.setF + 2.6, TR: cfg.setR - 0.7, TcF: cfg.setF + 1, TcR: cfg.setR - 12, frF: 0.08, frR: 0.03, tk: cfg.tamb + 9, tlo: cfg.setR - 12, run: 3 * 3600,
-        mode: "R", tm: 400, dF: 1, dR: 1, rpm: 1800, rpmC: 1800, steps: 320, stepsC: 320, aR: 0.55, fanR: true, fanC: true }); } },
-  "xa": { ten: "Tủ đang xả đá", mo: "điện trở nung dàn ngăn đông",
-    f() { cfg.lich = false; cfg.speed = 30;
-      moi({ h0: 2, TF: cfg.setF + 1.5, TR: cfg.setR + 0.5, TcF: -25, TcR: cfg.setR - 1, frF: 0.3, frR: 0.04, tk: cfg.tamb + 4, tlo: cfg.setR - 1, run: 0,
-        mode: "XA_NUNG", tm: 0, toff: 60, steps: 0, stepsC: 0, ht: true }); } }
-};
+function khoiDong() {            // ↺ Khởi động lại: tủ mới cắm điện – hai ngăn, hai dàn lạnh bằng nhiệt độ môi trường
+  const ta = cfg.tamb;
+  manDoor.F = manDoor.R = false;
+  moi({ h0: 8, TF: ta, TR: ta, TcF: ta, TcR: ta, frF: 0, frR: 0, tk: ta, tlo: ta, run: 0, mode: "DUNG", toff: 9999 });
+  ghiLog(`Khởi động lại: tủ mới cắm điện, ngăn đông và ngăn mát ${fmt(ta, 1)} °C (nhiệt độ môi trường)`);
+}
 
 /* ===================== Mô hình hệ thống lạnh ===================== */
 const etaDC = n => 0.86 - 0.12 * Math.pow((n - 2600) / 1700, 2);
@@ -1368,7 +1363,7 @@ let tAn = performance.now();
 function hoatCanh(now) {
   const dt = Math.min(0.1, (now - tAn) / 1000); tAn = now;
   for (const k in PIPES) { const p = PIPES[k]; if (p.v > 0) { p.off = (p.off - p.v * dt) % 240; p.fl.setAttribute("stroke-dashoffset", p.off.toFixed(1)); } }
-  const sp = cfg.speed > 0;
+  const sp = dangChay();
   const rp = (q, on, w) => { if (on && sp) { q.a = (q.a + w * dt) % 360; q.rot.setAttribute("transform", `rotate(${q.a.toFixed(1)})`); } };
   rp(SV.fanF, S.fanF, 600); rp(SV.fanR, S.fanR, 600); rp(SV.fanC, S.fanC, 720);
   rp(MV.fF, S.fanF, 600); rp(MV.fR, S.fanR, 600); rp(MV.fC, S.fanC, 720);
@@ -1593,7 +1588,7 @@ function tongKet() {
   ${[["Điện năng tiêu thụ", fmt(kWh, 3), "kWh"], ["Quy ra một năm", fmt(kWy, 0), "kWh/năm"], ["Hệ số thời gian chạy máy nén", fmt(st.run / st.n * 100, 1), "%"], ["Công suất điện trung bình", fmt(st.P / st.n, 1), "W"],
      ["Nhiệt độ TB ngăn đông", fmt(st.TF / st.n, 1), "°C"], ["Dao động ngăn đông", fmt(st.minF, 1) + " ÷ " + fmt(st.maxF, 1), "°C"], ["Nhiệt độ TB ngăn mát", fmt(st.TR / st.n, 1), "°C"], ["Dao động ngăn mát", fmt(st.minR, 1) + " ÷ " + fmt(st.maxR, 1), "°C"],
      ["Số lần xả đá", S.nDef, "lần"], ["Số lần mở cửa", S.nDoor, "lần"]].map(a => `<div class="card"><span class="k">${a[0]}</span><span class="v">${a[1]}<i>${a[2]}</i></span></div>`).join("")}
-  </div><p class="note" style="margin-top:8px">Chạy lại tình huống “Hoạt động 24 h” với môi chất khác hoặc nhiệt độ phòng khác để so sánh điện năng tiêu thụ.</p>`;
+  </div><p class="note" style="margin-top:8px">Đổi môi chất hoặc nhiệt độ phòng, bấm ↺ Khởi động lại và chạy đủ 24 h để so sánh điện năng tiêu thụ.</p>`;
 }
 function soSanhMC() {
   const ms = ["R600a", "R134a", "R290"], s = D.so_sanh;
@@ -1633,12 +1628,14 @@ function seg(id, items, get, set) {
   }
 }
 function dongBo() {
-  for (const [id, cur] of [["segKB", cfg.kb], ["segMC", MC], ["segSP", String(cfg.speed)], ["segCT", cfg.ct], ["segSC", cfg.sc]])
+  for (const [id, cur] of [["segMC", MC], ["segCT", cfg.ct], ["segSC", cfg.sc]])
     $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cur ? "true" : "false"));
   const kv = [["iSF", "setF", "vSF", v => fmt(v, 0) + " °C"], ["iSR", "setR", "vSR", v => fmt(v, 0) + " °C"], ["iTA", "tamb", "vTA", v => fmt(v, 0) + " °C"], ["iMF", "mF", "vMF", v => fmt(v, 0) + " kg"], ["iMR", "mR", "vMR", v => fmt(v, 0) + " kg"], ["iDI", "defInt", "vDI", v => fmt(v, 0) + " h"], ["iMS", "mS", "vMS", v => v + " bước"], ["iMN", "mN", "vMN", v => v < P.nMin ? "dừng" : fmt(v, 0) + " vg/ph"]];
   for (const [i, k, v, f] of kv) { $(i).value = cfg[k]; $(v).textContent = f(cfg[k]); }
   $("iLich").checked = cfg.lich; $("mFF").checked = cfg.mFF; $("mFR").checked = cfg.mFR; $("mFC").checked = cfg.mFC; $("mHT").checked = cfg.mHT;
   $("bPF").setAttribute("aria-pressed", cfg.pf); $("bPC").setAttribute("aria-pressed", cfg.pc);
+  $("selToc").value = String(cfg.speed);
+  $("bChay").textContent = cfg.chay ? "⏸ Tạm dừng" : "▶ Chạy";
   capNhatNut();
   $("grpMan").classList.toggle("is-manual", cfg.ct === "man");
   $("mcNote").textContent = `${D.moi_chat[MC].nhom} · GWP ${D.moi_chat[MC].gwp} · nạp ${D.moi_chat[MC].nap} g · xi lanh ${fmt(B.Vh, 2)} cm³`;
@@ -1648,10 +1645,16 @@ function capNhatNut() {        // tô màu nút cửa theo trạng thái thực 
   dat("segCF", S.dongF || manDoor.F ? "mo" : "dong"); dat("segCR", S.dongR || manDoor.R ? "mo" : "dong");
   $("bDef").setAttribute("aria-pressed", S.ep || S.mode.startsWith("XA") ? "true" : "false");
 }
+function chayNhanh(giay) {       // ⏩ chạy nhanh
+  for (let t = 0; t < giay; t++) { buoc(1); ghiLichSu(false); }
+  ghiLog(`Chạy nhanh ${giay >= 3600 ? fmt(giay / 3600, 0) + " giờ" : fmt(giay / 60, 0) + " phút"}`); veTat();
+}
 function ganSuKien() {
-  seg("segKB", Object.entries(KB).map(([k, v]) => [k, v.ten, v.mo]), () => cfg.kb, v => { cfg.kb = v; cfg.ct = "auto"; KB[v].f(); veTat(); });
-  seg("segMC", ["R600a", "R134a", "R290"].map(m => [m, m]), () => MC, v => { datMC(v); KB[cfg.kb].f(); veTat(); });
-  seg("segSP", [["0", "Tạm dừng"], ["1", "×1"], ["10", "×10"], ["30", "×30"], ["120", "×120"], ["600", "×600"], ["1800", "×1800"]], () => String(cfg.speed), v => { cfg.speed = +v; });
+  seg("segMC", ["R600a", "R134a", "R290"].map(m => [m, m]), () => MC, v => { datMC(v); khoiDong(); buoc(0.01); ghiLichSu(true); veTat(); });
+  $("bChay").onclick = () => { cfg.chay = !cfg.chay; dongBo(); };
+  $("selToc").onchange = e => { cfg.speed = +e.target.value; cfg.chay = true; dongBo(); };
+  $("bT10").onclick = () => chayNhanh(600); $("bT60").onclick = () => chayNhanh(3600);
+  $("bDatLai").onclick = () => { khoiDong(); buoc(0.01); ghiLichSu(true); cfg.chay = true; dongBo(); veTat(); };
   seg("segCT", [["auto", "Tự động", "bo mạch điều khiển"], ["man", "Bằng tay", "người học tự đặt"]], () => cfg.ct, v => {
     if (v === "man") { cfg.mS = Math.round(S.steps); cfg.mN = S.rpm > 0 ? Math.round(S.rpm / 100) * 100 : 0; cfg.mFF = S.fanF; cfg.mFR = S.fanR; cfg.mFC = S.fanC || cfg.mN > 0; cfg.mHT = S.ht; }
     cfg.ct = v;
@@ -1689,6 +1692,7 @@ function hienDongHo() {
   const s = Math.floor((S.h0 * 3600 + S.t)), d = Math.floor(s / 86400), r = s % 86400;
   const p = n => String(n).padStart(2, "0");
   $("clk").textContent = `${p(Math.floor(r / 3600))}:${p(Math.floor(r % 3600 / 60))}:${p(r % 60)}`;
+  $("clkBar").textContent = gioDH();
   $("clk2").textContent = `ngày ${d + 1} · đã chạy ${fmt(S.t / 3600, 2)} h · ×${cfg.speed}`;
   const [nm, ds] = CD[S.mode] || ["–", ""];
   $("stName").textContent = nm; $("stDesc").textContent = ds;
@@ -1701,10 +1705,10 @@ function hienDongHo() {
 let last = performance.now(), lastSlow = 0, lastMid = 0;
 function tick() {
   const now = performance.now(), rdt = Math.min(0.5, (now - last) / 1000); last = now;
-  if (cfg.speed > 0) {
+  if (dangChay()) {
     let t = rdt * cfg.speed;
     while (t > 1e-6) { const h = Math.min(1, t); buoc(h); t -= h; ghiLichSu(false);
-      if (cfg.kb === "24h" && S.t >= 86400 && !sumShown) { sumShown = true; cfg.speed = 0; tongKet(); dongBo(); break; } }
+      if (S.t >= 86400 && !sumShown) { sumShown = true; tongKet(); } }
   }
   hienDongHo(); capNhatSoDo(); capNhatMach(); vmapCN(); capNhatNut();
   if (now - lastMid > 500) { lastMid = now; the(); chanDoan(); bangTrangThai(); bangDo(); }
@@ -1712,7 +1716,7 @@ function tick() {
 }
 function batDau() {
   dungSoDo(); dungMach(); vmap(); giaThiet(); bangNTC(); ganSuKien(); soSanhMC();
-  KB["24h"].f(); buoc(0.001); ghiLichSu(true); veTat();
+  khoiDong(); buoc(0.001); ghiLichSu(true); veTat();
   setInterval(tick, 120);
   requestAnimationFrame(hoatCanh);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { soSanhMC(); veTat(); });
