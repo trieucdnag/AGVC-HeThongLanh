@@ -21,7 +21,7 @@ Tủ lạnh 2 cửa (~ 250 lít) ngăn đông ở trên, ngăn mát ở dưới,
   - Tiếp điểm đóng / mở theo trạng thái thực; hiển thị điện áp chân 3, 4, 2, 1 so với N và dòng điện từng nhánh.
 - **Bảng đo kiểm** (đồng hồ vạn năng, ampe kìm), **nhật ký sự kiện** (thermostat đóng/ngắt, timer chuyển tiếp điểm, sò hở mạch, PTC, OLP…), **bảng điện trở đo nguội** của từng phần tử.
 - **Tình huống vận hành**: Chế độ Auto và Chế độ Manual – đặt điều kiện vận hành (xem mục bên dưới); chạy đủ 24 h ở Chế độ Auto thì hiện tổng kết kWh/ngày – kWh/năm.
-- **8 sự cố**: cảm biến lạnh (sò) hở, cảm biến nóng đứt, đứt điện trở xả đá, motor timer không quay, thermostat dính tiếp điểm, quạt dàn lạnh hỏng, **thiếu gas** (áp suất hút thấp, SH lớn, ngăn đông không đông, dòng nhỏ), **xì hết gas** (hai phía ≈ 0 psig, máy chạy không tải, không lạnh); kèm biểu hiện và cách kiểm tra.
+- **9 sự cố**: cảm biến lạnh (sò) hở, cảm biến nóng đứt, đứt điện trở xả đá, motor timer không quay, thermostat dính tiếp điểm, **PTC hỏng (hở mạch)** (máy nén kêu ù, không quay, OLP nhảy – tự đóng lại theo chu kỳ khoảng 2 phút; chỉ lộ ra ở lần khởi động sau), quạt dàn lạnh hỏng, **thiếu gas** (áp suất hút thấp, SH lớn, ngăn đông không đông, dòng nhỏ), **xì hết gas** (hai phía ≈ 0 psig, máy chạy không tải, không lạnh); kèm biểu hiện và cách kiểm tra.
 - **Thao tác**:
   - núm thermostat ngăn mát số 1 – 7 (số 4: ngắt 2,1 °C, đóng 4,1 °C), núm cửa gió ngăn mát 1 – 4;
   - mở cửa ngăn đông / ngăn mát;

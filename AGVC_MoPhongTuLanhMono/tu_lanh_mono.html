@@ -404,6 +404,7 @@ const SU_CO = {
   dt: ["Đứt điện trở xả đá", "timer đứng, không xả đá"],
   tm: ["Motor timer không quay", "timer kẹt một vị trí"],
   th: ["Thermostat dính tiếp điểm", "máy chạy liên tục"],
+  ptc: ["PTC hỏng (hở mạch)", "máy nén không khởi động"],
   qt: ["Quạt dàn lạnh hỏng", "không có gió lạnh"],
   tg: ["Thiếu gas", "còn khoảng 45 % lượng nạp"],
   xi: ["Xì hết gas", "hệ thống không còn môi chất"]
@@ -413,6 +414,7 @@ const HUONG = {
   cc: ["Biểu hiện: motor timer mất đường về N nên timer đứng yên; đứng ở 3–4 thì máy chạy lạnh mãi không xả đá, dàn đóng tuyết, ngăn mát hết lạnh trước.", "Kiểm tra: chân 3 – N có 220 V nhưng núm timer không quay; đo U1-N = 220 V (không có sụt áp qua điện trở). Đo thông mạch cảm biến nóng (bình thường ≈ 0 Ω). Cầu chì đứt thường do sò dính làm điện trở nung quá lâu → kiểm tra cả sò trước khi thay."],
   dt: ["Biểu hiện giống đứt cảm biến nóng: motor timer không có đường về N nên timer đứng yên, tủ không xả đá.", "Kiểm tra: đo điện trở xả đá; 160 W/220 V ≈ 300 Ω. Hở mạch (∞) → thay điện trở. Sau khi thay, timer quay lại bình thường."],
   tm: ["Biểu hiện: timer không chuyển trạng thái. Kẹt ở 3–4: không bao giờ xả đá, tuyết bám dày. Kẹt ở 3–2: máy nén không chạy, tủ không lạnh.", "Kiểm tra: đo điện trở motor giữa chân 3 và chân 1 (thường vài kΩ); hở mạch là đứt cuộn dây. Đánh dấu vị trí núm, chờ 1 giờ xem núm có quay không."],
+  ptc: ["Biểu hiện: thermostat và timer cho chạy, quạt dàn lạnh vẫn quay nhưng máy nén không khởi động: cuộn đề không có điện nên rô to đứng yên, máy nén kêu ù vài giây, dòng qua cuộn chạy lớn (≈ 3 A) rồi OLP nhảy tách; khoảng 2 phút sau OLP nguội đóng lại, máy nén lại kêu ù – lặp lại theo chu kỳ; vỏ máy nén nóng dần, tủ không lạnh. Nếu PTC hỏng khi máy đang chạy thì máy vẫn chạy tiếp, chỉ không khởi động được ở lần sau.", "Kiểm tra: dùng ampe kìm thấy dòng tăng vọt vài giây rồi về 0 theo chu kỳ OLP. Rút điện, rút PTC khỏi chân máy nén, đo điện trở PTC ở nhiệt độ phòng: bình thường ≈ 15 – 33 Ω; ∞ là đứt (lắc nghe lọc xọc là vỡ viên gốm). Đo cuộn dây máy nén C–R, C–S, R–S bình thường và không chạm vỏ thì thay PTC đúng loại (đúng điện trở, đúng công suất máy nén); thay cả OLP nếu tiếp điểm đã cháy rỗ."],
   th: ["Biểu hiện: máy nén chạy liên tục không nghỉ, ngăn mát xuống dưới 0 °C (rau quả đóng băng), ngăn đông rất lạnh, điện năng tăng; xả đá vẫn diễn ra theo timer.", "Kiểm tra: vặn thermostat về số nhỏ nhất (hoặc OFF) đo thông mạch 2 chân vẫn thông → thermostat dính tiếp điểm hoặc mất ga bầu cảm biến → thay."],
   tg: ["Biểu hiện: máy nén chạy gần như liên tục; ngăn đông không đông (chỉ đoạn đầu dàn lạnh lạnh và bám tuyết), ngăn mát vẫn còn mát vì thermostat đặt ở ngăn mát; áp suất hút thấp hơn bình thường (nhiều khi dưới áp suất khí quyển), áp suất đẩy thấp; dòng máy nén nhỏ hơn định mức; độ quá nhiệt ra dàn lớn, ống hút về máy nén ấm, nhiệt độ đầu đẩy cao; nghe tiếng gas xì ở đầu ống mao.", "Kiểm tra: lắp đồng hồ vào ống nạp phía hút, so áp suất hút và dòng điện với thông số hãng; tìm chỗ xì bằng bọt xà phòng hoặc máy dò (mối hàn dàn ngưng, dàn lạnh, ống mao). Hàn lại chỗ xì, thay phin lọc, hút chân không rồi nạp đúng khối lượng ghi trên nhãn (cân gas) – không nạp thêm theo cảm tính vì lượng nạp của tủ ống mao rất nhỏ."],
   xi: ["Biểu hiện: máy nén chạy liên tục nhưng tủ hoàn toàn không lạnh; dàn lạnh và dàn ngưng bằng nhiệt độ xung quanh; dòng máy nén rất nhỏ (chạy không tải), đầu đẩy không nóng; áp suất hai phía bằng nhau ≈ áp suất khí quyển (0 psig).", "Kiểm tra: đồng hồ chỉ 0 psig cả khi máy chạy; tìm chỗ xì (thường ở dàn lạnh bị đâm thủng khi xả đá bằng dao, mối hàn, ống mao bị gãy), nạp nitơ thử kín, hàn, thay phin lọc, hút chân không kỹ (không khí, hơi ẩm đã lọt vào), nạp lại đúng khối lượng."],
@@ -549,8 +551,9 @@ function buoc(h) {
   if (M.mnE && !S.mn) {
     const dP = Psat(S.tk) - Psat(S.tlo);
     S.mn = true; S.tKd = 0; S.tRun = 0;
-    S.ket = dP > P.dPkd;
-    ghiLog(S.ket ? `Cấp điện máy nén khi chênh áp còn ${fmt(dP * PSI, 0)} psi: rô to không quay được` : "Máy nén khởi động: PTC nguội cấp cuộn đề");
+    S.ket = dP > P.dPkd || cfg.sc === "ptc";
+    ghiLog(cfg.sc === "ptc" ? "Cấp điện máy nén nhưng PTC hở mạch: cuộn đề không có điện, rô to đứng yên (kêu ù)"
+      : S.ket ? `Cấp điện máy nén khi chênh áp còn ${fmt(dP * PSI, 0)} psi: rô to không quay được` : "Máy nén khởi động: PTC nguội cấp cuộn đề");
   }
   if (!M.mnE && S.mn) { S.mn = false; S.tOff = 0; S.ket = false; if (M.pw) ghiLog(M.V3 ? "Máy nén dừng (timer rời 3–4)" : "Máy nén dừng"); }
   if (S.mn) {
@@ -613,7 +616,7 @@ function buoc(h) {
   }
   // Dòng điện từng nhánh, điện năng
   const cur = { mn: 0, q: 0, ht: 0, den: 0, tm: 0 };
-  if (S.mn) cur.mn = (S.ket || S.tKd < P.tPTC) ? P.Ikd : (C ? (C.N / P.etaM + 4) / (P.U * P.cosR) : 28 / (P.U * 0.55));
+  if (S.mn) cur.mn = (S.ket || S.tKd < P.tPTC) ? (cfg.sc === "ptc" ? P.Ikd * 0.85 : P.Ikd) : (C ? (C.N / P.etaM + 4) / (P.U * P.cosR) : 28 / (P.U * 0.55));
   if (M.quatQ) cur.q = (quat ? pQ : 0.6 * P.pQ) / (P.U * 0.5);
   if (M.htI) cur.ht = (P.Qht + P.Qkhay) / P.U;
   if (M.den) cur.den = P.pDen / P.U;
@@ -640,7 +643,7 @@ function giaiDoan() {
     if (M.V1) return ["XẢ ĐÁ – MẠCH HỞ", "Timer ở 3–2, chân 2 có điện nhưng không có dòng qua điện trở (xem sự cố)."];
     return ["XẢ ĐÁ – CHỜ", "Timer ở 3–2 nhưng thermostat đang hở nên mạch xả đá chưa có điện."];
   }
-  if (S.mn && S.ket) return ["MÁY NÉN KHÔNG KHỞI ĐỘNG", "Chênh áp hai phía còn lớn: rô to bị ghì, dòng khởi động kéo dài, OLP sắp nhảy."];
+  if (S.mn && S.ket) return ["MÁY NÉN KHÔNG KHỞI ĐỘNG", cfg.sc === "ptc" ? "PTC hở mạch: cuộn đề không có điện, rô to đứng yên, dòng qua cuộn chạy lớn – OLP sắp nhảy, rồi tự đóng lại sau khoảng 2 phút và lặp lại." : "Chênh áp hai phía còn lớn: rô to bị ghì, dòng khởi động kéo dài, OLP sắp nhảy."];
   if (!S.olp) return ["OLP ĐANG HỞ", `Rơ le bảo vệ quá tải nhảy, chờ nguội tự đóng lại (${fmt((P.tOLPr - S.tOlp) / 60, 1)} phút).`];
   if (S.mn && S.tKd < P.tPTC * 3) return ["KHỞI ĐỘNG MÁY NÉN", "PTC nguội (điện trở nhỏ) cấp điện cuộn đề, dòng khởi động lớn; PTC nóng lên và cắt cuộn đề."];
   if (S.mn) return ["LÀM LẠNH", `Thermostat đóng, timer 3–4: máy nén${M.quatQ ? " và quạt dàn lạnh" : ""} chạy${M.cuaF ? "; cửa ngăn đông mở nên quạt dừng" : ""}.`];
@@ -980,7 +983,7 @@ function datTiep(c, dong) {
 }
 function capNhatMach() {
   const M = S.M || mach(), c = S.cur || {};
-  const kd = S.mn && (S.ket || S.tKd < P.tPTC) ? c.mn : 0;
+  const kd = S.mn && (S.ket || S.tKd < P.tPTC) && cfg.sc !== "ptc" ? c.mn : 0;     // PTC hở: không có dòng qua cuộn đề
   const I = { tong: Object.values(c).reduce((a, b) => a + b, 0), den: c.den || 0, sau3: (c.mn || 0) + (c.q || 0) + (c.ht || 0) + (c.tm || 0),
     ra4: (c.mn || 0) + (c.q || 0), q: c.q || 0, mn: c.mn || 0, kd, ht: c.ht || 0, tm: c.tm || 0, htm: (c.ht || 0) + (c.tm || 0) };
   const st = (id, coDien, pha) => {
@@ -998,7 +1001,7 @@ function capNhatMach() {
   st("tm1", M.V3); st("tm2", M.J_L || tmChay, phJ); st("p1", M.J_L || tmChay, phJ);
   st("x1", M.V1); st("x2", M.V1 && M.soC); st("x3", M.J_L || tmChay, phJ); st("x4", (M.J_L || tmChay) && M.ccC, phJ); st("x5", pw);
   st("c0", M.V4); st("c0b", M.V4); st("q1", M.V4); st("q2", M.quatE); st("q3", pw);
-  st("c2", M.mnE); st("k0", M.mnE); st("kR", M.mnE); st("kS", M.mnE); st("c3", pw); st("c4", pw); st("c5", pw);
+  st("c2", M.mnE); st("k0", M.mnE); st("kR", M.mnE); st("kS", M.mnE); st("c3", pw); st("c4", pw, cfg.sc === "ptc" && M.mnE ? "L" : undefined); st("c5", pw);     // PTC hở: chân S mang pha L qua cuộn đề, không có dòng
   datTiep(MV.swR, M.cuaR); datTiep(MV.th, M.thC); datTiep(MV.olp, S.olp); datTiep(MV.swF, !M.cuaF); datTiep(MV.so, M.soC);
   MV.th.ln.classList.toggle("blink", cfg.sc === "th");
   MV.arm.setAttribute("x2", 562); MV.arm.setAttribute("y2", M.p34 ? 60 : 112);
@@ -1010,8 +1013,10 @@ function capNhatMach() {
   MV.den.setAttribute("fill", M.den ? "#ffe066" : "var(--surface)"); MV.glow.setAttribute("opacity", M.den ? 1 : 0);
   MV.tmM.setAttribute("fill", M.tmQ ? "var(--accent-soft)" : M.tmE ? "color-mix(in srgb,var(--bad) 20%,var(--surface))" : "var(--surface)");
   MV.mnV.setAttribute("fill", S.mn && S.ket ? "color-mix(in srgb,var(--bad) 14%,var(--surface))" : S.mn ? "color-mix(in srgb,var(--ok) 10%,var(--surface))" : "var(--surface)");
-  MV.ptc.setAttribute("fill", S.mn && S.tKd >= P.tPTC ? "color-mix(in srgb,var(--s-hv) 35%,var(--surface))" : "var(--surface)");
-  MV.ptcT.textContent = !S.mn ? "" : S.ket ? "kẹt rô to" : S.tKd < P.tPTC ? "nguội – cấp đề" : "nóng – ngắt đề";
+  const ptcH = cfg.sc === "ptc";
+  MV.ptc.setAttribute("fill", !ptcH && S.mn && S.tKd >= P.tPTC ? "color-mix(in srgb,var(--s-hv) 35%,var(--surface))" : "var(--surface)");
+  MV.ptc.setAttribute("stroke", ptcH ? "var(--bad)" : "var(--fg)"); MV.ptc.setAttribute("stroke-dasharray", ptcH ? "5 3" : "");
+  MV.ptcT.textContent = ptcH ? "hở mạch" : !S.mn ? "" : S.ket ? "kẹt rô to" : S.tKd < P.tPTC ? "nguội – cấp đề" : "nóng – ngắt đề";
   MV.pwT.textContent = pw ? "~ 220 V" : "đã rút";
   const u = (k, v, on) => { MV.u[k].t.textContent = `U${k}–N = ${v} V`; MV.u[k].g.classList.toggle("off", !on); };
   u("3", M.V3 ? 220 : 0, M.V3); u("4", M.V4 ? 220 : 0, M.V4); u("2", M.V1 ? 220 : 0, M.V1); u("1", fmt(M.U1, M.U1 > 0 && M.U1 < 20 ? 1 : 0), M.U1 > 0);
@@ -1086,7 +1091,7 @@ function capNhatSoDo() {
     nt("2", C.t2, C.Pk, C.h2); nt("3", C.t3, C.Pk, C.h3); nt("3a", C.t0, C.P0, C.h3a); nt("1a", C.t0 + C.sh1a, C.P0, C.h1a); nt("1", C.t1, C.P0, C.h1);
   }
   SV.ring.setAttribute("opacity", (S.mn && S.ket) || !S.olp || (act && (C.wet || C.t2 > 105)) ? 1 : 0); SV.ring.classList.toggle("blink", S.mn && S.ket);
-  SV.ptc.textContent = !S.mn ? (S.olp ? "không điện" : "OLP hở") : S.ket ? "kẹt – dòng lớn" : S.tKd < P.tPTC ? "PTC nguội – cấp đề" : "PTC nóng – ngắt đề";
+  SV.ptc.textContent = !S.mn ? (S.olp ? (cfg.sc === "ptc" ? "PTC hở mạch" : "không điện") : "OLP hở") : S.ket ? (cfg.sc === "ptc" ? "PTC hở – không cấp đề" : "kẹt – dòng lớn") : S.tKd < P.tPTC ? "PTC nguội – cấp đề" : "PTC nóng – ngắt đề";
   const [nm] = giaiDoan(), canh = canhBao();
   SV.lamp.setAttribute("fill", canh.some(c => c[0] !== "o") ? "var(--warn)" : !M.p34 ? "var(--s-tg)" : S.mn ? "var(--ok)" : "var(--muted)");
   SV.lampT.textContent = nm;
@@ -1134,7 +1139,7 @@ function canhBao() {
     if (C.t2 > 105) out.push(["b", `Nhiệt độ đầu đẩy cao ${fmt(C.t2, 0)} °C`]);
     if (S.SH > 15) out.push(["o", `SH ra dàn lớn ${fmt(S.SH, 1)} K: tải nặng, dàn thiếu lỏng (đặc tính ống mao)`]);
   }
-  if (S.mn && S.ket) out.push(["b", "Máy nén khởi động khi áp suất chưa cân bằng – OLP sắp nhảy"]);
+  if (S.mn && S.ket) out.push(["b", cfg.sc === "ptc" ? "Máy nén có điện nhưng không quay (PTC hở, cuộn đề không có điện) – OLP sắp nhảy" : "Máy nén khởi động khi áp suất chưa cân bằng – OLP sắp nhảy"]);
   if (!S.olp) out.push(["b", "OLP đang hở, máy nén chờ nguội"]);
   if (S.dongF || S.dongR) out.push(["w", `Cửa ${S.dongF ? "ngăn đông" : ""}${S.dongF && S.dongR ? " và " : ""}${S.dongR ? "ngăn mát" : ""} đang mở`]);
   if (S.fr > 0.35) out.push(["w", `Dàn lạnh bám tuyết dày ${fmt(S.fr * 1000, 0)} g – gió giảm ${fmt((1 - 1 / (1 + S.fr / P.F0)) * 100, 0)} %`]);
