@@ -98,7 +98,7 @@ Dây có điện đổi màu (L đỏ, N xanh, 12 V cam, 5 V xanh lá, không đ
 |---|---|
 | Nguồn dàn nóng | Nguồn 1 pha 220 V vào **CB (aptomat 2P) đặt ở dàn nóng** → cầu đấu dàn nóng **L · N · 1 · 2 · S**; L nối tắt sang 1, N sang 2 |
 | Dây liên kết | **1 (L), 2 (N)** cấp điện cho bo mạch dàn lạnh; **S** – dây điều khiển 220 V; ⏚ nối vỏ. Hiển thị dòng dây 1, điện áp 1–2, S–2 |
-| Bo mạch dàn lạnh | Cầu chì F1, nguồn xung, MCU, ULN2003, **RY1 đóng pha L ra dây S**, rơ-le quạt dàn lạnh H – M – L, cảm biến NTC |
+| Bo mạch dàn lạnh | Cầu chì F1, nguồn xung, MCU, ULN2003, **RY1 đóng pha L ra dây S**, rơ-le quạt dàn lạnh H – M – L, motor đảo gió (bước 12 V, 5 dây COM, Φ1 – Φ4), cảm biến NTC |
 | Rơ-le dàn nóng (RY-DN) | **Cuộn hút 220 V nối S – N**; tiếp điểm cấp L cho quạt dàn nóng và máy nén (qua OLP) |
 | Tải dàn nóng | Quạt dàn nóng PSC – tụ quạt; OLP – máy nén C / R / S – tụ máy nén |
 

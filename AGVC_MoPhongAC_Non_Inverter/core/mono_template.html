@@ -1141,8 +1141,17 @@ function veMach2(root){
   chu(412, 388, "PSC · 3 cấp H–M–L", Object.assign({"text-anchor":"middle"}, n10));
   M.tQL = chu(412, 402, "", Object.assign({"text-anchor":"middle"}, n10));
   pill("QL", 412, 420, 70, "pi");
-  chu(412, 452, "Motor đảo gió, bo hiển thị:", Object.assign({"text-anchor":"middle"}, n10));
-  chu(412, 465, "như sơ đồ cấp nguồn cục lạnh", Object.assign({"text-anchor":"middle"}, n10));
+  // motor đảo gió: động cơ bước 12 V, 5 dây (COM +12 V, Φ1 – Φ4) qua ULN2003
+  [304, 290, 276, 262].forEach((x, i) => day("Sw" + (i + 1), `M${x},400 V${450 + i * 8} H376`, "12"));
+  day("Sw0", "M244,380 V482 H376", "12");
+  el("rect", {x:376, y:440, width:72, height:52, rx:8, class:"khoi"});
+  el("circle", {cx:412, cy:466, r:15, fill:"var(--hop)", stroke:"var(--chu-mo)"});
+  M.sw = el("line", {x1:412, y1:466, x2:424, y2:466, stroke:"var(--d12)", "stroke-width":2.6, "stroke-linecap":"round"});
+  chu(412, 508, "MOTOR ĐẢO GIÓ", {class:"td", "text-anchor":"middle", style:"font-size:10.5px"});
+  chu(412, 521, "bước 12 V · 5 dây (COM, Φ1–Φ4)", Object.assign({"text-anchor":"middle"}, n10));
+  M.tSw = chu(412, 534, "", Object.assign({"text-anchor":"middle"}, n10));
+  chu(412, 560, "Bo hiển thị – mắt nhận IR:", Object.assign({"text-anchor":"middle"}, n10));
+  chu(412, 573, "như sơ đồ cấp nguồn cục lạnh", Object.assign({"text-anchor":"middle"}, n10));
   // ---------------- chú giải, ghi chú ----------------
   [["var(--dL)", "AC – pha L"], ["var(--dN)", "AC – trung tính N"], ["var(--d12)", "+12 V"], ["var(--d5)", "+5 V · cảm biến"], ["var(--dOff)", "Không có điện"]].forEach(([c, s], i) => {
     const x = 20 + i * 150; el("line", {x1:x, y1:626, x2:x + 24, y2:626, stroke:c, "stroke-width":3.4, "stroke-linecap":"round"}); chu(x + 30, 630, s, {class:"nho"}); });
@@ -1184,6 +1193,15 @@ function capNhatMach2(root, dt){
   st("r1a", 1, Is); st("r1b", cmd, Is);
   st("fq", 1, Iql); for (const k of ["H", "M", "L"]){ st("f" + k, 1, ry[k] ? Iql : 0); st("q" + k, ry[k], Iql); }
   st("Nq", 1, Iql);
+  // motor đảo gió: kích từ nửa bước 1-2 pha, chỉ cấp điện khi đang đảo
+  const quay = U.on && U.swing;
+  root._aSw = (root._aSw || 0) + (quay ? 1.6 * dt : 0);
+  const pha8 = k => [[0], [0, 1], [1], [1, 2], [2], [2, 3], [3], [3, 0]][((k % 8) + 8) % 8];
+  const swOn = quay ? pha8(Math.floor(root._aSw * 25)) : [];
+  st("Sw0", 1, quay ? 0.08 : 0);
+  for (const i of [0, 1, 2, 3]) st("Sw" + (i + 1), swOn.includes(i), 0.04);
+  const aSw = 50 * Math.sin(root._aSw) * Math.PI / 180;
+  M.sw.setAttribute("x2", 412 + 12 * Math.cos(aSw)); M.sw.setAttribute("y2", 466 + 12 * Math.sin(aSw));
   const tiep = (c, dong) => {
     if (c.tt === dong) return; c.tt = dong;
     if (c.doc){ c.ln.setAttribute("x2", dong ? c.x : c.x + 15); c.ln.setAttribute("y2", c.y + (dong ? 40 : 36)); }
@@ -1195,7 +1213,7 @@ function capNhatMach2(root, dt){
   M.cu1.setAttribute("fill", cmd ? "var(--d12)" : "var(--hop)");
   M.cuon.setAttribute("fill", cmd ? "var(--dL)" : "var(--hop)");
   for (const k of ["H", "M", "L"]){ tiep(M.ryq[k], ry[k]); M.ryq[k].cu.setAttribute("fill", ry[k] ? "var(--d12)" : "var(--hop)"); }
-  const kOn = {mcu:true, ry1:cmd, qH:ry.H, qM:ry.M, qL:ry.L};
+  const kOn = {mcu:true, ry1:cmd, qH:ry.H, qM:ry.M, qL:ry.L, sw:quay};
   for (const k in M.K){ const o = M.K[k]; const on = !!kOn[k]; if (o.on !== on){ o.on = on; o.e.classList.toggle("on", on); } }
   for (const k in M.W){ const w = M.W[k]; if (w.v > 0){ w.o = (w.o - w.v * dt) % 1500; w.f.style.strokeDashoffset = w.o; } }
   for (const k in M.K){ const o = M.K[k]; if (o.on){ o.o = (o.o - 22 * dt) % 900; o.e.style.strokeDashoffset = o.o; } }
@@ -1225,6 +1243,7 @@ function capNhatMach2(root, dt){
   M.tMN.textContent = S.chay ? `chạy · ${f2(d.W)} kW` : S.LR ? "KÊU Ù – không quay" : cmd && S.olp ? "OLP ngắt – mất điện" : "dừng";
   M.tMN.setAttribute("style", S.LR || (cmd && S.olp) ? "fill:var(--do);font-weight:700" : S.chay ? "fill:var(--xanh)" : "");
   M.vo.setAttribute("style", S.LR ? "fill:color-mix(in srgb,var(--do) 18%,var(--khung))" : S.chay ? "fill:color-mix(in srgb,var(--xanh) 12%,var(--khung))" : "");
+  M.tSw.textContent = quay ? "đang đảo gió" : U.on ? "đứng yên" : "–";
   const hong = (g, t, muc, chuan, ten) => {
     const loi = !D.an && muc > 0;
     g.querySelectorAll("line").forEach(l => l.setAttribute("stroke", loi ? "var(--do)" : "var(--chu)"));
