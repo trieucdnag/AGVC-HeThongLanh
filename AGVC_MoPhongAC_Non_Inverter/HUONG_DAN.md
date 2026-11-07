@@ -8,7 +8,7 @@ Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, T
 
 Ứng dụng mô phỏng máy điều hòa không khí 1 chiều **Non-Inverter** (mono – máy nén tốc độ cố định) tiết lưu bằng **ống mao**.
 Sơ đồ hoạt cảnh thể hiện dòng môi chất theo pha, máy nén rôto, quạt dàn nóng 1 tốc độ, quạt dàn lạnh 3 tốc độ, ống mao, phin lọc,
-đồng hồ áp thấp – áp cao và ampe kìm; remote hồng ngoại, bo mạch dàn lạnh, OLP máy nén; sơ đồ mạch điện mô phỏng hoạt động;
+đồng hồ áp thấp – áp cao, dòng điện máy nén (giá trị đo và định mức); remote hồng ngoại, bo mạch dàn lạnh, OLP máy nén; sơ đồ mạch điện mô phỏng hoạt động;
 đồ thị lgP-h, bảng điểm trạng thái, so sánh với máy chuẩn, 11 kịch bản sự cố và chế độ kiểm tra chẩn đoán cho sinh viên.
 Bố cục, cách dùng giống app `AGVC_MoPhongAC_Inverter`.
 

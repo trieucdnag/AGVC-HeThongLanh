@@ -170,7 +170,7 @@ if not kt:
 else:
     sb.markdown("### 🎓 Chế độ kiểm tra đang bật")
     sb.info("Nguyên nhân sự cố đã được ẩn, mô phỏng khởi động lại. Bật máy bằng remote, quan sát đồng hồ áp thấp, "
-            "ampe kìm, quạt, máy nén, nhiệt độ gió cấp… rồi chẩn đoán ở khung bên dưới.")
+            "dòng điện máy nén, quạt, máy nén, nhiệt độ gió cấp… rồi chẩn đoán ở khung bên dưới.")
     sb.button("Thoát chế độ kiểm tra", on_click=thoat_kiem_tra, width="stretch")
 
 # --------------------------------------------------------------------------

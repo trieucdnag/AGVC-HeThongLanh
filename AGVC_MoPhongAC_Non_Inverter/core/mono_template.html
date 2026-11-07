@@ -581,10 +581,9 @@ function veSoDo(root){
   R.tuyet = R.dl.map(o => el("path", {d:o.d, fill:"none", stroke:"var(--tuyet)", "stroke-width":15, "stroke-dasharray":"2 3", "stroke-linecap":"round", opacity:0}, L("ong")));
   R.tuyetNho = el("path", {d:R.nho.d, fill:"none", stroke:"var(--tuyet)", "stroke-width":13, "stroke-dasharray":"2 3", opacity:0}, L("ong"));
   R.tTuyet = chu(178, 530, "", {class:"tb", "text-anchor":"end", style:"fill:var(--chu-tuyet)"});
-  // ---------- cột phải: đồng hồ, ampe kìm, bo mạch ----------
+  // ---------- cột phải: đồng hồ, dòng điện, bo mạch ----------
   R.bang = chu(790, 30, "", {style:"font-size:13.5px;font-weight:700"});
   chu(790, 47, `${C.mc} · ${C.btu_txt} · máy nén tốc độ cố định (Non-Inverter)`, {class:"nho"});
-  el("path", {d:"M622,336 C700,372 780,330 815,212", fill:"none", stroke:"#4dabf7", "stroke-width":3, opacity:.55}, L("khi"));
   el("rect", {x:830, y:198, width:180, height:16, rx:6, fill:"#3d4a57", stroke:"#8fa3b6"});
   el("circle", {cx:822, cy:206, r:7, fill:"#1c7ed6"}); el("circle", {cx:1018, cy:206, r:7, fill:"#e03131"});
   R.kim = [];
@@ -609,16 +608,10 @@ function veSoDo(root){
   R.dhT = dongHo(860, 106, 44, D.thang[0], D.thang[0] >= 300 ? 50 : 25, "#1971c2", "ÁP THẤP");
   R.dhC = dongHo(985, 106, 44, D.thang[1], 100, "#c92a2a", "ÁP CAO");
   chu(1090, 230, "Áp thấp đo tại cửa nạp van 3 ngả · áp cao: điểm đo tham khảo", {class:"nho", "text-anchor":"end"});
-  // dây nguồn dàn nóng + ampe kìm
-  el("path", {d:"M742,254 H1090", fill:"none", stroke:"#495057", "stroke-width":4}, L("khi"));
-  chu(1088, 248, "Dây nguồn dàn nóng (L)", {class:"nho", "text-anchor":"end"});
-  el("path", {d:"M886,276 C880,240 964,240 958,276", fill:"none", stroke:"#a35f00", "stroke-width":7});
-  el("rect", {x:874, y:272, width:96, height:96, rx:10, fill:"#f59f00", stroke:"#a35f00"});
-  el("rect", {x:884, y:290, width:76, height:32, rx:3, fill:"#c3d4b0", stroke:"#5c6b4c"});
-  R.am = chu(922, 313, "", {"text-anchor":"middle", style:"font-size:17px;font-weight:700;fill:#1d261a;font-family:monospace"});
-  chu(922, 350, "AMPE KÌM", {"text-anchor":"middle", style:"font-size:9px;font-weight:800;fill:#3d2600"});
-  R.tAm = chu(980, 300, "", {class:"nho"});
-  R.tAm2 = chu(980, 316, "", {class:"nho"});
+  // dòng điện máy nén (chỉ ghi giá trị)
+  chu(830, 276, "DÒNG ĐIỆN MÁY NÉN", {class:"td"});
+  R.tAm = chu(830, 300, "", {class:"so", style:"font-size:14px"});
+  R.tAm2 = chu(830, 322, "", {class:"nho", style:"font-size:12px"});
   // bo mạch
   el("rect", {x:784, y:392, width:306, height:320, rx:10, fill:"var(--khung)", stroke:"var(--vien)"});
   chu(796, 414, "BO MẠCH ĐIỀU KHIỂN DÀN LẠNH", {class:"td"});
@@ -1042,9 +1035,8 @@ function capNhatSoDo(root, dtThuc){
   const T1 = S.chay ? d.Te + Math.max(0, d.SH) : null;
   R.dhT.t1.textContent = `${f0(psi(Pe))} psi · ${f1((Pe - 101325) / 1e5)} bar`; R.dhT.t2.textContent = `bão hòa ${f1(d.Te)} °C`;
   R.dhC.t1.textContent = `${f0(psi(Pc))} psi · ${f1((Pc - 101325) / 1e5)} bar`; R.dhC.t2.textContent = `bão hòa ${f1(d.Tc)} °C`;
-  R.am.textContent = f1(S.Itong) + " A";
-  R.tAm.textContent = `Máy nén ${f1(d.I)} A`;
-  R.tAm2.textContent = `Định mức ${f1(C.I_dm)} A`;
+  R.tAm.textContent = `Máy nén: ${f1(d.I)} A`;
+  R.tAm2.textContent = `Định mức: ${f1(C.I_dm)} A`;
   R.tTk.textContent = `tk = ${f1(d.Tc)} °C`;
   R.tGV.textContent = `Gió vào ${f1(S.tn)} °C`;
   R.tGN.textContent = S.qout && D.sc.quat_nong > 0 ? `Gió ra ${f1(S.tn + (S.chay ? Math.max(0, d.Qo + d.W) / (C.c_nong * Math.max(.08, D.sc.quat_nong / 100)) : 0))} °C` : "";
