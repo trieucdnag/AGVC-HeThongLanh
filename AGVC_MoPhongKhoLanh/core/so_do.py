@@ -5,8 +5,9 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from .mo_hinh import HP_NGAT, TD_NGAT, KHO
-from .mo_phong import BAO_DONG, T_DUNG_MIN, TC_QUAT2_BAT, TC_QUAT2_TAT
+from .mo_hinh import HP_NGAT, TD_NGAT, KHO, SO_MAY_CHAY_MAX
+from .mo_phong import (BAO_DONG, T_DUNG_MIN, T_CHAY_MIN, T_TRE_TANG, T_TRE_GIAM, T_TRE_CAP,
+                       TC_QUAT2_BAT, TC_QUAT2_TAT)
 from .su_co import SU_CO
 from .tinh_chat import vom_bao_hoa
 
@@ -25,6 +26,8 @@ DIEN = dict(
     p_rh=0.1,                     # kW, điện trở sưởi các-te mỗi máy nén
     i_van=0.05,                   # A, cuộn dây van điện từ 220 V 10 W
     tc_q2_bat=TC_QUAT2_BAT, tc_q2_tat=TC_QUAT2_TAT,
+    t_chay_min=T_CHAY_MIN, t_tre_tang=T_TRE_TANG, t_tre_giam=T_TRE_GIAM, t_tre_cap=T_TRE_CAP,
+    so_may_max=SO_MAY_CHAY_MAX,
 )
 
 

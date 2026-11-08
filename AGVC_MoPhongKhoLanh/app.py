@@ -256,8 +256,8 @@ c[4].metric("Lần khởi động máy nén", f"{so_kd}", f"{fmt(so_kd / ss.thoi
 so_bd = bin(bd_tong).count("1")
 c[5].metric("Loại báo động xuất hiện", f"{so_bd}", "xem nhật ký" if so_bd else "không có", delta_color="inverse" if so_bd else "off")
 
-st.caption("Chọn thẻ **❄️ Sơ đồ hệ thống lạnh · ⚡ Mạch động lực · 🔌 Mạch điều khiển · 🗄️ Tủ điện điều khiển** ngay trên sơ đồ "
-           "– cả bốn cùng phát lại một mô phỏng. Bấm vào thiết bị trên mạch điện, tủ điện để xem chức năng, trạng thái và giá trị đo.")
+st.caption("Chọn thẻ **❄️ Sơ đồ hệ thống lạnh · ⚡ Mạch động lực · 🔌 Mạch điều khiển · 🗄️ Tủ điện điều khiển · "
+           "📟 Bộ điều khiển A1 · TC1 · TC2** ngay trên sơ đồ – tất cả cùng phát lại một mô phỏng. Bấm vào thiết bị trên mạch điện, tủ điện để xem chức năng, trạng thái và giá trị đo.")
 nhung_html(tao_html(kq, an=kt, nen=nen, don_vi=don_vi), height=1250, scrolling=True)
 
 # --------------------------------------------------------------------------
@@ -436,7 +436,7 @@ with tab5:
 
 with tab7:
     st.markdown(f"""
-Ba thẻ **⚡ Mạch động lực · 🔌 Mạch điều khiển · 🗄️ Tủ điện điều khiển** trên sơ đồ hoạt cảnh phát lại cùng mô phỏng với sơ đồ
+Các thẻ **⚡ Mạch động lực · 🔌 Mạch điều khiển · 🗄️ Tủ điện điều khiển · 📟 Bộ điều khiển** trên sơ đồ hoạt cảnh phát lại cùng mô phỏng với sơ đồ
 hệ thống lạnh: contactor, tiếp điểm, đèn báo, đồng hồ đổi trạng thái theo bộ điều khiển; dây có điện áp tô màu pha (R đỏ, S vàng, T xanh, N xanh lá),
 dây có dòng điện có vạch chạy. Bấm vào thiết bị để xem chức năng, trạng thái, điện áp – dòng điện tại thời điểm đang xem.
 
@@ -460,6 +460,17 @@ dây có dòng điện có vạch chạy. Bấm vào thiết bị để xem ch�
   cụm A1 (áp suất hút – đẩy, số máy chạy, báo động) và TC1, TC2 (nhiệt độ kho, «dEF» khi xả đá); mô-đun từng máy nén: đèn chạy/sự cố,
   ampe kế, đồng hồ giờ chạy, số lần khởi động, công tắc chọn COS (AUT – OFF – MAN); đèn quạt – van – xả đá hai kho; dừng khẩn, còi, bảng báo lỗi.
 - Bên trong tủ: aptomat, contactor (ô xanh «I» = đang hút), rơ-le nhiệt (cờ đỏ = đã tác động), rơ-le trung gian, mô-đun bảo vệ TD, cầu đấu X1.
+
+**4. Sơ đồ đấu dây chi tiết bộ điều khiển (thẻ 📟)**
+- **A1 – bộ điều khiển cụm máy nén:** cầu 1–2 nguồn 230 V; cầu 3 chung rơ-le, 4–7 ngõ ra DO1–DO4 (rơ-le K1–K4) → COS1–COS3 → MC1–MC3,
+  DO4 dự phòng; cầu 8–10 rơ-le báo động KA (C – NO – NC) → còi BZ, đèn L11. Cầu 20–24: cảm biến áp suất 2 dây 4–20 mA
+  PT1 (áp suất hút, −1…12 bar → AI1) và PT2 (áp suất đẩy, 0…30 bar → AI2), nguồn +24 V DC. Cầu 25–29: ngõ vào số DI1–DI3 nhận
+  tiếp điểm báo lỗi từng máy nén (OCR 97-98 ∥ TD), DI4 nhận tiếp điểm phụ AX; cầu 30–32 RS-485 (dự phòng). Hiển thị dòng mA quy đổi
+  theo áp suất, vị trí so với vùng trung tính, trạng thái từng ngõ vào/ra và bảng thông số cài đặt (SEt, nZ, PdL, PdH, tUP, tdn, Ont, OFt…).
+- **TC1, TC2 – bộ điều khiển nhiệt độ kho:** cầu 1–2 nguồn, 3 chung rơ-le, 4 LẠNH (K1 → van điện từ SV), 5 QUẠT (K2 → MC6/MC8),
+  6 XẢ ĐÁ (K3 → MC7/MC9 và đèn L9/L10); cầu 7–9 đầu dò NTC 10 kΩ: Pb1 không khí kho, Pb2 dàn lạnh (kết thúc xả đá, trễ quạt) –
+  hiển thị nhiệt độ và điện trở tương ứng để sinh viên đối chiếu khi đo; cầu 10 công tắc cửa (không đấu). Bảng thông số SEt, Hy, IdF,
+  MdF, dtE, Fdt, Fnd, FSt lấy theo cài đặt ở thanh bên.
 """)
     st.markdown("##### Bảng kê thiết bị điện")
     TB_DIEN = [
@@ -476,8 +487,10 @@ dây có dòng điện có vạch chạy. Bấm vào thiết bị để xem ch�
         ("MC7, MC9", "Contactor điện trở xả đá", "9 A AC-1", "Tủ – hàng 2"),
         ("AX, CX", "Rơ-le trung gian", "220 V AC, 2CO", "Tủ – hàng 3"),
         ("TD1–TD3", "Mô-đun bảo vệ nhiệt độ đầu đẩy (PTC)", f"tác động {fmt(TD_NGAT, 0)} °C, khóa 15 phút", "Tủ – hàng 3"),
-        ("A1", "Bộ điều khiển cụm máy nén", "cảm biến áp suất hút 4–20 mA, 4 ngõ ra rơ-le", "Cửa tủ"),
-        ("TC1, TC2", "Bộ điều khiển nhiệt độ kho", "2 đầu dò NTC, rơ-le LẠNH – QUẠT – XẢ ĐÁ", "Cửa tủ"),
+        ("A1", "Bộ điều khiển cụm máy nén", "230 V; 2 ngõ vào 4–20 mA, 4 ngõ vào số, 4 rơ-le DO + 1 rơ-le báo động, RS-485", "Cửa tủ"),
+        ("PT1, PT2", "Cảm biến áp suất 2 dây 4–20 mA", "hút −1…12 bar; đẩy 0…30 bar; nguồn 24 V DC", "Cụm máy nén"),
+        ("TC1, TC2", "Bộ điều khiển nhiệt độ kho", "230 V; 3 rơ-le LẠNH – QUẠT – XẢ ĐÁ; 2 đầu dò, 1 ngõ vào số", "Cửa tủ"),
+        ("Pb1, Pb2", "Đầu dò nhiệt độ NTC", "10 kΩ ở 25 °C, B = 3435; không khí kho / dàn lạnh", "Trong kho"),
         ("EMS", "Nút dừng khẩn cấp", "nấm đỏ, tự giữ, 1NC", "Cửa tủ"),
         ("COS1–COS3", "Công tắc chọn AUT – OFF – MAN", "3 vị trí", "Cửa tủ"),
         ("L0…L11, BZ", "Đèn báo Ø22, còi báo động", "220 V AC", "Cửa tủ"),

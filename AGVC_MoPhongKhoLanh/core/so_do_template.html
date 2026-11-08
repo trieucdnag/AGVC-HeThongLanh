@@ -87,6 +87,13 @@
   .ky-luoi{stroke-width:2;}
   .d-cuon{font-size:9.5px;font-weight:700;fill:var(--chu);pointer-events:none;}
   .bang{fill:var(--khung);stroke:var(--ky);stroke-width:1;}
+  .dd.pD{stroke:#be4bdb;}
+  .khung-to{fill:none;stroke:var(--vien);stroke-width:1.2;}
+  .o-tt{fill:var(--khung);stroke:var(--vien);}
+  .o-trong{fill:var(--khung);stroke:var(--chu-mo);stroke-dasharray:3 3;}
+  .than-dk{fill:color-mix(in srgb,var(--khung) 70%,#4c8dff 8%);stroke:var(--ky);stroke-width:1.8;}
+  .cuc-dk{fill:#dee2e6;stroke:#495057;} .cuc-vit{fill:#868e96;stroke:#343a40;stroke-width:.8;}
+  .d-mo{fill:var(--chu-mo);}
   .vung{fill:transparent;stroke:none;}
   .vung-c{fill:var(--khung);stroke:var(--vien);}
   .tb-k{cursor:pointer;}
@@ -169,7 +176,7 @@
   </div>
   <div class="bao-dong" id="baoDong"></div>
   <div class="su-kien" id="suKien"></div>
-  <div class="xem" role="tablist" aria-label="Chọn sơ đồ"><button type="button" role="tab" data-x="ht" aria-selected="true">❄️ Sơ đồ hệ thống lạnh</button><button type="button" role="tab" data-x="dl" aria-selected="false">⚡ Mạch động lực</button><button type="button" role="tab" data-x="dk" aria-selected="false">🔌 Mạch điều khiển</button><button type="button" role="tab" data-x="td" aria-selected="false">🗄️ Tủ điện điều khiển</button><span>cùng một mô phỏng – chuyển qua lại khi đang phát</span></div>
+  <div class="xem" role="tablist" aria-label="Chọn sơ đồ"><button type="button" role="tab" data-x="ht" aria-selected="true">❄️ Sơ đồ hệ thống lạnh</button><button type="button" role="tab" data-x="dl" aria-selected="false">⚡ Mạch động lực</button><button type="button" role="tab" data-x="dk" aria-selected="false">🔌 Mạch điều khiển</button><button type="button" role="tab" data-x="td" aria-selected="false">🗄️ Tủ điện điều khiển</button><button type="button" role="tab" data-x="bk" aria-selected="false">📟 Bộ điều khiển A1 · TC1 · TC2</button><span>cùng một mô phỏng – chuyển qua lại khi đang phát</span></div>
   <div id="v-ht">
   <svg id="sv" viewBox="0 0 1280 780" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -214,6 +221,7 @@
   <div id="v-dl" class="v-dien" hidden><svg id="mdl" viewBox="0 0 1280 660" xmlns="http://www.w3.org/2000/svg"></svg></div>
   <div id="v-dk" class="v-dien" hidden><svg id="mdk" viewBox="0 0 1280 842" xmlns="http://www.w3.org/2000/svg"></svg></div>
   <div id="v-td" class="v-dien" hidden><svg id="mtd" viewBox="0 0 1280 800" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="v-bk" class="v-dien" hidden><svg id="mbk" viewBox="0 0 1280 906" xmlns="http://www.w3.org/2000/svg"></svg></div>
   <div class="tt-tb" id="ttTB" hidden></div>
 </div>
 <script>
@@ -971,7 +979,7 @@ for (let k = 0, e = 0; k < NF; k++){ EKWH[k] = e; e += tinhDien(k).Ptong * D.kc 
 /* ------------------------------------------------------------------ *
  *  2. HẠ TẦNG VẼ: dây dẫn có điện, đăng ký thiết bị để bấm xem thông tin
  * ------------------------------------------------------------------ */
-const UPD = {dl: [], dk: [], td: []};
+const UPD = {dl: [], dk: [], td: [], bk: []};
 const TB = {};
 let chon = null, Shien = null;
 function tb(key, ten, moTa, tt){ TB[key] = {ten, moTa, tt}; }
@@ -1521,7 +1529,7 @@ tb("LP", `LP – Rơ-le áp suất thấp bảo vệ (ngắt ${vn(D.cd.te_ngat -
    S => (S.lp ? "Hở" : "Đóng") + ` · áp suất hút ${fP(G.P_hut[S.i])} (${vn(G.Te_hut[S.i], 1)} °C)`);
 tb("AX", "AX – Rơ-le chuỗi an toàn", "Có điện khi EMS, HP, LP cùng đóng; tiếp điểm thường mở của AX nằm trong mạch cuộn dây MC1 – MC3.",
    S => S.ka0 ? "Cuộn dây có điện – tiếp điểm AX đóng (cho phép máy nén chạy)" : "MẤT ĐIỆN – tiếp điểm AX hở, máy nén bị cắt");
-tb("A1", "A1 – Bộ điều khiển cụm máy nén", "Đọc cảm biến áp suất hút, điều khiển số máy nén theo vùng trung tính, pump-down, luân phiên – dự phòng, chống khởi động lặp; ngõ ra DO1–DO3 cho MC1–MC3, ALM cho còi báo động.",
+tb("A1", "A1 – Bộ điều khiển cụm máy nén", "Đọc cảm biến áp suất hút, điều khiển số máy nén theo vùng trung tính, pump-down, luân phiên – dự phòng, chống khởi động lặp; ngõ ra DO1–DO3 cho MC1–MC3, ALM cho còi báo động. Sơ đồ đấu dây chi tiết: thẻ «📟 Bộ điều khiển».",
    S => `Hút ${fP(G.P_hut[S.i])} (${vn(G.Te_hut[S.i], 1)} °C) · DO1/DO2/DO3: ${S.dout.map(v => v ? "ĐÓNG" : "hở").join(" / ")} · ALM ${S.alm ? "ĐÓNG" : "hở"}`);
 for (let j = 0; j < 3; j++){
   const n = j + 1;
@@ -1540,7 +1548,7 @@ tb("PSF", "PSF – Rơ-le áp suất điều khiển quạt dàn ngưng 2", `Đ�
 tb("L7", "L7 – Đèn quạt dàn ngưng 1 chạy", "Song song cuộn dây MC4.", S => S.km4 ? "Sáng" : "Tắt");
 tb("L8", "L8 – Đèn quạt dàn ngưng 2 chạy", "Song song cuộn dây MC5.", S => S.km5 ? "Sáng" : "Tắt");
 for (const [s, tc, ten] of [["m","TC1","kho mát"],["d","TC2","kho đông"]]){
-  tb(tc, `${tc} – Bộ điều khiển nhiệt độ ${ten}`, `Đo nhiệt độ không khí kho và nhiệt độ dàn; ba rơ-le ngõ ra: LẠNH (van điện từ), QUẠT (contactor quạt dàn lạnh), XẢ ĐÁ (contactor điện trở).`,
+  tb(tc, `${tc} – Bộ điều khiển nhiệt độ ${ten}`, `Đo nhiệt độ không khí kho và nhiệt độ dàn; ba rơ-le ngõ ra: LẠNH (van điện từ), QUẠT (contactor quạt dàn lạnh), XẢ ĐÁ (contactor điện trở). Sơ đồ đấu dây chi tiết: thẻ «📟 Bộ điều khiển».`,
      S => { const c = S["tc_"+s]; return `Kho ${vn(G["T_kk_"+s][S.i], 1)} °C · dàn ${vn(G["T_dan_"+s][S.i], 1)} °C · ${["LÀM LẠNH","ĐẠT NHIỆT ĐỘ","XẢ ĐÁ","NHỎ GIỌT","TRỄ QUẠT"][c.cd]} · rơ-le LẠNH ${c.lanh ? "đóng" : "hở"}, QUẠT ${c.quat ? "đóng" : "hở"}, XẢ ĐÁ ${c.xd ? "đóng" : "hở"}`; });
 }
 tb("SV1", "SV1 – Cuộn dây van điện từ đường lỏng kho mát (220 V, 10 W)", "Có điện → van mở, cấp lỏng cho van tiết lưu TXV kho mát; mất điện → van đóng (pump-down).",
@@ -1867,6 +1875,336 @@ UPD.td.push(S => {
 });
 
 /* ------------------------------------------------------------------ *
+ *  5b. SƠ ĐỒ ĐẤU DÂY CHI TIẾT BỘ ĐIỀU KHIỂN A1 (cụm máy nén), TC1 (kho mát), TC2 (kho đông)
+ *      cầu đấu, rơ-le ngõ ra bên trong, cảm biến áp suất 4–20 mA, đầu dò NTC, ngõ vào số, thông số cài đặt
+ * ------------------------------------------------------------------ */
+const BK = $("mbk");
+TX(BK, 640, 22, "SƠ ĐỒ ĐẤU DÂY CHI TIẾT BỘ ĐIỀU KHIỂN – A1 (cụm máy nén) · TC1 (kho mát) · TC2 (kho đông)", "d-tieude", {"text-anchor": "middle"});
+const NTC = t => 10*Math.exp(3435*(1/(t + 273.15) - 1/298.15));            // kΩ – NTC 10 kΩ/25 °C, B = 3435
+const MA = (p, lo, hi) => 4 + 16*Math.max(0, Math.min(1, (p - lo)/(hi - lo)));  // mA – cảm biến áp suất 2 dây
+const PS_LO = -1, PS_HI = 12, PC_LO = 0, PC_HI = 30;
+const fDu = v => vn(v, 1).padStart(5, " ");
+function cau(x, y, so, nhan, ra){        // cầu đấu trên thân bộ điều khiển; ra: "tren" | "duoi" (hướng dây đi ra)
+  const g = SV("g", {}, BK);
+  SV("rect", {x: x - 8, y: y - 8, width: 16, height: 16, rx: 2, class: "cuc-dk"}, g);
+  SV("circle", {cx: x, cy: y, r: 3.4, class: "cuc-vit"}, g);
+  if (ra === "tren"){        // dây đi lên và đi vào trong thân: ghi số, tên cầu lệch sang phải dây
+    TX(g, x + 4, y + 18, so, "d-ky");
+    if (nhan) TX(g, x + 4, y + 28, nhan, "d-ky d-mo");
+  } else {
+    TX(g, x, y - 16, so, "d-ky", {"text-anchor": "middle"});
+    if (nhan) TX(g, x, y - 26, nhan, "d-ky d-mo", {"text-anchor": "middle"});
+  }
+  return g;
+}
+function hop(x, y, w, h, cls){ return SV("rect", {x, y, width: w, height: h, rx: 4, class: cls || "o-tt"}, BK); }
+function thanhNguon(x0, x1, y1, y0){
+  const w = [];
+  for (const [y, s, ph] of [[y1, "1", "1"], [y0, "0", "N"]]){
+    TX(BK, x0 - 14, y + 4, s, "d-t d-dam", {"text-anchor": "middle"});
+    SV("circle", {cx: x0 - 5, cy: y, r: 3, class: "cuc"}, BK);
+    w.push(day(BK, `M${x0 - 2},${y} L${x1},${y}`, ph));
+  }
+  UPD.bk.push(S => w.forEach(o => datDay(o, 2)));
+}
+function camBienAp(x, y, nhan, key){
+  const g = SV("g", {}, BK);
+  SV("rect", {x: x - 22, y: y - 22, width: 44, height: 44, class: "vung"}, g);
+  SV("circle", {cx: x, cy: y, r: 15, class: "cuon"}, g);
+  TX(g, x, y + 4, "P", "d-t d-dam", {"text-anchor": "middle"});
+  SV("path", {d: `M${x - 9},${y + 9} L${x + 9},${y - 9} M${x + 9},${y - 9} l-5,1 M${x + 9},${y - 9} l-1,5`, class: "ky"}, g);
+  TX(g, x + 19, y - 8, nhan, "d-nho d-dam");
+  gan(g, key);
+}
+function dauDo(x, y, nhan, key){         // đầu dò NTC: điện trở có gạch chéo, ký hiệu −t°
+  const g = SV("g", {}, BK);
+  SV("rect", {x: x - 14, y: y - 20, width: 28, height: 40, class: "vung"}, g);
+  SV("rect", {x: x - 5, y: y - 14, width: 10, height: 28, class: "tro"}, g);
+  SV("path", {d: `M${x - 10},${y + 12} L${x + 10},${y - 12} l4,0`, class: "ky"}, g);
+  TX(g, x + 9, y + 15, "−t°", "d-ky");
+  TX(g, x + 12, y - 4, nhan, "d-nho d-dam");
+  gan(g, key);
+}
+
+// ======================= A1 – BỘ ĐIỀU KHIỂN CỤM MÁY NÉN =======================
+{
+  const yT = 132, yB = 304;                       // hàng cầu đấu trên (230 V) và dưới (tín hiệu)
+  hop(16, 36, 1248, 386, "khung-to");
+  TX(BK, 28, 54, "A1 – BỘ ĐIỀU KHIỂN CỤM MÁY NÉN", "d-t d-dam");
+  thanhNguon(300, 990, 62, 78);
+  SV("rect", {x: 300, y: yT, width: 680, height: yB - yT, rx: 8, class: "than-dk"}, BK);
+  // nguồn
+  const tL = 330, tN = 362, tC = 420, tNO = [470, 520, 570, 620], tAC = 700, tANO = 740, tANC = 790;
+  cau(tL, yT, "1", "L", "tren"); cau(tN, yT, "2", "N", "tren"); cau(tC, yT, "3", "C", "tren");
+  tNO.forEach((x, k) => cau(x, yT, String(4 + k), "NO" + (k + 1), "tren"));
+  cau(tAC, yT, "8", "C", "tren"); cau(tANO, yT, "9", "NO", "tren"); cau(tANC, yT, "10", "NC", "tren");
+  const wL = day(BK, `M${tL},${yT - 8} L${tL},62`, "1"), wN = day(BK, `M${tN},${yT - 8} L${tN},78`, "N");
+  const wC = day(BK, `M${tC},${yT - 8} L${tC},62`, "1"), wAC = day(BK, `M${tAC},${yT - 8} L${tAC},62`, "1");
+  [[tL, 62], [tN, 78], [tC, 62], [tAC, 62]].forEach(([x, y]) => cham(BK, x, y));
+  const DICH = ["MC1", "MC2", "MC3", "dự phòng"];
+  const wNO = tNO.map((x, k) => {
+    const w = day(BK, `M${x},${yT - 8} L${x},98`, "1");
+    SV("path", {d: `M${x - 4},${102} l4,-6 l4,6`, class: "ky"}, BK);
+    TX(BK, x, 92, k < 3 ? "→ COS" + (k + 1) : "", "d-ky", {"text-anchor": "middle"});
+    TX(BK, x + 6, 114, DICH[k], "d-nho d-dam");
+    return w;
+  });
+  const wANO = day(BK, `M${tANO},${yT - 8} L${tANO},98`, "1");
+  SV("path", {d: `M${tANO - 4},102 l4,-6 l4,6`, class: "ky"}, BK);
+  TX(BK, tANO + 6, 114, "BZ, L11", "d-nho d-dam");
+  TX(BK, tANC + 6, 114, "(không đấu)", "d-nho");
+  // khối nguồn trong
+  hop(314, 172, 66, 44, "o-trong"); TX(BK, 347, 188, "Nguồn", "d-ky", {"text-anchor": "middle"}); TX(BK, 347, 201, "230 V AC →", "d-ky", {"text-anchor": "middle"});
+  TX(BK, 347, 211, "24 V DC", "d-ky", {"text-anchor": "middle"});
+  const wL2 = day(BK, `M${tL},${yT + 8} L${tL},172`, "1"), wN2 = day(BK, `M${tN},${yT + 8} L${tN},172`, "N");
+  // rơ-le DO1–DO4: chung C → thanh góp trong → tiếp điểm → NO
+  const yG = 214, cyR = 186;
+  const wCg = day(BK, `M${tC},${yT + 8} L${tC},${yG} L${tNO[3]},${yG}`, "1");
+  cham(BK, tC, yG);
+  const rl = tNO.map((x, k) => {
+    const tr = day(BK, `M${x},${yT + 8} L${x},${cyR - 14.6}`, "1"), du = day(BK, `M${x},${cyR + 14.6} L${x},${yG}`, "1");
+    cham(BK, x, yG);
+    return {tr, du, c: tiepJ(BK, x, cyR, {loai: "a", nhan: "K" + (k + 1), key: "A1"})};
+  });
+  // rơ-le ALM (đảo): C → NO / NC
+  const wAg = day(BK, `M${tAC},${yT + 8} L${tAC},${yG} L${tANC},${yG}`, "1");
+  cham(BK, tAC, yG);
+  const aNO = {tr: day(BK, `M${tANO},${yT + 8} L${tANO},${cyR - 14.6}`, "1"), du: day(BK, `M${tANO},${cyR + 14.6} L${tANO},${yG}`, "1"),
+               c: tiepJ(BK, tANO, cyR, {loai: "a", nhan: "KA", key: "A1"})};
+  const aNC = {tr: day(BK, `M${tANC},${yT + 8} L${tANC},${cyR - 14.6}`, "1"), du: day(BK, `M${tANC},${cyR + 14.6} L${tANC},${yG}`, "1"),
+               c: tiepJ(BK, tANC, cyR, {loai: "b", nhan: "KA", key: "A1"})};
+  cham(BK, tANO, yG); cham(BK, tANC, yG);
+  // khối xử lý + màn hình
+  hop(400, 226, 400, 50, "o-trong");
+  TX(BK, 600, 243, "VI XỬ LÝ – điều khiển số máy nén theo áp suất hút", "d-ky d-dam", {"text-anchor": "middle"});
+  TX(BK, 600, 256, "vùng trung tính · pump-down · luân phiên/dự phòng · chống khởi động lặp", "d-ky", {"text-anchor": "middle"});
+  TX(BK, 600, 269, "rơ-le K1–K4: DO1–DO4 · KA: báo động", "d-ky", {"text-anchor": "middle"});
+  SV("rect", {x: 820, y: 146, width: 148, height: 96, rx: 3, class: "lcd"}, BK);
+  const lcdA = [0, 1, 2, 3, 4].map(k => TX(BK, 826, 162 + k*17, "", "lcd-chu lcd-nho"));
+  gan(SV("rect", {x: 816, y: 142, width: 156, height: 104, class: "vung"}, BK), "A1");
+  // hàng cầu đấu tín hiệu
+  const tB = {p1: 340, ai1: 380, p2: 440, ai2: 480, gnd: 520, di: [580, 620, 660, 700], com: 740, a: 830, b: 870, g2: 910};
+  cau(tB.p1, yB, "20", "+24V", "duoi"); cau(tB.ai1, yB, "21", "AI1", "duoi"); cau(tB.p2, yB, "22", "+24V", "duoi");
+  cau(tB.ai2, yB, "23", "AI2", "duoi"); cau(tB.gnd, yB, "24", "GND", "duoi");
+  tB.di.forEach((x, k) => cau(x, yB, String(25 + k), "DI" + (k + 1), "duoi"));
+  cau(tB.com, yB, "29", "COM", "duoi"); cau(tB.a, yB, "30", "A+", "duoi"); cau(tB.b, yB, "31", "B−", "duoi"); cau(tB.g2, yB, "32", "GND", "duoi");
+  // cảm biến áp suất 2 dây 4–20 mA
+  const yS = 366;
+  camBienAp(360, yS, "PT1", "PT1"); camBienAp(460, yS, "PT2", "PT2");
+  const loop = [
+    day(BK, `M${tB.p1},${yB + 8} L${tB.p1},${yS - 22} L${352},${yS - 22} L${352},${yS - 13}`, "D"),
+    day(BK, `M${368},${yS - 13} L${368},${yS - 30} L${tB.ai1},${yS - 30} L${tB.ai1},${yB + 8}`, "D"),
+    day(BK, `M${tB.p2},${yB + 8} L${tB.p2},${yS - 22} L${452},${yS - 22} L${452},${yS - 13}`, "D"),
+    day(BK, `M${468},${yS - 13} L${468},${yS - 30} L${tB.ai2},${yS - 30} L${tB.ai2},${yB + 8}`, "D")];
+  const tPT1 = TX(BK, 300, 402, "", "d-nho"), tPT2 = TX(BK, 300, 416, "", "d-nho");
+  // ngõ vào số: tiếp điểm khô giữa DIx và COM
+  const NHAN_DI = ["MN1", "MN2", "MN3", "AX"];
+  const yDI = 352, yCom = 384;
+  const di = tB.di.map((x, k) => {
+    const tr = day(BK, `M${x},${yB + 8} L${x},${yDI - 14.6}`, "D"), du = day(BK, `M${x},${yDI + 14.6} L${x},${yCom}`, "D");
+    cham(BK, x, yCom);
+    TX(BK, x + 7, yDI + 26, NHAN_DI[k], "d-ky");
+    return {tr, du, c: tiepJ(BK, x, yDI, {loai: "a", nhan: k < 3 ? "F" + (k + 1) : "AX", key: k < 3 ? "OCR" + (k + 1) : "AX"})};
+  });
+  const wCom = day(BK, `M${tB.di[0]},${yCom} L${tB.com},${yCom} L${tB.com},${yB + 8}`, "D");
+  TX(BK, 580, 412, "F1–F3: tiếp điểm báo lỗi máy nén (OCR 97-98 ∥ TD) · AX: tiếp điểm phụ rơ-le an toàn", "d-ky");
+  // RS-485
+  for (const x of [tB.a, tB.b, tB.g2]) SV("line", {x1: x, y1: yB + 8, x2: x, y2: 350, class: "dd"}, BK);
+  hop(810, 350, 120, 34, "o-trong");
+  TX(BK, 870, 364, "RS-485 Modbus", "d-ky d-dam", {"text-anchor": "middle"}); TX(BK, 870, 377, "giám sát (dự phòng)", "d-ky", {"text-anchor": "middle"});
+  // bảng đọc vào/ra và thông số
+  hop(28, 66, 252, 344);
+  TX(BK, 40, 86, "VÀO / RA TẠI THỜI ĐIỂM ĐANG XEM", "d-nho d-dam");
+  const ioA = Array.from({length: 15}, (_, k) => TX(BK, 40, 106 + k*20, "", "d-nho"));
+  hop(1000, 66, 252, 344);
+  TX(BK, 1012, 86, "THÔNG SỐ CÀI ĐẶT A1", "d-nho d-dam");
+  const thamA = [
+    ["SEt", "nhiệt độ bão hòa hút đặt", `${vn(D.cd.te_dat, 0)} °C`],
+    ["nZ", "vùng trung tính", `±${vn(D.cd.vung_tt/2, 0)} K`],
+    ["PdL", "pump-down: ngắt", `${vn(D.cd.te_ngat, 0)} °C`],
+    ["PdH", "pump-down: đóng", `${vn(D.cd.te_dong, 0)} °C`],
+    ["tUP", "trễ tăng cấp", `${P.t_tre_tang} s`],
+    ["tdn", "trễ giảm cấp", `${P.t_tre_giam} s`],
+    ["tSt", "giữa hai lần đổi cấp", `${P.t_tre_cap} s`],
+    ["Ont", "chạy tối thiểu", `${P.t_chay_min} s`],
+    ["OFt", "nghỉ tối thiểu", `${D.t_dung_min} s`],
+    ["nMx", "số máy chạy tối đa", `${P.so_may_max}`],
+    ["rot", "luân phiên / dự phòng", D.cd.du_phong],
+    ["AI1", "thang đo Ps (4–20 mA)", `${PS_LO}…${PS_HI} bar`],
+    ["AI2", "thang đo Pc (4–20 mA)", `${PC_LO}…${PC_HI} bar`],
+    ["ALM", "rơ-le báo động", "khi có báo động"],
+  ];
+  thamA.forEach(([m, s, v], k) => {
+    TX(BK, 1012, 106 + k*21, m, "d-nho d-dam"); TX(BK, 1046, 106 + k*21, s, "d-nho"); TX(BK, 1242, 106 + k*21, v, "d-nho d-dam", {"text-anchor": "end"});
+  });
+  UPD.bk.push(S => {
+    const i = S.i, curDO = S.dout;
+    datDay(wL, 2); datDay(wN, 2); datDay(wL2, 2); datDay(wN2, 2);
+    const coDo = curDO.some(Boolean);
+    datDay(wC, st(1, coDo)); datDay(wCg, st(1, coDo)); datDay(wAC, st(1, S.alm)); datDay(wAg, st(1, S.alm));
+    rl.forEach((r, k) => {
+      const d = k < 3 ? curDO[k] : false;
+      r.c.dat(d); datDay(r.du, st(1, d)); datDay(r.tr, st(d, d)); datDay(wNO[k], st(d, d));
+    });
+    aNO.c.dat(S.alm); datDay(aNO.du, st(1, S.alm)); datDay(aNO.tr, st(S.alm, S.alm)); datDay(wANO, st(S.alm, S.alm));
+    aNC.c.dat(!S.alm); datDay(aNC.du, 1); datDay(aNC.tr, st(!S.alm, false));
+    loop.forEach(w => datDay(w, 2));
+    const ps = G.P_hut[i], pc = G.P_day[i], m1 = MA(ps, PS_LO, PS_HI), m2 = MA(pc, PC_LO, PC_HI);
+    tPT1.textContent = `PT1 Ps ${fP(ps)} → ${vn(m1, 2)} mA`;
+    tPT2.textContent = `PT2 Pc ${fP(pc)} → ${vn(m2, 2)} mA`;
+    const dIn = [S.ol[0] || S.td[0], S.ol[1] || S.td[1], S.ol[2] || S.td[2], S.ka0];
+    di.forEach((d, k) => { d.c.dat(dIn[k]); datDay(d.tr, st(1, dIn[k])); datDay(d.du, st(dIn[k], dIn[k])); });
+    datDay(wCom, st(1, dIn.some(Boolean)));
+    lcdA[0].textContent = `Ps ${fDu(ps)} bar ${vn(G.Te_hut[i], 1)}°C`;
+    lcdA[1].textContent = `Pc ${fDu(pc)} bar ${vn(G.Tc[i], 1)}°C`;
+    lcdA[2].textContent = `MN ${[0, 1, 2].map(j => ["□", "■", "✕", "−"][S.mn[j]]).join(" ")}  ${S.nChay}/${P.so_may_max}`;
+    lcdA[3].textContent = `Đặt ${vn(D.cd.te_dat, 0)}±${vn(D.cd.vung_tt/2, 0)}°C`;
+    lcdA[4].textContent = S.alm ? "ALM BÁO ĐỘNG" : (S.nChay ? "ĐIỀU KHIỂN" : "CHỜ (PUMP-DOWN)");
+    const hang = [
+      `AI1 Ps = ${fP(ps)} (${vn(G.Te_hut[i], 1)} °C) → ${vn(m1, 2)} mA`,
+      `AI2 Pc = ${fP(pc)} (${vn(G.Tc[i], 1)} °C) → ${vn(m2, 2)} mA`,
+      `Vùng trung tính: ${vn(D.cd.te_dat - D.cd.vung_tt/2, 0)} … ${vn(D.cd.te_dat + D.cd.vung_tt/2, 0)} °C`,
+      G.Te_hut[i] > D.cd.te_dat + D.cd.vung_tt/2 ? "→ áp suất hút CAO: chờ tăng cấp" :
+        (G.Te_hut[i] < D.cd.te_dat - D.cd.vung_tt/2 ? "→ áp suất hút THẤP: chờ giảm cấp" : "→ trong vùng trung tính: giữ số máy"),
+      `DI1–DI3 (lỗi MN): ${dIn.slice(0, 3).map(v => v ? "ĐÓNG" : "hở").join(" / ")}`,
+      `DI4 (AX an toàn): ${S.ka0 ? "ĐÓNG – cho phép" : "HỞ – cấm chạy"}`,
+      "",
+      `DO1 K1 → MC1: ${curDO[0] ? "ĐÓNG" : "hở"}`,
+      `DO2 K2 → MC2: ${curDO[1] ? "ĐÓNG" : "hở"}`,
+      `DO3 K3 → MC3: ${curDO[2] ? "ĐÓNG" : "hở"}`,
+      "DO4 K4: dự phòng",
+      `ALM KA: ${S.alm ? "ĐÓNG (9) – còi, đèn L11" : "nghỉ (10)"}`,
+      "",
+      `Giờ chạy: ${[1, 2, 3].map(j => vn(G["gio" + j][i], 1)).join(" / ")} h`,
+      `Khởi động: ${[1, 2, 3].map(j => G["kd" + j][i]).join(" / ")} lần`,
+    ];
+    ioA.forEach((t, k) => t.textContent = hang[k] || "");
+  });
+}
+
+// ======================= TC1, TC2 – BỘ ĐIỀU KHIỂN NHIỆT ĐỘ KHO =======================
+[["m", "TC1", "KHO MÁT", 16, ["SV1", "MC6", "MC7", "L9"]], ["d", "TC2", "KHO ĐÔNG", 648, ["SV2", "MC8", "MC9", "L10"]]].forEach(([s, tc, ten, ox, [sv, mq, mx, lx]]) => {
+  const oy = 432, W = 616;
+  hop(ox, oy, W, 466, "khung-to");
+  TX(BK, ox + 12, oy + 18, `${tc} – BỘ ĐIỀU KHIỂN NHIỆT ĐỘ ${ten}`, "d-t d-dam");
+  const y1 = oy + 40, y0 = oy + 56;
+  thanhNguon(ox + 170, ox + W - 12, y1, y0);
+  const yT = oy + 196, yB = oy + 350;
+  SV("rect", {x: ox + 160, y: yT, width: 300, height: yB - yT, rx: 8, class: "than-dk"}, BK);
+  const xL = ox + 184, xN = ox + 214, xC = ox + 262, xO = [ox + 316, ox + 370, ox + 424];
+  cau(xL, yT, "1", "L", "tren"); cau(xN, yT, "2", "N", "tren"); cau(xC, yT, "3", "C", "tren");
+  ["LẠNH", "QUẠT", "XẢ ĐÁ"].forEach((n, k) => cau(xO[k], yT, String(4 + k), n, "tren"));
+  const wL = day(BK, `M${xL},${yT - 8} L${xL},${y1}`, "1"), wN = day(BK, `M${xN},${yT - 8} L${xN},${y0}`, "N");
+  const wC = day(BK, `M${xC},${yT - 8} L${xC},${y1}`, "1");
+  cham(BK, xL, y1); cham(BK, xN, y0); cham(BK, xC, y1);
+  // tải ngoài: van điện từ, contactor quạt, contactor điện trở + đèn xả đá
+  const yc = oy + 112;
+  const tSV = taiJ(BK, xO[0], yc, {loai: "sv", nhan: sv, key: sv});
+  const tQ = taiJ(BK, xO[1], yc, {loai: "cuon", nhan: mq, key: mq});
+  const tX = taiJ(BK, xO[2], yc, {loai: "cuon", nhan: mx, key: mx});
+  const tD = taiJ(BK, xO[2] + 52, yc, {loai: "den", nhan: lx, key: lx, mau: "#ffa94d"});
+  const raN = [[xO[0], tSV.tren], [xO[1], tQ.tren], [xO[2], tX.tren], [xO[2] + 52, tD.tren]].map(([x, yt]) => { cham(BK, x, y0); return day(BK, `M${x},${y0} L${x},${yt}`, "N"); });
+  const vaoT = [[xO[0], tSV.duoi], [xO[1], tQ.duoi], [xO[2], tX.duoi]].map(([x, yd]) => day(BK, `M${x},${yT - 8} L${x},${yd}`, "1"));
+  const yNut = oy + 160;
+  const vaoD = day(BK, `M${xO[2]},${yNut} L${xO[2] + 52},${yNut} L${xO[2] + 52},${tD.duoi}`, "1");
+  cham(BK, xO[2], yNut);
+  TX(BK, xO[0] + 5, yc - 26, "van", "d-ky"); TX(BK, xO[1] + 5, yc - 20, "quạt", "d-ky"); TX(BK, xO[2] + 5, yc - 20, "đ.trở", "d-ky");
+  // bên trong: nguồn, rơ-le ngõ ra
+  hop(ox + 170, yT + 38, 56, 36, "o-trong"); TX(BK, ox + 198, yT + 53, "Nguồn", "d-ky", {"text-anchor": "middle"}); TX(BK, ox + 198, yT + 66, "230 V", "d-ky", {"text-anchor": "middle"});
+  const wL2 = day(BK, `M${xL},${yT + 8} L${xL},${yT + 38}`, "1"), wN2 = day(BK, `M${xN},${yT + 8} L${xN},${yT + 38}`, "N");
+  const yG = yT + 80, cyR = yT + 52;
+  const wCg = day(BK, `M${xC},${yT + 8} L${xC},${yG} L${xO[2]},${yG}`, "1");
+  cham(BK, xC, yG);
+  const rl = xO.map((x, k) => {
+    cham(BK, x, yG);
+    return {tr: day(BK, `M${x},${yT + 8} L${x},${cyR - 14.6}`, "1"), du: day(BK, `M${x},${cyR + 14.6} L${x},${yG}`, "1"),
+            c: tiepJ(BK, x, cyR, {loai: "a", nhan: ["K1", "K2", "K3"][k], key: tc})};
+  });
+  // màn hình
+  SV("rect", {x: ox + 176, y: yT + 88, width: 100, height: 32, rx: 3, class: "led7"}, BK);
+  const so = TX(BK, ox + 226, yT + 112, "", "led7-chu", {"text-anchor": "middle", style: "font-size:22px"});
+  const ic = [["❄", "LẠNH"], ["✲", "QUẠT"], ["♨", "XẢ"]].map(([k, n], m) => {
+    const e = TX(BK, ox + 300 + m*44, yT + 102, k, "tc-ic", {"text-anchor": "middle"});
+    TX(BK, ox + 300 + m*44, yT + 116, n, "d-ky", {"text-anchor": "middle"});
+    return e;
+  });
+  gan(SV("rect", {x: ox + 172, y: yT + 84, width: 280, height: 40, class: "vung"}, BK), tc);
+  // đầu dò và ngõ vào số
+  const xP1 = ox + 200, xCm = ox + 240, xP2 = ox + 280, xDI = ox + 340, xG = ox + 380;
+  cau(xP1, yB, "7", "Pb1", "duoi"); cau(xCm, yB, "8", "COM", "duoi"); cau(xP2, yB, "9", "Pb2", "duoi");
+  cau(xDI, yB, "10", "DI", "duoi"); cau(xG, yB, "11", "GND", "duoi");
+  const yP = yB + 42, yCm = yB + 72;
+  dauDo(xP1, yP, "Pb1", "Pb1" + s); dauDo(xP2, yP, "Pb2", "Pb2" + s);
+  const pb = [
+    day(BK, `M${xP1},${yB + 8} L${xP1},${yP - 14}`, "D"), day(BK, `M${xP1},${yP + 14} L${xP1},${yCm} L${xP2},${yCm} L${xP2},${yP + 14}`, "D"),
+    day(BK, `M${xP2},${yB + 8} L${xP2},${yP - 14}`, "D"), day(BK, `M${xCm},${yCm} L${xCm},${yB + 8}`, "D")];
+  cham(BK, xCm, yCm);
+  SV("line", {x1: xDI, y1: yB + 8, x2: xDI, y2: yB + 34, class: "dd"}, BK);
+  TX(BK, xDI + 6, yB + 30, "công tắc cửa", "d-ky"); TX(BK, xDI + 6, yB + 42, "(không đấu)", "d-ky d-mo");
+  const tPb1 = TX(BK, ox + 160, oy + 442, "", "d-nho"), tPb2 = TX(BK, ox + 160, oy + 456, "", "d-nho");
+  // thông số cài đặt
+  hop(ox + 10, oy + 70, 140, 370);
+  TX(BK, ox + 18, oy + 88, "THÔNG SỐ CÀI ĐẶT", "d-ky d-dam");
+  const c = s === "m" ? {dat: D.cd.mat_dat, vs: D.cd.mat_vs, ck: D.cd.mat_chu_ky, mx: D.cd.mat_xd_max, kt: D.cd.mat_kt, ng: D.cd.mat_nho_giot, tq: 0, tqt: null}
+                      : {dat: D.cd.dong_dat, vs: D.cd.dong_vs, ck: D.cd.dong_chu_ky, mx: D.cd.dong_xd_max, kt: D.cd.dong_kt, ng: D.cd.dong_nho_giot, tq: D.cd.dong_tre_quat, tqt: D.cd.dong_t_quat};
+  const tham = [
+    ["SEt", "nhiệt độ đặt", `${vn(c.dat, 1)} °C`], ["Hy", "vi sai", `${vn(c.vs, 1)} K`],
+    ["CUT", "đóng lạnh khi ≥", `${vn(c.dat + c.vs, 1)} °C`],
+    ["IdF", "chu kỳ xả đá", `${vn(c.ck, 0)} h`], ["MdF", "xả đá tối đa", `${vn(c.mx, 0)} ph`],
+    ["dtE", "kết thúc xả (Pb2)", `${vn(c.kt, 0)} °C`], ["Fdt", "nhỏ giọt", `${vn(c.ng, 0)} ph`],
+    ["Fnd", "trễ quạt tối đa", c.tq ? `${vn(c.tq, 0)} ph` : "0"], ["FSt", "quạt lại khi Pb2 ≤", c.tqt === null ? "–" : `${vn(c.tqt, 0)} °C`],
+    ["FnC", "quạt khi nghỉ", "chạy"], ["dFP", "đầu dò kết thúc", "Pb2"],
+  ];
+  tham.forEach(([m, sx, v], k) => {
+    const y = oy + 108 + k*30;
+    TX(BK, ox + 18, y, m, "d-nho d-dam"); TX(BK, ox + 142, y, v, "d-nho d-dam", {"text-anchor": "end"});
+    TX(BK, ox + 18, y + 12, sx, "d-ky d-mo");
+  });
+  // trạng thái
+  hop(ox + 470, oy + 196, 136, 186);
+  TX(BK, ox + 478, oy + 214, "TRẠNG THÁI", "d-ky d-dam");
+  const tt = Array.from({length: 9}, (_, k) => TX(BK, ox + 478, oy + 232 + k*17, "", "d-ky"));
+  UPD.bk.push(S => {
+    const i = S.i, cc = S["tc_" + s];
+    const ra = [cc.lanh, cc.quat, cc.xd];
+    const dong = [s === "d" ? cc.lanh && !S.y2Hong : cc.lanh, cc.quat, cc.xd];
+    datDay(wL, 2); datDay(wN, 2); datDay(wL2, 2); datDay(wN2, 2);
+    datDay(wC, st(1, ra.some(Boolean))); datDay(wCg, st(1, dong.some(Boolean)));
+    rl.forEach((r, k) => { r.c.dat(ra[k]); datDay(r.du, st(1, dong[k])); datDay(r.tr, st(ra[k], dong[k])); datDay(vaoT[k], st(ra[k], dong[k])); datDay(raN[k], st(1, dong[k])); });
+    datDay(vaoD, st(cc.xd, cc.xd)); datDay(raN[3], st(1, cc.xd));
+    datLop(tSV.e, "on", dong[0]); datLop(tQ.e, "on", cc.quat); datLop(tX.e, "on", cc.xd); datLop(tD.e, "on", cc.xd);
+    if (tSV.hong) tSV.hong.textContent = (!AN && s === "d" && S.y2Hong && cc.lanh) ? "cuộn dây đứt" : "";
+    pb.forEach(w => datDay(w, 2));
+    const t1 = G["T_kk_" + s][i], t2 = G["T_dan_" + s][i];
+    tPb1.textContent = `Pb1 – không khí kho: ${vn(t1, 1)} °C → ${vn(NTC(t1), 1)} kΩ`;
+    tPb2.textContent = `Pb2 – dàn lạnh (kết thúc xả đá): ${vn(t2, 1)} °C → ${vn(NTC(t2), 1)} kΩ`;
+    so.textContent = (cc.cd === 2 || cc.cd === 3) ? "dEF" : vn(t1, 1);
+    datLop(ic[0], "on", cc.lanh); datLop(ic[1], "on", cc.quat); datLop(ic[2], "on", cc.xd); datLop(ic[1], "nhay", cc.cd === 4);
+    const hang = [
+      ["LÀM LẠNH", "ĐẠT NHIỆT ĐỘ", "XẢ ĐÁ", "NHỎ GIỌT", "TRỄ QUẠT"][cc.cd],
+      `Pb1 ${vn(t1, 1)} °C`, `Pb2 ${vn(t2, 1)} °C`,
+      `K1 LẠNH → ${sv}: ${cc.lanh ? "ĐÓNG" : "hở"}`, `K2 QUẠT → ${mq}: ${cc.quat ? "ĐÓNG" : "hở"}`, `K3 XẢ → ${mx}: ${cc.xd ? "ĐÓNG" : "hở"}`,
+      `Đá bám dàn ${vn(G["da_" + s][i], 1)} kg`,
+      cc.cd === 0 ? `ngắt khi Pb1 ≤ ${vn(c.dat, 1)} °C` : cc.cd === 1 ? `đóng khi Pb1 ≥ ${vn(c.dat + c.vs, 1)} °C` :
+        cc.cd === 2 ? `dừng khi Pb2 ≥ ${vn(c.kt, 0)} °C` : cc.cd === 4 ? (c.tqt === null ? "" : `quạt khi Pb2 ≤ ${vn(c.tqt, 0)} °C`) : "",
+      "",
+    ];
+    tt.forEach((t, k) => t.textContent = hang[k] || "");
+  });
+  for (const [k, ten2, x] of [["Pb1" + s, "không khí kho", 0], ["Pb2" + s, "dàn lạnh – kết thúc xả đá, trễ quạt", 1]]){
+    tb(k, `${k.slice(0, 3)} (${tc}) – Đầu dò nhiệt độ ${ten2} (NTC 10 kΩ ở 25 °C)`,
+       "Nhiệt độ càng thấp điện trở càng lớn (B = 3435). Kiểm tra: tháo khỏi cầu đấu, đo điện trở rồi so với bảng tra; hở mạch hoặc ngắn mạch thì bộ điều khiển báo lỗi đầu dò.",
+       S => { const t = G[(x ? "T_dan_" : "T_kk_") + s][S.i]; return `${vn(t, 1)} °C → ${vn(NTC(t), 2)} kΩ`; });
+  }
+});
+tb("PT1", "PT1 – Cảm biến áp suất hút (−1…12 bar, 4–20 mA, 2 dây)",
+   "Lắp trên ống góp hút, cấp nguồn 24 V DC từ cầu 20, tín hiệu về AI1 (cầu 21): 4 mA = −1 bar, 20 mA = 12 bar. Kiểm tra: đo dòng nối tiếp trên dây tín hiệu, so với áp kế.",
+   S => `Ps ${fP(G.P_hut[S.i])} (${vn(G.Te_hut[S.i], 1)} °C) → ${vn(MA(G.P_hut[S.i], PS_LO, PS_HI), 2)} mA`);
+tb("PT2", "PT2 – Cảm biến áp suất đẩy (0…30 bar, 4–20 mA, 2 dây)",
+   "Lắp trên ống góp đẩy, tín hiệu về AI2 (cầu 23): bộ điều khiển hiển thị áp suất ngưng tụ và báo động áp suất cao.",
+   S => `Pc ${fP(G.P_day[S.i])} (${vn(G.Tc[S.i], 1)} °C) → ${vn(MA(G.P_day[S.i], PC_LO, PC_HI), 2)} mA`);
+
+/* ------------------------------------------------------------------ *
  *  6. CHUYỂN SƠ ĐỒ, CẬP NHẬT THEO KHUNG THỜI GIAN
  * ------------------------------------------------------------------ */
 let xem = "ht";
@@ -1879,7 +2217,7 @@ function capNhatDien(i){
 function datXem(v){
   xem = v;
   document.querySelectorAll(".xem button").forEach(b => b.setAttribute("aria-selected", b.dataset.x === v ? "true" : "false"));
-  ["ht","dl","dk","td"].forEach(k => { $("v-" + k).hidden = k !== v; });
+  ["ht","dl","dk","td","bk"].forEach(k => { $("v-" + k).hidden = k !== v; });
   $("ttTB").hidden = v === "ht";
   try { sessionStorage.setItem("agvc_kho_xem", v); } catch (e) {}
   capNhatDien(iHien);
@@ -1888,7 +2226,7 @@ document.querySelectorAll(".xem button").forEach(b => b.addEventListener("click"
 window.capNhatDien = capNhatDien;
 let xemDau = "ht";
 try { xemDau = sessionStorage.getItem("agvc_kho_xem") || "ht"; } catch (e) {}
-datXem(["ht","dl","dk","td"].includes(xemDau) ? xemDau : "ht");
+datXem(["ht","dl","dk","td","bk"].includes(xemDau) ? xemDau : "ht");
 })();
 
 tMP = Math.min(tEnd, (D.bat_dau || 0) * 3600);
