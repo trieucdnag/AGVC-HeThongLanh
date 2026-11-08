@@ -127,7 +127,7 @@ và chênh cao. Chương trình:
 
 | File | Nội dung |
 |---|---|
-| `app.py` | Giao diện Streamlit: thanh bên, bảng cài đặt dàn lạnh, chỉ số, sơ đồ, các thẻ |
+| `app.py` | Giao diện Streamlit: thanh bên, chỉ số, sơ đồ, các thẻ |
 | `core/thiet_bi.py` | Danh mục kiểu dàn, phòng, bộ chia REFNET chữ Y, dàn nóng, bảng chọn ống, kiểm tra thiết kế |
 | `core/tinh_chat.py` | Tính chất R410A (CoolProp → đa thức) |
 | `core/mo_hinh.py` | Mô hình máy nén, dàn lạnh (bay hơi/ngưng tụ), dàn nóng, giải cân bằng Te – Tc |

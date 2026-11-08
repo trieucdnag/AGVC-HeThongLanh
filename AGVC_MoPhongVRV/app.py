@@ -117,7 +117,7 @@ def bang_ong_mac_dinh() -> pd.DataFrame:
 # --------------------------------------------------------------------------
 MD = CaiDat()
 MAC_DINH = dict(
-    thoi_gian=24, mua=MD.mua, lech_ngoai=0.0, tai=100, te_dat=MD.te_dat, tc_dat=MD.tc_dat, vrt=True,
+    thoi_gian=24, mua="he", lech_ngoai=0.0, tai=100, te_dat=MD.te_dat, tc_dat=MD.tc_dat, vrt=True,
     dn_tren=True, che_do_he="auto", dan_chu=1, su_co="binh_thuong", muc=0.0, dan_sc=0, t_su_co=9.0,
     che_do_kt=False, dap_an=None, an_muc=0.0, an_t=9.0, an_dan=0, ket_qua_kt=None,
     hanh_vi="dung", t_tt=480, lenh=[], lich=copy.deepcopy(dcs.LICH_MAC_DINH), ld_bat={}, vao=[], cb_tt={}, don_gia=2500,
@@ -162,11 +162,6 @@ def thoat_kiem_tra():
     ss.update(che_do_kt=False, dap_an=None, ket_qua_kt=None, su_co="binh_thuong", muc=0.0)
 
 
-def khoi_phuc_phong():
-    ss.bang_phong = bang_phong_mac_dinh()
-    ss.pop("ed_phong", None)
-
-
 def khoi_phuc_ong():
     ss.bang_ong = bang_ong_mac_dinh()
     ss.pop("ed_ong", None)
@@ -201,7 +196,7 @@ nen = sb.radio("Nền sơ đồ", ["trang", "den"], horizontal=True, key="nen_so
 
 sb.markdown("### 🕒 Mô phỏng")
 sb.select_slider("Thời gian mô phỏng (giờ)", [12, 24, 48], key="thoi_gian",
-                 help="Bắt đầu lúc 0 giờ. Mỗi phòng bật/tắt theo lịch riêng (bảng cài đặt dàn lạnh).")
+                 help="Bắt đầu lúc 0 giờ. Mỗi phòng bật/tắt theo lịch vận hành mặc định.")
 sb.radio("Thời tiết", list(MUA), key="mua", format_func=lambda k: MUA[k][0],
          help="Mùa hè: chỉ làm lạnh. Mùa chuyển tiếp: đêm và sáng sớm sưởi, trưa – chiều làm lạnh, hệ thống đổi "
               "chế độ trong ngày. Mùa đông: sưởi.")
@@ -258,27 +253,13 @@ else:
     sb.button("Thoát chế độ kiểm tra", on_click=thoat_kiem_tra, width="stretch")
 
 # --------------------------------------------------------------------------
-# Tiêu đề + cài đặt dàn lạnh
+# Tiêu đề
 # --------------------------------------------------------------------------
 st.title("❄️ Mô phỏng hoạt động hệ thống điều hòa không khí trung tâm VRV")
 st.caption(f"Kiểu Daikin VRV IV bơm nhiệt · dàn nóng 30 HP (mô-đun 14 HP + 16 HP) · hệ 2 ống, bộ chia gas REFNET chữ Y · "
            f"14 dàn lạnh – mỗi kiểu dàn lạnh một dàn · R410A · mô phỏng {ss.thoi_gian} giờ, bước tính {DT:.0f} s")
 
-with st.expander("🎛️ Cài đặt dàn lạnh (remote từng phòng) – bật/tắt, chế độ, nhiệt độ đặt, lịch chạy", expanded=False):
-    st.caption("Chế độ **Auto**: dàn chạy theo chế độ của hệ thống và tham gia «bỏ phiếu» khi hệ tự chọn chế độ; "
-               "đặt **Lạnh** hoặc **Sưởi** khác chế độ hệ thống thì dàn chỉ chạy quạt (xung đột chế độ). "
-               "Dàn xử lý gió tươi luôn theo chế độ hệ thống. Giờ tắt nhỏ hơn giờ bật nghĩa là chạy qua đêm.")
-    bang = st.data_editor(
-        ss.bang_phong, key="ed_phong", hide_index=True, width="stretch",
-        disabled=["Dàn", "Phòng", "Tầng", "Kiểu dàn", "Bộ chia"],
-        column_config={
-            "Bật": st.column_config.CheckboxColumn(width="small"),
-            "Chế độ": st.column_config.SelectboxColumn(options=["Auto", "Lạnh", "Sưởi", "Gió tươi"], required=True),
-            "Nhiệt độ đặt (°C)": st.column_config.NumberColumn(min_value=16.0, max_value=32.0, step=0.5, format="%.1f"),
-            "Giờ bật": st.column_config.NumberColumn(min_value=0, max_value=23, step=1),
-            "Giờ tắt": st.column_config.NumberColumn(min_value=1, max_value=24, step=1),
-        })
-    st.button("↺ Khôi phục cài đặt mặc định", on_click=khoi_phuc_phong)
+bang = ss.bang_phong   # dàn lạnh chạy theo cài đặt mặc định (bật/tắt, chế độ, nhiệt độ đặt, lịch)
 
 phong_cd = []
 for _, r in bang.iterrows():
