@@ -1,6 +1,7 @@
 """
 AGVC – MÔ PHỎNG HOẠT ĐỘNG HỆ THỐNG LẠNH KHO MÁT – KHO ĐÔNG
 Cụm 3 máy nén ghép song song (2 chạy – 1 dự phòng), R404A, van tiết lưu nhiệt TXV.
+Sơ đồ hoạt cảnh gồm: hệ thống lạnh, mạch động lực, mạch điều khiển, tủ điện điều khiển (cùng dòng thời gian).
 Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
 Chạy:  streamlit run app.py
@@ -27,7 +28,7 @@ TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "1.2"
+PHIEN_BAN = "1.3"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – Mô phỏng kho lạnh", layout="wide",
@@ -255,7 +256,9 @@ c[4].metric("Lần khởi động máy nén", f"{so_kd}", f"{fmt(so_kd / ss.thoi
 so_bd = bin(bd_tong).count("1")
 c[5].metric("Loại báo động xuất hiện", f"{so_bd}", "xem nhật ký" if so_bd else "không có", delta_color="inverse" if so_bd else "off")
 
-nhung_html(tao_html(kq, an=kt, nen=nen, don_vi=don_vi), height=1200, scrolling=True)
+st.caption("Chọn thẻ **❄️ Sơ đồ hệ thống lạnh · ⚡ Mạch động lực · 🔌 Mạch điều khiển · 🗄️ Tủ điện điều khiển** ngay trên sơ đồ "
+           "– cả bốn cùng phát lại một mô phỏng. Bấm vào thiết bị trên mạch điện, tủ điện để xem chức năng, trạng thái và giá trị đo.")
+nhung_html(tao_html(kq, an=kt, nen=nen, don_vi=don_vi), height=1250, scrolling=True)
 
 # --------------------------------------------------------------------------
 # Chẩn đoán (chế độ kiểm tra)
@@ -279,9 +282,9 @@ if kt:
 # --------------------------------------------------------------------------
 # Các thẻ chi tiết
 # --------------------------------------------------------------------------
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+tab1, tab2, tab3, tab4, tab5, tab7, tab6 = st.tabs(
     ["📈 Diễn biến theo thời gian", "📊 Thống kê vận hành", "📜 Nhật ký sự kiện",
-     "🔍 Dấu hiệu nhận biết sự cố", "🧭 Nguyên lý điều khiển", "ℹ️ Về mô hình"])
+     "🔍 Dấu hiệu nhận biết sự cố", "🧭 Nguyên lý điều khiển", "⚡ Mạch điện – tủ điện", "ℹ️ Về mô hình"])
 
 with tab1:
     fig = make_subplots(rows=6, cols=1, shared_xaxes=True, vertical_spacing=0.025,
@@ -430,6 +433,83 @@ with tab5:
 - Nhiệt độ đầu đẩy > {fmt(TD_NGAT, 0)} °C: ngắt máy nén 15 phút.
 - Quạt dàn ngưng số 1 chạy cùng máy nén; quạt số 2 chạy khi tk > 42 °C, dừng khi tk < 36 °C.
 """)
+
+with tab7:
+    st.markdown(f"""
+Ba thẻ **⚡ Mạch động lực · 🔌 Mạch điều khiển · 🗄️ Tủ điện điều khiển** trên sơ đồ hoạt cảnh phát lại cùng mô phỏng với sơ đồ
+hệ thống lạnh: contactor, tiếp điểm, đèn báo, đồng hồ đổi trạng thái theo bộ điều khiển; dây có điện áp tô màu pha,
+dây có dòng điện có vạch chạy. Bấm vào thiết bị để xem chức năng, trạng thái, điện áp – dòng điện tại thời điểm đang xem.
+
+**1. Mạch động lực** – nguồn 3P + N 380/220 V qua aptomat tổng QF0, biến dòng TI1–TI3:
+- Máy nén MN1–MN3 (3 pha 7,5 kW, khởi động trực tiếp): QF1–QF3 → contactor KM1–KM3 → rơ-le nhiệt OL1–OL3.
+- Quạt dàn ngưng 1, 2 (1 pha): QF4, QF5 → KM4, KM5 → OL4, OL5. Quạt dàn lạnh kho mát, kho đông (1 pha): QF6, QF8 → KM6, KM8.
+- Điện trở xả đá kho mát {fmt(KHO['mat'].p_dien_tro, 0)} kW, kho đông {fmt(KHO['dong'].p_dien_tro, 0)} kW (3 pha, đấu sao): QF7, QF9 → KM7, KM9.
+- Mạch điều khiển 220 V lấy từ L1 – N qua QF10 và cầu chì F1; tải 1 pha chia cho L2, L3 để cân bằng pha.
+
+**2. Mạch điều khiển 220 V AC (24 bậc)**
+- Chuỗi an toàn: nút dừng khẩn S0 – rơ-le áp suất cao HP – rơ-le áp suất thấp bảo vệ LP → rơ-le KA0. KA0 mất điện thì cả cụm máy nén dừng.
+- Máy nén MNx: ngõ ra DOx của bộ điều khiển cụm A1 → công tắc chọn SAx (0 – TỰ ĐỘNG) → KA0 → OLx (95-96) → mô-đun bảo vệ nhiệt độ
+  đầu đẩy TDx → cuộn dây KMx, đèn chạy Hx song song. Đèn sự cố HFx sáng khi OLx (97-98) hoặc TDx tác động.
+- Sưởi các-te RHx qua tiếp điểm thường đóng KMx 21-22: có điện khi máy nén dừng.
+- KA1 có điện khi bất kỳ KM1–KM3 đóng (tiếp điểm phụ 13-14 mắc song song) → KM4 (quạt ngưng 1); KM5 (quạt ngưng 2) thêm rơ-le áp suất PSF.
+- Bộ điều khiển kho TC1, TC2: rơ-le LẠNH → cuộn dây van điện từ Y1, Y2; rơ-le QUẠT → KM6, KM8; rơ-le XẢ ĐÁ → KM7, KM9 (đèn H7, H9).
+- Rơ-le báo động ALM của A1 → còi HA và đèn H10.
+
+**3. Tủ điện điều khiển**
+- Mặt tủ: vôn kế, ampe kế có công tắc chuyển mạch (bấm để đổi điểm đo), đồng hồ đa năng (U, I, P, kWh), đèn pha; màn hình bộ điều khiển
+  cụm A1 (áp suất hút – đẩy, số máy chạy, báo động) và TC1, TC2 (nhiệt độ kho, «dEF» khi xả đá); mô-đun từng máy nén: đèn chạy/sự cố,
+  ampe kế, đồng hồ giờ chạy, số lần khởi động, công tắc chọn SA; đèn quạt – van – xả đá hai kho; dừng khẩn, còi, bảng báo lỗi.
+- Bên trong tủ: aptomat, contactor (ô xanh «I» = đang hút), rơ-le nhiệt (cờ đỏ = đã tác động), rơ-le trung gian, mô-đun bảo vệ TD, cầu đấu X1.
+""")
+    st.markdown("##### Bảng kê thiết bị điện")
+    TB_DIEN = [
+        ("QF0", "Aptomat tổng MCCB 3P", "63 A, 25 kA", "Tủ – hàng 1"),
+        ("TI1–TI3", "Biến dòng đo lường", "50/5 A, cấp 1", "Tủ – hàng 1"),
+        ("QF1–QF3", "Aptomat máy nén 3P", "25 A, đặc tính D", "Tủ – hàng 1"),
+        ("QF4–QF6, QF8", "Aptomat quạt 1P+N", "6 A, đặc tính C", "Tủ – hàng 1"),
+        ("QF7, QF9", "Aptomat điện trở xả đá 3P", "10 A, đặc tính C", "Tủ – hàng 1"),
+        ("QF10, F1", "Aptomat + cầu chì mạch điều khiển", "6 A / 2 A", "Tủ – hàng 1"),
+        ("KM1–KM3", "Contactor máy nén", "25 A AC-3, cuộn dây 220 V AC, 1NO + 1NC phụ", "Tủ – hàng 2"),
+        ("OL1–OL3", "Rơ-le nhiệt máy nén", "12–18 A, chỉnh 16 A", "Tủ – hàng 2"),
+        ("KM4, KM5 / OL4, OL5", "Contactor + rơ-le nhiệt quạt dàn ngưng", "9 A AC-3 / 1,0–1,6 A", "Tủ – hàng 2"),
+        ("KM6, KM8", "Contactor quạt dàn lạnh", "9 A AC-3", "Tủ – hàng 2"),
+        ("KM7, KM9", "Contactor điện trở xả đá", "9 A AC-1", "Tủ – hàng 2"),
+        ("KA0, KA1", "Rơ-le trung gian", "220 V AC, 2CO", "Tủ – hàng 3"),
+        ("TD1–TD3", "Mô-đun bảo vệ nhiệt độ đầu đẩy (PTC)", f"tác động {fmt(TD_NGAT, 0)} °C, khóa 15 phút", "Tủ – hàng 3"),
+        ("A1", "Bộ điều khiển cụm máy nén", "cảm biến áp suất hút 4–20 mA, 4 ngõ ra rơ-le", "Cửa tủ"),
+        ("TC1, TC2", "Bộ điều khiển nhiệt độ kho", "2 đầu dò NTC, rơ-le LẠNH – QUẠT – XẢ ĐÁ", "Cửa tủ"),
+        ("S0", "Nút dừng khẩn cấp", "nấm đỏ, tự giữ, 1NC", "Cửa tủ"),
+        ("SA1–SA3", "Công tắc chọn 0 – TỰ ĐỘNG", "2 vị trí", "Cửa tủ"),
+        ("H0…H10, HA", "Đèn báo Ø22, còi báo động", "220 V AC", "Cửa tủ"),
+        ("HP, LP", "Rơ-le áp suất cao / thấp bảo vệ", f"HP ngắt {fmt(HP_NGAT, 0)} bar (tự phục hồi); LP thấp hơn ngưỡng pump-down", "Cụm máy nén"),
+        ("PSF", "Rơ-le áp suất điều khiển quạt ngưng 2", "đóng tk 42 °C, mở tk 36 °C", "Cụm máy nén"),
+        ("Y1, Y2", "Cuộn dây van điện từ đường lỏng", "220 V AC, 10 W", "Hai dàn lạnh"),
+        ("RH1–RH3", "Điện trở sưởi các-te", "100 W, 220 V", "Máy nén"),
+        ("X1", "Cầu đấu dây ra thiết bị", "tiết diện 2,5–6 mm², có cầu PE", "Tủ – hàng 4"),
+    ]
+    df_tb = pd.DataFrame(TB_DIEN, columns=["Ký hiệu", "Tên thiết bị", "Thông số", "Vị trí"])
+    st.dataframe(df_tb, hide_index=True, width="stretch")
+    st.download_button("⬇️ Bảng kê thiết bị (CSV)", df_tb.to_csv(index=False).encode("utf-8-sig"),
+                       file_name="bang_ke_thiet_bi_dien_kho_lanh.csv", mime="text/csv")
+    st.markdown("##### Sự cố nhìn từ mạch điện")
+    st.dataframe(pd.DataFrame([
+        ("Máy nén lỗi – bảo vệ quá tải", "OLx cờ đỏ, đèn HFx sáng, KMx không hút; máy dự phòng tự chạy",
+         "Đo dòng 3 pha, điện áp pha, cách điện cuộn dây (MΩ); reset OL sau khi khắc phục"),
+        ("Hỏng quạt dàn ngưng số 1", "OL4 tác động, KM4 không hút dù KA1 có điện; đèn QUẠT 1 tắt",
+         "Đo điện trở cuộn dây, kiểm tra tụ, trục quạt kẹt; reset OL4"),
+        ("Đứt điện trở xả đá kho đông", "Khi xả đá: KM9 hút, có 380 V ở đầu điện trở nhưng dòng 0 A",
+         "Cắt điện, đo điện trở từng thanh (Ω = ∞ là đứt)"),
+        ("Hỏng quạt dàn lạnh kho đông", "KM8 hút, có 220 V ở động cơ nhưng dòng 0 A, quạt đứng yên",
+         "Đo cuộn dây động cơ, kiểm tra tụ, cánh quạt bị đá kẹt"),
+        ("Van điện từ kho đông không mở", "TC2 báo LẠNH, có 220 V ở hai đầu cuộn dây Y2 nhưng dòng 0 A",
+         "Đo điện trở cuộn dây (∞ là đứt), thử từ trường bằng tua vít; thay cuộn dây"),
+        ("Áp suất đẩy cao", "Tiếp điểm HP hở → KA0 mất điện → mọi KM nhả, A1 báo «HP», còi kêu",
+         "Tìm nguyên nhân phía dàn ngưng trước khi cho chạy lại"),
+        ("Nhiệt độ đầu đẩy cao", "Mô-đun TDx đèn đỏ, đèn HFx sáng, máy nén bị khóa 15 phút",
+         "Kiểm tra độ quá nhiệt hút, thiếu gas, dàn ngưng"),
+    ], columns=["Sự cố", "Dấu hiệu trên mạch điện / tủ điện", "Đo kiểm – xử lý"]), hide_index=True, width="stretch")
+    st.caption("Thông số thiết bị là giá trị điển hình cho mục đích đào tạo; khi lắp đặt thực tế chọn theo dòng định mức "
+               "của thiết bị và tài liệu của hãng.")
 
 with tab6:
     st.markdown(f"""
