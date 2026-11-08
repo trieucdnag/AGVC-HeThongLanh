@@ -54,13 +54,13 @@ chuyển qua lại khi đang phát. Bấm vào thiết bị để xem chức nă
 
 | Thẻ | Nội dung |
 |---|---|
-| Mạch động lực | 3P + N 380/220 V: QF0, biến dòng; máy nén MN1–MN3 (QF – KM – OL, 3 pha 7,5 kW); quạt dàn ngưng 1, 2; quạt dàn lạnh hai kho; điện trở xả đá 3 pha; nguồn mạch điều khiển QF10 – F1. Dây có điện áp tô màu pha, dây có dòng có vạch chạy, contactor vẽ theo trạng thái thực, dòng điện từng nhánh và bảng đo lường tổng |
-| Mạch điều khiển | Sơ đồ bậc thang 220 V, 24 bậc: chuỗi an toàn S0 – HP – LP → KA0; KM1–KM3 qua DO bộ điều khiển cụm A1, công tắc chọn SA, KA0, OL, mô-đun bảo vệ nhiệt độ đầu đẩy TD; đèn chạy/sự cố; sưởi các-te qua tiếp điểm thường đóng; KA1 → quạt ngưng 1, PSF → quạt ngưng 2; TC1, TC2 → van điện từ Y1, Y2, quạt, xả đá; còi báo động |
+| Mạch động lực | 3P + N 380/220 V (R – S – T – N): MCCB, biến dòng CT; máy nén MN1–MN3 (CB – MC – OCR, 3 pha 7,5 kW); quạt dàn ngưng 1, 2; quạt dàn lạnh hai kho; điện trở xả đá 3 pha; nguồn mạch điều khiển CB10 – F. Tiếp điểm chính contactor vẽ kiểu JIS theo trạng thái thực, dây có điện áp tô màu pha, dây có dòng có vạch chạy, dòng điện từng nhánh và bảng đo lường tổng |
+| Mạch điều khiển | Vẽ theo kiểu bậc thang đứng giữa thanh nguồn **1** (R) và **0** (N), ký hiệu kiểu JIS: tiếp điểm a thanh bên phải, tiếp điểm b thanh bên trái có vấu, cuộn dây và đèn hình tròn, rơ-le áp suất – van điện từ trong khung nét đứt (UP-ON, UP-OFF, DOWN-OFF), băng chức năng dưới mỗi khối. Chuỗi an toàn EMS – HP – LP → AX; MC1–MC3 qua DO của bộ điều khiển cụm A1, công tắc chọn COS (AUT – OFF – MAN), AX, OCR, TD; đèn chạy L1–L3, đèn sự cố L4–L6; sưởi các-te CH1–CH3; CX → quạt ngưng 1, PSF → quạt ngưng 2; TC1, TC2 → SV1, SV2, quạt, xả đá; còi BZ, đèn báo động L11 |
 | Tủ điện điều khiển | Mặt tủ: vôn kế, ampe kế có công tắc chuyển mạch (bấm để đổi điểm đo), đồng hồ đa năng, màn hình bộ điều khiển cụm và hai bộ điều khiển kho («dEF» khi xả đá), mô-đun từng máy nén (đèn, ampe kế, giờ chạy, số lần khởi động, công tắc chọn), đèn quạt – van – xả đá, dừng khẩn, còi, bảng báo lỗi. Bên trong tủ: aptomat, contactor (ô «I» xanh khi hút), rơ-le nhiệt (cờ đỏ khi tác động), rơ-le trung gian, mô-đun TD, cầu đấu X1 |
 
-Các sự cố có dấu hiệu điện: máy nén lỗi (OL tác động), hỏng quạt dàn ngưng 1 (OL4 tác động), đứt điện trở xả đá kho đông
+Các sự cố có dấu hiệu điện: máy nén lỗi (OCR tác động), hỏng quạt dàn ngưng 1 (OCR4 tác động), đứt điện trở xả đá kho đông
 (có 380 V, dòng 0 A), hỏng quạt dàn lạnh kho đông (có 220 V, dòng 0 A), van điện từ kho đông không mở (cuộn dây có 220 V,
-dòng 0 A), áp suất đẩy cao (HP hở → KA0 mất điện), nhiệt độ đầu đẩy cao (mô-đun TD tác động). Ở chế độ kiểm tra, mạch điện
+dòng 0 A), áp suất đẩy cao (HP hở → AX mất điện), nhiệt độ đầu đẩy cao (mô-đun TD tác động). Ở chế độ kiểm tra, mạch điện
 chỉ hiển thị giá trị đo, không ghi tên hư hỏng. Thẻ «⚡ Mạch điện – tủ điện» bên dưới sơ đồ có bảng kê thiết bị (tải CSV).
 
 ![](../docs/images/mach_dien_kho_lanh_dong_luc.png)
