@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AGVC – Mô phỏng mô hình kho lạnh</title>
+<title>Mô phỏng mô hình kho lạnh – AGVC</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
 <style>html,body{margin:0;background:#eef1f4}</style></head><body>
 <style>
@@ -10,9 +10,15 @@
   font-family:'Roboto Condensed','Arial Narrow',Arial,sans-serif;color:var(--chu);background:var(--nen);
   display:flex;flex-direction:column;box-sizing:border-box}
 #agvc *{box-sizing:border-box}
-#agvc header{display:flex;align-items:center;gap:12px;padding:6px 12px;background:#1f2a36;color:#fff;flex-wrap:wrap}
-#agvc header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
-#agvc header .tg{font-size:12px;opacity:.75}
+#agvc header{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;padding:10px 16px;background:linear-gradient(90deg,#14304f,#1f4e79);color:#fff;flex-wrap:wrap;border-bottom:3px solid #4dabf7}
+#agvc header .nhan{display:flex;align-items:center;gap:12px}
+#agvc header .bieu-tuong{width:46px;height:46px;border-radius:10px;background:#fff;color:#1f4e79;display:grid;place-items:center;font-size:28px;font-weight:700;flex:none}
+#agvc header h1{font-size:23px;margin:0;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+#agvc header .phu{font-size:13px;opacity:.85;margin-top:2px}
+#agvc header .tg{font-size:12.5px;opacity:.85;text-align:right;line-height:1.4}
+#agvc .o-cd{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:4px 8px;margin:5px 0;font-size:13px}
+#agvc .o-cd input,#agvc .o-cd select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--vien);border-radius:5px;width:100%;background:#fff;color:var(--chu)}
+#agvc .nut-nho{font:inherit;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid #9c36b5;background:#f8f0fc;color:#862e9c;cursor:pointer;width:100%;margin-top:4px;min-height:34px}
 #agvc .tinh-huong{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px;background:#fff;border-bottom:1px solid var(--vien)}
 #agvc .tinh-huong button{font:inherit;font-size:13.5px;padding:6px 10px;border-radius:6px;border:1px solid var(--vien);
   background:#f8f9fa;color:var(--chu);cursor:pointer;min-height:36px}
@@ -97,10 +103,11 @@
 
 <div id="agvc">
 <header>
-  <h1>Mô phỏng mô hình kho lạnh – đường đi môi chất trên bản vẽ mặt đứng</h1>
-  <span class="tg">R404A · khung 2420 × 780 × 1900 mm · ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang</span>
+  <div class="nhan"><div class="bieu-tuong" aria-hidden="true">❄</div>
+    <div><h1>Mô phỏng mô hình kho lạnh</h1>
+      <div class="phu">Đường đi môi chất · nhiệt độ – áp suất · mạch điện trên bản vẽ mặt đứng · R404A, 2 buồng +2 °C / −18 °C · khung 2420 × 780 × 1900 mm</div></div></div>
+  <div class="tg">Trường Cao đẳng nghề An Giang · Khoa Điện – Bộ môn Điện lạnh<br>Tác giả: ThS. Lê Vĩnh Triều</div>
 </header>
-<div class="tinh-huong" id="tinhHuong"></div>
 <main>
   <div class="khung-ve" id="khungVe">
     <div class="thanh-tg">
@@ -251,10 +258,22 @@
     <div class="dong"><span>Máy nén</span>
       <select id="selMn"><option value="lien_tuc">Chạy liên tục – KVC điều chỉnh năng suất</option>
         <option value="thermostat">Theo thermostat – dừng khi 2 buồng đạt</option></select></div>
-    <div class="dong"><span>Xả đá buồng đông</span>
-      <select id="selXd"><option value="dien_tro">Điện trở EH 150 W</option><option value="gas_nong">Gas nóng (SV3)</option></select></div>
     <div class="cong-tac" id="congTac"></div>
     <div class="ghi-chu" id="ghiChuDk"></div>
+    <h3>Nhiệt độ cài đặt</h3>
+    <div class="o-cd"><label for="cdD">ĐK1 – buồng đông (°C)</label><input type="number" id="cdD" min="-25" max="-10" step="1">
+      <label for="cdM">ĐK2 – buồng mát (°C)</label><input type="number" id="cdM" min="-4" max="10" step="1">
+      <label for="cdVs">Vi sai (K)</label><select id="cdVs"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+    <h3>Điều kiện xả đá (ĐK1)</h3>
+    <div class="o-cd"><label for="selXd">Phương pháp</label><select id="selXd"><option value="dien_tro">Điện trở EH</option><option value="gas_nong">Gas nóng SV3</option></select>
+      <label for="xdCk">Chu kỳ xả đá</label><select id="xdCk"><option value="0">Tắt</option><option value="2">2 giờ</option><option value="3">3 giờ</option><option value="4">4 giờ</option><option value="6">6 giờ</option><option value="8">8 giờ</option></select>
+      <label for="xdKt">Kết thúc khi dàn đạt (°C)</label><input type="number" id="xdKt" min="2" max="15" step="1">
+      <label for="xdMax">Thời gian xả đá tối đa (phút)</label><input type="number" id="xdMax" min="5" max="45" step="1">
+      <label for="xdNg">Thời gian nhỏ giọt (phút)</label><input type="number" id="xdNg" min="0" max="10" step="1">
+      <label for="xdTq">Quạt chạy lại khi dàn ≤ (°C)</label><input type="number" id="xdTq" min="-20" max="0" step="1">
+      <label for="xdTqM">Trễ quạt tối đa (phút)</label><input type="number" id="xdTqM" min="0" max="10" step="1"></div>
+    <button class="nut-nho" id="btnXdNgay">❄→💧 Xả đá ngay (ĐK1)</button>
+    <div class="ghi-chu" id="ghiChuXd"></div>
     <h3>Thiết bị đang chọn</h3>
     <div class="chon" id="chon">Chạm hoặc rê chuột vào một thiết bị trên bản vẽ để xem tên, chức năng và trạng thái.</div>
     <h3>Số liệu</h3>
@@ -265,8 +284,8 @@
     <div class="nk" id="nhatKy"></div>
     <div class="ghi-chu">Mô phỏng theo thời gian: bảng trạng thái xác lập tính trước bằng mô hình của app «Mô hình điều khiển và
       giả lập sự cố hệ thống kho lạnh» (CoolProp, R404A) theo van – quạt – nhiệt độ hai buồng (phòng 30 °C); trình duyệt
-      nội suy, thêm quán tính áp suất, nhiệt độ, nhiệt dung buồng, đá bám dàn đông. Giá trị đặt: ĐK1 −18 °C, ĐK2 +2 °C (vi sai
-      2 K), xả đá 3 h/lần, kết thúc 8 °C, tối đa 25 phút; KVP 3,60 bar, KVC 0,85 bar, KVL 3,00 bar, KVR 13,3 bar, KP17W HP
+      nội suy, thêm quán tính áp suất, nhiệt độ, nhiệt dung buồng, đá bám dàn đông. Mặc định: ĐK1 −18 °C, ĐK2 +2 °C (vi sai
+      2 K), xả đá 3 h/lần, kết thúc 8 °C, tối đa 25 phút (chỉnh ở mục Nhiệt độ cài đặt, Điều kiện xả đá); KVP 3,60 bar, KVC 0,85 bar, KVL 3,00 bar, KVR 13,3 bar, KP17W HP
       24,8 / 20,8 bar; chống khởi động lặp 3 phút. Áp suất là áp suất dư.</div>
   </aside>
 </main>
@@ -523,9 +542,19 @@ DONG_HO.forEach(([k, cx, mn, mx, vt]) => {
 });
 const tDK1 = el("text", {x:535, y:168, "text-anchor":"middle", "font-size":40, fill:"#69db7c"}, $("lopTB"));
 const tDK2 = el("text", {x:1795, y:225, "text-anchor":"middle", "font-size":44, fill:"#69db7c"}, $("lopTB"));
+const tSET1 = el("text", {x:468, y:132, "font-size":17, fill:"#adb5bd"}, $("lopTB")), tSET2 = el("text", {x:1718, y:182, "font-size":18, fill:"#adb5bd"}, $("lopTB"));
+function nutDat(cx, cy, len, key, ten){
+  const g = el("g", {class:"bk"}, $("lopTB")); el("title", {}, g).textContent = `${len ? "Tăng" : "Giảm"} nhiệt độ cài đặt ${ten} 1 K`;
+  el("circle", {cx, cy, r:17, fill:"#e9ecef", stroke:"#1a1a1a", "stroke-width":2.5}, g);
+  el("path", {d:len ? `M${cx-8},${cy+5} L${cx},${cy-6} L${cx+8},${cy+5} Z` : `M${cx-8},${cy-5} L${cx},${cy+6} L${cx+8},${cy-5} Z`, fill:"#1a1a1a"}, g);
+  g.addEventListener("click", ev => { ev.stopPropagation(); datNhiet(key, len ? 1 : -1); });
+}
+nutDat(480, 224, 0, "d", "ĐK1"); nutDat(590, 224, 1, "d", "ĐK1"); nutDat(1735, 292, 0, "m", "ĐK2"); nutDat(1855, 292, 1, "m", "ĐK2");
 const tPM = el("text", {x:530, y:340, "text-anchor":"middle", "font-size":30, fill:"#1a1a1a"}, $("lopTB"));
-vo = thietBi("estop", 23, "Nút dừng khẩn E-STOP", "Bấm để dừng toàn bộ mô hình (máy nén, quạt, van điện từ).");
+vo = thietBi("estop", 23, "Nút dừng khẩn E-STOP", "Bấm để dừng toàn bộ mô hình (máy nén, quạt, van điện từ); bấm lần nữa để nhả – hệ thống chạy lại.");
+const nutEs = el("circle", {cx:700, cy:180, r:37, fill:"#e03131", stroke:"#1a1a1a", "stroke-width":3}, vo);
 el("circle", {cx:700, cy:180, r:55, fill:"transparent"}, vo);
+const tEs = el("text", {x:700, y:105, "text-anchor":"middle", "font-size":22, "font-weight":700, fill:"#c92a2a"}, vo);
 
 /* =================================================================== *
  *  HIỂN THỊ TRONG HAI BUỒNG: nhiệt độ không khí, dàn, đá, chế độ
@@ -599,8 +628,8 @@ CHU_DAN.forEach(([n, x, y, x2, y2]) => { const g = $("lopChuDan");
 /* =================================================================== *
  *  MÔ PHỎNG THEO THỜI GIAN
  * =================================================================== */
-const DAT = {m:2, d:-18}, VS = 2;                       // ĐK2, ĐK1: điểm đặt, vi sai
-const XD = {chu_ky:3*3600, max:25*60, kt:8, nho_giot:120, tre_quat:180, t_quat:-5};
+const DAT = {m:2, d:-18, vs:2};                          // ĐK2, ĐK1: điểm đặt, vi sai (chỉnh được)
+const XD = {chu_ky:3*3600, max:25*60, kt:8, nho_giot:120, tre_quat:180, t_quat:-5};   // điều kiện xả đá (chỉnh được)
 const BUONG = {m:{UA:0.0011, C:33.4, q:0.015}, d:{UA:0.0010, C:29.2, q:0.015, eh:0.150, C_dan:2.5}};
 const T_CHONG_LAP = 180, HP_NGAT = 24.8, HP_DAT_LAI = 20.8;
 const CFG = {dk:"tu_dong", mn_dk:"lien_tuc", xd:"dien_tro", tmt:30, R1:100, R2:150, s1:false, s2:false, s3:false,
@@ -611,7 +640,7 @@ const TAU = k => /^P/.test(k) ? 15 : k === "T2" ? 90 : /^m/.test(k) || k === "W"
 function trangThaiDau(Td, Tm, onDinh){
   const D = {}; TRUONG.forEach(k => D[k] = 0);
   S = {t:0, Td, Tm, da:onDinh ? 0.012 : 0, Tdan:Td, mn:false, t_dung:-1e9, hp:false, td_goi:1, tm_goi:1,
-       xd:{pha:"lam_lanh", t:0, ly_do:""}, t_xd_tiep:XD.chu_ky, O:{mn:0, qn:0, sv1:0, sv2:0, sv3:0, eh:0, qd:0, qm:0},
+       xd:{pha:"lam_lanh", t:0, ly_do:""}, t_xd_moc:0, t_xd_tiep:XD.chu_ky || Infinity, O:{mn:0, qn:0, sv1:0, sv2:0, sv3:0, eh:0, qd:0, qm:0},
        D, nk:[], xh:[], t_xh:-1e9, bp_co:false, kvr_co:false, ks:true, estop:false, E:{}};
   Object.assign(D, mucTieuDung());
   if (onDinh){ dieuKhien(); S.mn = true; S.O.mn = 1; Object.assign(S.D, mucTieu()); }
@@ -631,18 +660,18 @@ function dieuKhien(){
   // Logic điều khiển = mạch điều khiển 220 V (cùng nguồn trạng thái với sơ đồ mạch điện và đèn trên tủ điện)
   const O = S.O, c = CFG, T = c.tay;
   // bộ điều khiển ĐK2 (buồng mát), ĐK1 (buồng đông + chu kỳ xả đá) luôn có nguồn
-  if (S.Tm >= DAT.m + VS && !S.tm_goi){ S.tm_goi = 1; ghi(`ĐK2: buồng mát ${f1(S.Tm)} °C ≥ ${DAT.m + VS} °C → tiếp điểm LẠNH đóng`, ""); }
+  if (S.Tm >= DAT.m + DAT.vs && !S.tm_goi){ S.tm_goi = 1; ghi(`ĐK2: buồng mát ${f1(S.Tm)} °C ≥ ${DAT.m + DAT.vs} °C → tiếp điểm LẠNH đóng`, ""); }
   else if (S.Tm <= DAT.m && S.tm_goi){ S.tm_goi = 0; ghi(`ĐK2: buồng mát đạt ${f1(S.Tm)} °C → tiếp điểm LẠNH mở`, ""); }
-  if (S.Td >= DAT.d + VS && !S.td_goi){ S.td_goi = 1; ghi(`ĐK1: buồng đông ${f1(S.Td)} °C ≥ ${DAT.d + VS} °C → tiếp điểm LẠNH đóng`, ""); }
+  if (S.Td >= DAT.d + DAT.vs && !S.td_goi){ S.td_goi = 1; ghi(`ĐK1: buồng đông ${f1(S.Td)} °C ≥ ${DAT.d + DAT.vs} °C → tiếp điểm LẠNH đóng`, ""); }
   else if (S.Td <= DAT.d && S.td_goi){ S.td_goi = 0; ghi(`ĐK1: buồng đông đạt ${f1(S.Td)} °C → tiếp điểm LẠNH mở`, ""); }
   const x = S.xd;
-  if (x.pha === "lam_lanh" && S.t >= S.t_xd_tiep) batXaDa("đến chu kỳ 3 giờ");
+  if (x.pha === "lam_lanh" && S.t >= S.t_xd_tiep) batXaDa(`đến chu kỳ ${XD.chu_ky / 3600} giờ`);
   if (x.pha === "xa_da" && (S.Tdan >= XD.kt || S.t - x.t >= XD.max)){
-    ghi(`Kết thúc xả đá sau ${Math.round((S.t - x.t)/60)} phút – ${S.Tdan >= XD.kt ? `dàn đạt ${XD.kt} °C` : "hết thời gian tối đa 25 phút"}; nhỏ giọt 2 phút`, "xd");
+    ghi(`Kết thúc xả đá sau ${Math.round((S.t - x.t)/60)} phút – ${S.Tdan >= XD.kt ? `dàn đạt ${XD.kt} °C` : `hết thời gian tối đa ${Math.round(XD.max/60)} phút`}; nhỏ giọt ${Math.round(XD.nho_giot/60)} phút`, "xd");
     S.xd = {pha:"nho_giot", t:S.t};
   } else if (x.pha === "nho_giot" && S.t - x.t >= XD.nho_giot){ S.xd = {pha:"tre_quat", t:S.t}; ghi("Hết nhỏ giọt: ĐK1 cho phép làm lạnh, trễ quạt dàn đông", "xd"); }
   else if (x.pha === "tre_quat" && (S.Tdan <= XD.t_quat || S.t - x.t >= XD.tre_quat)){
-    S.xd = {pha:"lam_lanh", t:S.t}; S.t_xd_tiep = S.t + XD.chu_ky; ghi("Quạt dàn đông chạy lại – buồng đông làm lạnh bình thường", "xd"); }
+    S.xd = {pha:"lam_lanh", t:S.t}; S.t_xd_moc = S.t; S.t_xd_tiep = XD.chu_ky ? S.t + XD.chu_ky : Infinity; ghi("Quạt dàn đông chạy lại – buồng đông làm lạnh bình thường", "xd"); }
   const p = S.xd.pha, E = S.E;
   E.ems = !S.estop; E.rpp = true; E.ol = true;
   E.ax = E.ems && E.rpp && E.ol;                                       // rơ-le AX: cho phép chạy
@@ -777,6 +806,9 @@ function capNhat(){
   const xdPha = S.xd.pha;
   tDK1.textContent = xdPha === "xa_da" || xdPha === "nho_giot" ? "dEF" : f1(S.Td); tDK2.textContent = f1(S.Tm);
   tPM.textContent = `${f2(s.W)} kW`;
+  tSET1.textContent = `SET ${DAT.d}`; tSET2.textContent = `SET ${DAT.m}`;
+  nutEs.setAttribute("fill", S.estop ? "#7a1d1d" : "#e03131"); nutEs.setAttribute("r", S.estop ? 33 : 37);
+  tEs.textContent = S.estop ? "ĐANG NHẤN" : "";
   // trong buồng
   BD.gt.textContent = doC(S.Td); BM.gt.textContent = doC(S.Tm);
   BD.d1.textContent = xdPha === "xa_da" ? `dàn ${f1(S.Tdan)} °C · đá ${Math.round(S.da*1000)} g`
@@ -813,7 +845,7 @@ function bangSo(s){
   add("&nbsp;– gas nóng KVC (độ mở)", `${f1(s.m_bp)} kg/h · ${Math.min(100, s.kvc)} %`);
   add("&nbsp;– van phun lỏng", `${f1(s.m_inj)} kg/h`);
   if (s.m_hg > .3) add("&nbsp;– gas nóng xả đá SV3", `${f1(s.m_hg)} kg/h`);
-  add("Đá bám dàn đông", `${Math.round(S.da*1000)} g` + (S.xd.pha === "lam_lanh" ? ` · xả đá sau ${gio(Math.max(0, S.t_xd_tiep - S.t)).slice(0,5)}` : ""));
+  add("Đá bám dàn đông", `${Math.round(S.da*1000)} g` + (S.xd.pha === "lam_lanh" ? (isFinite(S.t_xd_tiep) ? ` · xả đá sau ${gio(Math.max(0, S.t_xd_tiep - S.t)).slice(0,5)}` : " · xả đá chu kỳ: tắt") : ""));
   $("bangSo").innerHTML = r.join("");
 }
 
@@ -944,7 +976,9 @@ function nhanNut(k){
   if (k === "start"){ if (S.estop){ ghi("START không tác dụng: nút dừng khẩn đang bị nhấn", "canh"); } else if (!S.ks){ S.ks = true; ghi("Nhấn START: rơ-le KS đóng và tự giữ – hệ thống chạy", ""); } }
   else if (k === "stop"){ if (S.ks){ S.ks = false; ghi("Nhấn STOP: rơ-le KS nhả – dừng toàn hệ thống", ""); } }
   else if (k === "reset"){ coiTat = true; ghi("Nhấn RESET: tắt còi báo sự cố", ""); }
-  else if (k === "estop"){ S.estop = !S.estop; coiTat = false; ghi(S.estop ? "NHẤN DỪNG KHẨN E-STOP: AX nhả, dừng toàn bộ" : "Xoay nhả nút dừng khẩn – nhấn START để chạy lại", S.estop ? "canh" : ""); }
+  else if (k === "estop"){ coiTat = false;
+    if (!S.estop){ S.ks_truoc = S.ks; S.estop = true; ghi("NHẤN DỪNG KHẨN E-STOP: AX nhả, dừng toàn bộ", "canh"); }
+    else { S.estop = false; if (S.ks_truoc) S.ks = true; ghi(S.ks_truoc ? "Nhả nút dừng khẩn E-STOP: AX đóng, KS đóng lại – hệ thống chạy lại" : "Nhả nút dừng khẩn E-STOP – nhấn START để chạy", ""); } }
   else if (k === "auto" || k === "man"){ const tay = k === "man"; if ((c.dk === "tay") !== tay){
       if (tay) Object.assign(T, {mn:S.muon_mn ? 1 : 0, qn:1, sv1:S.O.sv1, sv2:S.O.sv2, sv3:S.O.sv3, eh:S.O.eh, qd:S.O.qd, qm:S.O.qm});
       c.dk = tay ? "tay" : "tu_dong"; ghi(`Công tắc COS → ${tay ? "MAN (bằng tay)" : "AUTO (ĐK1, ĐK2)"}`, ""); } }
@@ -1284,14 +1318,6 @@ function chayDongDien(dt){ DAY.forEach(o => { if (o.st === 2){ o.off -= dt * 26;
 /* =================================================================== *
  *  GIAO DIỆN ĐIỀU KHIỂN
  * =================================================================== */
-const TINH_HUONG = [
-  ["xd_eh", "Xả đá điện trở ngay", () => { CFG.dk = "tu_dong"; CFG.xd = "dien_tro"; batXaDa("bấm nút xả đá"); }],
-  ["xd_hg", "Xả đá gas nóng ngay", () => { CFG.dk = "tu_dong"; CFG.xd = "gas_nong"; batXaDa("bấm nút xả đá"); }],
-  ["khong_tai", "Không tải – bypass KVC", () => { CFG.dk = "tay"; S.ks = !S.estop; Object.assign(CFG.tay, {mn:1, qn:1, sv1:0, sv2:0, sv3:0, eh:0, qd:1, qm:1}); ghi("Bằng tay: đóng SV1, SV2 – máy nén chạy không tải, KVC bypass", ""); }],
-  ["dung", "Dừng máy (STOP)", () => nhanNut("stop")],
-];
-TINH_HUONG.forEach(([k, ten, fn]) => { const b = document.createElement("button"); b.textContent = ten; b.dataset.k = k;
-  b.onclick = () => { fn(); dongBoGiaoDien(); capNhat(); veXuHuong(); veNhatKy(); }; $("tinhHuong").appendChild(b); });
 const CONG_TAC = [["mn","Máy nén MN"],["qn","Quạt dàn ngưng"],["sv1","SV1 lỏng b. đông"],["sv2","SV2 lỏng b. mát"],
   ["sv3","SV3 gas nóng"],["eh","Điện trở xả đá EH"],["qd","Quạt dàn đông"],["qm","Quạt dàn mát"]];
 CONG_TAC.forEach(([k, ten]) => { const b = document.createElement("button"); b.dataset.k = k; b.innerHTML = `<span>${ten}</span><b></b>`;
@@ -1307,18 +1333,39 @@ function nutTrangThai(){
     b.disabled = !tay || (k === "sv1" && (CFG.tay.sv3 || CFG.tay.eh)); });
   document.querySelectorAll("#pdDk button").forEach(b => b.classList.toggle("on", b.dataset.v === CFG.dk));
   $("ghiChuDk").textContent = tay ? "Bằng tay: bấm từng công tắc. Máy nén vẫn có chống khởi động lặp 3 phút và rơ-le KP17W."
-    : "Tự động: ĐK2 đóng/mở SV2 theo buồng mát, ĐK1 đóng/mở SV1 và xả đá theo chu kỳ; công tắc chỉ hiển thị trạng thái.";
+    : "Tự động: ĐK2 đóng/mở SV2 theo buồng mát, ĐK1 đóng/mở SV1 và xả đá theo điều kiện bên dưới; công tắc chỉ hiển thị trạng thái.";
   $("selMn").disabled = tay; $("selXd").disabled = false;
+}
+function datNhiet(k, d){
+  const gh = k === "d" ? [-25, -10] : [-4, 10], cu = DAT[k];
+  DAT[k] = Math.max(gh[0], Math.min(gh[1], DAT[k] + d));
+  if (DAT[k] !== cu) ghi(`${k === "d" ? "ĐK1 buồng đông" : "ĐK2 buồng mát"}: nhiệt độ cài đặt ${cu} → ${DAT[k]} °C`, "");
+  dieuKhien(); dongBoGiaoDien(); capNhat(); veNhatKy();
 }
 function dongBoGiaoDien(){
   $("selMn").value = CFG.mn_dk; $("selXd").value = CFG.xd;
+  $("cdD").value = DAT.d; $("cdM").value = DAT.m; $("cdVs").value = DAT.vs;
+  $("xdCk").value = XD.chu_ky / 3600; $("xdKt").value = XD.kt; $("xdMax").value = XD.max / 60; $("xdNg").value = XD.nho_giot / 60;
+  $("xdTq").value = XD.t_quat; $("xdTqM").value = XD.tre_quat / 60;
+  $("ghiChuXd").textContent = `ĐK1 xả đá ${XD.chu_ky ? `mỗi ${XD.chu_ky / 3600} giờ` : "khi bấm nút (chu kỳ tắt)"} bằng ${CFG.xd === "gas_nong" ? "gas nóng (SV3)" : "điện trở EH"}: đóng SV1, tắt quạt; kết thúc khi dàn ≥ ${XD.kt} °C hoặc sau ${XD.max / 60} phút; nhỏ giọt ${XD.nho_giot / 60} phút; quạt chạy lại khi dàn ≤ ${XD.t_quat} °C hoặc sau ${XD.tre_quat / 60} phút.`;
 }
+function soNhap(id, mn, mx, cu){ const v = Math.round(+$(id).value); return isFinite(v) ? Math.max(mn, Math.min(mx, v)) : cu; }
+$("cdD").onchange = () => datNhiet("d", soNhap("cdD", -25, -10, DAT.d) - DAT.d);
+$("cdM").onchange = () => datNhiet("m", soNhap("cdM", -4, 10, DAT.m) - DAT.m);
+$("cdVs").onchange = e => { DAT.vs = +e.target.value; ghi(`Vi sai ĐK1, ĐK2: ${DAT.vs} K`, ""); dongBoGiaoDien(); };
+$("xdCk").onchange = e => { XD.chu_ky = +e.target.value * 3600; S.t_xd_tiep = XD.chu_ky ? Math.max(S.t, S.t_xd_moc + XD.chu_ky) : Infinity;
+  ghi(XD.chu_ky ? `ĐK1: chu kỳ xả đá ${XD.chu_ky / 3600} giờ` : "ĐK1: tắt xả đá theo chu kỳ", "xd"); dongBoGiaoDien(); };
+[["xdKt", "kt", 2, 15, 1, "nhiệt độ kết thúc xả đá", "°C"], ["xdMax", "max", 5, 45, 60, "thời gian xả đá tối đa", "phút"],
+ ["xdNg", "nho_giot", 0, 10, 60, "thời gian nhỏ giọt", "phút"], ["xdTq", "t_quat", -20, 0, 1, "nhiệt độ dàn cho quạt chạy lại", "°C"],
+ ["xdTqM", "tre_quat", 0, 10, 60, "trễ quạt tối đa", "phút"]].forEach(([id, k, mn, mx, he, ten, dv]) => {
+  $(id).onchange = () => { XD[k] = soNhap(id, mn, mx, XD[k] / he) * he; ghi(`ĐK1: ${ten} ${XD[k] / he} ${dv}`, "xd"); dongBoGiaoDien(); }; });
+$("btnXdNgay").onclick = () => { if (S.xd.pha === "lam_lanh"){ batXaDa("bấm nút xả đá trên ĐK1"); dieuKhien(); capNhat(); veNhatKy(); } };
 document.querySelectorAll("#pdDk button").forEach(b => b.onclick = () => {
   if (CFG.dk === b.dataset.v) return; CFG.dk = b.dataset.v;
   if (CFG.dk === "tay") Object.assign(CFG.tay, {mn:S.muon_mn ? 1 : 0, qn:1, sv1:S.O.sv1, sv2:S.O.sv2, sv3:S.O.sv3, eh:S.O.eh, qd:S.O.qd, qm:S.O.qm});
   ghi(CFG.dk === "tay" ? "Chuyển sang điều khiển BẰNG TAY" : "Chuyển sang điều khiển TỰ ĐỘNG (ĐK1, ĐK2)", ""); capNhat(); });
 $("selMn").onchange = e => { CFG.mn_dk = e.target.value; ghi(`Máy nén: ${e.target.selectedOptions[0].text}`, ""); };
-$("selXd").onchange = e => { CFG.xd = e.target.value; };
+$("selXd").onchange = e => { CFG.xd = e.target.value; ghi(`ĐK1: xả đá bằng ${CFG.xd === "gas_nong" ? "gas nóng (SV3)" : "điện trở EH"}`, "xd"); dongBoGiaoDien(); };
 $("chkSo").onchange = e => $("lopChuDan").style.display = e.target.checked ? "" : "none";
 $("chkDo").onchange = e => $("lopDo").style.display = e.target.checked ? "" : "none";
 $("chkKT").onchange = e => { $("kichThuoc").style.display = e.target.checked ? "" : "none"; datKhung(e.target.checked ? KHUNG.kt : KHUNG.all); };

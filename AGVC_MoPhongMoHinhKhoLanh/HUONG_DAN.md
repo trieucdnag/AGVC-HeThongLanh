@@ -1,4 +1,4 @@
-# AGVC – Mô phỏng mô hình kho lạnh (đường đi môi chất trên bản vẽ)
+# Mô phỏng mô hình kho lạnh (AGVC)
 
 **Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh** · Tác giả: **ThS. Lê Vĩnh Triều**
 
@@ -23,20 +23,25 @@ Hoặc mở thẳng `mo_hinh_kho_lanh.html` bằng trình duyệt (không cần 
 Thanh trên bản vẽ (giống app AC Inverter): **⏸ Tạm dừng / ▶ Chạy tiếp**, **Tốc độ ×1 (thời gian thực) – ×5 – ×10 – ×30 –
 ×60 – ×180**, **⏩ +10 phút**, **⏩ +1 giờ**, đồng hồ thời gian mô phỏng, **↺ Khởi động lại** (hai buồng ở nhiệt độ phòng
 30 °C, kéo nhiệt từ đầu).
-- **AUTO (ĐK1, ĐK2):** ĐK2 đóng/mở SV2 theo buồng mát (+2 °C, vi sai 2 K); ĐK1 đóng/mở SV1 theo buồng đông
-  (−18 °C, vi sai 2 K) và xả đá 3 giờ/lần (điện trở EH 150 W hoặc gas nóng SV3; kết thúc khi dàn đạt 8 °C hoặc sau 25 phút,
-  nhỏ giọt 2 phút, trễ quạt). Máy nén **chạy liên tục – KVC điều chỉnh năng suất** hoặc **theo thermostat**.
+- **AUTO (ĐK1, ĐK2):** ĐK2 đóng/mở SV2 theo buồng mát (mặc định +2 °C, vi sai 2 K); ĐK1 đóng/mở SV1 theo buồng đông
+  (mặc định −18 °C) và xả đá theo điều kiện cài đặt (mặc định 3 giờ/lần bằng điện trở EH 150 W, kết thúc khi dàn đạt 8 °C
+  hoặc sau 25 phút, nhỏ giọt 2 phút, trễ quạt). Máy nén **chạy liên tục – KVC điều chỉnh năng suất** hoặc **theo thermostat**.
 - **MAN:** công tắc SA1–SA8 (MN, QN, SV1, SV2, SV3, EH, QĐ, QM).
 - Luôn có rơ-le thời gian TD chống khởi động lặp 3 phút và KP17W (HP ngắt 24,8 bar, tự phục hồi 20,8 bar).
 - Buồng lạnh có nhiệt dung, tổn thất qua vỏ, tải giả, nhiệt quạt; dàn đông bám đá làm giảm năng suất, xả đá làm tan đá.
-- Tình huống nhanh: **Xả đá điện trở ngay · Xả đá gas nóng ngay · Không tải – bypass KVC · Dừng máy (STOP)**.
+- **Nhiệt độ cài đặt:** ĐK1 buồng đông (−25…−10 °C), ĐK2 buồng mát (−4…+10 °C), vi sai 1–4 K – chỉnh ở bảng bên phải
+  hoặc bấm nút ▲▼ ngay dưới màn hình ĐK1, ĐK2 trên bản vẽ (màn hình hiện «SET …»).
+- **Điều kiện xả đá (ĐK1):** phương pháp (điện trở EH / gas nóng SV3), chu kỳ (tắt, 2, 3, 4, 6, 8 giờ), nhiệt độ dàn kết
+  thúc xả đá, thời gian xả đá tối đa, thời gian nhỏ giọt, nhiệt độ dàn cho quạt chạy lại, trễ quạt tối đa; nút
+  **Xả đá ngay (ĐK1)**.
 
 ## Điều khiển trên bản vẽ (bấm trực tiếp)
 - **Mặt tủ điện:** đèn nguồn R–S–T, CHẠY, SỰ CỐ (nhấp nháy), CHỜ 3' (TD đang đếm), MN, QN, L.ĐÔNG, L.MÁT, XẢ ĐÁ; nút
   **START** (đóng rơ-le KS tự giữ), **STOP**, **RESET** (tắt còi); công tắc **COS AUTO/MAN**; công tắc **SA1–SA8** (khi MAN).
-- **Tấm thiết bị phía trên:** nút **E-STOP** (nhấn → AX nhả, dừng toàn bộ; nhấn lần nữa để xoay nhả, rồi START), công tắc có
-  khóa tạo sự cố **S1** quạt dàn ngưng hỏng, **S2** cuộn SV1 hỏng, **S3** quạt dàn đông hỏng; núm **R1/R2** tải giả 0–200 W
-  (mỗi lần bấm +50 W); núm **CHẾ ĐỘ** (song song với COS).
+- **Tấm thiết bị phía trên:** nút **E-STOP** – nhấn: AX nhả, dừng toàn bộ, nút hiện «ĐANG NHẤN»; nhấn lần nữa: nhả,
+  hệ thống tự chạy lại như trước khi nhấn (máy nén chờ rơ-le thời gian 3 phút). Công tắc có khóa tạo sự cố **S1** quạt dàn
+  ngưng hỏng, **S2** cuộn SV1 hỏng, **S3** quạt dàn đông hỏng; núm **R1/R2** tải giả 0–200 W (mỗi lần bấm +50 W); núm
+  **CHẾ ĐỘ** (song song với COS); nút **▲▼** chỉnh nhiệt độ cài đặt dưới màn hình **ĐK1**, **ĐK2**.
 
 ## Đồ thị
 - **lgP-h** (áp suất tuyệt đối, thang log): vòm bão hòa R404A; nén 1→2, ngưng tụ 2→3; nhánh đông 3→4đ→5đ→6đ (qua HX1,

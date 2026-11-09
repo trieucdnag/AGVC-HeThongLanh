@@ -15,7 +15,7 @@ def main():
     t = t.replace("/*DATA*/", (HERE / "data.json").read_text(encoding="utf-8"))
     html = ("<!doctype html>\n<html lang=\"vi\"><head><meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
-            "<title>AGVC – Mô phỏng mô hình kho lạnh</title>\n"
+            "<title>Mô phỏng mô hình kho lạnh – AGVC</title>\n"
             "<link href=\"https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap\" rel=\"stylesheet\">\n"
             "<style>html,body{margin:0;background:#eef1f4}</style></head><body>\n" + t + "\n</body></html>\n")
     OUT.write_text(html, encoding="utf-8")
