@@ -1,7 +1,9 @@
-"""Tính trước trạng thái xác lập của mô hình kho lạnh 2 buồng cho mọi tổ hợp van – quạt – nhiệt độ phòng.
+"""Lập bảng trạng thái xác lập của mô hình kho lạnh 2 buồng cho mô phỏng theo thời gian trong trình duyệt.
 
-Dùng chính mô hình tính của app AGVC_DieuKhienSuCoKhoLanh (core/mo_hinh.py, CoolProp R404A) nên số liệu
-trên bản vẽ khớp với app đó. Kết quả ghi vào data.json, build.py nhúng vào trang mo_hinh_kho_lanh.html.
+Dùng chính mô hình tính của app AGVC_DieuKhienSuCoKhoLanh (core/mo_hinh.py, CoolProp R404A) nên số liệu khớp với
+app đó. Bảng theo tổ hợp van điện từ (SV1, SV2, SV3) × quạt dàn ngưng × nhiệt độ phòng × nhiệt độ không khí buồng
+đông × buồng mát; trình duyệt nội suy đa tuyến tính theo thời gian, thêm quán tính áp suất – nhiệt độ, buồng lạnh,
+thermostat, xả đá. Kết quả ghi vào data.json, build.py nhúng vào trang mo_hinh_kho_lanh.html.
     python tools/gen.py
 """
 from __future__ import annotations
@@ -15,25 +17,26 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "AGVC_DieuKhienSuCoKhoLanh"))
 
 from core import tinh_chat as tc  # noqa: E402
-from core.mo_hinh import (M_NAP, TON_THAT_VO, HP_NGAT, VaoDan, bar_du, giai_he,  # noqa: E402
-                          ngap_can_cho_kvr)
+from core.gia_lap import _t_long_tu_h  # noqa: E402
+from core.mo_hinh import M_NAP, TON_THAT_VO, VaoDan, bar_du, giai_he, ngap_can_cho_kvr  # noqa: E402
 from core.mo_phong import UA_GAS_NONG  # noqa: E402
 
-T_MT = [10, 15, 20, 25, 30, 35, 40]
+TRUC = {"tmt": [10, 15, 20, 25, 30, 35, 40],
+        "td": [-26, -20, -14, -8, 0, 10, 20, 30, 40],
+        "tm": [-4, 0, 4, 8, 14, 20, 30, 40]}
 TE_KVP, TE_KVC, TE_KVL, TC_KVR = -8.0, -32.0, -12.0, 30.0
-CAI_DAT = dict(mat=2.0, dong=-18.0, am=25.0)
+TRUONG = ["P1", "P2", "P3", "P4", "P5", "Tc", "Te_m", "Te_d", "T2", "T_hut", "TT11", "TT3", "TT4", "TT5", "TT6", "TT7",
+          "TT8", "SH_m", "SH_d", "mo_m", "mo_d", "W", "Q_m", "Q_d", "Q_hg", "m", "m_ng", "m_bp", "m_inj", "m_m", "m_d",
+          "m_hg", "kvr", "muc_bc"]
 
 
-def xac_lap(sv1: bool, sv2: bool, sv3: bool, keo: bool, T_mt: float, qn: bool) -> dict:
-    """Trạng thái xác lập khi máy nén chạy."""
-    T_m = CAI_DAT["am"] if keo else CAI_DAT["mat"]
-    T_d = CAI_DAT["am"] if keo else CAI_DAT["dong"]
+def xac_lap(sv1: bool, sv2: bool, sv3: bool, qn: bool, T_mt: float, T_d: float, T_m: float) -> list:
     vao = {"mat": VaoDan(T_kk=T_m, quat=True, da=0.0, mo_van_dt=sv2, ro_van_dt=0.0, M_du=0.0, sh_tinh=5.0,
                          lech_bau=0.0, hx=True),
            "dong": VaoDan(T_kk=T_d, quat=not sv3, da=0.0, mo_van_dt=sv1 and not sv3, ro_van_dt=0.0, M_du=0.0,
                           sh_tinh=5.0, lech_bau=0.0, hx=True)}
     Tc, ngap, Q_hg, kq = T_mt + 10.0, 0.0, 0.0, None
-    for _ in range(160):
+    for _ in range(200):
         kq = giai_he(Tc, T_mt, qn, 0.0, vao, M_NAP, 0.0, TE_KVP, False, TE_KVC, False, TE_KVL, 0.0, ngap, True, sv3)
         Q_hg = min(0.85 * (kq["W"] * (1 - TON_THAT_VO) + kq["dm"]["Q"]), UA_GAS_NONG * max(0.0, kq["Tc"])) \
             if sv3 else 0.0
@@ -43,59 +46,53 @@ def xac_lap(sv1: bool, sv2: bool, sv3: bool, keo: bool, T_mt: float, qn: bool) -
         ngap += (ng - ngap) * 0.3
         if ng > 0.01:
             Tc_eq = max(Tc_eq, TC_KVR)
-        Tc_moi = Tc + (Tc_eq - Tc) * 0.35
+        Tc_moi = min(Tc + (Tc_eq - Tc) * 0.35, 80.0)
         if abs(Tc_moi - Tc) < 0.005 and abs(ng - ngap) < 1e-3:
             Tc = Tc_moi
             break
         Tc = Tc_moi
     dm, dd = kq["dm"], kq["dd"]
-    h2 = kq["h2"]
-    m_hg = Q_hg / max(h2 - tc.h_l(0.0), 50.0) if sv3 else 0.0      # gas nóng ngưng trong dàn đông (≈ 0 °C)
+    m_hg = Q_hg / max(kq["h2"] - tc.h_l(0.0), 50.0) if sv3 else 0.0
     m_ng = max(0.0, kq["m"] - kq["m_bp"] - m_hg)
-    kvd = ngap > 0.01                                                 # KVR tiết lưu → KVD cấp gas nóng vào bình
-    m_kvd = 0.12 * m_ng if kvd else 0.0
-    h = lambda v: round(v * 3600, 2)  # noqa: E731
-    r = dict(
-        P1=bar_du(kq["Pc"]), P2=bar_du(tc.p_sat(kq["Te_hut"])), P3=bar_du(tc.p_sat(kq["Te_mn"])),
-        P4=bar_du(tc.p_sat(kq["Te_mat"])), P5=bar_du(tc.p_sat(kq["Te_dong"])) if not sv3 else bar_du(tc.p_sat(
-            min(kq["Tc"] - 8, 2.0))),
-        Tc=kq["Tc"], Te_mat=kq["Te_mat"], Te_dong=kq["Te_dong"], Te_mn=kq["Te_mn"],
-        T2=kq["T2"], T_hut=kq["T_hut"], T_long=kq["T_long"], SH_m=dm["SH"], SH_d=dd["SH"],
-        W=kq["W"], I=2.2 * (0.55 + 0.45 * kq["W"] / 0.95), Q_m=dm["Q"], Q_d=dd["Q"], Q_hg=Q_hg, Q_ng=kq["Q_ngung"] - Q_hg,
-        m=h(kq["m"]), m_ng=h(m_ng), m_bp=h(kq["m_bp"]), m_inj=h(kq["m_inj"]), m_m=h(dm["m"]), m_d=h(dd["m"]),
-        m_hg=h(m_hg), m_kvd=h(m_kvd), kvr=round(100 * (1 - ngap), 0), kvd=kvd, muc_bc=kq["muc_bc"],
-        kvl=kq["Te_hut"] > TE_KVL + 0.2, kvp=sv2 and kq["Te_mat"] > kq["Te_hut"] + 0.6,
-        kvc=round(100 * kq["m_bp"] / (54 / 3600), 0), mo_m=dm["mo"], mo_d=dd["mo"],
-        T_kk_m=T_m, T_kk_d=T_d,
-    )
-    r["hp"] = r["P1"] > HP_NGAT
-    return {k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items()}
+
+    def nhanh(d, Te):
+        if d["m"] <= 1e-6 or d["x"] < 0.999:
+            return None, None, None
+        return Te + d["SH"], tc.t_tu_h_hut(Te, d["h"]), _t_long_tu_h(d["h_txv"], kq["Tc"])
+    tt3, tt5, tt7 = nhanh(dd, kq["Te_dong"]) if not sv3 else (None, None, None)
+    tt4, tt6, tt8 = nhanh(dm, kq["Te_mat"])
+    h = 3600
+    v = dict(P1=bar_du(kq["Pc"]), P2=bar_du(tc.p_sat(kq["Te_hut"])), P3=bar_du(tc.p_sat(kq["Te_mn"])),
+             P4=bar_du(tc.p_sat(kq["Te_mat"])), P5=bar_du(tc.p_sat(kq["Te_dong"])),
+             Tc=kq["Tc"], Te_m=kq["Te_mat"], Te_d=kq["Te_dong"], T2=kq["T2"], T_hut=kq["T_hut"], TT11=kq["T_long"],
+             TT3=tt3, TT4=tt4, TT5=tt5, TT6=tt6, TT7=tt7, TT8=tt8, SH_m=dm["SH"], SH_d=dd["SH"], mo_m=dm["mo"],
+             mo_d=dd["mo"], W=kq["W"], Q_m=dm["Q"], Q_d=dd["Q"] if not sv3 else 0.0, Q_hg=Q_hg, m=kq["m"] * h,
+             m_ng=m_ng * h, m_bp=kq["m_bp"] * h, m_inj=kq["m_inj"] * h, m_m=dm["m"] * h,
+             m_d=(dd["m"] if not sv3 else 0.0) * h, m_hg=m_hg * h, kvr=100 * (1 - ngap), muc_bc=kq["muc_bc"])
+    return [None if v[k] is None else round(v[k], 3) for k in TRUONG]
 
 
-def dung(T_mt: float, keo: bool) -> dict:
-    """Máy nén dừng: áp suất cân bằng dần, không có dòng môi chất."""
-    T_m = CAI_DAT["am"] if keo else CAI_DAT["mat"]
-    T_d = CAI_DAT["am"] if keo else CAI_DAT["dong"]
-    p_th = bar_du(tc.p_sat(min(T_m, T_d) + 2))
-    return dict(P1=round(bar_du(tc.p_sat(T_mt)), 2), P2=round(p_th, 2), P3=round(p_th, 2),
-                P4=round(bar_du(tc.p_sat(T_m - 1)), 2), P5=round(p_th, 2), W=0.0, I=0.0, T_kk_m=T_m, T_kk_d=T_d,
-                m=0, m_ng=0, m_bp=0, m_inj=0, m_m=0, m_d=0, m_hg=0, m_kvd=0, kvc=0, kvr=100, kvd=False, kvl=False,
-                kvp=False, hp=False, Tc=T_mt, T2=T_mt, muc_bc=60.0)
+TO_HOP = {  # (sv1, sv2, sv3): các trục nội suy có ảnh hưởng
+    (1, 1, 0): ["tmt", "td", "tm"], (1, 0, 0): ["tmt", "td"], (0, 1, 0): ["tmt", "tm"], (0, 0, 0): ["tmt"],
+    (0, 1, 1): ["tmt", "tm"], (0, 0, 1): ["tmt"]}
 
 
 def main():
-    data = {}
-    for sv1, sv2, sv3, keo, T_mt, qn in itertools.product((0, 1), (0, 1), (0, 1), (0, 1), T_MT, (1, 0)):
-        if sv3 and (sv1 or keo):
-            continue
-        k = f"{sv1}{sv2}{sv3}{keo}{qn}_{T_mt}"
-        data[k] = xac_lap(bool(sv1), bool(sv2), bool(sv3), bool(keo), T_mt, bool(qn))
-        print(k, {x: data[k][x] for x in ("P1", "P2", "P3", "P4", "P5", "m", "m_bp", "m_inj", "m_m", "m_d",
-                                          "m_hg", "kvr", "T2")}, flush=True)
-    for keo, T_mt in itertools.product((0, 1), T_MT):
-        data[f"dung{keo}_{T_mt}"] = dung(T_mt, bool(keo))
-    (HERE / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(len(data), "trạng thái")
+    out = {"truc": TRUC, "truong": TRUONG, "to_hop": {}}
+    n = 0
+    for (sv1, sv2, sv3), dims in TO_HOP.items():
+        for qn in (1, 0):
+            rows = []
+            for vals in itertools.product(*[TRUC[d] for d in dims]):
+                a = dict(zip(dims, vals))
+                rows.append(xac_lap(bool(sv1), bool(sv2), bool(sv3), bool(qn), a["tmt"], a.get("td", -18.0),
+                                    a.get("tm", 2.0)))
+                n += 1
+            out["to_hop"][f"{sv1}{sv2}{sv3}{qn}"] = {"dims": dims, "v": rows}
+            print(f"{sv1}{sv2}{sv3}{qn}", len(rows), flush=True)
+    out["psat"] = {"t0": -60, "p": [round(tc.p_sat(t) / 1e5, 4) for t in range(-60, 71)]}
+    (HERE / "data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(n, "trạng thái,", (HERE / "data.json").stat().st_size // 1024, "KB")
 
 
 if __name__ == "__main__":

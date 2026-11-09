@@ -2,13 +2,13 @@ AGVC – MÔ PHỎNG MÔ HÌNH KHO LẠNH – ĐƯỜNG ĐI MÔI CHẤT TRÊN B�
 Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
 Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
 
-Biểu diễn đường đi của môi chất R404A trực tiếp trên bản vẽ mặt đứng (BV-01) của «Mô hình điều khiển và giả lập sự
-cố hệ thống kho lạnh»: khung 2420 × 780 × 1900 mm vẽ đúng tỉ lệ, thiết bị – van – đường ống đúng vị trí lắp, số hiệu
-1–28 trùng bảng thống kê BV-03. Màu ống theo trạng thái môi chất, vệt chạy theo chiều dòng và lưu lượng; đồng hồ
-P1–P5, lưu lượng kế FI1/FI2, mức lỏng bình chứa, van mở – đóng – tiết lưu (KVC, KVL, KVP, KVR, KVD, van phun lỏng,
-SV1–SV3); 9 tình huống vận hành (làm lạnh 2 buồng, từng buồng, không tải – bypass KVC, kéo nhiệt, xả đá gas nóng,
-xả đá điện trở, mùa lạnh – KVR/KVD, dừng máy), bật/tắt từng thiết bị, nhiệt độ phòng 10–40 °C; thu phóng, kéo bản
-vẽ. Không cần Internet hay MQTT.
+Mô phỏng theo thời gian, biểu diễn đường đi của môi chất R404A trực tiếp trên bản vẽ mặt đứng (BV-01) của «Mô hình
+điều khiển và giả lập sự cố hệ thống kho lạnh»: khung 2420 × 780 × 1900 mm vẽ đúng tỉ lệ, thiết bị – van – đường ống
+đúng vị trí lắp. Tốc độ ×1 (thời gian thực) đến ×180, tạm dừng, chạy nhanh +10 phút / +1 giờ; điều khiển tự động
+(thermostat ĐK1, ĐK2, chu kỳ xả đá điện trở / gas nóng, máy nén liên tục – KVC hoặc theo thermostat) hoặc bằng tay;
+nhiệt độ – áp suất tại các điểm đo P1–P5, TT1–TT12 hiện ngay trên đường ống và trong hai buồng; màu ống theo trạng
+thái môi chất, van mở – đóng – tiết lưu; tải giả R1/R2, nhiệt độ phòng 10–40 °C, sự cố S1 (quạt dàn ngưng), S2 (cuộn
+SV1), KP17W; đồ thị diễn biến, nhật ký vận hành. Không cần Internet hay MQTT.
 
 CÁCH DÙNG
 - Windows: mở biểu tượng "AGVC - Mô phỏng mô hình kho lạnh" trên Desktop hoặc Start Menu.
