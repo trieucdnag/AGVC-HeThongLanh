@@ -4,16 +4,19 @@
   font-family:'Roboto Condensed','Arial Narrow',Arial,sans-serif;color:var(--chu);background:var(--nen);
   display:flex;flex-direction:column;box-sizing:border-box}
 #agvc *{box-sizing:border-box}
-#agvc header{display:flex;flex-direction:column;gap:6px;padding:20px max(16px,2vw) 16px;background:var(--nen);border-bottom:1px solid var(--vien)}
+#agvc header{display:grid;grid-template-columns:minmax(260px,auto) minmax(0,1fr);align-items:center;gap:8px 36px;padding:18px max(16px,2vw) 16px;background:var(--nen);border-bottom:1px solid var(--vien)}
+#agvc header .ben-trai{display:flex;flex-direction:column;gap:6px;padding-right:32px;border-right:2px solid var(--vien)}
+#agvc header .ben-phai{display:flex;flex-direction:column;gap:4px;min-width:0}
 #agvc .brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 #agvc .brand img{width:56px;height:56px;object-fit:contain;flex:none}
 #agvc .school{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:18px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
 #agvc .eyebrow{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--phu)}
-#agvc .author{font-size:14px;color:var(--phu);margin:-2px 0 4px}
+#agvc .author{font-size:14px;color:var(--phu);margin:0;max-width:34ch;line-height:1.45}
 #agvc .author b{color:var(--chu);font-weight:600}
 #agvc header h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0;letter-spacing:.01em;text-transform:none}
 #agvc header h1 span{color:#0a6a85}
-#agvc .lede{max-width:96ch;color:var(--phu);margin:4px 0 0;font-size:15px;line-height:1.55}
+#agvc .lede{max-width:110ch;color:var(--phu);margin:2px 0 0;font-size:14.5px;line-height:1.5}
+@media (max-width:980px){#agvc header{grid-template-columns:1fr}#agvc header .ben-trai{padding-right:0;border-right:0;padding-bottom:10px;border-bottom:2px solid var(--vien)}}
 #agvc .o-cd{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:4px 8px;margin:5px 0;font-size:13px}
 #agvc .o-cd input,#agvc .o-cd select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--vien);border-radius:5px;width:100%;background:#fff;color:var(--chu)}
 #agvc .nut-nho{font:inherit;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid #9c36b5;background:#f8f0fc;color:#862e9c;cursor:pointer;width:100%;margin-top:4px;min-height:34px}
@@ -103,15 +106,19 @@
 
 <div id="agvc">
 <header>
-  <div class="brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang">
-    <div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh · AGVC</div></div></div>
-  <p class="author">Tác giả: <b>ThS. Lê Vĩnh Triều</b> – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang</p>
-  <h1>Mô phỏng <span>mô hình kho lạnh</span></h1>
-  <p class="lede">Mô hình thực hành <b>hai buồng</b> (buồng đông, buồng mát) dùng chung một máy nén kín 3 pha, môi chất R404A, khung
-    2420 × 780 × 1900 mm. Điều chỉnh năng suất bằng <b>van bypass gas nóng KVC</b> và van phun lỏng; van KVP giữ áp suất bay hơi
-    buồng mát, KVL giới hạn áp suất hút, KVR – KVD giữ áp suất ngưng; hồi nhiệt HX1/HX2, xả đá điện trở hoặc gas nóng. Mô phỏng
-    theo thời gian <b>đường đi môi chất, nhiệt độ và áp suất trực tiếp trên bản vẽ mặt đứng</b>, đồ thị lgP-h, tủ điện và sơ đồ
-    mạch động lực – mạch điều khiển.</p>
+  <div class="ben-trai">
+    <div class="brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang">
+      <div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh · AGVC</div></div></div>
+    <p class="author">Tác giả: <b>ThS. Lê Vĩnh Triều</b> – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang</p>
+  </div>
+  <div class="ben-phai">
+    <h1>Mô phỏng <span>mô hình kho lạnh</span></h1>
+    <p class="lede">Mô hình thực hành <b>hai buồng</b> (buồng đông, buồng mát) dùng chung một máy nén kín 3 pha, môi chất R404A, khung
+      2420 × 780 × 1900 mm. Điều chỉnh năng suất bằng <b>van bypass gas nóng KVC</b> và van phun lỏng; van KVP giữ áp suất bay hơi
+      buồng mát, KVL giới hạn áp suất hút, KVR – KVD giữ áp suất ngưng; hồi nhiệt HX1/HX2, xả đá điện trở hoặc gas nóng. Mô phỏng
+      theo thời gian <b>đường đi môi chất, nhiệt độ và áp suất trực tiếp trên bản vẽ mặt đứng</b>, đồ thị lgP-h, tủ điện và sơ đồ
+      mạch động lực – mạch điều khiển.</p>
+  </div>
 </header>
 <main>
   <div class="khung-ve" id="khungVe">
