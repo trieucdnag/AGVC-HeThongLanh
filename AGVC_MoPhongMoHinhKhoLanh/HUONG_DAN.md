@@ -72,6 +72,9 @@ Thanh trên bản vẽ (giống app AC Inverter): **⏸ Tạm dừng / ▶ Chạ
 Nút **Toàn bộ / Tầng trên / Tấm giữa / Tầng dưới / ＋ / －**, cuộn chuột để phóng to tại con trỏ, kéo để di chuyển,
 nhấp đúp để về toàn bộ. Bật **Kích thước** để xem các kích thước khung theo BV-01.
 
+Nút **🔓 Thu phóng: BẬT / 🔒 Thu phóng: TẮT** (cạnh ＋ －): tắt để con lăn chuột và thao tác vuốt trên bản vẽ cuộn cả trang
+(dễ kéo xuống đồ thị, mạch điện trên máy tính bảng); nút ＋ － và các nút khung nhìn vẫn dùng được. Trình duyệt nhớ lựa chọn.
+
 ## Số liệu
 Bảng trạng thái xác lập (1386 trạng thái) tính trước bằng chính mô hình của app `AGVC_DieuKhienSuCoKhoLanh` (CoolProp,
 R404A) theo van SV1–SV3 × quạt dàn ngưng × nhiệt độ phòng × nhiệt độ hai buồng, kèm entanpi các điểm nút cho đồ thị lgP-h; trình duyệt nội suy đa tuyến tính theo

@@ -25,6 +25,8 @@
 #agvc .khung-ve{position:relative;min-height:0;background:var(--giay);border-right:1px solid var(--vien);display:flex;flex-direction:column}
 #agvc svg#ve{flex:1;width:100%;min-height:0;display:block;touch-action:none;cursor:grab;user-select:none}
 #agvc svg#ve.keo{cursor:grabbing}
+#agvc svg#ve.khoa{touch-action:auto;cursor:default}
+#agvc .cong-cu button.khoa-on{background:#fff4e6;border-color:#e67700;color:#a34e00;font-weight:700}
 #agvc .cong-cu{display:flex;gap:4px;flex-wrap:wrap;padding:6px 10px;border-bottom:1px solid #eef0f2}
 #agvc .cong-cu button,#agvc .cong-cu label{font:inherit;font-size:12.5px;padding:4px 8px;border-radius:5px;border:1px solid var(--vien);
   background:rgba(255,255,255,.94);color:var(--chu);cursor:pointer;display:flex;align-items:center;gap:4px;min-height:30px}
@@ -131,6 +133,7 @@
       <button data-zoom="duoi" title="Tầng dưới: máy nén, bình chứa, dàn ngưng">Tầng dưới</button>
       <button data-zoom="in" title="Phóng to" aria-label="Phóng to">＋</button>
       <button data-zoom="out" title="Thu nhỏ" aria-label="Thu nhỏ">－</button>
+      <button id="btnKhoa" title="Tắt / bật thu phóng bằng con lăn chuột và kéo bản vẽ – tắt để kéo, cuộn cả trang dễ dàng (nút ＋ － vẫn dùng được)">🔓 Thu phóng: BẬT</button>
       <label><input type="checkbox" id="chkDo" checked> Nhiệt độ – áp suất</label>
       <label><input type="checkbox" id="chkSo"> Số hiệu</label>
       <label><input type="checkbox" id="chkKT"> Kích thước</label>
@@ -1313,13 +1316,21 @@ function diemSVG(e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.cl
 document.querySelectorAll("[data-zoom]").forEach(b => b.onclick = () => { const k = b.dataset.zoom;
   if (k === "in" || k === "out"){ zoom(k === "in" ? 0.8 : 1.25, vb[0] + vb[2]/2, vb[1] + vb[3]/2); return; }
   datKhung(k === "all" && $("chkKT").checked ? KHUNG.kt : KHUNG[k]); });
-svg.addEventListener("wheel", e => { e.preventDefault(); const p = diemSVG(e); zoom(e.deltaY > 0 ? 1.12 : 0.89, p.x, p.y); }, {passive:false});
-svg.addEventListener("pointerdown", e => { if (e.target.closest(".tb,.bk")) return; dich = {x:e.clientX, y:e.clientY, vb:vb.slice()}; svg.classList.add("keo"); svg.setPointerCapture(e.pointerId); });
+let khoaZoom = false;
+try { khoaZoom = localStorage.getItem("agvc_mhkl_khoa_zoom") === "1"; } catch (e) {}
+function datKhoa(v){ khoaZoom = v; svg.classList.toggle("khoa", v);
+  const b = $("btnKhoa"); b.textContent = v ? "🔒 Thu phóng: TẮT" : "🔓 Thu phóng: BẬT"; b.classList.toggle("khoa-on", v);
+  b.setAttribute("aria-pressed", v ? "true" : "false");
+  try { localStorage.setItem("agvc_mhkl_khoa_zoom", v ? "1" : "0"); } catch (e) {} }
+$("btnKhoa").onclick = () => datKhoa(!khoaZoom);
+datKhoa(khoaZoom);
+svg.addEventListener("wheel", e => { if (khoaZoom) return; e.preventDefault(); const p = diemSVG(e); zoom(e.deltaY > 0 ? 1.12 : 0.89, p.x, p.y); }, {passive:false});
+svg.addEventListener("pointerdown", e => { if (khoaZoom || e.target.closest(".tb,.bk")) return; dich = {x:e.clientX, y:e.clientY, vb:vb.slice()}; svg.classList.add("keo"); svg.setPointerCapture(e.pointerId); });
 svg.addEventListener("pointermove", e => { if (!dich) return; const ctm = svg.getScreenCTM();
   vb[0] = dich.vb[0] - (e.clientX - dich.x) / ctm.a; vb[1] = dich.vb[1] - (e.clientY - dich.y) / ctm.d; apVB(); });
 const thaKeo = () => { dich = null; svg.classList.remove("keo"); };
 svg.addEventListener("pointerup", thaKeo); svg.addEventListener("pointercancel", thaKeo);
-svg.addEventListener("dblclick", () => datKhung($("chkKT").checked ? KHUNG.kt : KHUNG.all));
+svg.addEventListener("dblclick", () => !khoaZoom && datKhung($("chkKT").checked ? KHUNG.kt : KHUNG.all));
 
 /* =================================================================== *
  *  VÒNG HOẠT CẢNH – mô phỏng chạy theo thời gian thực × tốc độ
