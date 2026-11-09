@@ -61,8 +61,6 @@
 <rect x="60" y="1110" width="600" height="600" fill="#e9ecef" stroke-width="6"/>
 <rect x="85" y="1135" width="550" height="550" stroke-width="3"/>
 <rect x="590" y="1360" width="20" height="100" fill="#868e96" stroke-width="3"/>
-<text x="360" y="1420" text-anchor="middle" fill="#1a1a1a" stroke="none" font-weight="700">TỦ ĐIỆN</text>
-<text x="360" y="1470" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">600 × 600 × 250</text>
 <!-- dàn ngưng -->
 <rect x="1560" y="1120" width="780" height="590" fill="url(#fin)" stroke-width="6"/>
 <rect x="1560" y="1120" width="780" height="590" fill="none" stroke-width="6"/>

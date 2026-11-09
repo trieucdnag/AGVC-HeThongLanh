@@ -4,8 +4,10 @@ Hiển thị trang mô phỏng dựng sẵn (mo_hinh_kho_lanh.html): bản vẽ 
 «Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh» (BV-01) vẽ đúng tỉ lệ, đường ống – van – thiết bị đúng vị trí;
 mô phỏng theo thời gian ngay trong trình duyệt (tốc độ ×1 thời gian thực … ×180, tạm dừng, chạy nhanh +10 phút / +1 giờ):
 thermostat ĐK1, ĐK2, chu kỳ xả đá điện trở / gas nóng, máy nén chạy liên tục (KVC) hoặc theo thermostat, chống khởi động
-lặp, KP17W; nhiệt độ – áp suất tại các điểm đo P1–P5, TT1–TT12 hiện ngay trên đường ống và trong hai buồng; đồ thị diễn
-biến, nhật ký vận hành. Bảng trạng thái xác lập tính trước bằng mô hình của app AGVC_DieuKhienSuCoKhoLanh (tools/gen.py).
+lặp, KP17W; nhiệt độ – áp suất tại các điểm đo P1–P5, TT1–TT12 hiện ngay trên đường ống và trong hai buồng; đèn, nút
+START/STOP/RESET, công tắc COS AUTO/MAN, SA1–SA8 trên mặt tủ điện; công tắc sự cố S1–S3, núm tải giả R1/R2 trên tấm
+thiết bị; đồ thị lgP-h chu trình đang chạy, đồ thị diễn biến, nhật ký; sơ đồ mạch động lực và mạch điều khiển (kiểu JIS)
+mô phỏng cùng thời điểm. Bảng trạng thái xác lập tính trước bằng mô hình của app AGVC_DieuKhienSuCoKhoLanh (tools/gen.py).
 Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang.
 """
 from pathlib import Path
@@ -29,16 +31,10 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-CAO = {"Máy tính bảng 12,9\" (ngang)": 960, "Màn hình 24\" / máy chiếu": 1100, "Laptop 14–15\"": 800,
-       "Máy tính bảng (dọc)": 2400}
-
-
 @st.cache_data(show_spinner=False)
 def trang_mo_phong() -> str:
     return (HERE / "mo_hinh_kho_lanh.html").read_text(encoding="utf-8")
 
 
-cao = CAO[st.session_state.get("man_hinh", next(iter(CAO)))]
-components.html(trang_mo_phong(), height=cao, scrolling=cao > 1200)
-st.selectbox("Cỡ màn hình (chiều cao khung mô phỏng)", list(CAO), key="man_hinh",
-             help="Bản vẽ tự co giãn vừa khung; chọn cỡ màn hình để khung cao vừa đủ, không phải cuộn trang.")
+# Trang gồm: bản vẽ + bảng điều khiển (cao 860 px) · đồ thị lgP-h + diễn biến · sơ đồ mạch điện
+components.html(trang_mo_phong(), height=2560, scrolling=True)

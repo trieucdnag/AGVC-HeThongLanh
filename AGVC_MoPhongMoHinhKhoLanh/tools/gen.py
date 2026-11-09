@@ -27,7 +27,7 @@ TRUC = {"tmt": [10, 15, 20, 25, 30, 35, 40],
 TE_KVP, TE_KVC, TE_KVL, TC_KVR = -8.0, -32.0, -12.0, 30.0
 TRUONG = ["P1", "P2", "P3", "P4", "P5", "Tc", "Te_m", "Te_d", "T2", "T_hut", "TT11", "TT3", "TT4", "TT5", "TT6", "TT7",
           "TT8", "SH_m", "SH_d", "mo_m", "mo_d", "W", "Q_m", "Q_d", "Q_hg", "m", "m_ng", "m_bp", "m_inj", "m_m", "m_d",
-          "m_hg", "kvr", "muc_bc"]
+          "m_hg", "kvr", "muc_bc", "h1", "h2", "hin", "hd_txv", "hm_txv", "hd5", "hm5", "hd6", "hm6", "h_dan"]
 
 
 def xac_lap(sv1: bool, sv2: bool, sv3: bool, qn: bool, T_mt: float, T_d: float, T_m: float) -> list:
@@ -66,7 +66,11 @@ def xac_lap(sv1: bool, sv2: bool, sv3: bool, qn: bool, T_mt: float, T_d: float, 
              P4=bar_du(tc.p_sat(kq["Te_mat"])), P5=bar_du(tc.p_sat(kq["Te_dong"])),
              Tc=kq["Tc"], Te_m=kq["Te_mat"], Te_d=kq["Te_dong"], T2=kq["T2"], T_hut=kq["T_hut"], TT11=kq["T_long"],
              TT3=tt3, TT4=tt4, TT5=tt5, TT6=tt6, TT7=tt7, TT8=tt8, SH_m=dm["SH"], SH_d=dd["SH"], mo_m=dm["mo"],
-             mo_d=dd["mo"], W=kq["W"], Q_m=dm["Q"], Q_d=dd["Q"] if not sv3 else 0.0, Q_hg=Q_hg, m=kq["m"] * h,
+             mo_d=dd["mo"], h1=kq["h1"], h2=kq["h2"], hin=kq["hin"],
+             hd_txv=dd["h_txv"] if (dd["m"] > 1e-6 and not sv3) else None, hm_txv=dm["h_txv"] if dm["m"] > 1e-6 else None,
+             hd5=dd["h_ra"] if (dd["m"] > 1e-6 and not sv3) else None, hm5=dm["h_ra"] if dm["m"] > 1e-6 else None,
+             hd6=dd["h"] if (dd["m"] > 1e-6 and not sv3) else None, hm6=dm["h"] if dm["m"] > 1e-6 else None,
+             h_dan=kq["h_dan"] if (dm["m"] + (0 if sv3 else dd["m"])) > 1e-6 else None, W=kq["W"], Q_m=dm["Q"], Q_d=dd["Q"] if not sv3 else 0.0, Q_hg=Q_hg, m=kq["m"] * h,
              m_ng=m_ng * h, m_bp=kq["m_bp"] * h, m_inj=kq["m_inj"] * h, m_m=dm["m"] * h,
              m_d=(dd["m"] if not sv3 else 0.0) * h, m_hg=m_hg * h, kvr=100 * (1 - ngap), muc_bc=kq["muc_bc"])
     return [None if v[k] is None else round(v[k], 3) for k in TRUONG]
@@ -91,6 +95,8 @@ def main():
             out["to_hop"][f"{sv1}{sv2}{sv3}{qn}"] = {"dims": dims, "v": rows}
             print(f"{sv1}{sv2}{sv3}{qn}", len(rows), flush=True)
     out["psat"] = {"t0": -60, "p": [round(tc.p_sat(t) / 1e5, 4) for t in range(-60, 71)]}
+    # vòm bão hòa R404A cho đồ thị lgP-h: [p bar tuyệt đối, h' kJ/kg, h" kJ/kg]
+    out["vom"] = [[round(tc.p_sat(t) / 1e5, 4), round(tc.h_l(t), 2), round(tc.h_v(t), 2)] for t in range(-50, 71, 2)]
     (HERE / "data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(n, "trạng thái,", (HERE / "data.json").stat().st_size // 1024, "KB")
 
