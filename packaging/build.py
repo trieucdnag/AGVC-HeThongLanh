@@ -8,7 +8,7 @@
 Mỗi ứng dụng một bộ cài riêng, chọn bằng --goi: mot-cap | kho-lanh | hai-cap | ghep-tang | mo-phong-ac-inverter |
 mo-phong-kho-lanh | mo-phong-hap-thu | mo-phong-vrv | mo-phong-ac-non-inverter | dieu-khien-su-co-kho-lanh |
 mo-phong-water-chiller | mo-phong-may-da-vien | mo-phong-tu-lanh-sbs |
-mo-phong-tu-lanh-mono | mo-phong-tu-lanh-inverter.
+mo-phong-tu-lanh-mono | mo-phong-tu-lanh-inverter | mo-phong-mo-hinh-kho-lanh.
 Trên Windows có thể chạy DONG_GOI_WINDOWS.bat (menu chọn ứng dụng, tự tạo môi trường Python riêng).
 Kết quả nằm trong packaging/output/.
 """
@@ -38,7 +38,8 @@ APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiC
         "AGVC_MoPhongVRV": "MoPhongVRV", "AGVC_MoPhongAC_Non_Inverter": "MoPhongAC_Non_Inverter",
         "AGVC_DieuKhienSuCoKhoLanh": "DieuKhienSuCoKhoLanh", "AGVC_MoPhongWaterChiller": "MoPhongWaterChiller",
         "AGVC_MoPhongMayDaVien": "MoPhongMayDaVien", "AGVC_MoPhongTuLanhSBS": "MoPhongTuLanhSBS",
-        "AGVC_MoPhongTuLanhMono": "MoPhongTuLanhMono", "AGVC_MoPhongTuLanhInverter": "MoPhongTuLanhInverter"}
+        "AGVC_MoPhongTuLanhMono": "MoPhongTuLanhMono", "AGVC_MoPhongTuLanhInverter": "MoPhongTuLanhInverter",
+        "AGVC_MoPhongMoHinhKhoLanh": "MoPhongMoHinhKhoLanh"}
 TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang",
        "MoPhongAC_Inverter": "Mo phong AC Inverter", "MoPhongKhoLanh": "Mo phong kho lanh",
        "MoPhongHapThu": "Mo phong chiller hap thu", "MoPhongVRV": "Mo phong VRV",
@@ -46,7 +47,8 @@ TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai 
        "MoPhongWaterChiller": "Mo phong Water Chiller", "MoPhongMayDaVien": "Mo phong may da vien",
        "MoPhongTuLanhSBS": "Mo phong tu lanh Side-by-Side",
        "MoPhongTuLanhMono": "Mo phong tu lanh mono 2 cua",
-       "MoPhongTuLanhInverter": "Mo phong tu lanh 2 cua Inverter"}
+       "MoPhongTuLanhInverter": "Mo phong tu lanh 2 cua Inverter",
+       "MoPhongMoHinhKhoLanh": "Mo phong mo hinh kho lanh"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
 # Mỗi ứng dụng một bộ cài riêng: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
@@ -72,6 +74,7 @@ GOI = {
     "mo-phong-tu-lanh-sbs": _goi("AGVC_MoPhongTuLanhSBS", "AGVC Mo phong tu lanh Side-by-Side"),
     "mo-phong-tu-lanh-mono": _goi("AGVC_MoPhongTuLanhMono", "AGVC Mo phong tu lanh mono 2 cua"),
     "mo-phong-tu-lanh-inverter": _goi("AGVC_MoPhongTuLanhInverter", "AGVC Mo phong tu lanh 2 cua Inverter"),
+    "mo-phong-mo-hinh-kho-lanh": _goi("AGVC_MoPhongMoHinhKhoLanh", "AGVC Mo phong mo hinh kho lanh"),
 }
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.

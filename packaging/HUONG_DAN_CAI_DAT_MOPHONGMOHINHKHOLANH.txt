@@ -1,0 +1,29 @@
+AGVC – MÔ PHỎNG MÔ HÌNH KHO LẠNH – ĐƯỜNG ĐI MÔI CHẤT TRÊN BẢN VẼ
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Biểu diễn đường đi của môi chất R404A trực tiếp trên bản vẽ mặt đứng (BV-01) của «Mô hình điều khiển và giả lập sự
+cố hệ thống kho lạnh»: khung 2420 × 780 × 1900 mm vẽ đúng tỉ lệ, thiết bị – van – đường ống đúng vị trí lắp, số hiệu
+1–28 trùng bảng thống kê BV-03. Màu ống theo trạng thái môi chất, vệt chạy theo chiều dòng và lưu lượng; đồng hồ
+P1–P5, lưu lượng kế FI1/FI2, mức lỏng bình chứa, van mở – đóng – tiết lưu (KVC, KVL, KVP, KVR, KVD, van phun lỏng,
+SV1–SV3); 9 tình huống vận hành (làm lạnh 2 buồng, từng buồng, không tải – bypass KVC, kéo nhiệt, xả đá gas nóng,
+xả đá điện trở, mùa lạnh – KVR/KVD, dừng máy), bật/tắt từng thiết bị, nhiệt độ phòng 10–40 °C; thu phóng, kéo bản
+vẽ. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng mô hình kho lạnh" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong mo hinh kho lanh" → file "AGVC - Mo phong mo hinh kho lanh.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8516).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH / MÁY TÍNH BẢNG TRÊN MÔ HÌNH
+- Windows: Start Menu → "AGVC - Mô phỏng mô hình kho lạnh (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong mo hinh kho lanh/AGVC" MoPhongMoHinhKhoLanh --lan
+- Máy tính bảng / sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8516
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

@@ -41,6 +41,7 @@ MO_TA = {
     "mo-phong-tu-lanh-sbs": "Mô phỏng tủ lạnh Side-by-Side Inverter – van EEV 3 ngả",
     "mo-phong-tu-lanh-mono": "Mô phỏng tủ lạnh mono 2 cửa – timer xả đá 4 chân",
     "mo-phong-tu-lanh-inverter": "Mô phỏng tủ lạnh 2 cửa Inverter – board mạch",
+    "mo-phong-mo-hinh-kho-lanh": "Mô phỏng mô hình kho lạnh – đường đi môi chất trên bản vẽ",
 }
 
 

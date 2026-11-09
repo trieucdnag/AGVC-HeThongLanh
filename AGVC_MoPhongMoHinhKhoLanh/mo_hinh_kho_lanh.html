@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AGVC – Mô phỏng mô hình kho lạnh</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#eef1f4}</style></head><body>
+<style>
+#agvc{--nen:#eef1f4;--giay:#ffffff;--chu:#1a1a1a;--phu:#5c6670;--vien:#c9d1d9;--nhan:#1c5fae;
+  --day:#d6332f;--ngung:#ef7d22;--long:#f5b301;--haipha:#66b2ec;--hut:#1c5fae;--bypass:#c2255c;--hg:#9c36b5;--none:#dfe3e8;
+  font-family:'Roboto Condensed','Arial Narrow',Arial,sans-serif;color:var(--chu);background:var(--nen);
+  display:flex;flex-direction:column;height:100vh;min-height:560px;box-sizing:border-box;overflow:hidden}
+#agvc *{box-sizing:border-box}
+#agvc header{display:flex;align-items:center;gap:12px;padding:6px 12px;background:#1f2a36;color:#fff;flex-wrap:wrap}
+#agvc header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+#agvc header .tg{font-size:12px;opacity:.75}
+#agvc .tinh-huong{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px;background:#fff;border-bottom:1px solid var(--vien)}
+#agvc .tinh-huong button{font:inherit;font-size:13.5px;padding:6px 10px;border-radius:6px;border:1px solid var(--vien);
+  background:#f8f9fa;color:var(--chu);cursor:pointer;min-height:36px}
+#agvc .tinh-huong button.on{background:#1c5fae;border-color:#1c5fae;color:#fff}
+#agvc main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+#agvc .khung-ve{position:relative;min-height:0;background:var(--giay);border-right:1px solid var(--vien);display:flex;flex-direction:column}
+#agvc svg#ve{flex:1;width:100%;min-height:0;display:block;touch-action:none;cursor:grab;user-select:none}
+#agvc svg#ve.keo{cursor:grabbing}
+#agvc .cong-cu{display:flex;gap:4px;flex-wrap:wrap;padding:6px 10px;border-bottom:1px solid #eef0f2}
+#agvc .cong-cu button,#agvc .cong-cu label{font:inherit;font-size:12.5px;padding:4px 8px;border-radius:5px;border:1px solid var(--vien);
+  background:rgba(255,255,255,.94);color:var(--chu);cursor:pointer;display:flex;align-items:center;gap:4px;min-height:30px}
+#agvc .chu-giai{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;padding:5px 10px;border-top:1px solid #eef0f2}
+#agvc .chu-giai span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#agvc .chu-giai i{display:inline-block;width:22px;height:7px;border-radius:3px}
+#agvc .bao-dong{position:absolute;right:12px;top:52px;background:#c92a2a;color:#fff;font-weight:700;padding:6px 10px;
+  border-radius:6px;font-size:14px;display:none;max-width:60%}
+#agvc aside{overflow:auto;padding:10px 12px 14px;background:#fff;font-size:13.5px}
+#agvc aside h3{font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--phu);margin:12px 0 6px}
+#agvc aside h3:first-child{margin-top:0}
+#agvc .cong-tac{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#agvc .cong-tac button{font:inherit;font-size:13px;text-align:left;padding:6px 8px;border:1px solid var(--vien);border-radius:6px;
+  background:#f8f9fa;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:36px;color:var(--chu)}
+#agvc .cong-tac button b{font-size:11.5px;padding:1px 6px;border-radius:9px;background:#adb5bd;color:#fff}
+#agvc .cong-tac button.on b{background:#2b8a3e}
+#agvc .cong-tac button:disabled{opacity:.45;cursor:not-allowed}
+#agvc .dong{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+#agvc select,#agvc input[type=range]{font:inherit;font-size:13px}
+#agvc select{padding:4px 6px;border-radius:5px;border:1px solid var(--vien);background:#fff;color:var(--chu)}
+#agvc table{width:100%;border-collapse:collapse;font-size:13px}
+#agvc td{padding:3px 4px;border-bottom:1px solid #eef0f2}
+#agvc td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+#agvc ol{margin:0;padding-left:18px;line-height:1.45}
+#agvc ol li{margin-bottom:3px}
+#agvc .chon{background:#f1f6fc;border:1px solid #c5d9ef;border-radius:6px;padding:7px 9px;font-size:13px;line-height:1.4;min-height:44px}
+#agvc .ghi-chu{font-size:12px;color:var(--phu);line-height:1.4;margin-top:6px}
+#agvc .tip{position:absolute;pointer-events:none;background:#1f2a36;color:#fff;font-size:12.5px;line-height:1.35;padding:6px 8px;
+  border-radius:6px;max-width:300px;display:none;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#agvc .tb{cursor:pointer}
+#agvc .tb:hover>.vo{filter:drop-shadow(0 0 6px #1c7ed6)}
+@media (max-width:980px){
+  #agvc{height:auto;overflow:visible}
+  #agvc main{grid-template-columns:1fr}
+  #agvc .khung-ve{height:calc(78vw + 90px);min-height:470px;border-right:0;border-bottom:1px solid var(--vien)}
+  #agvc aside{overflow:visible}
+}
+</style>
+
+<div id="agvc">
+<header>
+  <h1>Mô phỏng mô hình kho lạnh – đường đi môi chất trên bản vẽ mặt đứng</h1>
+  <span class="tg">R404A · khung 2420 × 780 × 1900 mm · ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang</span>
+</header>
+<div class="tinh-huong" id="tinhHuong"></div>
+<main>
+  <div class="khung-ve" id="khungVe">
+    <div class="cong-cu">
+      <button data-zoom="all" title="Hiện toàn bộ bản vẽ vừa khung">⤢ Toàn bộ</button>
+      <button data-zoom="tren" title="Tầng trên: hai buồng, tấm thiết bị">Tầng trên</button>
+      <button data-zoom="giua" title="Tấm thiết bị giữa: hai nhánh tiết lưu">Tấm giữa</button>
+      <button data-zoom="duoi" title="Tầng dưới: máy nén, bình chứa, dàn ngưng">Tầng dưới</button>
+      <button data-zoom="in" title="Phóng to" aria-label="Phóng to">＋</button>
+      <button data-zoom="out" title="Thu nhỏ" aria-label="Thu nhỏ">－</button>
+      <label><input type="checkbox" id="chkSo" checked> Số hiệu</label>
+      <label><input type="checkbox" id="chkDo" checked> Điểm đo</label>
+      <label><input type="checkbox" id="chkKT"> Kích thước</label>
+    </div>
+    <svg id="ve" viewBox="-40 -30 2620 1960" preserveAspectRatio="xMidYMid meet" role="img"
+         aria-label="Bản vẽ mặt đứng mô hình kho lạnh, hoạt cảnh đường đi môi chất">
+      <defs>
+        <marker id="dA" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,2 L10,5 L0,8 z" fill="#1a1a1a"/></marker>
+        <pattern id="fin" width="30" height="30" patternUnits="userSpaceOnUse"><line x1="15" y1="0" x2="15" y2="30" stroke="#ced4da" stroke-width="2"/></pattern>
+        <clipPath id="clipBC"><rect x="1100" y="1540" width="320" height="160" rx="80"/></clipPath>
+        <clipPath id="clipFI1"><rect x="855" y="780" width="30" height="180"/></clipPath>
+        <clipPath id="clipFI2"><rect x="1535" y="780" width="30" height="180"/></clipPath>
+      </defs>
+      <g id="nen" fill="none" stroke="#1a1a1a" stroke-width="5" font-size="40"><line x1="-150" y1="1900" x2="2560" y2="1900" stroke-width="4"/>
+<!-- khung -->
+<rect x="0" y="0" width="40" height="1775" fill="#d9dee3"/>
+<rect x="2380" y="0" width="40" height="1775" fill="#d9dee3"/>
+<rect x="0" y="0" width="2420" height="40" fill="#d9dee3"/>
+<rect x="0" y="1050" width="2420" height="50" fill="#c3ccd4" stroke-width="6"/>
+<rect x="0" y="1735" width="2420" height="40" fill="#d9dee3"/>
+<rect x="90" y="1775" width="60" height="30" fill="#adb5bd"/><circle cx="120" cy="1850" r="50" fill="#495057"/>
+<rect x="2270" y="1775" width="60" height="30" fill="#adb5bd"/><circle cx="2300" cy="1850" r="50" fill="#495057"/>
+<!-- tấm thiết bị -->
+<rect x="40" y="40" width="750" height="410" fill="#f1f3f5" stroke-width="3"/>
+<rect x="1630" y="40" width="750" height="410" fill="#f1f3f5" stroke-width="3"/>
+<rect x="790" y="40" width="840" height="1010" fill="#f1f3f5" stroke-width="3"/>
+<!-- buồng đông -->
+<rect x="40" y="450" width="750" height="600" fill="#e7f0f8" stroke-width="7"/>
+<rect x="115" y="525" width="600" height="450" stroke-dasharray="40 20" stroke-width="3"/>
+<rect x="140" y="545" width="430" height="130" stroke-dasharray="30 15" stroke-width="3"/>
+<rect x="240" y="600" width="350" height="300" fill="#cfe3f3" stroke-width="5"/>
+<line x1="270" y1="870" x2="400" y2="630" stroke="#ffffff" stroke-width="8"/>
+<rect x="720" y="700" width="22" height="140" fill="#868e96" stroke-width="3"/>
+<rect x="130" y="880" width="100" height="40" stroke-dasharray="20 10" stroke-width="3" fill="#ffe8cc"/>
+<text x="415" y="955" text-anchor="middle" fill="#1a1a1a" stroke="none" font-weight="700">BUỒNG ĐÔNG −18 °C</text>
+<!-- buồng mát -->
+<rect x="1630" y="450" width="750" height="600" fill="#e7f0f8" stroke-width="7"/>
+<rect x="1705" y="525" width="600" height="450" stroke-dasharray="40 20" stroke-width="3"/>
+<rect x="1730" y="545" width="430" height="130" stroke-dasharray="30 15" stroke-width="3"/>
+<rect x="1830" y="600" width="350" height="300" fill="#cfe3f3" stroke-width="5"/>
+<line x1="1860" y1="870" x2="1990" y2="630" stroke="#ffffff" stroke-width="8"/>
+<rect x="1658" y="700" width="22" height="140" fill="#868e96" stroke-width="3"/>
+<rect x="2195" y="880" width="100" height="40" stroke-dasharray="20 10" stroke-width="3" fill="#ffe8cc"/>
+<text x="2005" y="955" text-anchor="middle" fill="#1a1a1a" stroke="none" font-weight="700">BUỒNG MÁT +2 °C</text>
+<!-- dụng cụ phía trên buồng đông -->
+<rect x="70" y="80" width="330" height="230" rx="18" fill="#343a40" stroke-width="5"/>
+<rect x="88" y="98" width="294" height="194" fill="#f8f9fa" stroke-width="2"/>
+<rect x="88" y="98" width="294" height="26" fill="#ff4b4b" stroke="none"/>
+<path d="M100,270 L140,230 L180,245 L220,180 L260,200 L300,150 L340,165 L370,140" stroke="#1971c2" stroke-width="4"/>
+<path d="M100,280 H372" stroke="#adb5bd" stroke-width="2"/>
+<text x="235" y="118" text-anchor="middle" fill="#ffffff" stroke="none" font-size="22" font-weight="700">STREAMLIT</text>
+<text x="235" y="345" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">MTB 12,9"</text>
+<rect x="460" y="110" width="150" height="90" fill="#263238" stroke-width="3"/>
+<text x="535" y="232" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">ĐK1</text>
+<rect x="470" y="270" width="120" height="120" fill="#ffffff" stroke-width="3"/>
+<text x="530" y="425" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">PM</text>
+<circle cx="700" cy="180" r="55" fill="#ffd43b" stroke-width="3"/><circle cx="700" cy="180" r="37" fill="#e03131" stroke-width="3"/>
+<text x="700" y="272" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="30">E-STOP</text>
+<!-- dụng cụ phía trên buồng mát -->
+<rect x="1710" y="160" width="170" height="100" fill="#263238" stroke-width="3"/>
+<text x="1795" y="300" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">ĐK2</text>
+<circle cx="1960" cy="205" r="28" fill="#ffffff" stroke-width="3"/><circle cx="2040" cy="205" r="28" fill="#ffffff" stroke-width="3"/><circle cx="2120" cy="205" r="28" fill="#ffffff" stroke-width="3"/>
+<text x="2040" y="275" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">S1 – S3</text>
+<circle cx="2260" cy="205" r="38" fill="#ffffff" stroke-width="3"/><line x1="2260" y1="205" x2="2285" y2="180" stroke-width="5"/>
+<text x="2260" y="275" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">CHẾ ĐỘ</text>
+<circle cx="1980" cy="360" r="30" fill="#ffffff" stroke-width="3"/><circle cx="2100" cy="360" r="30" fill="#ffffff" stroke-width="3"/>
+<text x="2200" y="372" fill="#1a1a1a" stroke="none" font-size="32">R1, R2</text>
+<!-- tấm giữa: áp kế -->
+<circle cx="870" cy="150" r="55" fill="#ffffff"/><circle cx="1020" cy="150" r="55" fill="#ffffff"/><circle cx="1210" cy="150" r="55" fill="#ffffff"/><circle cx="1400" cy="150" r="55" fill="#ffffff"/><circle cx="1550" cy="150" r="55" fill="#ffffff"/>
+
+<text x="870" y="240" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">P1</text><text x="1020" y="240" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">P2</text><text x="1210" y="240" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">P3</text><text x="1400" y="240" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">P4</text><text x="1550" y="240" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">P5</text>
+<rect x="1150" y="260" width="120" height="90" fill="#e9ecef" stroke-width="3"/><text x="1210" y="318" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="30">KP17W</text>
+<!-- tầng dưới: tủ điện -->
+<rect x="60" y="1110" width="600" height="600" fill="#e9ecef" stroke-width="6"/>
+<rect x="85" y="1135" width="550" height="550" stroke-width="3"/>
+<rect x="590" y="1360" width="20" height="100" fill="#868e96" stroke-width="3"/>
+<text x="360" y="1420" text-anchor="middle" fill="#1a1a1a" stroke="none" font-weight="700">TỦ ĐIỆN</text>
+<text x="360" y="1470" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">600 × 600 × 250</text>
+<!-- dàn ngưng -->
+<rect x="1560" y="1120" width="780" height="590" fill="url(#fin)" stroke-width="6"/>
+<rect x="1560" y="1120" width="780" height="590" fill="none" stroke-width="6"/>
+</g>
+      <g id="kichThuoc" fill="none" stroke="#1a1a1a" stroke-width="5" font-size="40" style="display:none"><!-- kích thước -->
+<g stroke-width="2.7">
+<line x1="0" y1="1920" x2="0" y2="2060"/><line x1="2420" y1="1920" x2="2420" y2="2060"/>
+<line x1="0" y1="2030" x2="2420" y2="2030" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="40" y1="440" x2="40" y2="-110"/><line x1="790" y1="440" x2="790" y2="-110"/><line x1="1630" y1="440" x2="1630" y2="-110"/><line x1="2380" y1="440" x2="2380" y2="-110"/>
+<line x1="40" y1="-80" x2="790" y2="-80" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="790" y1="-80" x2="1630" y2="-80" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="1630" y1="-80" x2="2380" y2="-80" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="-20" y1="0" x2="-250" y2="0"/><line x1="-20" y1="450" x2="-130" y2="450"/><line x1="-20" y1="1050" x2="-130" y2="1050"/><line x1="-20" y1="1775" x2="-130" y2="1775"/><line x1="-160" y1="1900" x2="-250" y2="1900"/>
+<line x1="-100" y1="0" x2="-100" y2="450" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="-100" y1="450" x2="-100" y2="1050" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="-100" y1="1050" x2="-100" y2="1775" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="-100" y1="1775" x2="-100" y2="1900" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="-220" y1="0" x2="-220" y2="1900" marker-start="url(#dA)" marker-end="url(#dA)"/>
+</g>
+<g fill="#1a1a1a" stroke="none" font-size="40" text-anchor="middle">
+<text x="1210" y="2015">2420</text>
+<text x="415" y="-95">750</text><text x="1210" y="-95">840</text><text x="2005" y="-95">750</text>
+<text transform="translate(-115,225) rotate(-90)">450</text>
+<text transform="translate(-115,750) rotate(-90)">600</text>
+<text transform="translate(-115,1412) rotate(-90)">725</text>
+<text transform="translate(-60,1850)" font-size="34">125</text>
+<text transform="translate(-235,950) rotate(-90)">1900</text>
+</g>
+</g>
+      <g id="lopOng"></g>
+      <g id="lopTB"></g>
+      <g id="lopDo"></g>
+      <g id="lopChuDan" stroke="#1a1a1a" fill="none"></g>
+    </svg>
+    <div class="bao-dong" id="baoDong"></div>
+    <div class="chu-giai">
+      <span><i style="background:var(--day)"></i>Hơi quá nhiệt áp cao</span>
+      <span><i style="background:var(--ngung)"></i>Đang ngưng tụ</span>
+      <span><i style="background:var(--long)"></i>Lỏng áp cao</span>
+      <span><i style="background:var(--haipha)"></i>Hơi + lỏng sau tiết lưu</span>
+      <span><i style="background:var(--hut)"></i>Hơi hạ áp (đường hút)</span>
+      <span><i style="background:var(--bypass)"></i>Gas nóng bypass KVC</span>
+      <span><i style="background:var(--hg)"></i>Gas nóng xả đá</span>
+      <span><i style="background:var(--none);border:1px solid #adb5bd"></i>Không có dòng</span>
+    </div>
+    <div class="tip" id="tip"></div>
+  </div>
+  <aside>
+    <h3>Điều khiển</h3>
+    <div class="cong-tac" id="congTac"></div>
+    <div class="dong"><span>Nhiệt độ phòng (TT12)</span>
+      <select id="selTmt"></select></div>
+    <div class="dong"><span>Trạng thái buồng</span>
+      <select id="selBuong"><option value="0">Đạt nhiệt độ (+2 / −18 °C)</option><option value="1">Đang kéo nhiệt (buồng 25 °C)</option></select></div>
+    <div class="dong"><span>Tốc độ hoạt cảnh</span><input type="range" id="rngTocDo" min="0.2" max="3" step="0.1" value="1"></div>
+    <h3>Thiết bị đang chọn</h3>
+    <div class="chon" id="chon">Chạm hoặc rê chuột vào một thiết bị trên bản vẽ để xem tên, chức năng và trạng thái.</div>
+    <h3>Số liệu (trạng thái xác lập)</h3>
+    <table id="bangSo"></table>
+    <h3>Đường đi môi chất</h3>
+    <ol id="duongDi"></ol>
+    <div class="ghi-chu">Số liệu tính bằng mô hình của app «Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh»
+      (CoolProp, R404A), giá trị đặt: KVP −8 °C (3,60 bar), KVC −32 °C (0,85 bar), KVL −12 °C (3,00 bar), KVR 30 °C
+      (13,3 bar). Áp suất là áp suất dư. Đường ống vẽ theo đúng tỉ lệ khung; nét ống: đậm 1/2", vừa 3/8", mảnh 1/4".</div>
+  </aside>
+</main>
+</div>
+
+<script>
+(function(){
+const DATA = {"00001_10":{"P1":13.13,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.9,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.27,"Te_mn":-32.57,"T2":91.16,"T_hut":10.0,"T_long":17.81,"SH_m":5.0,"SH_d":6.64,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.41,"m":30.7,"m_ng":6.76,"m_bp":23.94,"m_inj":6.68,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.81,"kvr":15.0,"kvd":true,"muc_bc":18.95,"kvl":false,"kvp":false,"kvc":44.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00000_10":{"P1":13.13,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.9,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.27,"Te_mn":-32.57,"T2":91.16,"T_hut":10.0,"T_long":17.81,"SH_m":5.0,"SH_d":6.64,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.41,"m":30.7,"m_ng":6.76,"m_bp":23.94,"m_inj":6.68,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.81,"kvr":15.0,"kvd":true,"muc_bc":18.95,"kvl":false,"kvp":false,"kvc":44.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00001_15":{"P1":13.13,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.9,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.27,"Te_mn":-32.57,"T2":91.16,"T_hut":10.0,"T_long":17.81,"SH_m":5.0,"SH_d":6.64,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.41,"m":30.7,"m_ng":6.76,"m_bp":23.94,"m_inj":6.68,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.81,"kvr":15.0,"kvd":true,"muc_bc":18.95,"kvl":false,"kvp":false,"kvc":44.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00000_15":{"P1":14.76,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":34.28,"Te_mat":-8.0,"Te_dong":-31.23,"Te_mn":-32.53,"T2":96.12,"T_hut":10.0,"T_long":32.28,"SH_m":5.0,"SH_d":6.61,"W":0.83,"I":2.07,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.42,"m":29.7,"m_ng":7.59,"m_bp":22.11,"m_inj":7.53,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":41.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00001_20":{"P1":13.13,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.9,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.27,"Te_mn":-32.57,"T2":91.16,"T_hut":10.0,"T_long":17.82,"SH_m":5.0,"SH_d":6.64,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.41,"m":30.7,"m_ng":6.76,"m_bp":23.94,"m_inj":6.68,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.81,"kvr":15.0,"kvd":true,"muc_bc":18.95,"kvl":false,"kvp":false,"kvc":44.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00000_20":{"P1":17.01,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":39.71,"Te_mat":-8.0,"Te_dong":-31.18,"Te_mn":-32.48,"T2":102.8,"T_hut":10.0,"T_long":37.71,"SH_m":5.0,"SH_d":6.59,"W":0.85,"I":2.09,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":28.3,"m_ng":7.92,"m_bp":20.38,"m_inj":7.83,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":38.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00001_25":{"P1":13.13,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.9,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.27,"Te_mn":-32.57,"T2":91.16,"T_hut":10.0,"T_long":18.31,"SH_m":5.0,"SH_d":6.63,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.41,"m":30.7,"m_ng":6.78,"m_bp":23.92,"m_inj":6.71,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.81,"kvr":19.0,"kvd":true,"muc_bc":20.36,"kvl":false,"kvp":false,"kvc":44.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00000_25":{"P1":19.31,"P2":0.84,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":44.73,"Te_mat":-8.0,"Te_dong":-31.15,"Te_mn":-32.45,"T2":109.55,"T_hut":10.0,"T_long":42.73,"SH_m":5.0,"SH_d":6.57,"W":0.86,"I":2.1,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":26.89,"m_ng":8.01,"m_bp":18.88,"m_inj":8.1,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":35.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00001_30":{"P1":13.67,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.91,"Tc":31.45,"Te_mat":-8.0,"Te_dong":-31.25,"Te_mn":-32.55,"T2":92.81,"T_hut":10.0,"T_long":29.45,"SH_m":5.0,"SH_d":6.62,"W":0.82,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.42,"m":30.38,"m_ng":7.42,"m_bp":22.96,"m_inj":7.34,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":43.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00000_30":{"P1":21.75,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":49.62,"Te_mat":-8.0,"Te_dong":-31.11,"Te_mn":-32.41,"T2":116.98,"T_hut":10.0,"T_long":47.62,"SH_m":5.0,"SH_d":6.56,"W":0.87,"I":2.12,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":25.41,"m_ng":8.16,"m_bp":17.25,"m_inj":8.24,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":32.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00001_35":{"P1":15.63,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":36.46,"Te_mat":-8.0,"Te_dong":-31.21,"Te_mn":-32.51,"T2":98.74,"T_hut":10.0,"T_long":34.46,"SH_m":5.0,"SH_d":6.61,"W":0.84,"I":2.08,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.42,"m":29.15,"m_ng":7.64,"m_bp":21.51,"m_inj":7.7,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":40.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00000_35":{"P1":24.54,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":54.73,"Te_mat":-8.0,"Te_dong":-31.07,"Te_mn":-32.37,"T2":126.13,"T_hut":10.0,"T_long":52.73,"SH_m":5.0,"SH_d":6.53,"W":0.89,"I":2.13,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":23.74,"m_ng":8.21,"m_bp":15.54,"m_inj":8.27,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":29.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00001_40":{"P1":17.8,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":41.5,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":105.12,"T_hut":10.0,"T_long":39.5,"SH_m":5.0,"SH_d":6.59,"W":0.85,"I":2.1,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":27.81,"m_ng":7.99,"m_bp":19.82,"m_inj":7.93,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":37.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00000_40":{"P1":27.2,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":59.2,"Te_mat":-8.0,"Te_dong":-31.03,"Te_mn":-32.33,"T2":135.96,"T_hut":10.0,"T_long":57.2,"SH_m":5.0,"SH_d":6.52,"W":0.9,"I":2.15,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.42,"m":22.17,"m_ng":8.1,"m_bp":14.07,"m_inj":8.2,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":26.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"00011_10":{"P1":13.13,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.9,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.27,"Te_mn":-32.57,"T2":91.16,"T_hut":10.0,"T_long":17.81,"SH_m":16.5,"SH_d":28.14,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.41,"m":30.7,"m_ng":6.76,"m_bp":23.93,"m_inj":6.68,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.81,"kvr":15.0,"kvd":true,"muc_bc":18.95,"kvl":false,"kvp":false,"kvc":44.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00010_10":{"P1":13.13,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.9,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.27,"Te_mn":-32.57,"T2":91.16,"T_hut":10.0,"T_long":17.81,"SH_m":16.5,"SH_d":28.14,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.41,"m":30.7,"m_ng":6.76,"m_bp":23.93,"m_inj":6.68,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.81,"kvr":15.0,"kvd":true,"muc_bc":18.95,"kvl":false,"kvp":false,"kvc":44.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00011_15":{"P1":13.13,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.9,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.27,"Te_mn":-32.57,"T2":91.16,"T_hut":10.0,"T_long":17.81,"SH_m":16.5,"SH_d":28.14,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.41,"m":30.7,"m_ng":6.76,"m_bp":23.93,"m_inj":6.68,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.81,"kvr":15.0,"kvd":true,"muc_bc":18.95,"kvl":false,"kvp":false,"kvc":44.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00010_15":{"P1":14.77,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":34.31,"Te_mat":-8.0,"Te_dong":-31.23,"Te_mn":-32.53,"T2":96.15,"T_hut":10.0,"T_long":32.31,"SH_m":16.5,"SH_d":28.11,"W":0.83,"I":2.07,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":29.69,"m_ng":7.6,"m_bp":22.09,"m_inj":7.53,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":41.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00011_20":{"P1":13.13,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.9,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.27,"Te_mn":-32.57,"T2":91.16,"T_hut":10.0,"T_long":17.82,"SH_m":16.5,"SH_d":28.14,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.41,"m":30.7,"m_ng":6.76,"m_bp":23.93,"m_inj":6.68,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.81,"kvr":15.0,"kvd":true,"muc_bc":18.95,"kvl":false,"kvp":false,"kvc":44.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00010_20":{"P1":16.98,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":39.64,"Te_mat":-8.0,"Te_dong":-31.19,"Te_mn":-32.49,"T2":102.71,"T_hut":10.0,"T_long":37.64,"SH_m":16.5,"SH_d":28.09,"W":0.85,"I":2.09,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":28.32,"m_ng":7.89,"m_bp":20.43,"m_inj":7.84,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":38.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00011_25":{"P1":13.13,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.9,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.27,"Te_mn":-32.57,"T2":91.16,"T_hut":10.0,"T_long":18.3,"SH_m":16.5,"SH_d":28.14,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.41,"m":30.7,"m_ng":6.78,"m_bp":23.92,"m_inj":6.71,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.81,"kvr":19.0,"kvd":true,"muc_bc":20.34,"kvl":false,"kvp":false,"kvc":44.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00010_25":{"P1":19.32,"P2":0.84,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":44.76,"Te_mat":-8.0,"Te_dong":-31.15,"Te_mn":-32.45,"T2":109.58,"T_hut":10.0,"T_long":42.76,"SH_m":16.5,"SH_d":28.07,"W":0.86,"I":2.1,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.44,"m":26.89,"m_ng":8.15,"m_bp":18.74,"m_inj":8.05,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":35.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00011_30":{"P1":13.66,"P2":0.83,"P3":0.8,"P4":3.6,"P5":0.91,"Tc":31.44,"Te_mat":-8.0,"Te_dong":-31.25,"Te_mn":-32.55,"T2":92.8,"T_hut":10.0,"T_long":29.44,"SH_m":16.5,"SH_d":28.12,"W":0.82,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.42,"m":30.38,"m_ng":7.41,"m_bp":22.97,"m_inj":7.34,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":43.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00010_30":{"P1":21.77,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":49.66,"Te_mat":-8.0,"Te_dong":-31.11,"Te_mn":-32.41,"T2":117.04,"T_hut":10.0,"T_long":47.66,"SH_m":16.5,"SH_d":28.05,"W":0.87,"I":2.12,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":25.4,"m_ng":8.17,"m_bp":17.23,"m_inj":8.23,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":32.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00011_35":{"P1":15.64,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":36.48,"Te_mat":-8.0,"Te_dong":-31.21,"Te_mn":-32.51,"T2":98.76,"T_hut":10.0,"T_long":34.48,"SH_m":16.5,"SH_d":28.1,"W":0.84,"I":2.08,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":29.15,"m_ng":7.73,"m_bp":21.42,"m_inj":7.67,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":40.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00010_35":{"P1":24.41,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":54.51,"Te_mat":-8.0,"Te_dong":-31.07,"Te_mn":-32.37,"T2":125.7,"T_hut":10.0,"T_long":52.51,"SH_m":16.5,"SH_d":28.04,"W":0.88,"I":2.13,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":23.82,"m_ng":8.2,"m_bp":15.62,"m_inj":8.27,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":29.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00011_40":{"P1":17.8,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":41.5,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":105.12,"T_hut":10.0,"T_long":39.5,"SH_m":16.5,"SH_d":28.09,"W":0.85,"I":2.1,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.43,"m":27.81,"m_ng":7.98,"m_bp":19.83,"m_inj":7.93,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":37.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"00010_40":{"P1":27.23,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":59.24,"Te_mat":-8.0,"Te_dong":-31.03,"Te_mn":-32.33,"T2":136.06,"T_hut":10.0,"T_long":57.24,"SH_m":16.5,"SH_d":28.02,"W":0.9,"I":2.15,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.42,"m":22.15,"m_ng":8.11,"m_bp":14.04,"m_inj":8.2,"m_m":0.0,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":26.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"00101_10":{"P1":7.35,"P2":0.82,"P3":0.79,"P4":3.6,"P5":5.38,"Tc":10.85,"Te_mat":-8.0,"Te_dong":-31.39,"Te_mn":-32.69,"T2":69.83,"T_hut":10.0,"T_long":8.29,"SH_m":5.0,"SH_d":0.0,"W":0.7,"I":1.94,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.33,"Q_ng":0.01,"m":34.46,"m_ng":0.42,"m_bp":28.97,"m_inj":5.57,"m_m":0.0,"m_d":0.0,"m_hg":5.08,"m_kvd":0.05,"kvr":97.0,"kvd":true,"muc_bc":46.52,"kvl":false,"kvp":false,"kvc":54.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00100_10":{"P1":7.35,"P2":0.82,"P3":0.79,"P4":3.6,"P5":5.38,"Tc":10.87,"Te_mat":-8.0,"Te_dong":-31.39,"Te_mn":-32.69,"T2":69.84,"T_hut":10.0,"T_long":8.3,"SH_m":5.0,"SH_d":0.0,"W":0.7,"I":1.94,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.33,"Q_ng":0.01,"m":34.46,"m_ng":0.42,"m_bp":28.96,"m_inj":5.57,"m_m":0.0,"m_d":0.0,"m_hg":5.08,"m_kvd":0.05,"kvr":97.0,"kvd":true,"muc_bc":46.52,"kvl":false,"kvp":false,"kvc":54.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00101_15":{"P1":8.42,"P2":0.82,"P3":0.8,"P4":3.6,"P5":5.38,"Tc":15.01,"Te_mat":-8.0,"Te_dong":-31.36,"Te_mn":-32.66,"T2":74.48,"T_hut":10.0,"T_long":13.01,"SH_m":5.0,"SH_d":0.0,"W":0.73,"I":1.97,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.4,"Q_ng":-0.05,"m":33.76,"m_ng":0.0,"m_bp":27.82,"m_inj":6.0,"m_m":0.0,"m_d":0.0,"m_hg":6.2,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":52.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00100_15":{"P1":8.42,"P2":0.82,"P3":0.8,"P4":3.6,"P5":5.38,"Tc":15.01,"Te_mat":-8.0,"Te_dong":-31.36,"Te_mn":-32.66,"T2":74.48,"T_hut":10.0,"T_long":13.01,"SH_m":5.0,"SH_d":0.0,"W":0.73,"I":1.97,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.4,"Q_ng":-0.05,"m":33.76,"m_ng":0.0,"m_bp":27.82,"m_inj":6.0,"m_m":0.0,"m_d":0.0,"m_hg":6.2,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":52.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00101_20":{"P1":9.83,"P2":0.82,"P3":0.8,"P4":3.6,"P5":5.38,"Tc":20.01,"Te_mat":-8.0,"Te_dong":-31.33,"Te_mn":-32.63,"T2":80.0,"T_hut":10.0,"T_long":18.01,"SH_m":5.0,"SH_d":0.0,"W":0.76,"I":2.01,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.42,"Q_ng":-0.04,"m":32.84,"m_ng":0.14,"m_bp":26.31,"m_inj":6.44,"m_m":0.0,"m_d":0.0,"m_hg":6.38,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":49.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00100_20":{"P1":9.83,"P2":0.82,"P3":0.8,"P4":3.6,"P5":5.38,"Tc":20.01,"Te_mat":-8.0,"Te_dong":-31.33,"Te_mn":-32.63,"T2":80.0,"T_hut":10.0,"T_long":18.01,"SH_m":5.0,"SH_d":0.0,"W":0.76,"I":2.01,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.42,"Q_ng":-0.04,"m":32.84,"m_ng":0.14,"m_bp":26.31,"m_inj":6.44,"m_m":0.0,"m_d":0.0,"m_hg":6.38,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":49.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00101_25":{"P1":11.4,"P2":0.82,"P3":0.8,"P4":3.6,"P5":5.38,"Tc":25.01,"Te_mat":-8.0,"Te_dong":-31.3,"Te_mn":-32.6,"T2":85.53,"T_hut":10.0,"T_long":23.01,"SH_m":5.0,"SH_d":0.0,"W":0.79,"I":2.04,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.44,"Q_ng":-0.04,"m":31.82,"m_ng":0.33,"m_bp":24.98,"m_inj":6.89,"m_m":0.0,"m_d":0.0,"m_hg":6.51,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":46.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00100_25":{"P1":11.4,"P2":0.82,"P3":0.8,"P4":3.6,"P5":5.38,"Tc":25.01,"Te_mat":-8.0,"Te_dong":-31.3,"Te_mn":-32.6,"T2":85.53,"T_hut":10.0,"T_long":23.01,"SH_m":5.0,"SH_d":0.0,"W":0.79,"I":2.04,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.44,"Q_ng":-0.04,"m":31.82,"m_ng":0.33,"m_bp":24.98,"m_inj":6.89,"m_m":0.0,"m_d":0.0,"m_hg":6.51,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":46.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00101_30":{"P1":13.14,"P2":0.83,"P3":0.8,"P4":3.6,"P5":5.38,"Tc":30.01,"Te_mat":-8.0,"Te_dong":-31.26,"Te_mn":-32.56,"T2":91.15,"T_hut":10.0,"T_long":28.01,"SH_m":5.0,"SH_d":0.0,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.45,"Q_ng":-0.03,"m":30.72,"m_ng":0.72,"m_bp":23.41,"m_inj":7.24,"m_m":0.0,"m_d":0.0,"m_hg":6.59,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":43.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00100_30":{"P1":13.14,"P2":0.83,"P3":0.8,"P4":3.6,"P5":5.38,"Tc":30.01,"Te_mat":-8.0,"Te_dong":-31.26,"Te_mn":-32.56,"T2":91.15,"T_hut":10.0,"T_long":28.01,"SH_m":5.0,"SH_d":0.0,"W":0.81,"I":2.06,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.45,"Q_ng":-0.03,"m":30.72,"m_ng":0.72,"m_bp":23.41,"m_inj":7.24,"m_m":0.0,"m_d":0.0,"m_hg":6.59,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":43.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00101_35":{"P1":15.04,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":35.01,"Te_mat":-8.0,"Te_dong":-31.22,"Te_mn":-32.52,"T2":96.99,"T_hut":10.0,"T_long":33.01,"SH_m":5.0,"SH_d":0.0,"W":0.83,"I":2.08,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.46,"Q_ng":-0.04,"m":29.52,"m_ng":0.92,"m_bp":21.96,"m_inj":7.61,"m_m":0.0,"m_d":0.0,"m_hg":6.63,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":41.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00100_35":{"P1":15.04,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":35.01,"Te_mat":-8.0,"Te_dong":-31.22,"Te_mn":-32.52,"T2":96.99,"T_hut":10.0,"T_long":33.01,"SH_m":5.0,"SH_d":0.0,"W":0.83,"I":2.08,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.46,"Q_ng":-0.04,"m":29.52,"m_ng":0.92,"m_bp":21.96,"m_inj":7.61,"m_m":0.0,"m_d":0.0,"m_hg":6.63,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":41.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00101_40":{"P1":17.14,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":40.01,"Te_mat":-8.0,"Te_dong":-31.18,"Te_mn":-32.48,"T2":103.18,"T_hut":10.0,"T_long":38.01,"SH_m":5.0,"SH_d":0.0,"W":0.85,"I":2.09,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.47,"Q_ng":-0.03,"m":28.22,"m_ng":1.31,"m_bp":20.28,"m_inj":7.85,"m_m":0.0,"m_d":0.0,"m_hg":6.63,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":38.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"00100_40":{"P1":17.14,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":40.01,"Te_mat":-8.0,"Te_dong":-31.18,"Te_mn":-32.48,"T2":103.18,"T_hut":10.0,"T_long":38.01,"SH_m":5.0,"SH_d":0.0,"W":0.85,"I":2.09,"Q_m":0.0,"Q_d":0.0,"Q_hg":0.47,"Q_ng":-0.03,"m":28.22,"m_ng":1.31,"m_bp":20.28,"m_inj":7.85,"m_m":0.0,"m_d":0.0,"m_hg":6.63,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":48.12,"kvl":false,"kvp":false,"kvc":38.0,"mo_m":0.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01001_10":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.0,"T_hut":10.0,"T_long":17.81,"SH_m":6.0,"SH_d":6.58,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.69,"m":30.88,"m_ng":11.31,"m_bp":19.58,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":0.0,"m_kvd":1.36,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.01,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01000_10":{"P1":18.52,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":43.07,"Te_mat":-8.0,"Te_dong":-31.04,"Te_mn":-32.34,"T2":107.0,"T_hut":10.0,"T_long":41.07,"SH_m":6.0,"SH_d":6.52,"W":0.86,"I":2.1,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.73,"m":27.59,"m_ng":13.47,"m_bp":14.12,"m_inj":6.69,"m_m":6.86,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":26.0,"mo_m":36.94,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01001_15":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.0,"T_hut":10.0,"T_long":17.81,"SH_m":6.0,"SH_d":6.58,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.69,"m":30.88,"m_ng":11.31,"m_bp":19.58,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":0.0,"m_kvd":1.36,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.01,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01000_15":{"P1":21.22,"P2":0.85,"P3":0.82,"P4":3.6,"P5":0.93,"Tc":48.6,"Te_mat":-8.0,"Te_dong":-30.99,"Te_mn":-32.29,"T2":115.05,"T_hut":10.0,"T_long":46.6,"SH_m":6.0,"SH_d":6.49,"W":0.87,"I":2.12,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.74,"m":25.96,"m_ng":13.92,"m_bp":12.03,"m_inj":6.69,"m_m":7.28,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":22.0,"mo_m":36.07,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01001_20":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.01,"T_hut":10.0,"T_long":17.9,"SH_m":6.0,"SH_d":6.58,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.69,"m":30.88,"m_ng":11.31,"m_bp":19.57,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":0.0,"m_kvd":1.36,"kvr":16.0,"kvd":true,"muc_bc":17.31,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.03,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01000_20":{"P1":24.05,"P2":0.85,"P3":0.83,"P4":3.6,"P5":0.93,"Tc":53.87,"Te_mat":-8.0,"Te_dong":-30.94,"Te_mn":-32.24,"T2":124.1,"T_hut":10.0,"T_long":51.87,"SH_m":6.0,"SH_d":6.47,"W":0.89,"I":2.13,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.75,"m":24.27,"m_ng":14.26,"m_bp":10.01,"m_inj":6.59,"m_m":7.77,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":19.0,"mo_m":35.72,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01001_25":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":0.91,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.16,"Te_mn":-32.46,"T2":91.0,"T_hut":10.0,"T_long":20.19,"SH_m":6.0,"SH_d":6.58,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.69,"m":30.89,"m_ng":11.54,"m_bp":19.35,"m_inj":5.85,"m_m":5.74,"m_d":0.0,"m_hg":0.0,"m_kvd":1.38,"kvr":35.0,"kvd":true,"muc_bc":23.86,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.66,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01000_25":{"P1":27.63,"P2":0.86,"P3":0.83,"P4":3.6,"P5":0.94,"Tc":59.89,"Te_mat":-8.0,"Te_dong":-30.88,"Te_mn":-32.18,"T2":137.13,"T_hut":10.0,"T_long":57.89,"SH_m":6.0,"SH_d":6.44,"W":0.91,"I":2.16,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.76,"m":22.17,"m_ng":14.68,"m_bp":7.49,"m_inj":6.26,"m_m":8.49,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":14.0,"mo_m":36.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"01001_30":{"P1":14.04,"P2":0.84,"P3":0.81,"P4":3.6,"P5":0.92,"Tc":32.43,"Te_mat":-8.0,"Te_dong":-31.12,"Te_mn":-32.42,"T2":93.76,"T_hut":10.0,"T_long":30.43,"SH_m":6.0,"SH_d":6.56,"W":0.83,"I":2.07,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.71,"m":30.36,"m_ng":12.53,"m_bp":17.83,"m_inj":6.36,"m_m":6.22,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":33.0,"mo_m":40.04,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01000_30":{"P1":32.14,"P2":0.86,"P3":0.84,"P4":3.6,"P5":0.94,"Tc":66.64,"Te_mat":-8.0,"Te_dong":-30.8,"Te_mn":-32.1,"T2":157.84,"T_hut":10.0,"T_long":64.64,"SH_m":6.0,"SH_d":6.4,"W":0.96,"I":2.21,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.81,"m":19.57,"m_ng":15.23,"m_bp":4.34,"m_inj":5.61,"m_m":9.68,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":8.0,"mo_m":37.67,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"01001_35":{"P1":16.05,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":37.46,"Te_mat":-8.0,"Te_dong":-31.08,"Te_mn":-32.38,"T2":99.77,"T_hut":10.0,"T_long":35.46,"SH_m":6.0,"SH_d":6.54,"W":0.84,"I":2.09,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.72,"m":29.1,"m_ng":12.98,"m_bp":16.12,"m_inj":6.56,"m_m":6.5,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":30.0,"mo_m":38.32,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01000_35":{"P1":50.75,"P2":2.14,"P3":2.1,"P4":3.6,"P5":2.26,"Tc":87.49,"Te_mat":-8.0,"Te_dong":-17.72,"Te_mn":-19.02,"T2":217.12,"T_hut":39.52,"T_long":85.49,"SH_m":7.81,"SH_d":0.0,"W":1.49,"I":2.76,"Q_m":0.16,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.15,"m":33.03,"m_ng":33.03,"m_bp":0.0,"m_inj":0.0,"m_m":33.03,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"01001_40":{"P1":18.26,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":42.5,"Te_mat":-8.0,"Te_dong":-31.04,"Te_mn":-32.34,"T2":106.23,"T_hut":10.0,"T_long":40.5,"SH_m":6.0,"SH_d":6.52,"W":0.86,"I":2.1,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.0,"Q_ng":0.73,"m":27.75,"m_ng":13.42,"m_bp":14.33,"m_inj":6.68,"m_m":6.83,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":27.0,"mo_m":37.06,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01000_40":{"P1":52.99,"P2":2.24,"P3":2.21,"P4":3.6,"P5":2.36,"Tc":89.41,"Te_mat":-8.0,"Te_dong":-16.83,"Te_mn":-18.13,"T2":226.42,"T_hut":40.86,"T_long":87.41,"SH_m":8.51,"SH_d":0.0,"W":1.53,"I":2.81,"Q_m":0.12,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.09,"m":33.81,"m_ng":33.81,"m_bp":0.0,"m_inj":0.0,"m_m":33.81,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"01011_10":{"P1":13.13,"P2":0.85,"P3":0.82,"P4":3.6,"P5":0.93,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-30.99,"Te_mn":-32.29,"T2":90.75,"T_hut":10.0,"T_long":17.81,"SH_m":23.26,"SH_d":28.0,"W":0.82,"I":2.07,"Q_m":0.66,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.16,"m":31.2,"m_ng":18.97,"m_bp":12.23,"m_inj":4.07,"m_m":14.85,"m_d":0.0,"m_hg":0.0,"m_kvd":2.28,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":23.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"01010_10":{"P1":38.75,"P2":1.6,"P3":1.57,"P4":3.6,"P5":1.71,"Tc":75.2,"Te_mat":-8.0,"Te_dong":-22.58,"Te_mn":-23.88,"T2":181.49,"T_hut":43.47,"T_long":73.2,"SH_m":24.44,"SH_d":23.79,"W":1.24,"I":2.5,"Q_m":0.6,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.43,"m":28.52,"m_ng":28.52,"m_bp":0.0,"m_inj":0.0,"m_m":28.52,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"01011_15":{"P1":13.13,"P2":0.85,"P3":0.82,"P4":3.6,"P5":0.93,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-30.99,"Te_mn":-32.29,"T2":90.75,"T_hut":10.0,"T_long":18.12,"SH_m":23.29,"SH_d":28.0,"W":0.82,"I":2.07,"Q_m":0.65,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.15,"m":31.19,"m_ng":18.88,"m_bp":12.31,"m_inj":4.12,"m_m":14.85,"m_d":0.0,"m_hg":0.0,"m_kvd":2.27,"kvr":18.0,"kvd":true,"muc_bc":17.95,"kvl":false,"kvp":true,"kvc":23.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"01010_15":{"P1":42.39,"P2":1.79,"P3":1.76,"P4":3.6,"P5":1.9,"Tc":79.32,"Te_mat":-8.0,"Te_dong":-20.82,"Te_mn":-22.12,"T2":193.27,"T_hut":46.24,"T_long":77.32,"SH_m":25.92,"SH_d":22.91,"W":1.32,"I":2.59,"Q_m":0.53,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.42,"m":29.96,"m_ng":29.96,"m_bp":0.0,"m_inj":0.0,"m_m":29.96,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"01011_20":{"P1":13.13,"P2":0.85,"P3":0.82,"P4":3.6,"P5":0.93,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-30.99,"Te_mn":-32.29,"T2":90.75,"T_hut":10.0,"T_long":19.34,"SH_m":23.41,"SH_d":27.99,"W":0.82,"I":2.07,"Q_m":0.65,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.15,"m":31.2,"m_ng":18.98,"m_bp":12.21,"m_inj":4.19,"m_m":14.85,"m_d":0.0,"m_hg":0.0,"m_kvd":2.28,"kvr":28.0,"kvd":true,"muc_bc":21.43,"kvl":false,"kvp":true,"kvc":23.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"01010_20":{"P1":45.56,"P2":1.95,"P3":1.91,"P4":3.6,"P5":2.06,"Tc":82.62,"Te_mat":-8.0,"Te_dong":-19.37,"Te_mn":-20.67,"T2":204.54,"T_hut":48.62,"T_long":80.62,"SH_m":27.38,"SH_d":22.19,"W":1.39,"I":2.66,"Q_m":0.45,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.38,"m":31.16,"m_ng":31.16,"m_bp":0.0,"m_inj":0.0,"m_m":31.16,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"01011_25":{"P1":13.13,"P2":0.85,"P3":0.82,"P4":3.6,"P5":0.93,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-30.98,"Te_mn":-32.28,"T2":90.74,"T_hut":10.0,"T_long":23.94,"SH_m":23.87,"SH_d":27.99,"W":0.82,"I":2.07,"Q_m":0.63,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.13,"m":31.21,"m_ng":19.32,"m_bp":11.89,"m_inj":4.51,"m_m":14.85,"m_d":0.0,"m_hg":0.0,"m_kvd":2.32,"kvr":66.0,"kvd":true,"muc_bc":34.62,"kvl":false,"kvp":true,"kvc":22.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"01010_25":{"P1":48.37,"P2":2.09,"P3":2.05,"P4":3.6,"P5":2.2,"Tc":85.33,"Te_mat":-8.0,"Te_dong":-18.16,"Te_mn":-19.46,"T2":215.23,"T_hut":50.67,"T_long":83.33,"SH_m":28.76,"SH_d":21.58,"W":1.45,"I":2.73,"Q_m":0.36,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.33,"m":32.18,"m_ng":32.18,"m_bp":0.0,"m_inj":0.0,"m_m":32.19,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"01011_30":{"P1":14.63,"P2":0.85,"P3":0.83,"P4":3.6,"P5":0.93,"Tc":33.96,"Te_mat":-8.0,"Te_dong":-30.93,"Te_mn":-32.23,"T2":95.28,"T_hut":10.0,"T_long":31.96,"SH_m":23.71,"SH_d":27.96,"W":0.84,"I":2.08,"Q_m":0.64,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.15,"m":30.31,"m_ng":20.65,"m_bp":9.66,"m_inj":4.76,"m_m":15.98,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":18.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"01010_30":{"P1":50.85,"P2":2.21,"P3":2.17,"P4":3.6,"P5":2.33,"Tc":87.58,"Te_mat":-8.0,"Te_dong":-17.13,"Te_mn":-18.43,"T2":224.98,"T_hut":52.16,"T_long":85.58,"SH_m":29.54,"SH_d":21.07,"W":1.51,"I":2.78,"Q_m":0.3,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.27,"m":33.07,"m_ng":33.07,"m_bp":0.0,"m_inj":0.0,"m_m":33.07,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"01011_35":{"P1":16.76,"P2":0.86,"P3":0.83,"P4":3.6,"P5":0.94,"Tc":39.15,"Te_mat":-8.0,"Te_dong":-30.86,"Te_mn":-32.16,"T2":101.53,"T_hut":10.0,"T_long":37.15,"SH_m":23.05,"SH_d":27.93,"W":0.85,"I":2.1,"Q_m":0.66,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.21,"m":29.02,"m_ng":22.07,"m_bp":6.96,"m_inj":4.57,"m_m":17.45,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":13.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"01010_35":{"P1":53.05,"P2":2.31,"P3":2.27,"P4":3.6,"P5":2.43,"Tc":89.45,"Te_mat":-8.0,"Te_dong":-16.29,"Te_mn":-17.59,"T2":233.67,"T_hut":52.98,"T_long":87.45,"SH_m":29.46,"SH_d":20.64,"W":1.55,"I":2.83,"Q_m":0.31,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.2,"m":33.83,"m_ng":33.83,"m_bp":0.0,"m_inj":0.0,"m_m":33.83,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"01011_40":{"P1":19.09,"P2":0.86,"P3":0.84,"P4":3.6,"P5":0.94,"Tc":44.27,"Te_mat":-8.0,"Te_dong":-30.8,"Te_mn":-32.1,"T2":108.24,"T_hut":10.0,"T_long":42.27,"SH_m":22.51,"SH_d":27.9,"W":0.87,"I":2.11,"Q_m":0.69,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.24,"m":27.63,"m_ng":23.2,"m_bp":4.43,"m_inj":4.35,"m_m":18.93,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":8.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"01010_40":{"P1":55.09,"P2":2.4,"P3":2.36,"P4":3.6,"P5":2.53,"Tc":91.11,"Te_mat":-8.0,"Te_dong":-15.52,"Te_mn":-16.82,"T2":242.01,"T_hut":53.7,"T_long":89.11,"SH_m":29.38,"SH_d":20.26,"W":1.6,"I":2.87,"Q_m":0.31,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.12,"m":34.52,"m_ng":34.52,"m_bp":0.0,"m_inj":0.0,"m_m":34.52,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"01101_10":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.0,"T_hut":10.0,"T_long":17.81,"SH_m":6.0,"SH_d":0.0,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.65,"Q_ng":0.04,"m":30.88,"m_ng":1.76,"m_bp":19.58,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":9.55,"m_kvd":0.21,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.01,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01100_10":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.0,"T_hut":10.0,"T_long":17.81,"SH_m":6.0,"SH_d":0.0,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.65,"Q_ng":0.04,"m":30.88,"m_ng":1.76,"m_bp":19.58,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":9.55,"m_kvd":0.21,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.01,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01101_15":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.0,"T_hut":10.0,"T_long":17.81,"SH_m":6.0,"SH_d":0.0,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.65,"Q_ng":0.04,"m":30.88,"m_ng":1.76,"m_bp":19.58,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":9.55,"m_kvd":0.21,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.01,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01100_15":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.0,"T_hut":10.0,"T_long":17.81,"SH_m":6.0,"SH_d":0.0,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.65,"Q_ng":0.04,"m":30.88,"m_ng":1.76,"m_bp":19.58,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":9.55,"m_kvd":0.21,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.01,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01101_20":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.01,"T_hut":10.0,"T_long":17.82,"SH_m":6.0,"SH_d":0.0,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.65,"Q_ng":0.04,"m":30.88,"m_ng":1.76,"m_bp":19.58,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":9.55,"m_kvd":0.21,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.01,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01100_20":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.01,"T_hut":10.0,"T_long":17.82,"SH_m":6.0,"SH_d":0.0,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.65,"Q_ng":0.04,"m":30.88,"m_ng":1.76,"m_bp":19.58,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":9.55,"m_kvd":0.21,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.01,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01101_25":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.01,"T_hut":10.0,"T_long":17.82,"SH_m":6.0,"SH_d":0.0,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.65,"Q_ng":0.04,"m":30.88,"m_ng":1.76,"m_bp":19.58,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":9.55,"m_kvd":0.21,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.01,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01100_25":{"P1":13.13,"P2":0.83,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.17,"Te_mn":-32.47,"T2":91.01,"T_hut":10.0,"T_long":17.82,"SH_m":6.0,"SH_d":0.0,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.65,"Q_ng":0.04,"m":30.88,"m_ng":1.76,"m_bp":19.58,"m_inj":5.75,"m_m":5.65,"m_d":0.0,"m_hg":9.55,"m_kvd":0.21,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":true,"kvc":36.0,"mo_m":38.01,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01101_30":{"P1":13.19,"P2":0.84,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":30.17,"Te_mat":-8.0,"Te_dong":-31.14,"Te_mn":-32.44,"T2":91.17,"T_hut":10.0,"T_long":28.17,"SH_m":6.0,"SH_d":0.0,"W":0.82,"I":2.06,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.65,"Q_ng":0.05,"m":30.88,"m_ng":2.73,"m_bp":18.59,"m_inj":6.25,"m_m":6.11,"m_d":0.0,"m_hg":9.56,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":34.0,"mo_m":40.99,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01100_30":{"P1":13.95,"P2":0.84,"P3":0.81,"P4":3.6,"P5":5.38,"Tc":32.2,"Te_mat":-8.0,"Te_dong":-31.13,"Te_mn":-32.43,"T2":93.51,"T_hut":10.0,"T_long":30.2,"SH_m":6.0,"SH_d":0.0,"W":0.83,"I":2.07,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.66,"Q_ng":0.05,"m":30.41,"m_ng":2.95,"m_bp":17.9,"m_inj":6.35,"m_m":6.21,"m_d":0.0,"m_hg":9.56,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":33.0,"mo_m":40.13,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01101_35":{"P1":15.11,"P2":0.84,"P3":0.82,"P4":3.6,"P5":5.38,"Tc":35.18,"Te_mat":-8.0,"Te_dong":-31.1,"Te_mn":-32.4,"T2":97.01,"T_hut":10.0,"T_long":33.18,"SH_m":6.0,"SH_d":0.0,"W":0.84,"I":2.08,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.66,"Q_ng":0.05,"m":29.68,"m_ng":3.24,"m_bp":16.9,"m_inj":6.47,"m_m":6.37,"m_d":0.0,"m_hg":9.55,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":31.0,"mo_m":39.04,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01100_35":{"P1":16.09,"P2":0.84,"P3":0.82,"P4":3.6,"P5":5.38,"Tc":37.55,"Te_mat":-8.0,"Te_dong":-31.08,"Te_mn":-32.38,"T2":99.88,"T_hut":10.0,"T_long":35.55,"SH_m":6.0,"SH_d":0.0,"W":0.84,"I":2.09,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.67,"Q_ng":0.06,"m":29.09,"m_ng":3.55,"m_bp":16.0,"m_inj":6.53,"m_m":6.51,"m_d":0.0,"m_hg":9.53,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":30.0,"mo_m":38.29,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01101_40":{"P1":17.23,"P2":0.84,"P3":0.82,"P4":3.6,"P5":5.38,"Tc":40.21,"Te_mat":-8.0,"Te_dong":-31.06,"Te_mn":-32.36,"T2":103.22,"T_hut":10.0,"T_long":38.21,"SH_m":6.0,"SH_d":0.0,"W":0.85,"I":2.1,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.67,"Q_ng":0.06,"m":28.38,"m_ng":3.83,"m_bp":15.04,"m_inj":6.59,"m_m":6.67,"m_d":0.0,"m_hg":9.51,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":28.0,"mo_m":37.58,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"01100_40":{"P1":18.23,"P2":0.84,"P3":0.82,"P4":3.6,"P5":5.38,"Tc":42.43,"Te_mat":-8.0,"Te_dong":-31.04,"Te_mn":-32.34,"T2":106.14,"T_hut":10.0,"T_long":40.43,"SH_m":6.0,"SH_d":0.0,"W":0.86,"I":2.1,"Q_m":0.24,"Q_d":0.0,"Q_hg":0.67,"Q_ng":0.05,"m":27.77,"m_ng":3.94,"m_bp":14.35,"m_inj":6.68,"m_m":6.82,"m_d":0.0,"m_hg":9.48,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":true,"kvc":27.0,"mo_m":37.07,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"10001_10":{"P1":13.13,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.1,"Te_mn":-32.4,"T2":90.9,"T_hut":10.0,"T_long":17.81,"SH_m":5.0,"SH_d":6.0,"W":0.82,"I":2.06,"Q_m":0.0,"Q_d":0.39,"Q_hg":0.0,"Q_ng":0.87,"m":31.0,"m_ng":14.25,"m_bp":16.76,"m_inj":4.42,"m_m":0.0,"m_d":9.76,"m_hg":0.0,"m_kvd":1.71,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":false,"kvc":31.0,"mo_m":0.0,"mo_d":45.7,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"10000_10":{"P1":22.93,"P2":0.86,"P3":0.83,"P4":3.6,"P5":0.94,"Tc":51.84,"Te_mat":-8.0,"Te_dong":-30.88,"Te_mn":-32.18,"T2":120.21,"T_hut":10.0,"T_long":49.84,"SH_m":5.0,"SH_d":6.0,"W":0.88,"I":2.13,"Q_m":0.0,"Q_d":0.38,"Q_hg":0.0,"Q_ng":0.92,"m":25.07,"m_ng":17.53,"m_bp":7.55,"m_inj":4.48,"m_m":0.0,"m_d":13.12,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":14.0,"mo_m":0.0,"mo_d":45.79,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"10001_15":{"P1":13.13,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.1,"Te_mn":-32.4,"T2":90.91,"T_hut":10.0,"T_long":17.81,"SH_m":5.0,"SH_d":6.0,"W":0.82,"I":2.06,"Q_m":0.0,"Q_d":0.39,"Q_hg":0.0,"Q_ng":0.87,"m":31.0,"m_ng":14.25,"m_bp":16.76,"m_inj":4.42,"m_m":0.0,"m_d":9.76,"m_hg":0.0,"m_kvd":1.71,"kvr":15.0,"kvd":true,"muc_bc":17.08,"kvl":false,"kvp":false,"kvc":31.0,"mo_m":0.0,"mo_d":45.7,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"10000_15":{"P1":26.45,"P2":0.86,"P3":0.84,"P4":3.6,"P5":0.94,"Tc":57.98,"Te_mat":-8.0,"Te_dong":-30.81,"Te_mn":-32.11,"T2":132.3,"T_hut":10.0,"T_long":55.98,"SH_m":5.0,"SH_d":6.0,"W":0.9,"I":2.15,"Q_m":0.0,"Q_d":0.38,"Q_hg":0.0,"Q_ng":0.95,"m":23.01,"m_ng":18.23,"m_bp":4.78,"m_inj":3.85,"m_m":0.0,"m_d":14.3,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":9.0,"mo_m":0.0,"mo_d":46.31,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"10001_20":{"P1":13.13,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.1,"Te_mn":-32.4,"T2":90.91,"T_hut":10.0,"T_long":18.42,"SH_m":5.0,"SH_d":6.0,"W":0.82,"I":2.06,"Q_m":0.0,"Q_d":0.39,"Q_hg":0.0,"Q_ng":0.86,"m":31.0,"m_ng":14.19,"m_bp":16.81,"m_inj":4.47,"m_m":0.0,"m_d":9.81,"m_hg":0.0,"m_kvd":1.7,"kvr":20.0,"kvd":true,"muc_bc":18.81,"kvl":false,"kvp":false,"kvc":31.0,"mo_m":0.0,"mo_d":45.91,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"10000_20":{"P1":31.25,"P2":0.87,"P3":0.84,"P4":3.6,"P5":0.95,"Tc":65.37,"Te_mat":-8.0,"Te_dong":-30.73,"Te_mn":-32.03,"T2":152.78,"T_hut":10.0,"T_long":63.37,"SH_m":5.0,"SH_d":6.0,"W":0.95,"I":2.2,"Q_m":0.0,"Q_d":0.38,"Q_hg":0.0,"Q_ng":1.0,"m":20.24,"m_ng":19.06,"m_bp":1.18,"m_inj":2.75,"m_m":0.0,"m_d":16.41,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":2.0,"mo_m":0.0,"mo_d":48.78,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"10001_25":{"P1":13.13,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.09,"Te_mn":-32.39,"T2":90.9,"T_hut":10.0,"T_long":21.57,"SH_m":5.0,"SH_d":6.0,"W":0.82,"I":2.06,"Q_m":0.0,"Q_d":0.39,"Q_hg":0.0,"Q_ng":0.87,"m":31.02,"m_ng":14.64,"m_bp":16.38,"m_inj":4.54,"m_m":0.0,"m_d":10.04,"m_hg":0.0,"m_kvd":1.76,"kvr":46.0,"kvd":true,"muc_bc":27.82,"kvl":false,"kvp":false,"kvc":30.0,"mo_m":0.0,"mo_d":47.01,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"10000_25":{"P1":36.42,"P2":0.95,"P3":0.93,"P4":3.6,"P5":1.03,"Tc":72.34,"Te_mat":-8.0,"Te_dong":-29.72,"Te_mn":-31.02,"T2":189.24,"T_hut":24.39,"T_long":70.34,"SH_m":5.0,"SH_d":6.0,"W":1.05,"I":2.3,"Q_m":0.0,"Q_d":0.34,"Q_hg":0.0,"Q_ng":1.04,"m":17.98,"m_ng":17.98,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":17.98,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":49.46,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"10001_30":{"P1":14.26,"P2":0.84,"P3":0.82,"P4":3.6,"P5":0.92,"Tc":33.01,"Te_mat":-8.0,"Te_dong":-31.05,"Te_mn":-32.35,"T2":94.34,"T_hut":10.0,"T_long":31.01,"SH_m":5.0,"SH_d":6.0,"W":0.83,"I":2.08,"Q_m":0.0,"Q_d":0.39,"Q_hg":0.0,"Q_ng":0.88,"m":30.34,"m_ng":15.62,"m_bp":14.72,"m_inj":4.86,"m_m":0.0,"m_d":10.85,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":27.0,"mo_m":0.0,"mo_d":48.6,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"10000_30":{"P1":40.54,"P2":1.08,"P3":1.05,"P4":3.6,"P5":1.17,"Tc":77.27,"Te_mat":-8.0,"Te_dong":-28.17,"Te_mn":-29.47,"T2":207.49,"T_hut":27.37,"T_long":75.27,"SH_m":5.0,"SH_d":6.0,"W":1.15,"I":2.4,"Q_m":0.0,"Q_d":0.27,"Q_hg":0.0,"Q_ng":1.04,"m":18.12,"m_ng":18.12,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":18.13,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":47.27,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"10001_35":{"P1":16.3,"P2":0.85,"P3":0.82,"P4":3.6,"P5":0.93,"Tc":38.06,"Te_mat":-8.0,"Te_dong":-31.01,"Te_mn":-32.31,"T2":100.39,"T_hut":10.0,"T_long":36.06,"SH_m":5.0,"SH_d":6.0,"W":0.85,"I":2.09,"Q_m":0.0,"Q_d":0.39,"Q_hg":0.0,"Q_ng":0.89,"m":29.08,"m_ng":16.2,"m_bp":12.88,"m_inj":4.9,"m_m":0.0,"m_d":11.34,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":24.0,"mo_m":0.0,"mo_d":47.31,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"10000_35":{"P1":44.88,"P2":1.22,"P3":1.2,"P4":3.6,"P5":1.31,"Tc":81.94,"Te_mat":-8.0,"Te_dong":-26.54,"Te_mn":-27.84,"T2":227.4,"T_hut":30.23,"T_long":79.94,"SH_m":5.0,"SH_d":6.0,"W":1.26,"I":2.52,"Q_m":0.0,"Q_d":0.19,"Q_hg":0.0,"Q_ng":1.03,"m":18.44,"m_ng":18.44,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":18.45,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":45.73,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"10001_40":{"P1":18.53,"P2":0.85,"P3":0.83,"P4":3.6,"P5":0.93,"Tc":43.09,"Te_mat":-8.0,"Te_dong":-30.96,"Te_mn":-32.26,"T2":106.89,"T_hut":10.0,"T_long":41.09,"SH_m":5.0,"SH_d":6.0,"W":0.86,"I":2.11,"Q_m":0.0,"Q_d":0.39,"Q_hg":0.0,"Q_ng":0.91,"m":27.72,"m_ng":16.78,"m_bp":10.93,"m_inj":4.82,"m_m":0.0,"m_d":11.9,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":20.0,"mo_m":0.0,"mo_d":46.39,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"10000_40":{"P1":49.23,"P2":1.36,"P3":1.33,"P4":3.6,"P5":1.46,"Tc":86.13,"Te_mat":-8.0,"Te_dong":-25.04,"Te_mn":-26.34,"T2":249.23,"T_hut":32.84,"T_long":84.13,"SH_m":5.0,"SH_d":6.0,"W":1.38,"I":2.65,"Q_m":0.0,"Q_d":0.09,"Q_hg":0.0,"Q_ng":1.02,"m":18.68,"m_ng":18.68,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":18.67,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":44.19,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"10011_10":{"P1":13.13,"P2":0.86,"P3":0.83,"P4":3.6,"P5":0.94,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-30.86,"Te_mn":-32.16,"T2":90.56,"T_hut":10.0,"T_long":18.06,"SH_m":16.5,"SH_d":44.52,"W":0.82,"I":2.07,"Q_m":0.0,"Q_d":0.96,"Q_hg":0.0,"Q_ng":1.49,"m":31.42,"m_ng":24.52,"m_bp":6.9,"m_inj":3.13,"m_m":0.0,"m_d":21.34,"m_hg":0.0,"m_kvd":2.94,"kvr":17.0,"kvd":true,"muc_bc":17.78,"kvl":false,"kvp":false,"kvc":13.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"10010_10":{"P1":45.81,"P2":2.4,"P3":2.37,"P4":3.6,"P5":2.53,"Tc":82.87,"Te_mat":-8.0,"Te_dong":-15.52,"Te_mn":-16.82,"T2":196.28,"T_hut":49.01,"T_long":80.87,"SH_m":16.5,"SH_d":34.2,"W":1.55,"I":2.82,"Q_m":0.0,"Q_d":0.57,"Q_hg":0.0,"Q_ng":1.6,"m":40.21,"m_ng":40.21,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":40.21,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"10011_15":{"P1":13.13,"P2":0.86,"P3":0.83,"P4":3.6,"P5":0.94,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-30.86,"Te_mn":-32.16,"T2":90.56,"T_hut":10.0,"T_long":18.82,"SH_m":16.5,"SH_d":44.59,"W":0.82,"I":2.07,"Q_m":0.0,"Q_d":0.96,"Q_hg":0.0,"Q_ng":1.49,"m":31.43,"m_ng":24.57,"m_bp":6.86,"m_inj":3.18,"m_m":0.0,"m_d":21.34,"m_hg":0.0,"m_kvd":2.95,"kvr":23.0,"kvd":true,"muc_bc":19.96,"kvl":false,"kvp":false,"kvc":13.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"10010_15":{"P1":48.06,"P2":2.52,"P3":2.48,"P4":3.6,"P5":2.65,"Tc":85.05,"Te_mat":-8.0,"Te_dong":-14.58,"Te_mn":-15.88,"T2":204.86,"T_hut":50.6,"T_long":83.05,"SH_m":16.5,"SH_d":34.49,"W":1.6,"I":2.87,"Q_m":0.0,"Q_d":0.48,"Q_hg":0.0,"Q_ng":1.54,"m":41.19,"m_ng":41.19,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":41.19,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"10011_20":{"P1":13.13,"P2":0.86,"P3":0.83,"P4":3.6,"P5":0.94,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-30.86,"Te_mn":-32.16,"T2":90.56,"T_hut":10.0,"T_long":20.5,"SH_m":16.5,"SH_d":44.76,"W":0.82,"I":2.07,"Q_m":0.0,"Q_d":0.95,"Q_hg":0.0,"Q_ng":1.47,"m":31.43,"m_ng":24.59,"m_bp":6.83,"m_inj":3.33,"m_m":0.0,"m_d":21.34,"m_hg":0.0,"m_kvd":2.95,"kvr":37.0,"kvd":true,"muc_bc":24.76,"kvl":false,"kvp":false,"kvc":13.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"10010_20":{"P1":50.06,"P2":2.63,"P3":2.59,"P4":3.6,"P5":2.76,"Tc":86.88,"Te_mat":-8.0,"Te_dong":-13.78,"Te_mn":-15.08,"T2":212.65,"T_hut":51.72,"T_long":84.88,"SH_m":16.5,"SH_d":34.34,"W":1.64,"I":2.92,"Q_m":0.0,"Q_d":0.42,"Q_hg":0.0,"Q_ng":1.47,"m":42.04,"m_ng":42.04,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":42.04,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"10011_25":{"P1":13.13,"P2":0.86,"P3":0.84,"P4":3.6,"P5":0.94,"Tc":30.01,"Te_mat":-8.0,"Te_dong":-30.85,"Te_mn":-32.15,"T2":90.55,"T_hut":10.0,"T_long":27.64,"SH_m":16.5,"SH_d":45.47,"W":0.83,"I":2.07,"Q_m":0.0,"Q_d":0.9,"Q_hg":0.0,"Q_ng":1.43,"m":31.45,"m_ng":25.24,"m_bp":6.21,"m_inj":3.84,"m_m":0.0,"m_d":21.34,"m_hg":0.0,"m_kvd":3.03,"kvr":97.0,"kvd":true,"muc_bc":45.2,"kvl":false,"kvp":false,"kvc":12.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"10010_25":{"P1":51.86,"P2":2.72,"P3":2.68,"P4":3.6,"P5":2.85,"Tc":88.46,"Te_mat":-8.0,"Te_dong":-13.1,"Te_mn":-14.4,"T2":219.67,"T_hut":52.36,"T_long":86.46,"SH_m":16.5,"SH_d":33.63,"W":1.68,"I":2.96,"Q_m":0.0,"Q_d":0.43,"Q_hg":0.0,"Q_ng":1.4,"m":42.79,"m_ng":42.79,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":42.79,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"10011_30":{"P1":15.08,"P2":0.86,"P3":0.84,"P4":3.6,"P5":0.94,"Tc":35.1,"Te_mat":-8.0,"Te_dong":-30.78,"Te_mn":-32.08,"T2":96.41,"T_hut":10.0,"T_long":33.1,"SH_m":16.5,"SH_d":45.0,"W":0.84,"I":2.09,"Q_m":0.0,"Q_d":0.93,"Q_hg":0.0,"Q_ng":1.49,"m":30.27,"m_ng":26.76,"m_bp":3.51,"m_inj":3.7,"m_m":0.0,"m_d":22.98,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":7.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"10010_30":{"P1":53.55,"P2":2.8,"P3":2.76,"P4":3.6,"P5":2.94,"Tc":89.87,"Te_mat":-8.0,"Te_dong":-12.47,"Te_mn":-13.77,"T2":226.44,"T_hut":52.94,"T_long":87.87,"SH_m":16.5,"SH_d":32.98,"W":1.71,"I":2.99,"Q_m":0.0,"Q_d":0.43,"Q_hg":0.0,"Q_ng":1.32,"m":43.48,"m_ng":43.48,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":43.48,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"10011_35":{"P1":17.24,"P2":0.87,"P3":0.85,"P4":3.6,"P5":0.95,"Tc":40.24,"Te_mat":-8.0,"Te_dong":-30.72,"Te_mn":-32.02,"T2":102.69,"T_hut":10.0,"T_long":38.24,"SH_m":16.5,"SH_d":44.56,"W":0.86,"I":2.11,"Q_m":0.0,"Q_d":0.95,"Q_hg":0.0,"Q_ng":1.53,"m":28.97,"m_ng":28.08,"m_bp":0.89,"m_inj":3.48,"m_m":0.0,"m_d":24.67,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":2.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"10010_35":{"P1":55.15,"P2":2.88,"P3":2.84,"P4":3.6,"P5":3.02,"Tc":91.16,"Te_mat":-8.0,"Te_dong":-11.9,"Te_mn":-13.2,"T2":232.98,"T_hut":53.46,"T_long":89.16,"SH_m":16.5,"SH_d":32.38,"W":1.74,"I":3.03,"Q_m":0.0,"Q_d":0.43,"Q_hg":0.0,"Q_ng":1.24,"m":44.13,"m_ng":44.13,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":44.13,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"10011_40":{"P1":19.62,"P2":0.91,"P3":0.88,"P4":3.6,"P5":0.99,"Tc":45.38,"Te_mat":-8.0,"Te_dong":-30.23,"Te_mn":-31.53,"T2":128.0,"T_hut":30.93,"T_long":43.38,"SH_m":16.5,"SH_d":43.77,"W":0.89,"I":2.14,"Q_m":0.0,"Q_d":0.97,"Q_hg":0.0,"Q_ng":1.57,"m":26.38,"m_ng":26.38,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":26.38,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"10010_40":{"P1":56.66,"P2":2.95,"P3":2.91,"P4":3.6,"P5":3.09,"Tc":92.33,"Te_mat":-8.0,"Te_dong":-11.36,"Te_mn":-12.66,"T2":239.29,"T_hut":53.94,"T_long":90.33,"SH_m":16.5,"SH_d":31.83,"W":1.77,"I":3.06,"Q_m":0.0,"Q_d":0.43,"Q_hg":0.0,"Q_ng":1.15,"m":44.73,"m_ng":44.73,"m_bp":0.0,"m_inj":0.0,"m_m":0.0,"m_d":44.73,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":46.25,"kvl":false,"kvp":false,"kvc":0.0,"mo_m":0.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"11001_10":{"P1":13.13,"P2":0.85,"P3":0.82,"P4":3.6,"P5":0.93,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.01,"Te_mn":-32.31,"T2":90.77,"T_hut":10.0,"T_long":17.81,"SH_m":6.0,"SH_d":6.0,"W":0.82,"I":2.07,"Q_m":0.24,"Q_d":0.39,"Q_hg":0.0,"Q_ng":1.12,"m":31.17,"m_ng":18.3,"m_bp":12.87,"m_inj":3.06,"m_m":5.65,"m_d":9.67,"m_hg":0.0,"m_kvd":2.2,"kvr":15.0,"kvd":true,"muc_bc":15.2,"kvl":false,"kvp":true,"kvc":24.0,"mo_m":38.01,"mo_d":45.28,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"11000_10":{"P1":30.95,"P2":1.01,"P3":0.98,"P4":3.6,"P5":1.09,"Tc":64.94,"Te_mat":-8.0,"Te_dong":-29.0,"Te_mn":-30.3,"T2":155.63,"T_hut":23.48,"T_long":62.94,"SH_m":6.0,"SH_d":6.0,"W":0.99,"I":2.24,"Q_m":0.24,"Q_d":0.31,"Q_hg":0.0,"Q_ng":1.21,"m":22.42,"m_ng":22.42,"m_bp":0.0,"m_inj":0.0,"m_m":9.33,"m_d":13.09,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":37.07,"mo_d":39.2,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"11001_15":{"P1":13.13,"P2":0.85,"P3":0.82,"P4":3.6,"P5":0.93,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.0,"Te_mn":-32.3,"T2":90.77,"T_hut":10.0,"T_long":18.05,"SH_m":6.0,"SH_d":6.0,"W":0.82,"I":2.07,"Q_m":0.24,"Q_d":0.39,"Q_hg":0.0,"Q_ng":1.12,"m":31.17,"m_ng":18.33,"m_bp":12.84,"m_inj":3.06,"m_m":5.65,"m_d":9.68,"m_hg":0.0,"m_kvd":2.2,"kvr":17.0,"kvd":true,"muc_bc":15.89,"kvl":false,"kvp":true,"kvc":24.0,"mo_m":38.08,"mo_d":45.36,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"11000_15":{"P1":34.08,"P2":1.11,"P3":1.08,"P4":3.6,"P5":1.2,"Tc":69.31,"Te_mat":-8.0,"Te_dong":-27.82,"Te_mn":-29.12,"T2":166.78,"T_hut":26.25,"T_long":67.31,"SH_m":6.0,"SH_d":6.0,"W":1.05,"I":2.3,"Q_m":0.24,"Q_d":0.25,"Q_hg":0.0,"Q_ng":1.2,"m":22.49,"m_ng":22.49,"m_bp":0.0,"m_inj":0.0,"m_m":10.36,"m_d":12.13,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":38.99,"mo_d":34.6,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"11001_20":{"P1":13.13,"P2":0.85,"P3":0.82,"P4":3.6,"P5":0.93,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-31.0,"Te_mn":-32.3,"T2":90.77,"T_hut":10.0,"T_long":19.24,"SH_m":6.0,"SH_d":6.0,"W":0.82,"I":2.07,"Q_m":0.24,"Q_d":0.39,"Q_hg":0.0,"Q_ng":1.12,"m":31.18,"m_ng":18.49,"m_bp":12.68,"m_inj":3.09,"m_m":5.7,"m_d":9.77,"m_hg":0.0,"m_kvd":2.22,"kvr":27.0,"kvd":true,"muc_bc":19.28,"kvl":false,"kvp":true,"kvc":23.0,"mo_m":38.4,"mo_d":45.76,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"11000_20":{"P1":37.35,"P2":1.21,"P3":1.19,"P4":3.6,"P5":1.31,"Tc":73.5,"Te_mat":-8.0,"Te_dong":-26.63,"Te_mn":-27.93,"T2":179.13,"T_hut":29.02,"T_long":71.5,"SH_m":6.0,"SH_d":6.0,"W":1.11,"I":2.37,"Q_m":0.24,"Q_d":0.2,"Q_hg":0.0,"Q_ng":1.18,"m":22.58,"m_ng":22.58,"m_bp":0.0,"m_inj":0.0,"m_m":11.85,"m_d":10.73,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":42.38,"mo_d":29.25,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"11001_25":{"P1":13.13,"P2":0.85,"P3":0.82,"P4":3.6,"P5":0.93,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-30.99,"Te_mn":-32.29,"T2":90.75,"T_hut":10.0,"T_long":23.86,"SH_m":6.0,"SH_d":6.0,"W":0.82,"I":2.07,"Q_m":0.24,"Q_d":0.39,"Q_hg":0.0,"Q_ng":1.12,"m":31.2,"m_ng":19.16,"m_bp":12.05,"m_inj":3.2,"m_m":5.9,"m_d":10.12,"m_hg":0.0,"m_kvd":2.3,"kvr":65.0,"kvd":true,"muc_bc":32.49,"kvl":false,"kvp":true,"kvc":22.0,"mo_m":39.73,"mo_d":47.41,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"11000_25":{"P1":40.65,"P2":1.32,"P3":1.29,"P4":3.6,"P5":1.41,"Tc":77.39,"Te_mat":-8.0,"Te_dong":-25.51,"Te_mn":-26.81,"T2":192.74,"T_hut":31.83,"T_long":75.39,"SH_m":6.0,"SH_d":6.0,"W":1.18,"I":2.43,"Q_m":0.24,"Q_d":0.13,"Q_hg":0.0,"Q_ng":1.15,"m":22.62,"m_ng":22.62,"m_bp":0.0,"m_inj":0.0,"m_m":14.11,"m_d":8.52,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":48.2,"mo_d":22.24,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"11001_30":{"P1":14.6,"P2":0.85,"P3":0.83,"P4":3.6,"P5":0.93,"Tc":33.9,"Te_mat":-8.0,"Te_dong":-30.94,"Te_mn":-32.24,"T2":95.22,"T_hut":10.0,"T_long":31.9,"SH_m":6.0,"SH_d":6.0,"W":0.84,"I":2.08,"Q_m":0.24,"Q_d":0.39,"Q_hg":0.0,"Q_ng":1.14,"m":30.31,"m_ng":20.32,"m_bp":9.99,"m_inj":3.3,"m_m":6.3,"m_d":10.81,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":18.0,"mo_m":39.49,"mo_d":47.83,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"11000_30":{"P1":43.91,"P2":1.41,"P3":1.38,"P4":3.6,"P5":1.51,"Tc":80.93,"Te_mat":-8.0,"Te_dong":-24.54,"Te_mn":-25.84,"T2":208.01,"T_hut":34.87,"T_long":78.93,"SH_m":6.0,"SH_d":6.0,"W":1.24,"I":2.5,"Q_m":0.24,"Q_d":0.05,"Q_hg":0.0,"Q_ng":1.12,"m":22.45,"m_ng":22.45,"m_bp":0.0,"m_inj":0.0,"m_m":17.85,"m_d":4.6,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":58.45,"mo_d":11.56,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"11001_35":{"P1":16.68,"P2":0.86,"P3":0.83,"P4":3.6,"P5":0.94,"Tc":38.95,"Te_mat":-8.0,"Te_dong":-30.89,"Te_mn":-32.19,"T2":101.32,"T_hut":10.0,"T_long":36.95,"SH_m":6.0,"SH_d":6.0,"W":0.85,"I":2.1,"Q_m":0.24,"Q_d":0.38,"Q_hg":0.0,"Q_ng":1.15,"m":29.04,"m_ng":21.02,"m_bp":8.02,"m_inj":3.2,"m_m":6.59,"m_d":11.3,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":15.0,"mo_m":37.9,"mo_d":46.6,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"11000_35":{"P1":50.75,"P2":2.14,"P3":2.1,"P4":3.6,"P5":2.26,"Tc":87.49,"Te_mat":-8.0,"Te_dong":-17.72,"Te_mn":-19.02,"T2":217.12,"T_hut":39.52,"T_long":85.49,"SH_m":7.82,"SH_d":0.0,"W":1.49,"I":2.76,"Q_m":0.16,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.15,"m":33.04,"m_ng":33.04,"m_bp":0.0,"m_inj":0.0,"m_m":33.03,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"11001_40":{"P1":18.96,"P2":0.86,"P3":0.84,"P4":3.6,"P5":0.94,"Tc":44.0,"Te_mat":-8.0,"Te_dong":-30.84,"Te_mn":-32.14,"T2":107.93,"T_hut":10.0,"T_long":42.0,"SH_m":6.0,"SH_d":6.0,"W":0.87,"I":2.11,"Q_m":0.24,"Q_d":0.38,"Q_hg":0.0,"Q_ng":1.17,"m":27.65,"m_ng":21.71,"m_bp":5.94,"m_inj":2.98,"m_m":6.93,"m_d":11.87,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":11.0,"mo_m":36.76,"mo_d":45.74,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":false},"11000_40":{"P1":52.99,"P2":2.24,"P3":2.21,"P4":3.6,"P5":2.36,"Tc":89.41,"Te_mat":-8.0,"Te_dong":-16.83,"Te_mn":-18.13,"T2":226.43,"T_hut":40.86,"T_long":87.41,"SH_m":8.51,"SH_d":0.0,"W":1.53,"I":2.81,"Q_m":0.12,"Q_d":0.0,"Q_hg":0.0,"Q_ng":1.09,"m":33.81,"m_ng":33.81,"m_bp":0.0,"m_inj":0.0,"m_m":33.81,"m_d":0.0,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"hp":true},"11011_10":{"P1":13.13,"P2":1.1,"P3":1.07,"P4":3.6,"P5":1.18,"Tc":29.99,"Te_mat":-8.0,"Te_dong":-27.97,"Te_mn":-29.27,"T2":93.54,"T_hut":17.39,"T_long":19.18,"SH_m":23.4,"SH_d":41.7,"W":0.9,"I":2.15,"Q_m":0.65,"Q_d":0.94,"Q_hg":0.0,"Q_ng":2.21,"m":35.98,"m_ng":35.98,"m_bp":0.0,"m_inj":0.0,"m_m":14.85,"m_d":21.12,"m_hg":0.0,"m_kvd":4.32,"kvr":27.0,"kvd":true,"muc_bc":19.14,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"11010_10":{"P1":48.44,"P2":8.26,"P3":2.96,"P4":8.39,"P5":8.53,"Tc":85.4,"Te_mat":14.92,"Te_dong":15.42,"Te_mn":-12.3,"T2":194.94,"T_hut":43.31,"T_long":83.4,"SH_m":6.0,"SH_d":6.0,"W":1.77,"I":3.06,"Q_m":0.24,"Q_d":0.24,"Q_hg":0.0,"Q_ng":1.66,"m":52.14,"m_ng":52.14,"m_bp":0.0,"m_inj":0.0,"m_m":25.86,"m_d":26.26,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":true,"kvp":false,"kvc":0.0,"mo_m":84.96,"mo_d":68.02,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"11011_15":{"P1":13.13,"P2":1.1,"P3":1.07,"P4":3.6,"P5":1.19,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-27.93,"Te_mn":-29.23,"T2":94.13,"T_hut":18.06,"T_long":20.45,"SH_m":23.52,"SH_d":41.79,"W":0.9,"I":2.15,"Q_m":0.65,"Q_d":0.94,"Q_hg":0.0,"Q_ng":2.19,"m":35.97,"m_ng":35.97,"m_bp":0.0,"m_inj":0.0,"m_m":14.85,"m_d":21.12,"m_hg":0.0,"m_kvd":4.32,"kvr":37.0,"kvd":true,"muc_bc":22.77,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"11010_15":{"P1":49.65,"P2":8.51,"P3":2.96,"P4":8.64,"P5":8.78,"Tc":86.51,"Te_mat":15.84,"Te_dong":16.34,"Te_mn":-12.3,"T2":200.54,"T_hut":44.07,"T_long":84.51,"SH_m":6.0,"SH_d":6.0,"W":1.77,"I":3.06,"Q_m":0.2,"Q_d":0.2,"Q_hg":0.0,"Q_ng":1.57,"m":51.3,"m_ng":51.3,"m_bp":0.0,"m_inj":0.0,"m_m":25.88,"m_d":25.44,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":true,"kvp":false,"kvc":0.0,"mo_m":84.0,"mo_d":65.11,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"11011_20":{"P1":13.13,"P2":1.11,"P3":1.08,"P4":3.6,"P5":1.2,"Tc":30.0,"Te_mat":-8.0,"Te_dong":-27.83,"Te_mn":-29.13,"T2":95.52,"T_hut":19.66,"T_long":23.46,"SH_m":23.82,"SH_d":42.0,"W":0.91,"I":2.16,"Q_m":0.63,"Q_d":0.92,"Q_hg":0.0,"Q_ng":2.16,"m":35.96,"m_ng":35.96,"m_bp":0.0,"m_inj":0.0,"m_m":14.85,"m_d":21.11,"m_hg":0.0,"m_kvd":4.32,"kvr":62.0,"kvd":true,"muc_bc":31.37,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"11010_20":{"P1":50.89,"P2":8.74,"P3":2.96,"P4":8.88,"P5":9.02,"Tc":87.62,"Te_mat":16.68,"Te_dong":17.18,"Te_mn":-12.3,"T2":206.33,"T_hut":44.82,"T_long":85.62,"SH_m":6.0,"SH_d":6.0,"W":1.78,"I":3.06,"Q_m":0.16,"Q_d":0.15,"Q_hg":0.0,"Q_ng":1.49,"m":50.45,"m_ng":50.45,"m_bp":0.0,"m_inj":0.0,"m_m":26.18,"m_d":24.25,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":true,"kvp":false,"kvc":0.0,"mo_m":83.95,"mo_d":61.31,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"11011_25":{"P1":14.04,"P2":1.22,"P3":1.19,"P4":3.6,"P5":1.31,"Tc":32.44,"Te_mat":-8.0,"Te_dong":-26.61,"Te_mn":-27.91,"T2":99.67,"T_hut":22.95,"T_long":30.44,"SH_m":23.92,"SH_d":41.0,"W":0.95,"I":2.2,"Q_m":0.63,"Q_d":0.9,"Q_hg":0.0,"Q_ng":2.17,"m":37.35,"m_ng":37.35,"m_bp":0.0,"m_inj":0.0,"m_m":15.54,"m_d":21.81,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"11010_25":{"P1":52.13,"P2":8.94,"P3":2.96,"P4":9.08,"P5":9.22,"Tc":88.69,"Te_mat":17.4,"Te_dong":17.9,"Te_mn":-12.3,"T2":212.22,"T_hut":45.52,"T_long":86.69,"SH_m":6.0,"SH_d":6.0,"W":1.78,"I":3.06,"Q_m":0.12,"Q_d":0.1,"Q_hg":0.0,"Q_ng":1.4,"m":49.62,"m_ng":49.62,"m_bp":0.0,"m_inj":0.0,"m_m":27.26,"m_d":22.4,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":true,"kvp":false,"kvc":0.0,"mo_m":86.35,"mo_d":55.94,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"11011_30":{"P1":16.2,"P2":1.43,"P3":1.4,"P4":3.6,"P5":1.53,"Tc":37.83,"Te_mat":-8.0,"Te_dong":-24.3,"Te_mn":-25.6,"T2":104.39,"T_hut":24.97,"T_long":35.83,"SH_m":23.21,"SH_d":38.14,"W":1.05,"I":2.31,"Q_m":0.66,"Q_d":0.92,"Q_hg":0.0,"Q_ng":2.29,"m":40.49,"m_ng":40.49,"m_bp":0.0,"m_inj":0.0,"m_m":17.08,"m_d":23.41,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"11010_30":{"P1":53.38,"P2":9.06,"P3":2.96,"P4":9.21,"P5":9.35,"Tc":89.73,"Te_mat":17.86,"Te_dong":18.36,"Te_mn":-12.3,"T2":218.22,"T_hut":46.17,"T_long":87.73,"SH_m":6.0,"SH_d":6.0,"W":1.78,"I":3.07,"Q_m":0.09,"Q_d":0.06,"Q_hg":0.0,"Q_ng":1.31,"m":48.79,"m_ng":48.79,"m_bp":0.0,"m_inj":0.0,"m_m":29.02,"m_d":19.81,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":true,"kvp":false,"kvc":0.0,"mo_m":90.76,"mo_d":48.85,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"11011_35":{"P1":18.58,"P2":1.66,"P3":1.63,"P4":3.6,"P5":1.76,"Tc":43.19,"Te_mat":-8.0,"Te_dong":-22.04,"Te_mn":-23.34,"T2":109.31,"T_hut":27.05,"T_long":41.19,"SH_m":22.61,"SH_d":35.38,"W":1.15,"I":2.41,"Q_m":0.68,"Q_d":0.93,"Q_hg":0.0,"Q_ng":2.39,"m":43.67,"m_ng":43.67,"m_bp":0.0,"m_inj":0.0,"m_m":18.62,"m_d":25.06,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"11010_35":{"P1":54.63,"P2":9.07,"P3":2.96,"P4":9.21,"P5":9.35,"Tc":90.74,"Te_mat":17.87,"Te_dong":18.37,"Te_mn":-12.3,"T2":224.27,"T_hut":46.74,"T_long":88.74,"SH_m":6.0,"SH_d":6.0,"W":1.78,"I":3.07,"Q_m":0.09,"Q_d":0.06,"Q_hg":0.0,"Q_ng":1.23,"m":47.98,"m_ng":47.98,"m_bp":0.0,"m_inj":0.0,"m_m":28.66,"m_d":19.34,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":true,"kvp":false,"kvc":0.0,"mo_m":88.4,"mo_d":47.03,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"11011_40":{"P1":21.17,"P2":1.89,"P3":1.86,"P4":3.6,"P5":2.01,"Tc":48.51,"Te_mat":-8.0,"Te_dong":-19.84,"Te_mn":-21.14,"T2":114.52,"T_hut":29.2,"T_long":46.51,"SH_m":22.16,"SH_d":32.74,"W":1.26,"I":2.52,"Q_m":0.7,"Q_d":0.94,"Q_hg":0.0,"Q_ng":2.48,"m":46.92,"m_ng":46.92,"m_bp":0.0,"m_inj":0.0,"m_m":20.17,"m_d":26.76,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":false,"kvp":true,"kvc":0.0,"mo_m":100.0,"mo_d":100.0,"T_kk_m":25.0,"T_kk_d":25.0,"hp":false},"11010_40":{"P1":55.9,"P2":9.07,"P3":2.96,"P4":9.22,"P5":9.36,"Tc":91.75,"Te_mat":17.89,"Te_dong":18.39,"Te_mn":-12.3,"T2":230.54,"T_hut":47.31,"T_long":89.75,"SH_m":6.0,"SH_d":6.0,"W":1.79,"I":3.07,"Q_m":0.09,"Q_d":0.06,"Q_hg":0.0,"Q_ng":1.14,"m":47.16,"m_ng":47.16,"m_bp":0.0,"m_inj":0.0,"m_m":28.27,"m_d":18.83,"m_hg":0.0,"m_kvd":0.0,"kvr":100.0,"kvd":false,"muc_bc":44.38,"kvl":true,"kvp":false,"kvc":0.0,"mo_m":86.0,"mo_d":45.16,"T_kk_m":25.0,"T_kk_d":25.0,"hp":true},"dung0_10":{"P1":7.14,"P2":2.47,"P3":2.47,"P4":5.18,"P5":2.47,"W":0.0,"I":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":10,"T2":10,"muc_bc":60.0},"dung0_15":{"P1":8.42,"P2":2.47,"P3":2.47,"P4":5.18,"P5":2.47,"W":0.0,"I":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":15,"T2":15,"muc_bc":60.0},"dung0_20":{"P1":9.83,"P2":2.47,"P3":2.47,"P4":5.18,"P5":2.47,"W":0.0,"I":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":20,"T2":20,"muc_bc":60.0},"dung0_25":{"P1":11.4,"P2":2.47,"P3":2.47,"P4":5.18,"P5":2.47,"W":0.0,"I":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":25,"T2":25,"muc_bc":60.0},"dung0_30":{"P1":13.13,"P2":2.47,"P3":2.47,"P4":5.18,"P5":2.47,"W":0.0,"I":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":30,"T2":30,"muc_bc":60.0},"dung0_35":{"P1":15.04,"P2":2.47,"P3":2.47,"P4":5.18,"P5":2.47,"W":0.0,"I":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":35,"T2":35,"muc_bc":60.0},"dung0_40":{"P1":17.14,"P2":2.47,"P3":2.47,"P4":5.18,"P5":2.47,"W":0.0,"I":0.0,"T_kk_m":2.0,"T_kk_d":-18.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":40,"T2":40,"muc_bc":60.0},"dung1_10":{"P1":7.14,"P2":12.07,"P3":12.07,"P4":11.07,"P5":12.07,"W":0.0,"I":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":10,"T2":10,"muc_bc":60.0},"dung1_15":{"P1":8.42,"P2":12.07,"P3":12.07,"P4":11.07,"P5":12.07,"W":0.0,"I":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":15,"T2":15,"muc_bc":60.0},"dung1_20":{"P1":9.83,"P2":12.07,"P3":12.07,"P4":11.07,"P5":12.07,"W":0.0,"I":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":20,"T2":20,"muc_bc":60.0},"dung1_25":{"P1":11.4,"P2":12.07,"P3":12.07,"P4":11.07,"P5":12.07,"W":0.0,"I":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":25,"T2":25,"muc_bc":60.0},"dung1_30":{"P1":13.13,"P2":12.07,"P3":12.07,"P4":11.07,"P5":12.07,"W":0.0,"I":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":30,"T2":30,"muc_bc":60.0},"dung1_35":{"P1":15.04,"P2":12.07,"P3":12.07,"P4":11.07,"P5":12.07,"W":0.0,"I":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":35,"T2":35,"muc_bc":60.0},"dung1_40":{"P1":17.14,"P2":12.07,"P3":12.07,"P4":11.07,"P5":12.07,"W":0.0,"I":0.0,"T_kk_m":25.0,"T_kk_d":25.0,"m":0,"m_ng":0,"m_bp":0,"m_inj":0,"m_m":0,"m_d":0,"m_hg":0,"m_kvd":0,"kvc":0,"kvr":100,"kvd":false,"kvl":false,"kvp":false,"hp":false,"Tc":40,"T2":40,"muc_bc":60.0}};
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const svg = $("ve");
+function el(tag, at, cha){ const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); (cha||svg).appendChild(e); return e; }
+const f1 = v => (Math.round(v*10)/10).toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2 = v => v.toLocaleString("vi-VN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const css = n => getComputedStyle($("agvc")).getPropertyValue(n).trim();
+
+/* =================================================================== *
+ *  TRẠNG THÁI ĐIỀU KHIỂN
+ * =================================================================== */
+const st = {mn:1, sv1:1, sv2:1, sv3:0, qn:1, qd:1, qm:1, eh:0, keo:0, tmt:30, tinh:"song_song"};
+const TINH_HUONG = [
+  ["song_song","Làm lạnh 2 buồng",{mn:1,sv1:1,sv2:1,sv3:0,eh:0,qn:1,qd:1,qm:1,keo:0}],
+  ["dong","Chỉ buồng đông",{mn:1,sv1:1,sv2:0,sv3:0,eh:0,qn:1,qd:1,qm:1,keo:0}],
+  ["mat","Chỉ buồng mát",{mn:1,sv1:0,sv2:1,sv3:0,eh:0,qn:1,qd:1,qm:1,keo:0}],
+  ["khong_tai","Không tải – bypass KVC",{mn:1,sv1:0,sv2:0,sv3:0,eh:0,qn:1,qd:1,qm:1,keo:0}],
+  ["keo","Kéo nhiệt (khởi động)",{mn:1,sv1:1,sv2:1,sv3:0,eh:0,qn:1,qd:1,qm:1,keo:1}],
+  ["hg","Xả đá gas nóng",{mn:1,sv1:0,sv2:1,sv3:1,eh:0,qn:1,qd:0,qm:1,keo:0}],
+  ["eh","Xả đá điện trở",{mn:1,sv1:0,sv2:1,sv3:0,eh:1,qn:1,qd:0,qm:1,keo:0}],
+  ["lanh","Mùa lạnh – KVR, KVD",{mn:1,sv1:1,sv2:1,sv3:0,eh:0,qn:1,qd:1,qm:1,keo:0,tmt:10}],
+  ["dung","Dừng máy",{mn:0,sv1:0,sv2:0,sv3:0,eh:0,qn:0,qd:0,qm:0,keo:0}],
+];
+const CONG_TAC = [["mn","Máy nén MN"],["qn","Quạt dàn ngưng"],["sv1","SV1 lỏng b. đông"],["sv2","SV2 lỏng b. mát"],
+  ["sv3","SV3 gas nóng"],["eh","Điện trở xả đá EH"],["qd","Quạt dàn đông"],["qm","Quạt dàn mát"]];
+
+function trangThai(){
+  // khóa liên động: xả đá → đóng SV1, tắt quạt dàn đông; không kéo nhiệt khi xả đá
+  if (st.sv3 || st.eh){ st.sv1 = 0; }
+  if (st.sv3 && st.eh) st.eh = 0;
+  if (st.sv3) st.keo = 0;
+  const T = st.tmt;
+  if (!st.mn) return Object.assign({chay:false, hp:false}, DATA[`dung${st.keo}_${T}`]);
+  const s = DATA[`${st.sv1}${st.sv2}${st.sv3}${st.keo}${st.qn}_${T}`];
+  if (s.hp){ // KP17W ngắt áp suất cao: máy nén dừng, áp suất cao giảm dần
+    const d = Object.assign({}, DATA[`dung${st.keo}_${T}`]);
+    return Object.assign(d, {chay:false, hp:true, P1:24.8});
+  }
+  return Object.assign({chay:true}, s);
+}
+
+/* =================================================================== *
+ *  ĐƯỜNG ỐNG – tọa độ mm trên mặt đứng, vẽ theo chiều dòng chảy
+ * =================================================================== */
+const W12 = 15, W38 = 11, W14 = 8;          // nét ống 1/2", 3/8", 1/4" (≈ đường kính ngoài, mm)
+const ONG = [];
+function ong(id, d, w, fn){
+  const g = el("g", {"data-ong":id}, $("lopOng"));
+  el("path", {d, fill:"none", stroke:"#fff", "stroke-width":w+12, "stroke-linejoin":"round"}, g);     // khe hở chỗ giao ống
+  el("path", {d, fill:"none", stroke:"#5b6672", "stroke-width":w+3, "stroke-linejoin":"round"}, g);
+  const ruot = el("path", {d, fill:"none", stroke:"var(--none)", "stroke-width":w, "stroke-linejoin":"round"}, g);
+  const dong = el("path", {d, fill:"none", stroke:"#fff", "stroke-width":Math.max(3, w*0.42), "stroke-linecap":"round",
+                           "stroke-linejoin":"round", opacity:0}, g);
+  ONG.push({id, w, fn, ruot, dong, off:0, toc:0});
+}
+// hàng ống trong dàn trao đổi nhiệt (rắn bò)
+function ranBo(x1, x2, ys){ const out=[]; for (let k=0;k<ys.length;k++){ const a = k%2 ? x2 : x1, b = k%2 ? x1 : x2;
+  let d = `M${a},${ys[k]} H${b}`; if (k < ys.length-1) d += ` V${ys[k+1]}`; out.push(d); } return out; }
+
+// ---- hàm lưu lượng theo trạng thái (kg/h) ----
+const DUNG = ["none", 0];
+const chay = s => s.chay;
+const mDay = s => s.m, mKVC = s => s.m_bp, mHG = s => s.m_hg, mKVD = s => s.m_kvd;
+const mNgung = s => Math.max(0, s.m_ng - s.m_kvd), mLong = s => s.m_ng;
+const mDong = s => s.m_d, mMat = s => s.m_m;
+
+// 1. Ống đẩy và các nhánh gas nóng
+ong("d1", "M930,1380 V1150 H995", W38, s => chay(s) ? ["day", mDay(s)] : DUNG);
+ong("hg1", "M995,1150 V360 H968", W38, s => chay(s) && s.m_hg > 0 ? ["hg", mHG(s)] : DUNG);
+ong("hg2", "M932,360 H820 V545", W38, s => chay(s) && s.m_hg > 0 ? ["hg", mHG(s)] : DUNG);
+ong("d2", "M995,1150 H1100", W38, s => chay(s) ? ["day", mDay(s) - mHG(s)] : DUNG);
+ong("bp1", "M1100,1150 V1182", W38, s => chay(s) && s.m_bp > 0.05 ? ["bypass", mKVC(s)] : DUNG);
+ong("bp2", "M1100,1218 V1250", W38, s => chay(s) && s.m_bp > 0.05 ? ["bypass", mKVC(s)] : DUNG);
+ong("d3", "M1100,1150 H1250", W38, s => chay(s) ? ["day", mDay(s) - mHG(s) - mKVC(s)] : DUNG);
+ong("kvd1", "M1250,1150 V1382", W14, s => chay(s) && s.kvd ? ["day", mKVD(s)] : DUNG);
+ong("kvd2", "M1250,1418 V1546", W14, s => chay(s) && s.kvd ? ["day", mKVD(s)] : DUNG);
+ong("d4", "M1250,1150 H1600", W38, s => chay(s) ? ["day", mNgung(s)] : DUNG);
+// 2. Dàn ngưng: 8 hàng ống, số hàng ngập lỏng tăng khi KVR tiết lưu (mùa lạnh)
+const HANG_NGUNG = ranBo(1600, 2300, [1150,1220,1290,1360,1430,1500,1570,1640]);
+HANG_NGUNG.forEach((d, k) => ong("dn"+k, k ? d : "M1600,1150 H2300 V1220", W38, s => {
+  if (!chay(s)) return DUNG;
+  const ngap = Math.round(8 * (1 - s.kvr/100) * 0.9);         // hàng ngập lỏng do KVR
+  const long = Math.min(7, 1 + ngap), qua = k < 1 ? "day" : (k >= 8 - long ? "long" : "ngung");
+  return [qua, mNgung(s)];
+}));
+ong("dn_ra", "M1600,1640 V1660 H1540 V1598", W38, s => chay(s) ? ["long", mNgung(s)] : DUNG);
+ong("kvr2", "M1540,1562 V1530 H1380 V1552", W38, s => chay(s) ? ["long", mNgung(s)] : DUNG);
+// 3. Bình chứa → phin lọc → mắt ga → ống góp lỏng
+ong("l1", "M1420,1620 H1500 V1500", W38, s => chay(s) ? ["long", mLong(s)] : DUNG);
+ong("l2", "M1500,1420 V1390", W38, s => chay(s) ? ["long", mLong(s)] : DUNG);
+ong("l3", "M1500,1350 V1320", W38, s => chay(s) ? ["long", mLong(s)] : DUNG);
+ong("pl1", "M1500,1320 H1318", W14, s => chay(s) && s.m_inj > 0.05 ? ["long", s.m_inj] : DUNG);
+ong("pl2", "M1282,1320 H1080", W14, s => chay(s) && s.m_inj > 0.05 ? ["haipha", s.m_inj] : DUNG);
+ong("l4", "M1500,1320 V1000", W38, s => chay(s) && (s.m_m + s.m_d) > 0.05 ? ["long", s.m_m + s.m_d] : DUNG);
+// 4. Nhánh buồng đông: FI1 – SV1 – HX1 – TXV1 – dàn đông – HX1 – CV
+const coDong = s => chay(s) && s.m_d > 0.05;
+ong("ld1", "M1500,1000 H870 V960", W14, s => coDong(s) ? ["long", mDong(s)] : DUNG);
+ong("ld2", "M870,960 V728", W14, s => coDong(s) ? ["long", mDong(s)] : DUNG);
+ong("ld3", "M870,692 V589", W14, s => coDong(s) ? ["long", mDong(s)] : DUNG);
+ong("ed0", "M870,561 V545 H820", W38, s => coDong(s) ? ["haipha", mDong(s)] : DUNG);
+const xaDaGas = s => chay(s) && s.m_hg > 0;
+ong("ed1", "M820,545 H730 V668 H560", W38, s => coDong(s) ? ["haipha", mDong(s)] : xaDaGas(s) ? ["hg", mHG(s)] : DUNG);
+const HANG_DONG = ranBo(560, 150, [668,639,610,581,552]);
+HANG_DONG.forEach((d, k) => ong("dd"+k, d, W38, s => coDong(s) ? [k < 4 ? "haipha" : "hut", mDong(s)]
+  : xaDaGas(s) ? [k < 2 ? "hg" : "ngung", mHG(s)] : DUNG));
+ong("dd_ra", "M150,552 V500 H790", W38, s => coDong(s) ? ["hut", mDong(s)] : xaDaGas(s) ? ["haipha", mHG(s)] : DUNG);
+ong("sd1", "M790,500 H960 V742", W38, s => coDong(s) ? ["hut", mDong(s)] : xaDaGas(s) ? ["haipha", mHG(s)] : DUNG);
+ong("sd2", "M960,778 V820 H1210", W38, s => coDong(s) ? ["hut", mDong(s)] : xaDaGas(s) ? ["haipha", mHG(s)] : DUNG);
+// 5. Nhánh buồng mát: FI2 – SV2 – HX2 – TXV2 – dàn mát – HX2 – KVP
+const coMat = s => chay(s) && s.m_m > 0.05;
+ong("lm1", "M1500,1000 H1550 V960", W14, s => coMat(s) ? ["long", mMat(s)] : DUNG);
+ong("lm2", "M1550,960 V728", W14, s => coMat(s) ? ["long", mMat(s)] : DUNG);
+ong("lm3", "M1550,692 V589", W14, s => coMat(s) ? ["long", mMat(s)] : DUNG);
+ong("em0", "M1550,561 V545 H1630 H1680 V668 H1740", W38, s => coMat(s) ? ["haipha", mMat(s)] : DUNG);
+const HANG_MAT = ranBo(1740, 2150, [668,639,610,581,552]);
+HANG_MAT.forEach((d, k) => ong("dm"+k, d, W38, s => coMat(s) ? [k < 4 ? "haipha" : "hut", mMat(s)] : DUNG));
+ong("dm_ra", "M2150,552 V500 H1630 H1460 V742", W38, s => coMat(s) ? ["hut", mMat(s)] : DUNG);
+ong("sm2", "M1460,778 V820 H1210", W38, s => coMat(s) ? ["hut", mMat(s)] : DUNG);
+// 6. Ống hút chung → KVL → hòa trộn gas nóng KVC → phun lỏng → máy nén
+const mHut = s => s.m_m + s.m_d + s.m_hg;
+ong("s1", "M1210,820 V1250 H1168", W12, s => chay(s) && mHut(s) > 0.05 ? [s.m_hg > 0 && s.m_d < 0.05 && s.m_m < 0.05 ? "haipha" : "hut", mHut(s)] : DUNG);
+ong("s2", "M1132,1250 H1100", W12, s => chay(s) && mHut(s) > 0.05 ? ["hut", mHut(s)] : DUNG);
+ong("s3", "M1100,1250 H1080 V1320", W12, s => chay(s) ? ["hut", mHut(s) + s.m_bp] : DUNG);
+ong("s4", "M1080,1320 V1450 H1040", W12, s => chay(s) ? ["hut", s.m] : DUNG);
+
+/* =================================================================== *
+ *  THIẾT BỊ (vẽ lại theo vị trí BV-01) – mỗi thiết bị một nhóm có chú thích
+ * =================================================================== */
+const TB = {};
+function thietBi(key, so, ten, chucNang){ const g = el("g", {class:"tb","data-tb":key}, $("lopTB")); const vo = el("g",{class:"vo"},g);
+  TB[key] = {g, vo, so, ten, chucNang, trangThai: () => ""}; return vo; }
+const VIEN = {fill:"#ced4da", stroke:"#1a1a1a", "stroke-width":3};
+function noVan(cha, x, y, doc, r=18){ // van dạng nơ: doc = dòng chảy theo phương đứng
+  const d = doc ? `M${x-r},${y-r} L${x+r},${y+r} L${x-r},${y+r} L${x+r},${y-r} Z` : `M${x-r},${y-r} L${x+r},${y+r} L${x+r},${y-r} L${x-r},${y+r} Z`;
+  return el("path", Object.assign({d}, VIEN), cha); }
+function loXo(cha, x, y, huong){ // lò xo van điều chỉnh áp suất
+  const dx = huong === "phai" ? 1 : -1;
+  el("path", {d:`M${x+dx*18},${y} H${x+dx*28} m0,-12 v24 m${dx*6},-24 l${dx*7},24 m${dx*7},-24 l${dx*7},24 m${dx*7},-24 l${dx*7},24`,
+              fill:"none", stroke:"#1a1a1a", "stroke-width":3}, cha); }
+function cuon(cha, x, y){ return el("rect", {x:x-14, y:y-13, width:28, height:26, rx:3, fill:"#868e96", stroke:"#1a1a1a", "stroke-width":3}, cha); }
+
+// Máy nén kín
+let vo = thietBi("mn", 1, "Máy nén kín piston LBP Tecumseh TAJ2464Z", "Hút hơi hạ áp từ ống hút chung, nén lên áp suất ngưng tụ, đẩy vào ống đẩy. 3 pha 380 V, RLA 2,2 A.");
+el("rect", {x:760, y:1715, width:340, height:20, fill:"#adb5bd", stroke:"#1a1a1a", "stroke-width":3}, vo);
+el("rect", {x:800, y:1695, width:40, height:20, fill:"#343a40"}, vo); el("rect", {x:1020, y:1695, width:40, height:20, fill:"#343a40"}, vo);
+const voMN = el("rect", {x:820, y:1380, width:220, height:315, rx:80, fill:"#ced4da", stroke:"#1a1a1a", "stroke-width":6}, vo);
+el("rect", {x:1040, y:1500, width:45, height:70, fill:"#adb5bd", stroke:"#1a1a1a", "stroke-width":3}, vo);
+el("text", {x:930, y:1560, "text-anchor":"middle", "font-weight":700, "font-size":40, fill:"#1a1a1a"}, vo).textContent = "MN";
+const denMN = el("circle", {cx:930, cy:1610, r:16, fill:"#868e96", stroke:"#1a1a1a", "stroke-width":3}, vo);
+// Bình chứa
+vo = thietBi("bc", 3, "Bình chứa cao áp 4 L", "Chứa lỏng ngưng tụ, cấp lỏng ổn định cho hai nhánh tiết lưu; dự trữ gas khi hút cạn để bảo trì.");
+el("rect", {x:1100, y:1540, width:320, height:160, rx:80, fill:"#e9ecef", stroke:"none"}, vo);
+const longBC = el("rect", {x:1100, y:1700, width:320, height:0, fill:"var(--long)", opacity:.85, "clip-path":"url(#clipBC)"}, vo);
+el("rect", {x:1100, y:1540, width:320, height:160, rx:80, fill:"none", stroke:"#1a1a1a", "stroke-width":6}, vo);
+el("line", {x1:1140, y1:1700, x2:1140, y2:1735, stroke:"#1a1a1a", "stroke-width":6}, vo); el("line", {x1:1380, y1:1700, x2:1380, y2:1735, stroke:"#1a1a1a", "stroke-width":6}, vo);
+el("text", {x:1260, y:1600, "text-anchor":"middle", "font-weight":700, "font-size":36, fill:"#1a1a1a"}, vo).textContent = "BC 4 L";
+const tBC = el("text", {x:1260, y:1650, "text-anchor":"middle", "font-size":30, fill:"#1a1a1a"}, vo);
+// Dàn ngưng + quạt
+vo = thietBi("dn", 2, "Dàn ngưng gió + quạt Ø350", "Ngưng tụ hơi đẩy thành lỏng, thải nhiệt ra không khí phòng. Ống đồng 3/8\" cánh nhôm, F ≈ 16 m², quạt ≈ 1300 m³/h.");
+el("rect", {x:1560, y:1120, width:780, height:590, fill:"transparent", stroke:"none"}, vo);
+const quatN = el("g", {}, $("lopTB"));
+el("circle", {cx:1950, cy:1415, r:175, fill:"#fff", "fill-opacity":.55, stroke:"#1a1a1a", "stroke-width":4, "stroke-dasharray":"30 15"}, quatN);
+const canhN = el("g", {}, quatN);
+for (let i=0;i<4;i++) el("path", {d:"M1950,1415 C1990,1330 2060,1300 2085,1345 C2060,1380 2000,1395 1950,1415 Z", fill:"#adb5bd", stroke:"#495057", "stroke-width":3, transform:`rotate(${i*90} 1950 1415)`}, canhN);
+el("circle", {cx:1950, cy:1415, r:22, fill:"#495057"}, quatN);
+el("text", {x:1950, y:1680, "text-anchor":"middle", "font-weight":700, "font-size":38, fill:"#1a1a1a"}, quatN).textContent = "DÀN NGƯNG";
+// Quạt dàn lạnh + dàn lạnh (vùng bấm)
+function quatDL(cx, cy){ const g = el("g", {}, $("lopTB")); el("circle", {cx, cy, r:55, fill:"#fff", "fill-opacity":.7, stroke:"#1a1a1a", "stroke-width":3, "stroke-dasharray":"20 12"}, g);
+  const c = el("g", {}, g); for (let i=0;i<3;i++) el("path", {d:`M${cx},${cy} C${cx+10},${cy-30} ${cx+35},${cy-40} ${cx+42},${cy-22} C${cx+30},${cy-10} ${cx+15},${cy-4} ${cx},${cy} Z`, fill:"#adb5bd", stroke:"#495057", "stroke-width":2, transform:`rotate(${i*120} ${cx} ${cy})`}, c);
+  el("circle", {cx, cy, r:8, fill:"#495057"}, g); return {c, cx, cy, goc:0}; }
+const quatD = quatDL(620, 610), quatM = quatDL(2210, 610);
+vo = thietBi("dl1", 11, "Buồng đông −18 °C + dàn lạnh DL1", "Dàn có quạt F ≈ 1,9 m², bước cánh ≥ 6 mm, quạt 15 W, điện trở xả đá EH 150 W. Môi chất sôi ở t0 đông, thu nhiệt của buồng.");
+el("rect", {x:140, y:530, width:440, height:160, fill:"transparent"}, vo);
+const ehD = el("path", {d:"M150,654 H560 M150,625 H560 M150,596 H560", fill:"none", stroke:"#ff6b00", "stroke-width":5, "stroke-dasharray":"22 10", opacity:0}, $("lopTB"));
+vo = thietBi("dl2", 12, "Buồng mát +2 °C + dàn lạnh DL2", "Dàn có quạt F ≈ 1,1 m², bước cánh 4–4,5 mm, quạt 15 W. Áp suất bay hơi giữ bằng van KVP.");
+el("rect", {x:1730, y:530, width:440, height:160, fill:"transparent"}, vo);
+
+// Phin lọc, mắt ga
+vo = thietBi("pl", 4, "Phin lọc hút ẩm", "Lọc cặn, hút ẩm trong lỏng trước khi vào van tiết lưu. Van kim V1 nối tiếp để tạo sự cố nghẹt phin.");
+el("rect", {x:1485, y:1420, width:30, height:80, rx:8, fill:"#868e96", stroke:"#1a1a1a", "stroke-width":3}, vo);
+vo = thietBi("mg", 5, "Mắt ga có chỉ thị ẩm", "Quan sát lỏng: trong suốt là đủ lỏng; có bọt là thiếu gas, nghẹt phin hoặc độ quá lạnh không đủ.");
+const matGa = el("circle", {cx:1500, cy:1370, r:20, fill:"#ffd43b", stroke:"#1a1a1a", "stroke-width":3}, vo);
+// Van trên tầng dưới
+vo = thietBi("kvr", 6, "Van giữ áp suất ngưng KVR 12", "Đặt 13,3 bar (30 °C). Khi phòng lạnh, van đóng bớt làm lỏng ngập dàn ngưng để giữ áp suất ngưng tụ tối thiểu.");
+const vKVR = noVan(vo, 1540, 1580, true); loXo(vo, 1540, 1580, "phai");
+vo = thietBi("kvd", 7, "Van giữ áp suất bình chứa KVD 12", "Đặt 11,9 bar (26 °C). Mở cấp gas nóng vào bình chứa khi KVR tiết lưu, giữ áp suất cấp lỏng cho van tiết lưu.");
+const vKVD = noVan(vo, 1250, 1400, true); loXo(vo, 1250, 1400, "phai");
+vo = thietBi("kvc", 8, "Van điều chỉnh năng suất KVC 12", "Bypass gas nóng từ ống đẩy về ống hút khi áp suất hút giảm tới 0,85 bar (−32 °C): giữ máy nén chạy liên tục khi tải nhỏ.");
+const vKVC = noVan(vo, 1100, 1200, true); loXo(vo, 1100, 1200, "phai");
+vo = thietBi("vpl", 9, "Van phun lỏng (van tiết lưu nhiệt)", "Phun lỏng vào ống hút sau điểm hòa trộn gas nóng, giữ hơi hút vào máy nén ≤ 10 °C, tránh quá nhiệt đầu đẩy.");
+const vVPL = noVan(vo, 1300, 1320, false);
+el("path", {d:"M1300,1302 V1290 m-14,0 h28", fill:"none", stroke:"#1a1a1a", "stroke-width":3}, vo);
+el("path", {d:"M1300,1288 C1300,1255 1150,1265 1112,1385", fill:"none", stroke:"#868e96", "stroke-width":3, "stroke-dasharray":"10 7"}, vo);
+el("rect", {x:1090, y:1385, width:12, height:34, rx:4, fill:"#868e96", stroke:"#1a1a1a", "stroke-width":2}, vo);
+vo = thietBi("kvl", 10, "Van giới hạn áp suất cacte KVL 12", "Đặt 3,0 bar (−12 °C). Tiết lưu khi áp suất hút cao (khởi động, sau xả đá), bảo vệ động cơ máy nén không quá tải.");
+const vKVL = noVan(vo, 1150, 1250, false); loXo(vo, 1150, 1232, "trai");
+// Tấm giữa: hai nhánh
+function nhanh(x, so, tenNhanh, hx, mat){
+  let v = thietBi("fi"+mat, 13, `Lưu lượng kế FI${mat?2:1} – nhánh ${tenNhanh}`, "Phần tử nổi trong ống thủy tinh 2,5–25 L/h: đọc lưu lượng lỏng cấp cho dàn lạnh.");
+  el("rect", {x:x-15, y:780, width:30, height:180, fill:"#e3fafc", stroke:"#1a1a1a", "stroke-width":3}, v);
+  const phao = el("rect", {x:x-12, y:930, width:24, height:16, fill:"#e8590c", "clip-path":`url(#clipFI${mat?2:1})`}, v);
+  v = thietBi("sv"+(mat?2:1), 14, `Van điện từ SV${mat?2:1} – đường lỏng ${tenNhanh}`, `Thường đóng, cuộn 220 V. Mở theo bộ điều khiển ${mat?"ĐK2 (buồng mát)":"ĐK1 (buồng đông)"} để cấp lỏng cho dàn.`);
+  const nv = noVan(v, x, 710, true); const c = cuon(v, x+36, 710); el("line", {x1:x+18, y1:710, x2:x+22, y2:710, stroke:"#1a1a1a", "stroke-width":3}, v);
+  v = thietBi("hx"+(mat?2:1), 15, `Bộ hồi nhiệt lỏng – hơi HX${mat?2:1}`, "Ống lồng ống ε ≈ 0,45: lỏng đi lên được quá lạnh thêm, hơi đi xuống được quá nhiệt thêm trước khi về máy nén.");
+  el("rect", {x:hx, y:590, width:140, height:70, rx:12, fill:"#dee2e6", stroke:"#1a1a1a", "stroke-width":3, "fill-opacity":.75}, v);
+  v = thietBi("txv"+(mat?2:1), 16, `Van tiết lưu nhiệt TXV${mat?2:1}`, "TES2 cân bằng ngoài: hạ áp lỏng xuống áp suất bay hơi, điều chỉnh lưu lượng giữ độ quá nhiệt hơi ra dàn 5–7 K.");
+  const tv = noVan(v, x, 575, true, 14);
+  el("path", {d:`M${x-14},565 A14,12 0 0 1 ${x+14},565`, fill:"#adb5bd", stroke:"#1a1a1a", "stroke-width":3}, v);
+  const bx = mat ? x-60 : x+40;
+  el("path", {d:`M${x},553 C${x},530 ${bx+5},530 ${bx+5},512`, fill:"none", stroke:"#868e96", "stroke-width":3, "stroke-dasharray":"8 6"}, v);
+  el("rect", {x:bx-10, y:507, width:30, height:12, rx:4, fill:"#868e96", stroke:"#1a1a1a", "stroke-width":2}, v);
+  return {phao, nv, c, tv};
+}
+const NHANH_D = nhanh(870, 13, "buồng đông", 845, 0), NHANH_M = nhanh(1550, 13, "buồng mát", 1435, 1);
+vo = thietBi("kvp", 17, "Van áp suất bay hơi KVP 12", "Đặt 3,60 bar (−8 °C): giữ áp suất bay hơi buồng mát không giảm theo ống hút chung (dàn đông −28 °C).");
+const vKVP = noVan(vo, 1460, 760, true); loXo(vo, 1460, 760, "trai");
+vo = thietBi("cv", 18, "Van một chiều CV – ống hút buồng đông", "Ngăn hơi từ dàn mát (áp suất cao hơn) chảy ngược về dàn đông khi SV1 đóng hoặc khi xả đá.");
+const vCV = el("path", {d:"M942,742 L978,742 L960,776 Z", fill:"#ced4da", stroke:"#1a1a1a", "stroke-width":3}, vo);
+el("line", {x1:940, y1:779, x2:980, y2:779, stroke:"#1a1a1a", "stroke-width":5}, vo);
+vo = thietBi("sv3", 19, "Van điện từ gas nóng SV3", "Mở khi xả đá bằng gas nóng: gas nóng từ ống đẩy vào dàn đông, ngưng tụ làm tan đá, rồi về ống hút qua HX1, CV.");
+const vSV3 = noVan(vo, 950, 360, false); const cuonSV3 = cuon(vo, 950, 318);
+vo = thietBi("kp", 20, "Rơ-le áp suất kép KP17W", "LP ngắt 0,30 / đóng 1,01 bar; HP ngắt 24,8 bar, vi sai 4 bar, tự phục hồi.");
+el("rect", {x:1150, y:260, width:120, height:90, fill:"transparent"}, vo);
+const denKP = el("circle", {cx:1255, cy:275, r:9, fill:"#2b8a3e", stroke:"#1a1a1a", "stroke-width":2}, vo);
+
+// Đồng hồ áp suất P1…P5
+const DONG_HO = [["P1",870,0,30,"Đầu đẩy máy nén"],["P2",1020,-1,9,"Ống hút chung, trước KVL"],["P3",1210,-1,9,"Vào máy nén, sau KVL"],
+                 ["P4",1400,-1,9,"Bay hơi buồng mát, trước KVP"],["P5",1550,-1,9,"Bay hơi buồng đông"]];
+const KIM = {};
+DONG_HO.forEach(([k, cx, mn, mx, vt]) => {
+  const v = thietBi(k.toLowerCase(), 21, `Áp kế + cảm biến ${k} (${mn}…${mx} bar)`, vt);
+  el("circle", {cx, cy:150, r:55, fill:"transparent"}, v);
+  for (let i=0;i<=10;i++){ const a = (-135 + 27*i) * Math.PI/180;
+    el("line", {x1:cx+Math.sin(a)*48, y1:150-Math.cos(a)*48, x2:cx+Math.sin(a)*(i%5?42:38), y2:150-Math.cos(a)*(i%5?42:38), stroke:"#495057", "stroke-width":i%5?2:3}, v); }
+  const kim = el("line", {x1:cx, y1:150, x2:cx, y2:108, stroke:"#c92a2a", "stroke-width":5, "stroke-linecap":"round"}, v);
+  el("circle", {cx, cy:150, r:6, fill:"#343a40"}, v);
+  const t = el("text", {x:cx, y:188, "text-anchor":"middle", "font-size":22, "font-weight":700, fill:"#1a1a1a"}, v);
+  KIM[k] = {kim, t, cx, mn, mx};
+});
+const tDK1 = el("text", {x:535, y:168, "text-anchor":"middle", "font-size":40, fill:"#69db7c"}, $("lopTB"));
+const tDK2 = el("text", {x:1795, y:225, "text-anchor":"middle", "font-size":44, fill:"#69db7c"}, $("lopTB"));
+const tPM = el("text", {x:530, y:340, "text-anchor":"middle", "font-size":30, fill:"#1a1a1a"}, $("lopTB"));
+vo = thietBi("estop", 23, "Nút dừng khẩn E-STOP", "Bấm để dừng toàn bộ mô hình (máy nén, quạt, van điện từ).");
+el("circle", {cx:700, cy:180, r:55, fill:"transparent"}, vo);
+
+// Điểm đo trên đường ống
+const DIEM_DO = [["P1",930,1290,1],["P2",1210,1180],["P3",1080,1400],["P4",1460,690],["P5",960,690],
+                 ["TT10",930,1340,1],["TT9",1080,1350],["TT11",1600,1690],["TT7",870,605],["TT8",1550,605]];
+DIEM_DO.forEach(([k, x, y, trai]) => { const g = el("g", {}, $("lopDo")); const p = k[0] === "P";
+  el("circle", {cx:x, cy:y, r:15, fill:p ? "#fff" : "#fff3bf", stroke:p ? "#1c5fae" : "#e67700", "stroke-width":4}, g);
+  el("text", {x:trai ? x - 22 : x + 22, y:y + 10, "text-anchor":trai ? "end" : "start", "font-size":28, "font-weight":700, fill:p ? "#1c5fae" : "#e67700"}, g).textContent = k; });
+
+// Chú dẫn số hiệu (vị trí theo BV-01)
+const CHU_DAN = [[1,720,1290,830,1480],[2,2270,1190],[3,1450,1690,1410,1660],[4,1430,1440,1485,1460],[5,1430,1240,1480,1360],
+  [6,1650,1600,1560,1580],[7,1330,1420,1268,1405],[8,1010,1240,1082,1205],[9,1330,1225,1300,1302],[10,1180,1400,1150,1268],
+  [11,700,945],[12,1740,945],[13,930,900,885,880],[14,1060,700,890,710],[15,1060,600,985,620],[16,1060,480,888,560],
+  [17,1360,700,1442,755],[18,1060,900,980,770],[19,1060,360,968,360],[20,1330,300,1270,305],[21,1110,250,1060,190],
+  [22,130,1170],[23,680,370,590,340],[24,1340,940,1530,705],[25,2480,1300,2420,1300],[26,180,830,180,880],[28,235,400,235,312]];
+CHU_DAN.forEach(([n, x, y, x2, y2]) => { const g = $("lopChuDan");
+  if (x2 !== undefined) el("line", {x1:x, y1:y, x2, y2, "stroke-width":2.5}, g);
+  el("circle", {cx:x, cy:y, r:40, fill:"#fff", "stroke-width":2.5}, g);
+  el("text", {x, y:y+14, "text-anchor":"middle", "font-size":40, "font-weight":700, fill:"#1a1a1a", stroke:"none"}, g).textContent = n; });
+
+/* =================================================================== *
+ *  CẬP NHẬT THEO TRẠNG THÁI
+ * =================================================================== */
+const MAU = {day:"--day", ngung:"--ngung", long:"--long", haipha:"--haipha", hut:"--hut", bypass:"--bypass", hg:"--hg", none:"--none"};
+const HOI = {day:1, hut:1, bypass:1, hg:1, haipha:.75, ngung:.6, long:.3};
+let S = null;
+
+function capNhat(){
+  S = trangThai();
+  const s = S;
+  // ống
+  ONG.forEach(o => {
+    const [qua, m] = o.fn(s);
+    o.ruot.setAttribute("stroke", `var(${MAU[qua]})`);
+    if (qua === "none" || !(m > 0.05)){ o.dong.setAttribute("opacity", 0); o.toc = 0; return; }
+    const hoi = HOI[qua];
+    o.dong.setAttribute("opacity", .9);
+    o.dong.setAttribute("stroke-dasharray", hoi >= .75 ? `2 ${o.w*3.2}` : `${o.w*1.6} ${o.w*2.4}`);
+    o.toc = (40 + 260 * hoi) * Math.sqrt(Math.min(m, 60) / 30) * (o.w === W12 ? 0.75 : o.w === W14 ? 1.5 : 1);
+  });
+  // van, thiết bị
+  const on = (e, mo) => e.setAttribute("fill", mo ? "#8ce99a" : "#ced4da");
+  on(vKVC, s.chay && s.m_bp > 0.05); on(vVPL, s.chay && s.m_inj > 0.05); on(vKVD, s.chay && s.kvd);
+  vKVR.setAttribute("fill", !s.chay ? "#ced4da" : s.kvr < 99 ? "#ffd8a8" : "#8ce99a");
+  vKVL.setAttribute("fill", !s.chay ? "#ced4da" : s.kvl ? "#ffd8a8" : "#8ce99a");
+  vKVP.setAttribute("fill", !(s.chay && s.m_m > 0.05) ? "#ced4da" : s.kvp ? "#ffd8a8" : "#8ce99a");
+  on(vCV, s.chay && (s.m_d > 0.05 || s.m_hg > 0));
+  on(NHANH_D.nv, st.sv1); on(NHANH_M.nv, st.sv2); on(vSV3, st.sv3);
+  NHANH_D.c.setAttribute("fill", st.sv1 ? "#e03131" : "#868e96"); NHANH_M.c.setAttribute("fill", st.sv2 ? "#e03131" : "#868e96");
+  cuonSV3.setAttribute("fill", st.sv3 ? "#e03131" : "#868e96");
+  on(NHANH_D.tv, s.chay && s.m_d > 0.05); on(NHANH_M.tv, s.chay && s.m_m > 0.05);
+  NHANH_D.phao.setAttribute("y", 940 - 150 * Math.min(1, (s.chay ? s.m_d : 0) / 25 / 1.1));
+  NHANH_M.phao.setAttribute("y", 940 - 150 * Math.min(1, (s.chay ? s.m_m : 0) / 25 / 1.1));
+  voMN.setAttribute("fill", s.chay ? "#a5d8ff" : "#ced4da"); denMN.setAttribute("fill", s.chay ? "#2b8a3e" : s.hp ? "#e03131" : "#868e96");
+  denKP.setAttribute("fill", s.hp ? "#e03131" : "#2b8a3e");
+  const muc = Math.max(5, Math.min(95, s.muc_bc || 0));
+  longBC.setAttribute("y", 1700 - 1.6 * muc); longBC.setAttribute("height", 1.6 * muc);
+  tBC.textContent = `mức lỏng ${Math.round(muc)} %`;
+  matGa.setAttribute("fill", s.chay && s.m_ng > 0.05 ? "#ffd43b" : "#fff3bf");
+  ehD.setAttribute("opacity", st.eh ? .9 : 0);
+  // đồng hồ
+  DONG_HO.forEach(([k]) => { const g = KIM[k]; const v = s[k];
+    const a = -135 + 270 * Math.max(0, Math.min(1, (v - g.mn) / (g.mx - g.mn)));
+    g.kim.setAttribute("transform", `rotate(${a} ${g.cx} 150)`); g.t.textContent = f2(v); });
+  tDK1.textContent = (st.sv3 || st.eh) ? "dEF" : f1(s.T_kk_d); tDK2.textContent = f1(s.T_kk_m);
+  tPM.textContent = `${f2(s.chay ? s.W : 0)} kW`;
+  // báo động
+  const bd = $("baoDong");
+  if (s.hp){ bd.style.display = "block"; bd.textContent = "KP17W ngắt áp suất cao (P1 > 24,8 bar): máy nén dừng. Kiểm tra quạt dàn ngưng, dàn ngưng bẩn, dư gas."; }
+  else bd.style.display = "none";
+  bangSo(s); duongDi(s); nutTrangThai();
+  if (chonKey) hienChon(chonKey);
+}
+
+function bangSo(s){
+  const r = [];
+  const add = (a, b) => r.push(`<tr><td>${a}</td><td>${b}</td></tr>`);
+  add("P1 đẩy / tk", s.chay ? `${f2(s.P1)} bar · ${f1(s.Tc)} °C` : `${f2(s.P1)} bar`);
+  add("P2 hút chung (trước KVL)", `${f2(s.P2)} bar`);
+  add("P3 vào máy nén (sau KVL)", `${f2(s.P3)} bar`);
+  add("P4 bay hơi buồng mát", `${f2(s.P4)} bar` + (s.chay && s.m_m > .05 ? ` · ${f1(s.Te_mat)} °C` : ""));
+  add("P5 bay hơi buồng đông", `${f2(s.P5)} bar` + (s.chay && s.m_d > .05 ? ` · ${f1(s.Te_dong)} °C` : ""));
+  if (s.chay){
+    add("TT10 nhiệt độ đầu đẩy", `${f1(s.T2)} °C`); add("TT9 hơi hút vào máy nén", `${f1(s.T_hut)} °C`);
+    add("Công suất điện / dòng điện", `${f2(s.W)} kW · ${f2(s.I)} A`);
+    add("Năng suất lạnh buồng mát / đông", `${Math.round(s.Q_m*1000)} / ${Math.round(s.Q_d*1000)} W`);
+    add("Lưu lượng qua máy nén", `${f1(s.m)} kg/h`);
+    add("&nbsp;– qua dàn ngưng", `${f1(Math.max(0, s.m_ng - s.m_kvd))} kg/h`);
+    add("&nbsp;– nhánh đông FI1 / nhánh mát FI2", `${f1(s.m_d)} / ${f1(s.m_m)} kg/h`);
+    add("&nbsp;– gas nóng KVC (độ mở)", `${f1(s.m_bp)} kg/h · ${Math.min(100, s.kvc)} %`);
+    add("&nbsp;– van phun lỏng", `${f1(s.m_inj)} kg/h`);
+    if (s.m_hg > 0) add("&nbsp;– gas nóng xả đá SV3", `${f1(s.m_hg)} kg/h`);
+    if (s.kvd) add("&nbsp;– gas nóng KVD vào bình chứa", `${f1(s.m_kvd)} kg/h`);
+    add("Dàn ngưng ngập lỏng (KVR)", `${Math.round((100 - s.kvr) * 0.9)} %`);
+  }
+  $("bangSo").innerHTML = r.join("");
+}
+
+function duongDi(s){
+  const L = [];
+  if (!s.chay){
+    L.push(s.hp ? "Máy nén dừng do rơ-le áp suất cao: không có dòng môi chất, áp suất phía cao giảm dần."
+                : "Máy nén dừng: không có dòng môi chất; áp suất hai phía cân bằng dần qua van tiết lưu.");
+    $("duongDi").innerHTML = L.map(x => `<li>${x}</li>`).join(""); return;
+  }
+  L.push(`<b>Máy nén (1)</b> hút hơi ${f2(s.P3)} bar, nén lên ${f2(s.P1)} bar, đẩy hơi quá nhiệt ${f1(s.T2)} °C ra ống đẩy (P1, TT10).`);
+  if (s.m_hg > 0) L.push(`Một phần gas nóng ${f1(s.m_hg)} kg/h qua <b>SV3 (19)</b> lên dàn đông: gas ngưng tụ trong dàn, làm tan đá, rồi theo ống hút qua HX1 – <b>CV (18)</b> về ống hút chung.`);
+  if (s.m_bp > .05) L.push(`<b>KVC (8)</b> mở ${Math.min(100, s.kvc)} %: ${f1(s.m_bp)} kg/h gas nóng đi tắt về ống hút sau KVL, giữ áp suất hút ≥ 0,85 bar.`);
+  if (s.kvd) L.push(`<b>KVD (7)</b> mở cấp ${f1(s.m_kvd)} kg/h gas nóng vào bình chứa, giữ áp suất cấp lỏng.`);
+  L.push(`<b>Dàn ngưng (2)</b>: hơi ngưng tụ ở ${f1(s.Tc)} °C` + (s.kvr < 99 ? `; <b>KVR (6)</b> đóng bớt, lỏng ngập ${Math.round((100 - s.kvr) * 0.9)} % dàn để giữ áp suất ngưng 13,3 bar.` : `, lỏng qua <b>KVR (6)</b> mở hoàn toàn.`));
+  L.push(`Lỏng vào <b>bình chứa (3)</b> → <b>phin lọc (4)</b> → <b>mắt ga (5)</b> → ống góp lỏng.`);
+  if (s.m_d > .05) L.push(`Nhánh đông: <b>FI1 (13)</b> ${f1(s.m_d)} kg/h → <b>SV1 (14)</b> → HX1 (15) → <b>TXV1 (16)</b> hạ áp → dàn đông sôi ở ${f1(s.Te_dong)} °C → HX1 → <b>CV (18)</b> → ống hút chung.`);
+  else L.push(st.eh ? "Nhánh đông: SV1 đóng, xả đá bằng điện trở EH – không có môi chất qua dàn đông." : "Nhánh đông: SV1 đóng – không cấp lỏng.");
+  if (s.m_m > .05) L.push(`Nhánh mát: <b>FI2</b> ${f1(s.m_m)} kg/h → <b>SV2</b> → HX2 → <b>TXV2</b> → dàn mát sôi ở ${f1(s.Te_mat)} °C → HX2 → <b>KVP (17)</b> ${s.kvp ? "tiết lưu giữ P4 = 3,60 bar" : "mở hoàn toàn"} → ống hút chung.`);
+  else L.push("Nhánh mát: SV2 đóng – không cấp lỏng.");
+  L.push(`Ống hút chung (P2 ${f2(s.P2)} bar) → <b>KVL (10)</b> ${s.kvl ? "tiết lưu, giữ P3 ≤ 3,0 bar" : "mở hoàn toàn"} → hòa trộn gas nóng KVC` +
+         (s.m_inj > .05 ? ` → <b>van phun lỏng (9)</b> phun ${f1(s.m_inj)} kg/h lỏng làm mát hơi hút` : "") + ` → máy nén (TT9 ${f1(s.T_hut)} °C).`);
+  $("duongDi").innerHTML = L.map(x => `<li>${x}</li>`).join("");
+}
+
+/* trạng thái từng thiết bị cho ô «Thiết bị đang chọn» */
+const TT_TB = {
+  mn: s => s.chay ? `Đang chạy · ${f2(s.W)} kW · ${f2(s.I)} A · ${f1(s.m)} kg/h` : s.hp ? "Dừng – KP17W ngắt áp suất cao" : "Dừng",
+  dn: s => s.chay ? `tk ${f1(s.Tc)} °C · ${f1(Math.max(0, s.m_ng - s.m_kvd))} kg/h · quạt ${st.qn ? "chạy" : "TẮT"}` : `Quạt ${st.qn ? "chạy" : "tắt"}`,
+  bc: s => `Mức lỏng ≈ ${Math.round(s.muc_bc || 0)} %`,
+  kvc: s => s.chay ? (s.m_bp > .05 ? `Mở ${Math.min(100, s.kvc)} % · ${f1(s.m_bp)} kg/h gas nóng` : "Đóng (áp suất hút > 0,85 bar)") : "Không làm việc",
+  vpl: s => s.chay && s.m_inj > .05 ? `Phun ${f1(s.m_inj)} kg/h · hơi hút ${f1(s.T_hut)} °C` : "Đóng",
+  kvl: s => s.chay ? (s.kvl ? `Tiết lưu: P2 ${f2(s.P2)} → P3 ${f2(s.P3)} bar` : `Mở hoàn toàn (P2 ${f2(s.P2)} bar < 3,0 bar)`) : "Không làm việc",
+  kvr: s => s.chay ? (s.kvr < 99 ? `Đóng bớt – dàn ngưng ngập ${Math.round((100 - s.kvr) * 0.9)} %` : "Mở hoàn toàn") : "Không làm việc",
+  kvd: s => s.chay && s.kvd ? `Mở – ${f1(s.m_kvd)} kg/h gas nóng vào bình chứa` : "Đóng",
+  kvp: s => s.chay && s.m_m > .05 ? (s.kvp ? `Tiết lưu: P4 ${f2(s.P4)} bar → P2 ${f2(s.P2)} bar` : "Mở hoàn toàn") : "Không có dòng",
+  cv: s => s.chay && (s.m_d > .05 || s.m_hg > 0) ? "Mở (dòng từ dàn đông về ống hút)" : "Đóng",
+  sv1: () => st.sv1 ? "Cuộn có điện – van mở" : "Cuộn mất điện – van đóng",
+  sv2: () => st.sv2 ? "Cuộn có điện – van mở" : "Cuộn mất điện – van đóng",
+  sv3: s => st.sv3 ? `Mở – gas nóng ${f1(s.m_hg || 0)} kg/h vào dàn đông` : "Đóng",
+  fi0: s => `${f1(s.chay ? s.m_d : 0)} kg/h`, fi1: s => `${f1(s.chay ? s.m_m : 0)} kg/h`,
+  txv1: s => s.chay && s.m_d > .05 ? `Độ mở ${Math.round(s.mo_d)} % · quá nhiệt ${f1(s.SH_d)} K` : "Không có lỏng vào",
+  txv2: s => s.chay && s.m_m > .05 ? `Độ mở ${Math.round(s.mo_m)} % · quá nhiệt ${f1(s.SH_m)} K` : "Không có lỏng vào",
+  dl1: s => `Buồng ${f1(s.T_kk_d)} °C · quạt ${st.qd ? "chạy" : "tắt"}` + (st.sv3 ? " · xả đá gas nóng" : st.eh ? " · xả đá điện trở" : ""),
+  dl2: s => `Buồng ${f1(s.T_kk_m)} °C · quạt ${st.qm ? "chạy" : "tắt"}`,
+  kp: s => s.hp ? "HP đã ngắt" : "Bình thường",
+  p1: s => `${f2(s.P1)} bar`, p2: s => `${f2(s.P2)} bar`, p3: s => `${f2(s.P3)} bar`, p4: s => `${f2(s.P4)} bar`, p5: s => `${f2(s.P5)} bar`,
+};
+let chonKey = null;
+function hienChon(key){ const t = TB[key]; if (!t) return; chonKey = key;
+  const tt = TT_TB[key] ? TT_TB[key](S) : "";
+  $("chon").innerHTML = `<b>(${t.so}) ${t.ten}</b><br>${t.chucNang}` + (tt ? `<br><span style="color:#1c5fae"><b>Trạng thái:</b> ${tt}</span>` : ""); }
+
+/* =================================================================== *
+ *  GIAO DIỆN ĐIỀU KHIỂN
+ * =================================================================== */
+TINH_HUONG.forEach(([k, ten, cfg]) => { const b = document.createElement("button"); b.textContent = ten; b.dataset.k = k;
+  b.onclick = () => { Object.assign(st, cfg); st.tmt = cfg.tmt || (k === "lanh" ? 10 : (st.tmt === 10 ? 30 : st.tmt)); st.tinh = k;
+    $("selTmt").value = st.tmt; $("selBuong").value = st.keo; capNhat(); }; $("tinhHuong").appendChild(b); });
+CONG_TAC.forEach(([k, ten]) => { const b = document.createElement("button"); b.dataset.k = k; b.innerHTML = `<span>${ten}</span><b></b>`;
+  b.onclick = () => { st[k] = st[k] ? 0 : 1; if (k === "sv3" && st.sv3){ st.eh = 0; st.qd = 0; } if (k === "eh" && st.eh){ st.sv3 = 0; st.qd = 0; }
+    st.tinh = null; capNhat(); }; $("congTac").appendChild(b); });
+function nutTrangThai(){
+  document.querySelectorAll("#congTac button").forEach(b => { const k = b.dataset.k; const v = st[k];
+    b.classList.toggle("on", !!v); b.querySelector("b").textContent = v ? "BẬT" : "TẮT";
+    b.disabled = (k === "sv1" && (st.sv3 || st.eh)); });
+  document.querySelectorAll("#tinhHuong button").forEach(b => b.classList.toggle("on", b.dataset.k === st.tinh));
+}
+[10,15,20,25,30,35,40].forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = `${t} °C`; $("selTmt").appendChild(o); });
+$("selTmt").value = st.tmt;
+$("selTmt").onchange = e => { st.tmt = +e.target.value; st.tinh = null; capNhat(); };
+$("selBuong").onchange = e => { st.keo = +e.target.value; if (st.keo){ st.sv3 = 0; } st.tinh = null; capNhat(); };
+let tocDo = 1; $("rngTocDo").oninput = e => tocDo = +e.target.value;
+$("chkSo").onchange = e => $("lopChuDan").style.display = e.target.checked ? "" : "none";
+$("chkDo").onchange = e => $("lopDo").style.display = e.target.checked ? "" : "none";
+$("chkKT").onchange = e => { $("kichThuoc").style.display = e.target.checked ? "" : "none"; datKhung(e.target.checked ? KHUNG.kt : KHUNG.all); };
+TB.estop.g.addEventListener("click", () => { Object.assign(st, TINH_HUONG.find(x => x[0] === "dung")[2]); st.tinh = "dung"; capNhat(); });
+
+// tooltip + chọn thiết bị
+const tip = $("tip"), khung = $("khungVe");
+Object.entries(TB).forEach(([k, t]) => {
+  t.g.addEventListener("pointerenter", () => { tip.style.display = "block"; tip.innerHTML = `<b>(${t.so}) ${t.ten}</b>` + (TT_TB[k] ? `<br>${TT_TB[k](S)}` : ""); });
+  t.g.addEventListener("pointermove", e => { const r = khung.getBoundingClientRect();
+    let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14; if (x > r.width - 310) x -= 330; tip.style.left = x + "px"; tip.style.top = y + "px"; });
+  t.g.addEventListener("pointerleave", () => tip.style.display = "none");
+  t.g.addEventListener("click", ev => { ev.stopPropagation(); hienChon(k); });
+});
+
+/* =================================================================== *
+ *  THU PHÓNG – KÉO BẢN VẼ (viewBox, đơn vị mm)
+ * =================================================================== */
+const KHUNG = {all:[-40,-30,2620,1960], kt:[-300,-150,2900,2240], tren:[0,0,2440,1110], giua:[740,20,940,1050], duoi:[680,1060,1760,720]};
+let vb = KHUNG.all.slice(), dich = null, hoatCanhVB = null;
+function apVB(){ svg.setAttribute("viewBox", vb.map(v => v.toFixed(1)).join(" ")); }
+function datKhung(k){ const tu = vb.slice(), den = k.slice(), t0 = performance.now();
+  hoatCanhVB = t => { const a = Math.min(1, (t - t0) / 350), e = a < .5 ? 2*a*a : 1 - Math.pow(-2*a + 2, 2) / 2;
+    vb = tu.map((v, i) => v + (den[i] - v) * e); apVB(); if (a >= 1) hoatCanhVB = null; }; }
+function zoom(he, cx, cy){ const w = vb[2] * he, h = vb[3] * he; if (w < 250 || w > 4000) return;
+  vb = [cx - (cx - vb[0]) * he, cy - (cy - vb[1]) * he, w, h]; apVB(); }
+function diemSVG(e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+document.querySelectorAll("[data-zoom]").forEach(b => b.onclick = () => { const k = b.dataset.zoom;
+  if (k === "in" || k === "out"){ zoom(k === "in" ? 0.8 : 1.25, vb[0] + vb[2]/2, vb[1] + vb[3]/2); return; }
+  datKhung(k === "all" && $("chkKT").checked ? KHUNG.kt : KHUNG[k]); });
+svg.addEventListener("wheel", e => { e.preventDefault(); const p = diemSVG(e); zoom(e.deltaY > 0 ? 1.12 : 0.89, p.x, p.y); }, {passive:false});
+svg.addEventListener("pointerdown", e => { if (e.target.closest(".tb")) return; dich = {x:e.clientX, y:e.clientY, vb:vb.slice()}; svg.classList.add("keo"); svg.setPointerCapture(e.pointerId); });
+svg.addEventListener("pointermove", e => { if (!dich) return; const ctm = svg.getScreenCTM();
+  vb[0] = dich.vb[0] - (e.clientX - dich.x) / ctm.a; vb[1] = dich.vb[1] - (e.clientY - dich.y) / ctm.d; apVB(); });
+const thaKeo = () => { dich = null; svg.classList.remove("keo"); };
+svg.addEventListener("pointerup", thaKeo); svg.addEventListener("pointercancel", thaKeo);
+svg.addEventListener("dblclick", () => datKhung($("chkKT").checked ? KHUNG.kt : KHUNG.all));
+
+/* =================================================================== *
+ *  VÒNG HOẠT CẢNH
+ * =================================================================== */
+let tTruoc = performance.now();
+function khungHinh(t){
+  const dt = Math.min(0.05, (t - tTruoc) / 1000) * tocDo; tTruoc = t;
+  if (hoatCanhVB) hoatCanhVB(t);
+  ONG.forEach(o => { if (o.toc > 0){ o.off -= o.toc * dt; o.dong.setAttribute("stroke-dashoffset", o.off.toFixed(1)); } });
+  const quay = (q, chay, v) => { if (chay){ q.goc = (q.goc + v * dt) % 360; q.c.setAttribute("transform", `rotate(${q.goc.toFixed(1)} ${q.cx} ${q.cy})`); } };
+  quay(qN, S.chay && st.qn, 540); quay(quatD, st.qd && !(st.sv3 || st.eh), 720); quay(quatM, st.qm, 720);
+  if (S.chay){ const r = Math.sin(t / 18) * 1.2; voMN.setAttribute("transform", `translate(${r.toFixed(2)},0)`); }
+  requestAnimationFrame(khungHinh);
+}
+const qN = {c:canhN, cx:1950, cy:1415, goc:0};
+capNhat();
+requestAnimationFrame(khungHinh);
+})();
+</script>
+
+</body></html>

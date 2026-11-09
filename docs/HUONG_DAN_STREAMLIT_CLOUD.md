@@ -60,6 +60,16 @@ Không dùng MQTT: chỉ cần chọn Python 3.12, để trống Secrets.
 
 Không dùng MQTT: chỉ cần chọn Python 3.12, để trống Secrets.
 
+### Ứng dụng mô phỏng AGVC_MoPhongMoHinhKhoLanh (mô hình kho lạnh – đường đi môi chất trên bản vẽ)
+| Ô | Giá trị |
+|---|---|
+| Repository | `<tài-khoản>/AGVC-HeThongLanh` |
+| Branch | `main` |
+| Main file path | `AGVC_MoPhongMoHinhKhoLanh/app.py` |
+| App URL (gợi ý) | `agvc-mohinh-kholanh` |
+
+Không dùng MQTT: chỉ cần chọn Python 3.12, để trống Secrets.
+
 ## 3. Khai báo Secrets (mật khẩu) – BẮT BUỘC cho chế độ MQTT
 Trước khi bấm **Deploy**: **Advanced settings**
 - **Python version:** 3.12

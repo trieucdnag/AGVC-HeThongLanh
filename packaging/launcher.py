@@ -4,7 +4,7 @@ AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC              -> hiện menu chọn ứng dụng
     AGVC Motcap       -> chạy ứng dụng Một cấp nén (cổng 8501)
     AGVC KhoLanh | HaiCap | GhepTang | MoPhongAC_Inverter | MoPhongKhoLanh | MoPhongHapThu | MoPhongVRV |
-                         MoPhongAC_Non_Inverter | DieuKhienSuCoKhoLanh | MoPhongWaterChiller | MoPhongMayDaVien | MoPhongTuLanhSBS | MoPhongTuLanhMono | MoPhongTuLanhInverter
+                         MoPhongAC_Non_Inverter | DieuKhienSuCoKhoLanh | MoPhongWaterChiller | MoPhongMayDaVien | MoPhongTuLanhSBS | MoPhongTuLanhMono | MoPhongTuLanhInverter | MoPhongMoHinhKhoLanh
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
 Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đó, không hiện menu. Tài khoản HiveMQ do người dùng tự nhập
 ở thanh bên và lưu vào config.json.
@@ -46,6 +46,7 @@ APPS = {
     "MoPhongTuLanhSBS": ("AGVC_MoPhongTuLanhSBS", 8513, "Mô phỏng tủ lạnh Side-by-Side Inverter – van EEV 3 ngả"),
     "MoPhongTuLanhMono": ("AGVC_MoPhongTuLanhMono", 8514, "Mô phỏng tủ lạnh mono 2 cửa – timer xả đá 4 chân"),
     "MoPhongTuLanhInverter": ("AGVC_MoPhongTuLanhInverter", 8515, "Mô phỏng tủ lạnh 2 cửa Inverter – board mạch"),
+    "MoPhongMoHinhKhoLanh": ("AGVC_MoPhongMoHinhKhoLanh", 8516, "Mô phỏng mô hình kho lạnh – đường đi môi chất trên bản vẽ"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 

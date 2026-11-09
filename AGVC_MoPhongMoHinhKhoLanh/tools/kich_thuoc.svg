@@ -1,0 +1,24 @@
+<!-- kích thước -->
+<g stroke-width="2.7">
+<line x1="0" y1="1920" x2="0" y2="2060"/><line x1="2420" y1="1920" x2="2420" y2="2060"/>
+<line x1="0" y1="2030" x2="2420" y2="2030" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="40" y1="440" x2="40" y2="-110"/><line x1="790" y1="440" x2="790" y2="-110"/><line x1="1630" y1="440" x2="1630" y2="-110"/><line x1="2380" y1="440" x2="2380" y2="-110"/>
+<line x1="40" y1="-80" x2="790" y2="-80" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="790" y1="-80" x2="1630" y2="-80" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="1630" y1="-80" x2="2380" y2="-80" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="-20" y1="0" x2="-250" y2="0"/><line x1="-20" y1="450" x2="-130" y2="450"/><line x1="-20" y1="1050" x2="-130" y2="1050"/><line x1="-20" y1="1775" x2="-130" y2="1775"/><line x1="-160" y1="1900" x2="-250" y2="1900"/>
+<line x1="-100" y1="0" x2="-100" y2="450" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="-100" y1="450" x2="-100" y2="1050" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="-100" y1="1050" x2="-100" y2="1775" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="-100" y1="1775" x2="-100" y2="1900" marker-start="url(#dA)" marker-end="url(#dA)"/>
+<line x1="-220" y1="0" x2="-220" y2="1900" marker-start="url(#dA)" marker-end="url(#dA)"/>
+</g>
+<g fill="#1a1a1a" stroke="none" font-size="40" text-anchor="middle">
+<text x="1210" y="2015">2420</text>
+<text x="415" y="-95">750</text><text x="1210" y="-95">840</text><text x="2005" y="-95">750</text>
+<text transform="translate(-115,225) rotate(-90)">450</text>
+<text transform="translate(-115,750) rotate(-90)">600</text>
+<text transform="translate(-115,1412) rotate(-90)">725</text>
+<text transform="translate(-60,1850)" font-size="34">125</text>
+<text transform="translate(-235,950) rotate(-90)">1900</text>
+</g>

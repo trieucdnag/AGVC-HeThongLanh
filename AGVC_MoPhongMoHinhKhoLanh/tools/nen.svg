@@ -1,0 +1,68 @@
+<line x1="-150" y1="1900" x2="2560" y2="1900" stroke-width="4"/>
+<!-- khung -->
+<rect x="0" y="0" width="40" height="1775" fill="#d9dee3"/>
+<rect x="2380" y="0" width="40" height="1775" fill="#d9dee3"/>
+<rect x="0" y="0" width="2420" height="40" fill="#d9dee3"/>
+<rect x="0" y="1050" width="2420" height="50" fill="#c3ccd4" stroke-width="6"/>
+<rect x="0" y="1735" width="2420" height="40" fill="#d9dee3"/>
+<rect x="90" y="1775" width="60" height="30" fill="#adb5bd"/><circle cx="120" cy="1850" r="50" fill="#495057"/>
+<rect x="2270" y="1775" width="60" height="30" fill="#adb5bd"/><circle cx="2300" cy="1850" r="50" fill="#495057"/>
+<!-- tấm thiết bị -->
+<rect x="40" y="40" width="750" height="410" fill="#f1f3f5" stroke-width="3"/>
+<rect x="1630" y="40" width="750" height="410" fill="#f1f3f5" stroke-width="3"/>
+<rect x="790" y="40" width="840" height="1010" fill="#f1f3f5" stroke-width="3"/>
+<!-- buồng đông -->
+<rect x="40" y="450" width="750" height="600" fill="#e7f0f8" stroke-width="7"/>
+<rect x="115" y="525" width="600" height="450" stroke-dasharray="40 20" stroke-width="3"/>
+<rect x="140" y="545" width="430" height="130" stroke-dasharray="30 15" stroke-width="3"/>
+<rect x="240" y="600" width="350" height="300" fill="#cfe3f3" stroke-width="5"/>
+<line x1="270" y1="870" x2="400" y2="630" stroke="#ffffff" stroke-width="8"/>
+<rect x="720" y="700" width="22" height="140" fill="#868e96" stroke-width="3"/>
+<rect x="130" y="880" width="100" height="40" stroke-dasharray="20 10" stroke-width="3" fill="#ffe8cc"/>
+<text x="415" y="955" text-anchor="middle" fill="#1a1a1a" stroke="none" font-weight="700">BUỒNG ĐÔNG −18 °C</text>
+<!-- buồng mát -->
+<rect x="1630" y="450" width="750" height="600" fill="#e7f0f8" stroke-width="7"/>
+<rect x="1705" y="525" width="600" height="450" stroke-dasharray="40 20" stroke-width="3"/>
+<rect x="1730" y="545" width="430" height="130" stroke-dasharray="30 15" stroke-width="3"/>
+<rect x="1830" y="600" width="350" height="300" fill="#cfe3f3" stroke-width="5"/>
+<line x1="1860" y1="870" x2="1990" y2="630" stroke="#ffffff" stroke-width="8"/>
+<rect x="1658" y="700" width="22" height="140" fill="#868e96" stroke-width="3"/>
+<rect x="2195" y="880" width="100" height="40" stroke-dasharray="20 10" stroke-width="3" fill="#ffe8cc"/>
+<text x="2005" y="955" text-anchor="middle" fill="#1a1a1a" stroke="none" font-weight="700">BUỒNG MÁT +2 °C</text>
+<!-- dụng cụ phía trên buồng đông -->
+<rect x="70" y="80" width="330" height="230" rx="18" fill="#343a40" stroke-width="5"/>
+<rect x="88" y="98" width="294" height="194" fill="#f8f9fa" stroke-width="2"/>
+<rect x="88" y="98" width="294" height="26" fill="#ff4b4b" stroke="none"/>
+<path d="M100,270 L140,230 L180,245 L220,180 L260,200 L300,150 L340,165 L370,140" stroke="#1971c2" stroke-width="4"/>
+<path d="M100,280 H372" stroke="#adb5bd" stroke-width="2"/>
+<text x="235" y="118" text-anchor="middle" fill="#ffffff" stroke="none" font-size="22" font-weight="700">STREAMLIT</text>
+<text x="235" y="345" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">MTB 12,9"</text>
+<rect x="460" y="110" width="150" height="90" fill="#263238" stroke-width="3"/>
+<text x="535" y="232" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">ĐK1</text>
+<rect x="470" y="270" width="120" height="120" fill="#ffffff" stroke-width="3"/>
+<text x="530" y="425" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">PM</text>
+<circle cx="700" cy="180" r="55" fill="#ffd43b" stroke-width="3"/><circle cx="700" cy="180" r="37" fill="#e03131" stroke-width="3"/>
+<text x="700" y="272" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="30">E-STOP</text>
+<!-- dụng cụ phía trên buồng mát -->
+<rect x="1710" y="160" width="170" height="100" fill="#263238" stroke-width="3"/>
+<text x="1795" y="300" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">ĐK2</text>
+<circle cx="1960" cy="205" r="28" fill="#ffffff" stroke-width="3"/><circle cx="2040" cy="205" r="28" fill="#ffffff" stroke-width="3"/><circle cx="2120" cy="205" r="28" fill="#ffffff" stroke-width="3"/>
+<text x="2040" y="275" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">S1 – S3</text>
+<circle cx="2260" cy="205" r="38" fill="#ffffff" stroke-width="3"/><line x1="2260" y1="205" x2="2285" y2="180" stroke-width="5"/>
+<text x="2260" y="275" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">CHẾ ĐỘ</text>
+<circle cx="1980" cy="360" r="30" fill="#ffffff" stroke-width="3"/><circle cx="2100" cy="360" r="30" fill="#ffffff" stroke-width="3"/>
+<text x="2200" y="372" fill="#1a1a1a" stroke="none" font-size="32">R1, R2</text>
+<!-- tấm giữa: áp kế -->
+<circle cx="870" cy="150" r="55" fill="#ffffff"/><circle cx="1020" cy="150" r="55" fill="#ffffff"/><circle cx="1210" cy="150" r="55" fill="#ffffff"/><circle cx="1400" cy="150" r="55" fill="#ffffff"/><circle cx="1550" cy="150" r="55" fill="#ffffff"/>
+
+<text x="870" y="240" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">P1</text><text x="1020" y="240" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">P2</text><text x="1210" y="240" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">P3</text><text x="1400" y="240" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">P4</text><text x="1550" y="240" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">P5</text>
+<rect x="1150" y="260" width="120" height="90" fill="#e9ecef" stroke-width="3"/><text x="1210" y="318" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="30">KP17W</text>
+<!-- tầng dưới: tủ điện -->
+<rect x="60" y="1110" width="600" height="600" fill="#e9ecef" stroke-width="6"/>
+<rect x="85" y="1135" width="550" height="550" stroke-width="3"/>
+<rect x="590" y="1360" width="20" height="100" fill="#868e96" stroke-width="3"/>
+<text x="360" y="1420" text-anchor="middle" fill="#1a1a1a" stroke="none" font-weight="700">TỦ ĐIỆN</text>
+<text x="360" y="1470" text-anchor="middle" fill="#1a1a1a" stroke="none" font-size="32">600 × 600 × 250</text>
+<!-- dàn ngưng -->
+<rect x="1560" y="1120" width="780" height="590" fill="url(#fin)" stroke-width="6"/>
+<rect x="1560" y="1120" width="780" height="590" fill="none" stroke-width="6"/>
