@@ -29,8 +29,8 @@ Thanh trên bản vẽ (giống app AC Inverter): **⏸ Tạm dừng / ▶ Chạ
 - **MAN:** công tắc SA1–SA8 (MN, QN, SV1, SV2, SV3, EH, QĐ, QM).
 - Luôn có rơ-le thời gian TD chống khởi động lặp 3 phút và KP17W (HP ngắt 24,8 bar, tự phục hồi 20,8 bar).
 - Buồng lạnh có nhiệt dung, tổn thất qua vỏ, tải giả, nhiệt quạt; dàn đông bám đá làm giảm năng suất, xả đá làm tan đá.
-- **Nhiệt độ cài đặt:** ĐK1 buồng đông (−25…−10 °C), ĐK2 buồng mát (−4…+10 °C), vi sai 1–4 K – chỉnh ở bảng bên phải
-  hoặc bấm nút ▲▼ ngay dưới màn hình ĐK1, ĐK2 trên bản vẽ (màn hình hiện «SET …»).
+- **Nhiệt độ cài đặt:** ĐK1 buồng đông (−25…−10 °C), ĐK2 buồng mát (−4…+10 °C), vi sai 1–4 K – chỉnh ở bảng bên phải;
+  biển tên «BUỒNG ĐÔNG …», «BUỒNG MÁT …» trên bản vẽ đổi theo nhiệt độ cài đặt.
 - **Điều kiện xả đá (ĐK1):** phương pháp (điện trở EH / gas nóng SV3), chu kỳ (tắt, 2, 3, 4, 6, 8 giờ), nhiệt độ dàn kết
   thúc xả đá, thời gian xả đá tối đa, thời gian nhỏ giọt, nhiệt độ dàn cho quạt chạy lại, trễ quạt tối đa; nút
   **Xả đá ngay (ĐK1)**.
@@ -41,7 +41,7 @@ Thanh trên bản vẽ (giống app AC Inverter): **⏸ Tạm dừng / ▶ Chạ
 - **Tấm thiết bị phía trên:** nút **E-STOP** – nhấn: AX nhả, dừng toàn bộ, nút hiện «ĐANG NHẤN»; nhấn lần nữa: nhả,
   hệ thống tự chạy lại như trước khi nhấn (máy nén chờ rơ-le thời gian 3 phút). Công tắc có khóa tạo sự cố **S1** quạt dàn
   ngưng hỏng, **S2** cuộn SV1 hỏng, **S3** quạt dàn đông hỏng; núm **R1/R2** tải giả 0–200 W (mỗi lần bấm +50 W); núm
-  **CHẾ ĐỘ** (song song với COS); nút **▲▼** chỉnh nhiệt độ cài đặt dưới màn hình **ĐK1**, **ĐK2**.
+  **CHẾ ĐỘ** (song song với COS).
 
 ## Đồ thị
 - **lgP-h** (áp suất tuyệt đối, thang log): vòm bão hòa R404A; nén 1→2, ngưng tụ 2→3; nhánh đông 3→4đ→5đ→6đ (qua HX1,
