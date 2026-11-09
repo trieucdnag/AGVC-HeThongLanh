@@ -119,11 +119,7 @@
   </div>
   <div class="ben-phai">
     <h1>Mô phỏng <span>mô hình kho lạnh</span></h1>
-    <p class="lede">Mô hình thực hành <b>hai buồng</b> (buồng đông, buồng mát) dùng chung một máy nén kín 3 pha, môi chất R404A, khung
-      2420 × 780 × 1900 mm. Điều chỉnh năng suất bằng <b>van bypass gas nóng KVC</b> và van phun lỏng; van KVP giữ áp suất bay hơi
-      buồng mát, KVL giới hạn áp suất hút, KVR – KVD giữ áp suất ngưng; hồi nhiệt HX1/HX2, xả đá điện trở hoặc gas nóng. Mô phỏng
-      theo thời gian <b>đường đi môi chất, nhiệt độ và áp suất trực tiếp trên bản vẽ mặt đứng</b>, đồ thị lgP-h, tủ điện và sơ đồ
-      mạch động lực – mạch điều khiển.</p>
+    <p class="lede">Mô hình thực hành <b>buồng đông và mát</b> dùng chung một máy nén kín 3 pha, môi chất R404A. Xả đá điện trở hoặc gas nóng. Mô phỏng theo thời gian <b>hệ thống lạnh, mạch điện, đồ thị logP-h</b>.</p>
   </div>
 </header>
 <main>
@@ -926,8 +922,6 @@ const LOP_TD = el("g", {}, $("lopTB"));
 const TUD = {den:[], cong:[]};
 function bk(cha, tieuDe, hanhDong){ const g = el("g", {class:"bk"}, cha); el("title", {}, g).textContent = tieuDe;
   g.addEventListener("click", ev => { ev.stopPropagation(); hanhDong(); }); return g; }
-el("rect", {x:110, y:1148, width:500, height:44, rx:6, fill:"#1f3a5f", stroke:"#1a1a1a", "stroke-width":3}, LOP_TD);
-el("text", {x:360, y:1180, "text-anchor":"middle", "font-size":26, "font-weight":700, fill:"#fff"}, LOP_TD).textContent = "TỦ ĐIỆN ĐIỀU KHIỂN  3P+N 380 V";
 function denTD(cx, cy, r, mau, nhan, fn, tieuDe){
   const g = el("g", {}, LOP_TD); el("title", {}, g).textContent = tieuDe;
   el("circle", {cx, cy, r:r + 6, fill:"#adb5bd", stroke:"#1a1a1a", "stroke-width":3}, g);
@@ -1006,7 +1000,83 @@ function nhanNut(k){
   else if (k === "R1" || k === "R2"){ c[k] = (c[k] + 50) % 250; ghi(`Núm ${k}: tải giả ${k === "R1" ? "buồng đông" : "buồng mát"} ${c[k]} W`, ""); }
   dieuKhien(); dongBoGiaoDien(); capNhat(); veNhatKy();
 }
+/* ---- bên trong tủ điện: tấm lắp thiết bị (bấm biển tên để chuyển mặt ngoài ⇄ bên trong) ---- */
+const LOP_TRONG = el("g", {style:"display:none"}, $("lopTB"));
+el("rect", {x:82, y:1132, width:556, height:556, rx:6, fill:"#dfe5ea", stroke:"#1a1a1a", "stroke-width":4}, LOP_TRONG);
+const TRONG = {};
+function thanhDIN(y){ el("rect", {x:96, y, width:528, height:14, rx:3, fill:"#adb5bd", stroke:"#868e96"}, LOP_TRONG); }
+function nhan(x, y, t, c){ const e = el("text", {x, y, "text-anchor":"middle", "font-size":c || 17, "font-weight":700, fill:"#1a1a1a"}, LOP_TRONG); e.textContent = t; return e; }
+function hopTB(x, y, w, h, ten, mo){ const g = el("g", {}, LOP_TRONG); el("title", {}, g).textContent = `${ten} – ${mo}`;
+  el("rect", {x, y, width:w, height:h, rx:4, fill:"#fff", stroke:"#1a1a1a", "stroke-width":2.5}, g); return g; }
+// hàng 1: aptomat, cầu chì
+thanhDIN(1244);
+let xA = 104;
+[["QF0",3,"MCB 3P 10 A – tổng"],["QF1",3,"MCB 3P 6 A – máy nén"],["QF2",2,"MCB 1P+N 6 A – quạt dàn ngưng"],["QF3",2,"MCB 1P+N 6 A – điện trở xả đá"],
+ ["QF4",2,"MCB 1P+N 6 A – tải giả R1"],["QF5",2,"MCB 1P+N 6 A – tải giả R2"],["QF6",2,"MCB 1P+N 2 A – nguồn 24 V"]].forEach(([t, cuc, mo]) => {
+  const w = cuc * 20 + 6, g = hopTB(xA, 1205, w, 92, t, mo);
+  for (let k = 0; k < cuc; k++){ el("rect", {x:xA + 5 + k * 20, y:1218, width:16, height:30, rx:3, fill:"#e9ecef", stroke:"#868e96"}, g);
+    el("rect", {x:xA + 8 + k * 20, y:1220, width:10, height:14, rx:2, fill:"#343a40"}, g); }
+  nhan(xA + w / 2, 1318, t, 15); xA += w + 8; });
+const gF = hopTB(xA, 1205, 26, 92, "F", "cầu chì 2 A – mạch điều khiển"); el("rect", {x:xA + 7, y:1225, width:12, height:44, rx:3, fill:"#fff3bf", stroke:"#868e96"}, gF); nhan(xA + 13, 1318, "F", 15);
+// hàng 2: rơ-le bảo vệ pha, contactor, rơ-le nhiệt, dimmer
+thanhDIN(1373);
+function contactor(x, ten, mo, key){ const g = hopTB(x, 1338, 56, 84, ten, mo);
+  const o = el("rect", {x:x + 14, y:1352, width:28, height:28, rx:4, fill:"#868e96"}, g);
+  const t = el("text", {x:x + 28, y:1373, "text-anchor":"middle", "font-size":18, "font-weight":700, fill:"#fff"}, g);
+  el("circle", {cx:x + 46, cy:1348, r:4, fill:"#495057"}, g); nhan(x + 28, 1442, ten, 15); TRONG[key] = {o, t}; }
+const gRPP = hopTB(104, 1338, 56, 84, "RPP", "rơ-le bảo vệ pha (mất pha, đảo pha, lệch áp)"); TRONG.rpp = el("circle", {cx:132, cy:1365, r:8, fill:"#2b8a3e"}, gRPP); nhan(132, 1442, "RPP", 15);
+contactor(172, "KM1", "contactor 9 A AC-3 – máy nén", "km1");
+contactor(240, "KM2", "contactor 9 A AC-3 – quạt dàn ngưng", "km2");
+contactor(308, "KM3", "contactor 9 A AC-1 – điện trở xả đá", "km3");
+function dimmer(x, ten, key){ const g = hopTB(x, 1338, 62, 84, ten, `dimmer / SSR – tải giả ${ten === "DM1" ? "R1 buồng đông" : "R2 buồng mát"}`);
+  el("circle", {cx:x + 31, cy:1372, r:16, fill:"#343a40"}, g); TRONG[key] = el("circle", {cx:x + 52, cy:1348, r:5, fill:"#495057"}, g);
+  TRONG[key + "t"] = el("text", {x:x + 31, y:1412, "text-anchor":"middle", "font-size":14, "font-weight":700, fill:"#1a1a1a"}, g); nhan(x + 31, 1442, ten, 15); }
+dimmer(380, "DM1", "dm1"); dimmer(452, "DM2", "dm2");
+const gOLb = hopTB(530, 1338, 86, 84, "OL1", "rơ-le nhiệt 1,6–2,5 A (đặt 2,3 A) lắp dưới KM1 – nút xanh: reset");
+el("rect", {x:540, y:1350, width:66, height:22, rx:3, fill:"#e9ecef", stroke:"#868e96"}, gOLb); el("text", {x:573, y:1366, "text-anchor":"middle", "font-size":14, fill:"#1a1a1a"}, gOLb).textContent = "2,3 A";
+el("circle", {cx:552, cy:1396, r:8, fill:"#1c7ed6"}, gOLb); TRONG.ol = el("rect", {x:572, y:1388, width:24, height:16, rx:2, fill:"#adb5bd"}, gOLb); nhan(573, 1442, "OL1", 15);
+// hàng 3: rơ-le trung gian, rơ-le thời gian, nguồn 24 V, máy tính nhúng, Wi-Fi
+thanhDIN(1494);
+function role(x, ten, mo, key){ const g = hopTB(x, 1462, 40, 78, ten, mo); TRONG[key] = el("circle", {cx:x + 20, cy:1478, r:6, fill:"#495057"}, g);
+  el("rect", {x:x + 8, y:1492, width:24, height:36, rx:3, fill:"#f1f3f5", stroke:"#868e96"}, g); nhan(x + 20, 1560, ten, 15); }
+role(104, "AX", "rơ-le trung gian cho phép chạy (EMS, RPP, OL1)", "ax"); role(152, "KS", "rơ-le hệ thống chạy – START/STOP tự giữ", "ks");
+const gTD = hopTB(200, 1462, 56, 78, "TD", "rơ-le thời gian ON-delay 3 phút – chống khởi động lặp");
+TRONG.td = el("circle", {cx:228, cy:1478, r:6, fill:"#495057"}, gTD); TRONG.tdt = el("text", {x:228, y:1515, "text-anchor":"middle", "font-size":15, "font-weight":700, fill:"#1a1a1a"}, gTD); nhan(228, 1560, "TD", 15);
+const gPS = hopTB(268, 1462, 88, 78, "PSU 24 V", "nguồn AC/DC 24 V – máy tính nhúng, cảm biến 4–20 mA, sạc máy tính bảng");
+el("text", {x:312, y:1500, "text-anchor":"middle", "font-size":16, "font-weight":700, fill:"#1a1a1a"}, gPS).textContent = "AC/DC"; el("text", {x:312, y:1520, "text-anchor":"middle", "font-size":15, fill:"#1a1a1a"}, gPS).textContent = "24 V";
+el("circle", {cx:342, cy:1474, r:5, fill:"#51cf66"}, gPS); nhan(312, 1560, "PSU", 15);
+const gPC = hopTB(366, 1462, 150, 78, "Máy tính nhúng", "chạy Streamlit + MQTT, đọc cảm biến P1–P5, TT1–TT12, FI1/FI2, đồng hồ điện PM (RS485)");
+el("text", {x:441, y:1494, "text-anchor":"middle", "font-size":15, "font-weight":700, fill:"#1a1a1a"}, gPC).textContent = "MÁY TÍNH NHÚNG";
+el("text", {x:441, y:1514, "text-anchor":"middle", "font-size":13, fill:"#495057"}, gPC).textContent = "Streamlit · MQTT · RS485";
+TRONG.pc = el("circle", {cx:504, cy:1474, r:5, fill:"#4dabf7"}, gPC); nhan(441, 1560, "PC", 15);
+const gWF = hopTB(526, 1462, 90, 78, "Wi-Fi", "bộ phát Wi-Fi – máy tính bảng, máy sinh viên kết nối"); el("text", {x:571, y:1506, "text-anchor":"middle", "font-size":16, "font-weight":700, fill:"#1a1a1a"}, gWF).textContent = "Wi-Fi";
+TRONG.wf = el("circle", {cx:604, cy:1474, r:5, fill:"#51cf66"}, gWF); nhan(571, 1560, "AP", 15);
+// hàng 4: hàng kẹp X1
+thanhDIN(1616);
+const KEP = [["MN",3,"#adb5bd"],["QN",2,"#adb5bd"],["EH",2,"#adb5bd"],["R1",2,"#adb5bd"],["R2",2,"#adb5bd"],["SV",4,"#adb5bd"],["QĐ/QM",3,"#adb5bd"],["HP/LP",2,"#adb5bd"],["TT/P",3,"#4dabf7"],["PE",2,"#8ce99a"]];
+let xK = 104; const gK = el("g", {}, LOP_TRONG); el("title", {}, gK).textContent = "Hàng kẹp X1 – dây ra thiết bị ngoài tủ (máy nén, quạt, van điện từ, KP17W, cảm biến, PE)";
+KEP.forEach(([t, n, m]) => { for (let k = 0; k < n; k++) el("rect", {x:xK + k * 9, y:1600, width:8, height:46, fill:m, stroke:"#495057", "stroke-width":1}, gK);
+  el("text", {x:xK + n * 4.5, y:1666, "text-anchor":"middle", "font-size":12, "font-weight":700, fill:"#1a1a1a"}, gK).textContent = t; xK += n * 9 + 21; });
+el("text", {x:360, y:1590, "text-anchor":"middle", "font-size":15, fill:"#495057"}, LOP_TRONG).textContent = "HÀNG KẸP X1 – dây ra thiết bị ngoài tủ";
+// biển tên tủ (bấm để đổi mặt)
+let xemTrong = false;
+const gBien = bk($("lopTB"), "Bấm để chuyển: mặt ngoài tủ điện (đèn, nút) ⇄ bên trong tủ điện (aptomat, contactor, rơ-le…)", () => {
+  xemTrong = !xemTrong; LOP_TD.style.display = xemTrong ? "none" : ""; LOP_TRONG.style.display = xemTrong ? "" : "none"; veTuDien(); });
+const bienNen = el("rect", {x:110, y:1148, width:500, height:44, rx:6, fill:"#1f3a5f", stroke:"#1a1a1a", "stroke-width":3}, gBien);
+const bienChu = el("text", {x:360, y:1179, "text-anchor":"middle", "font-size":24, "font-weight":700, fill:"#fff"}, gBien);
 function veTuDien(){
+  bienChu.textContent = xemTrong ? "TỦ ĐIỆN – BÊN TRONG  ⇄ mặt ngoài" : "TỦ ĐIỆN 3P+N 380 V  ⇄ bên trong";
+  bienNen.setAttribute("fill", xemTrong ? "#5f3dc4" : "#1f3a5f");
+  if (xemTrong){
+    [["km1", S.O.mn], ["km2", S.O.qn], ["km3", S.O.eh]].forEach(([k, on]) => { TRONG[k].o.setAttribute("fill", on ? "#2b8a3e" : "#868e96"); TRONG[k].t.textContent = on ? "I" : "O"; });
+    const led = (e, on, m) => e.setAttribute("fill", on ? m : "#495057");
+    led(TRONG.ax, S.E.ax, "#51cf66"); led(TRONG.ks, S.E.ks, "#51cf66");
+    const demTD = !S.mn && !S.E.td; led(TRONG.td, true, demTD ? "#ffa94d" : "#51cf66");
+    TRONG.tdt.textContent = S.mn ? "–" : demTD ? `${Math.ceil(T_CHONG_LAP - (S.t - S.t_dung))} s` : "3 ph";
+    led(TRONG.dm1, S.E.ks && CFG.R1 > 0, "#ff922b"); led(TRONG.dm2, S.E.ks && CFG.R2 > 0, "#ff922b");
+    TRONG.dm1t.textContent = `${S.E.ks ? CFG.R1 : 0} W`; TRONG.dm2t.textContent = `${S.E.ks ? CFG.R2 : 0} W`;
+    TRONG.ol.setAttribute("fill", "#adb5bd"); led(TRONG.pc, Math.floor(performance.now() / 400) % 2, "#4dabf7");
+  }
   const nhay = Math.floor(performance.now() / 500) % 2;
   TUD.den.forEach(d => { const on = !!d.fn(); const coNhay = on && d.mau === "#ff6b6b" && d.c.getAttribute("r") === "20";
     d.c.setAttribute("fill", on && !(coNhay && nhay && !coiTat) ? d.mau : "#495057");

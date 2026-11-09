@@ -36,6 +36,9 @@ Thanh trên bản vẽ (giống app AC Inverter): **⏸ Tạm dừng / ▶ Chạ
   **Xả đá ngay (ĐK1)**.
 
 ## Điều khiển trên bản vẽ (bấm trực tiếp)
+- **Biển tên tủ điện** (bấm vào): chuyển giữa **mặt ngoài** (đèn, nút, công tắc) và **bên trong tủ** – aptomat QF0–QF6,
+  cầu chì F, rơ-le bảo vệ pha RPP, contactor KM1–KM3 (ô «I» xanh khi cuộn dây có điện), rơ-le nhiệt OL1, dimmer/SSR DM1–DM2,
+  rơ-le AX, KS (đèn LED khi có điện), rơ-le thời gian TD (đếm ngược), nguồn 24 V, máy tính nhúng, bộ phát Wi-Fi, hàng kẹp X1.
 - **Mặt tủ điện:** đèn nguồn R–S–T, CHẠY, SỰ CỐ (nhấp nháy), CHỜ 3' (TD đang đếm), MN, QN, L.ĐÔNG, L.MÁT, XẢ ĐÁ; nút
   **START** (đóng rơ-le KS tự giữ), **STOP**, **RESET** (tắt còi); công tắc **COS AUTO/MAN**; công tắc **SA1–SA8** (khi MAN).
 - **Tấm thiết bị phía trên:** nút **E-STOP** – nhấn: AX nhả, dừng toàn bộ, nút hiện «ĐANG NHẤN»; nhấn lần nữa: nhả,
