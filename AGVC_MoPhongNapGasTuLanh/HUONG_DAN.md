@@ -11,6 +11,9 @@ Tủ vừa sửa xong: đã thay phin lọc, đã hàn sẵn ống nạp có **v
 - **Bộ đồng hồ nạp gas**: đồng hồ thấp áp (xanh, kép: 30 inHg chân không … psig), cao áp (đỏ), van khóa xanh – đỏ, ống xanh – vàng – đỏ. Tủ lạnh ống mao không có cửa nạp phía cao áp nên **ống đỏ để treo**.
 - **Đồng hồ chân không điện tử** (micron), **bơm chân không 2 cấp**, **bình nitơ + van giảm áp** (chỉnh 50 – 300 psig), **bình gas đặt trên cân điện tử** (hiển thị số gam đã nạp).
 - Ống vàng tự chuyển sang dụng cụ của thao tác đang làm; nét chạy trên ống cho biết chiều dòng khí.
+- **Màu ống theo áp suất** (mặc định) hoặc **theo trạng thái môi chất** – chọn ngay trên sơ đồ. Thang màu theo psig: tím – chân không, xám – áp suất khí quyển, xanh – áp thấp, cam → đỏ – áp cao; hai dấu tam giác trên thang chỉ áp suất phía thấp áp và phía cao áp.
+- **Nitơ / gas đi theo chiều đường ống**: khi nạp (máy dừng) khí vào ống nạp → vỏ máy nén → ống hút → dàn lạnh → ống mao → phin → dàn ngưng → ống đẩy (nét trắng: nitơ, nét vàng: gas); khi hút chân không, xả nitơ thì chạy ngược lại. Phía cao áp nhận khí chậm qua ống mao nên đổi màu sau phía thấp áp; khi dừng máy, hai phía cân bằng dần (khoảng vài phút). Ghi chú cạnh máy nén cho biết khí đang vào/ra và áp suất ước tính hai phía.
+- Máy chạy: phía cao áp (ống đẩy, dàn ngưng, phin) màu cam đỏ, phía thấp áp (dàn lạnh, ống hút) màu theo áp suất hút – với R600a phía hút nằm trong vùng chân không nhẹ nên có màu tím nhạt.
 - Trên tủ: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, **tuyết bám dàn lạnh** (phần đang sôi), **tuyết bám ống hút** khi hồi ẩm (thừa gas), **bọt xà phòng** ở chỗ xì khi giữ áp nitơ, **vết bấm ống, đèn hàn, đầu ống hàn kín**.
 - **Bảng đo**: áp suất hút (psig/inHg, psia, nhiệt độ bão hòa), độ chân không, ống vàng nối với, gas đã nạp, dòng máy nén (ampe kìm), nhiệt độ ống đẩy – ống hút, dàn lạnh – ngăn đông, tình trạng ống nạp.
 
@@ -63,6 +66,7 @@ python build.py    # ghép template.html + data.json → ../nap_gas_tu_lanh.html
 Thông số mô hình ở hằng `P`, `XI` đầu phần script trong `template.html`.
 
 ## Giả thiết
+- Phía cao áp cân bằng với phía thấp áp qua ống mao theo hằng số thời gian 90 s (chỉ dùng để thể hiện màu và chiều dòng; đồng hồ đo phía thấp áp).
 - Thể tích trong hệ thống 1,6 L; ống nạp + đồng hồ 0,15 L; dàn ngưng 0,5 L (khí không ngưng dồn về dàn ngưng khi chạy, làm tăng áp suất ngưng).
 - Áp suất tĩnh = tổng áp suất riêng phần không khí/nitơ + hơi nước + môi chất (bão hòa nếu còn lỏng, khí lý tưởng nếu toàn hơi).
 - Bơm chân không qua van nạp và ống mao: tốc độ hút giảm mạnh khi chân không sâu; khí hòa tan trong dầu máy nén thoát ra từ từ; nước sôi ở khoảng 10 °C khi đang hút (hơi nước bay hơi làm lạnh); ẩm ngấm trong dầu bay ra từ từ.

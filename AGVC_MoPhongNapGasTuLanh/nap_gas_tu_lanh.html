@@ -10,6 +10,7 @@
   --cab:#e9ecee; --cab-edge:#a9b1b7; --fz:#e7f1fb; --rf:#eef8f2; --ins:#f6efd9; --frost:#ffffff; --mc:#eceff1;
   --h-lo:#1971c2; --h-mid:#e0a800; --h-hi:#d6293e; --n2:#3d4a54; --gas:#c92a2a; --brass:#b08d2a; --flame:#ff8a00;
   --glass:#151b1f; --glass-ink:#dff3ff; --led:#4fd1ff; --lamp-ink:#ffffff;
+  --pr-ck:#5f3dc4; --pr-ck2:#b197fc; --pr-0:#c3ccd2; --pr-thap:#74c0fc; --pr-thap2:#1971c2; --pr-cao:#fd7e14; --pr-cao2:#e03131; --pr-cao3:#a61e4d;
   --f-disp:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"Be Vietnam Pro",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -17,13 +18,13 @@
   --ok:#51cf66; --warn:#fcc419; --bad:#ff6b6b;
   --s-hv:#ff5f5f; --s-ng:#ff9a3c; --s-lq:#ffcd3c; --s-tg:#ff7ad9; --s-am:#58b8ff; --s-hut:#3ae0a1; --idle:#3b4a55;
   --cab:#1c262d; --cab-edge:#3d4b55; --fz:#132634; --rf:#14281f; --ins:#2b2718; --frost:#dfefff; --mc:#172026;
-  --h-lo:#4dabf7; --h-mid:#ffd43b; --h-hi:#ff6b6b; --n2:#5c6b76; --gas:#e03131; --brass:#d4b04a; --lamp-ink:#0c1318; color-scheme:dark}}
+  --h-lo:#4dabf7; --h-mid:#ffd43b; --h-hi:#ff6b6b; --n2:#5c6b76; --gas:#e03131; --brass:#d4b04a; --lamp-ink:#0c1318; --pr-ck:#9775fa; --pr-ck2:#6c5aa8; --pr-0:#3b4a55; --pr-thap:#3d7fb8; --pr-thap2:#74c0fc; --pr-cao:#ff922b; --pr-cao2:#ff6b6b; --pr-cao3:#f783ac; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0c1318; --surface:#131d24; --fg:#e2eaef; --muted:#8fa2ae; --line:#263540; --accent:#4cc0dd; --accent-soft:#16303a;
   --ok:#51cf66; --warn:#fcc419; --bad:#ff6b6b;
   --s-hv:#ff5f5f; --s-ng:#ff9a3c; --s-lq:#ffcd3c; --s-tg:#ff7ad9; --s-am:#58b8ff; --s-hut:#3ae0a1; --idle:#3b4a55;
   --cab:#1c262d; --cab-edge:#3d4b55; --fz:#132634; --rf:#14281f; --ins:#2b2718; --frost:#dfefff; --mc:#172026;
-  --h-lo:#4dabf7; --h-mid:#ffd43b; --h-hi:#ff6b6b; --n2:#5c6b76; --gas:#e03131; --brass:#d4b04a; --lamp-ink:#0c1318; color-scheme:dark}
+  --h-lo:#4dabf7; --h-mid:#ffd43b; --h-hi:#ff6b6b; --n2:#5c6b76; --gas:#e03131; --brass:#d4b04a; --lamp-ink:#0c1318; --pr-ck:#9775fa; --pr-ck2:#6c5aa8; --pr-0:#3b4a55; --pr-thap:#3d7fb8; --pr-thap2:#74c0fc; --pr-cao:#ff922b; --pr-cao2:#ff6b6b; --pr-cao3:#f783ac; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px;display:flex;flex-direction:column;gap:26px}
@@ -114,6 +115,12 @@ td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:n
 ul.k,ol.k{margin:4px 0 0;padding-left:20px} ul.k li,ol.k li{margin:4px 0}
 footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
 .an-goi .hint{display:none}
+.xem{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.xem button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:7px 14px;cursor:pointer}
+.xem button:hover{border-color:var(--accent)}
+.xem button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.xem button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.xem span{font-size:13px;color:var(--muted)}
 /* ===== Sơ đồ ===== */
 .agvs text{font-family:var(--f-body);fill:var(--fg)}
 .agvs .t-s{font-size:11px}
@@ -197,7 +204,8 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 </section>
 
 <section aria-label="Sơ đồ mô phỏng">
-  <h2>Sơ đồ hệ thống lạnh và dụng cụ <small>màu ống theo trạng thái môi chất · ống nạp xanh – vàng – đỏ của bộ đồng hồ · rê chuột lên điểm nút để xem t, P, h</small></h2>
+  <h2>Sơ đồ hệ thống lạnh và dụng cụ <small>ống nạp xanh – vàng – đỏ của bộ đồng hồ · rê chuột lên điểm nút để xem t, P, h</small></h2>
+  <div class="xem" role="tablist" aria-label="Màu ống"><button type="button" role="tab" data-m="ap" aria-selected="true">Màu ống theo áp suất</button><button type="button" role="tab" data-m="tt" aria-selected="false">Màu ống theo trạng thái môi chất</button><span>áp suất: tím – chân không, xám – áp suất khí quyển, xanh – áp thấp, cam đỏ – áp cao; nét chạy theo chiều nitơ / gas đi trong ống</span></div>
   <div class="panel svgwrap"><svg id="sd" class="agvs" viewBox="0 0 1200 870" role="img" aria-label="Sơ đồ hệ thống lạnh tủ lạnh mono và bộ đồng hồ nạp gas, bơm chân không, bình nitơ, bình gas trên cân"></svg></div>
   <div class="cards" id="cards"></div>
   <div class="two">
@@ -293,7 +301,8 @@ const P = {
   kN2: 0.08, kXa: 0.15, cNap: 0.05,            // 1/s nạp nitơ, xả; g/(s·√bar) nạp gas dạng hơi
   UAwF: 0.45, UAwR: 0.75, UAm: 0.25, UAe: 16, ma0: 0.018, F0: 0.40, UAnat: 1.4, UAk: 9.5, Cc: 1400,
   pQ: 6, n: 2900, etaM: 0.78, U: 220, cosR: 0.72, beta: 0.09,
-  binhGas: 420                                 // g gas trong bình lúc đầu
+  binhGas: 420,                                // g gas trong bình lúc đầu
+  tauMao: 90                                   // s hằng số thời gian cân bằng áp suất hai phía qua ống mao khi máy dừng
 };
 const XI = { xiPhin: 3.5e-6, xiDan: 2.5e-5 };        // mol/(s·bar) hệ số lỗ xì
 const TINH = {
@@ -306,7 +315,7 @@ const TINH = {
 const VI_TRI = { xiPhin: "mối hàn đầu ra phin lọc – ống mao", xiDan: "dàn lạnh (lỗ thủng giữa dàn)" };
 
 /* ===================== Cấu hình và trạng thái ===================== */
-const cfg = { th: "kin", n2: 150, tamb: 30, speed: 10, chay: true, an: false };
+const cfg = { th: "kin", n2: 150, tamb: 30, speed: 10, chay: true, an: false, mau: "ap" };
 let S = {}, H = [], LOG = [], Q = {};
 function tinhThuc() { return S.th; }
 function khoiDong() {
@@ -315,7 +324,7 @@ function khoiDong() {
   S = { t: 0, th, tamb: cfg.tamb, nNC: PATM * 1e5 * P.V / (R_ * T), mR: 0, mW: th === "am" ? 0.6 : 0.05, mWd: th === "am" ? 0.15 : 0, nOil: P.nOil,
     xi: XI[th] || 0, xiSua: false, conn: false, kin: false, bam: 0, bamT: 0, vang: null, bom: false, n2: "", gas: false, mn: false,
     binh: P.binhGas, binh0: P.binhGas, TF: cfg.tamb, TR: cfg.tamb, Tc: cfg.tamb, tk: cfg.tamb, tlo: cfg.tamb, SH: 5, SC: 3, fr: 0,
-    ice: 0, tBlk: 0, blk: false, lanh: 0, C: null, Plow: PATM, Phi: PATM, I: 0, hanXi: 0, bot: false, giu: null, n2Hold: null };
+    ice: 0, tBlk: 0, blk: false, lanh: 0, C: null, Plow: PATM, Phi: PATM, pHv: PATM, vLo: 0, vHi: 0, qNap: 0, I: 0, hanXi: 0, bot: false, giu: null, n2Hold: null };
   Q = { ketNoi: false, n2: "", n2Max: 0, n2Drop: null, n2Dur: 0, xaN2: false, timXi: false, hutT: 0, hutMin: Infinity, giu: "", giuRise: null,
     giuP0: null, nap: null, test: 0, testP: [], bam: "", loi: [] };
   H = []; LOG = [];
@@ -463,9 +472,10 @@ function buoc(h) {
     }
   }
   // ---- Nạp gas ----
+  S.qNap = 0;
   if (mo && S.gas && S.vang === "gas") {
     const Pc = Psat(S.tamb), q = Math.min(S.binh, P.cNap * Math.sqrt(Math.max(0, Pc - S.Plow)) * h);
-    S.binh -= q; S.mR += q;
+    S.binh -= q; S.mR += q; S.qNap = q / h;
     if (S.binh <= 0.5) { S.gas = false; ghiLog("Bình gas đã hết."); }
   }
   // ---- Xì ----
@@ -503,6 +513,10 @@ function buoc(h) {
       ghiLog(Q.giu === "dat" ? `Giữ chân không 10 phút: tăng ${fmt(rise, 0)} micron – hệ thống kín, khô.`
         : `Giữ chân không 10 phút: tăng ${fmt(rise, 0)} micron (hiện ${fmt(micron(S.Plow), 0)} micron) – ${micron(S.Plow) > 20000 ? "tăng liên tục: hệ thống còn xì" : "tăng rồi chậm lại: hệ thống còn ẩm hoặc hút chưa đủ"}.`); }
   }
+  // Áp suất phía cao áp (dàn ngưng, phin, ống đẩy): khi máy dừng cân bằng chậm với phía thấp áp qua ống mao
+  if (C) S.pHv = C.Pk; else S.pHv += (S.Plow - S.pHv) * Math.min(1, h / P.tauMao);
+  S.vLo = !mo || C ? 0 : S.vang === "n2" && S.n2 === "nap" ? -60 : S.gas && S.vang === "gas" && S.qNap > 0.004 ? -45 : S.bom ? 40 : S.n2 === "xa" && S.Plow > PATM + 0.002 ? 60 : 0;
+  { const d = S.Plow - S.pHv; S.vHi = C || S.mn ? 0 : Math.abs(d) > 0.02 ? -Math.sign(d) * clamp(15 + 25 * Math.abs(d), 15, 60) : 0; }
   if (S.mn && C) { Q.test += h; if (Q.test > 300) { Q.testP.push(psig(S.Plow)); if (Q.testP.length > 400) Q.testP.shift(); } }
 }
 
@@ -745,11 +759,12 @@ function dungSoDo() {
   SV.dauHan = el("circle", { cx: 226, cy: 676, r: 5.5, fill: "var(--brass)", stroke: "var(--fg)", "stroke-width": 1, opacity: 0 });
   SV.luaNap = lua(232, 668);
   SV.napLab = el("text", { x: 178, y: 662, class: "t-s" }, "ống nạp – van nạp");
+  SV.vaoT = el("text", { x: 182, y: 702, class: "t-v" }, ""); SV.vaoT2 = el("text", { x: 182, y: 716, class: "t-s" }, ""); SV.vaoT3 = el("text", { x: 182, y: 729, class: "t-s" }, "");
   // Chỗ xì
   SV.botPhin = bot(608, 712); SV.botDan = bot(476, 104);
   SV.luaXi = lua(0, 0); SV.hanMoi = el("circle", { r: 6, fill: "none", stroke: "var(--brass)", "stroke-width": 2.5, opacity: 0 });
   SV.tags = {}; SV.nodes = {};
-  tag("tD", 22, 622, "T đẩy"); tag("tH", 300, 774, "T hút", 112); tag("tA", 420, 774, "T phòng", 116);
+  tag("tD", 22, 622, "T đẩy"); tag("tH", 350, 771, "T hút", 112); tag("tA", 470, 771, "T phòng", 116);
   node("2", 130, 628); node("3", 612, 690); node("3a", 384, 196); node("1a", 626, 120); node("1", 160, 730);
 
   // ---------- Bảng dụng cụ bên phải ----------
@@ -802,7 +817,7 @@ function dungSoDo() {
   SV.can = el("text", { x: 1020, y: 517, class: "t-m", "text-anchor": "middle", style: "fill:var(--led)" }, "");
   el("text", { x: 1020, y: 545, class: "t-v", "text-anchor": "middle" }, "Bình gas trên cân điện tử");
   // Ống mềm: xanh (thấp áp → van nạp), vàng (ống giữa → dụng cụ), đỏ (treo)
-  SV.hL = day("hL", "M790,228 L790,244 Q790,256 778,256 L650,256 Q638,256 638,268 L638,834 Q638,846 626,846 L292,846 Q280,846 280,834 L280,690 Q280,676 266,676 L262,676", "--h-lo");
+  SV.hL = day("hL", "M790,228 L790,244 Q790,256 778,256 L650,256 Q638,256 638,268 L638,834 Q638,846 626,846 L342,846 Q330,846 330,834 L330,690 Q330,676 316,676 L262,676", "--h-lo");
   SV.hL0 = el("path", { d: "M790,228 L790,262 Q790,274 802,280", class: "hose", stroke: "var(--h-lo)" });
   SV.hY = {
     bom: day("bom", "M870,228 L870,262 Q870,276 856,276 L719,276 Q705,276 705,290 L705,428", "--h-mid"),
@@ -815,7 +830,7 @@ function dungSoDo() {
   el("path", { d: "M950,228 L950,238 Q950,250 962,250 L994,250", class: "hose", stroke: "var(--h-hi)" });
   el("circle", { cx: 998, cy: 250, r: 4, fill: "var(--fg)" });
   el("text", { x: 1008, y: 254, class: "t-s t-mu" }, "ống đỏ treo (không dùng)");
-  SV.hLlab = el("text", { x: 460, y: 838, class: "t-v", "text-anchor": "middle", style: "fill:var(--h-lo)" }, "ống xanh (thấp áp) → van nạp");
+  SV.hLlab = el("text", { x: 460, y: 862, class: "t-v", "text-anchor": "middle", style: "fill:var(--h-lo)" }, "ống xanh (thấp áp) → van nạp");
   // Bảng đo
   el("text", { x: 668, y: 578, class: "t-l" }, "BẢNG ĐO");
   SV.lamp = el("rect", { x: 668, y: 588, width: 504, height: 28, rx: 6, fill: "var(--muted)" });
@@ -827,8 +842,19 @@ function dungSoDo() {
     el("text", { x: 668, y, class: "t-s t-mu" }, t);
     SV.rd[k] = el("text", { x: 1172, y, class: "t-m", "text-anchor": "end" }, "–");
   });
+  SV.lgTT = el("g", {});
   [["--s-hv", "Hơi cao áp"], ["--s-ng", "Đang ngưng"], ["--s-lq", "Lỏng cao áp"], ["--s-am", "Hơi ẩm – sôi"], ["--s-hut", "Hơi hút"], ["--idle", "Không chạy"]].forEach(([c, t], i) => {
-    const x = 44 + i * 98, y = 814; el("rect", { x, y: y - 9, width: 20, height: 8, rx: 3, fill: `var(${c})` }); el("text", { x: x + 25, y, class: "t-s" }, t); });
+    const x = 44 + i * 98, y = 814; el("rect", { x, y: y - 9, width: 20, height: 8, rx: 3, fill: `var(${c})` }, SV.lgTT); el("text", { x: x + 25, y }, SV.lgTT, t); SV.lgTT.lastChild.setAttribute("class", "t-s"); });
+  // Thang màu áp suất
+  const gr = el("linearGradient", { id: "agvsAp", x1: "0", x2: "1", y1: "0", y2: "0" }, defs);
+  AP_MOC.forEach(([g, c]) => el("stop", { offset: apX(g), style: `stop-color:var(${c})` }, gr));
+  SV.lgAP = el("g", {});
+  el("rect", { x: 44, y: 806, width: 560, height: 9, rx: 4, fill: "url(#agvsAp)" }, SV.lgAP);
+  [[-15, "−15 · chân không"], [0, "0 psig"], [30, "30 · áp thấp"], [100, "100 · áp cao"], [200, "200"]].forEach(([g, t], i, arr) => {
+    const x = 44 + apX(g) * 560; el("line", { x1: x, x2: x, y1: 802, y2: 806, stroke: "var(--fg)", "stroke-width": 1 }, SV.lgAP);
+    el("text", { x, y: 800, class: "t-s", "text-anchor": i === 0 ? "start" : i === arr.length - 1 ? "end" : "middle", style: "font-size:10px" }, SV.lgAP, t); });
+  const tamGiac = (ten, mau_) => { const g = el("g", {}, SV.lgAP); el("path", { d: "M0,816 l-5,8 l10,0 z", fill: mau_, stroke: "var(--fg)", "stroke-width": .8 }, g); el("text", { x: 0, y: 835, class: "t-v", "text-anchor": "middle", style: "font-size:9.5px" }, g, ten); return g; };
+  SV.lgLo = tamGiac("thấp áp", "var(--h-lo)"); SV.lgHi = tamGiac("cao áp", "var(--h-hi)");
 }
 function miniDH(cx, cy) {
   const g = el("g", {});
@@ -871,11 +897,26 @@ function kim(gg, Pv, conn) {        // đồng hồ kép: nửa trái chân khô
   gg.v2.textContent = fmt(psia(Pv), 1) + " psia" + (Pv > 0.02 && Pv < 30 && S.mR > 0.5 ? " · ts " + fmt(tsat(Pv), 0) + " °C" : "");
 }
 
+/* ===================== Màu theo áp suất ===================== */
+const AP_MOC = [[-15, "--pr-ck"], [-5, "--pr-ck2"], [0, "--pr-0"], [10, "--pr-thap"], [30, "--pr-thap2"], [50, "--pr-cao"], [100, "--pr-cao2"], [200, "--pr-cao3"]];
+const hex = c => { c = c.replace("#", ""); if (c.length === 3) c = c.split("").map(x => x + x).join(""); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); };
+function mauAp(g) {             // g: psig → màu nội suy giữa các mốc
+  const m = AP_MOC; if (g <= m[0][0]) return css(m[0][1]);
+  for (let i = 1; i < m.length; i++) if (g <= m[i][0]) {
+    const u = (g - m[i - 1][0]) / (m[i][0] - m[i - 1][0]), a = hex(css(m[i - 1][1])), b = hex(css(m[i][1]));
+    return "rgb(" + a.map((x, k) => Math.round(x + (b[k] - x) * u)).join(",") + ")";
+  }
+  return css(m[m.length - 1][1]);
+}
+const AP_X = [[-15, 0], [0, 0.22], [30, 0.47], [100, 0.74], [200, 1]];   // vị trí trên thang màu
+const apX = g => { const k = AP_X; g = clamp(g, -15, 200); for (let i = 1; i < k.length; i++) if (g <= k[i][0]) return k[i - 1][1] + (g - k[i - 1][0]) / (k[i][0] - k[i - 1][0]) * (k[i][1] - k[i - 1][1]); return 1; };
+
 /* ===================== Cập nhật sơ đồ ===================== */
 const MAU = { hv: "--s-hv", ng: "--s-ng", lq: "--s-lq", am: "--s-am", hut: "--s-hut", idle: "--idle" };
 const mau = k => `var(${MAU[k]})`;
 function datOng(p, kind, v) { p.base.setAttribute("stroke", mau(kind)); p.kind = kind; p.v = v; p.fl.style.display = v > 0 ? "" : "none"; }
-function dash(p) { const k = p.kind; p.fl.setAttribute("stroke-dasharray", k === "lq" ? "18 6" : k === "am" ? "0.1 11.9" : "10 14"); }
+function dash(p) { const k = p.kind; p.fl.setAttribute("stroke-dasharray", k === "svc" ? "7 9" : k === "lq" ? "18 6" : k === "am" ? "0.1 11.9" : "10 14"); }
+const fmtAp = Pv => { const g = psig(Pv); return g >= -0.05 ? fmt(Math.max(0, g), 1) + " psig" : fmt(-g * 2.036, 1) + " inHg"; };
 function cat(pts, f0, f1) {
   const seg = []; let tot = 0;
   for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); tot += d; }
@@ -888,30 +929,56 @@ const mo = () => S.conn && !S.kin;
 function capNhatSoDo() {
   const C = S.C, act = !!C && C.m > 1e-5;
   const rel = act ? clamp(C.m * 1000 / 1.0, 0, 1) : 0, vel = v => v > 0 ? 25 + 70 * Math.pow(Math.min(1, v), 0.5) : 0;
-  datOng(PIPES.day, act ? "hv" : "idle", act ? vel(rel) : 0);
-  datOng(PIPES.long, act ? (S.SC < 0 ? "am" : "lq") : "idle", act ? vel(rel) * (S.SC < 0 ? 0.6 : 0.35) : 0);
-  datOng(PIPES.mao, act ? "am" : "idle", act ? vel(rel) * 0.5 : 0);
-  datOng(PIPES.hut, act ? (C.wet ? "am" : "hut") : "idle", act ? vel(rel) : 0);
-  const napFlow = mo() && (S.bom || S.gas || S.n2 === "nap" || S.n2 === "xa");
-  datOng(PIPES.nap, act || S.mn ? "hut" : "idle", napFlow ? 30 * (S.bom || S.n2 === "xa" ? 1 : -1) : 0);
+  const modeP = cfg.mau === "ap";
+  const pLo = act ? C.P0 : S.Plow, pHi = act ? C.Pk : S.pHv;
+  const cLo = mauAp(psig(pLo)), cHi = mauAp(psig(pHi)), cMid = mauAp(psig((pLo + pHi) / 2));
+  const flc = !act && S.gas && S.vang === "gas" ? "#ffd43b" : "#ffffff";
+  for (const k in PIPES) PIPES[k].fl.setAttribute("stroke", flc);
   let fFrost = 0;
   if (act) {
+    datOng(PIPES.day, "hv", vel(rel));
+    datOng(PIPES.long, S.SC < 0 ? "am" : "lq", vel(rel) * (S.SC < 0 ? 0.6 : 0.35));
+    datOng(PIPES.mao, "am", vel(rel) * 0.5);
+    datOng(PIPES.hut, C.wet ? "am" : "hut", vel(rel));
+    datOng(PIPES.nap, "hut", mo() && S.gas ? -30 : 0);
     const hb = hv(C.t0) - C.h3a, hs = Math.max(0, C.h1a - hv(C.t0)), f = C.x < 1 ? 1 : clamp(hb / (hb + hs), 0, 1);
     fFrost = C.t0 < -3 && !S.blk ? f : 0;
-    SV.zE[0].setAttribute("d", cat(SV.ev.pts, 0, f)); SV.zE[0].setAttribute("stroke", mau("am"));
-    SV.zE[1].setAttribute("d", f < 0.999 ? cat(SV.ev.pts, f, 1) : ""); SV.zE[1].setAttribute("stroke", mau("hut"));
-    PIPES.cE.base.setAttribute("stroke", "none"); PIPES.cE.v = vel(rel) * 0.6; PIPES.cE.fl.style.display = "";
-    const a = C.h2 - hv(C.tk), b = hv(C.tk) - hl(C.tk), c = hl(C.tk) - C.h3, tt = a + b + c;
-    const f1 = clamp((a - 0.15 * tt) / (tt * 0.85), 0, 1), f2 = clamp(f1 + b / (tt * 0.85), 0, 1);
-    SV.zK[0].setAttribute("d", f1 > 0.001 ? cat(SV.cond.pts, 0, f1) : ""); SV.zK[0].setAttribute("stroke", mau("hv"));
-    SV.zK[1].setAttribute("d", cat(SV.cond.pts, f1, f2)); SV.zK[1].setAttribute("stroke", mau("ng"));
-    SV.zK[2].setAttribute("d", cat(SV.cond.pts, f2, 1)); SV.zK[2].setAttribute("stroke", mau("lq"));
-    PIPES.cK.base.setAttribute("stroke", "none"); PIPES.cK.kind = "hv"; PIPES.cK.v = vel(rel) * 0.6; PIPES.cK.fl.style.display = "";
+    PIPES.cE.v = vel(rel) * 0.6; PIPES.cE.fl.style.display = ""; PIPES.cE.kind = "am";
+    PIPES.cK.kind = "hv"; PIPES.cK.v = vel(rel) * 0.6; PIPES.cK.fl.style.display = "";
+    if (modeP) {
+      SV.zE.forEach(z => z.setAttribute("d", "")); SV.zK.forEach(z => z.setAttribute("d", ""));
+      for (const k of ["day", "long", "cK"]) PIPES[k].base.setAttribute("stroke", cHi);
+      for (const k of ["hut", "cE", "nap"]) PIPES[k].base.setAttribute("stroke", cLo);
+      PIPES.mao.base.setAttribute("stroke", cMid);
+    } else {
+      SV.zE[0].setAttribute("d", cat(SV.ev.pts, 0, f)); SV.zE[0].setAttribute("stroke", mau("am"));
+      SV.zE[1].setAttribute("d", f < 0.999 ? cat(SV.ev.pts, f, 1) : ""); SV.zE[1].setAttribute("stroke", mau("hut"));
+      PIPES.cE.base.setAttribute("stroke", "none");
+      const a = C.h2 - hv(C.tk), b = hv(C.tk) - hl(C.tk), c = hl(C.tk) - C.h3, tt = a + b + c;
+      const f1 = clamp((a - 0.15 * tt) / (tt * 0.85), 0, 1), f2 = clamp(f1 + b / (tt * 0.85), 0, 1);
+      SV.zK[0].setAttribute("d", f1 > 0.001 ? cat(SV.cond.pts, 0, f1) : ""); SV.zK[0].setAttribute("stroke", mau("hv"));
+      SV.zK[1].setAttribute("d", cat(SV.cond.pts, f1, f2)); SV.zK[1].setAttribute("stroke", mau("ng"));
+      SV.zK[2].setAttribute("d", cat(SV.cond.pts, f2, 1)); SV.zK[2].setAttribute("stroke", mau("lq"));
+      PIPES.cK.base.setAttribute("stroke", "none");
+    }
   } else {
+    // Máy dừng: nitơ / gas vào theo chiều ống nạp → máy nén → ống hút → dàn lạnh → ống mao → phin → dàn ngưng → ống đẩy;
+    // hút chân không, xả: ngược lại. Phía cao áp nhận khí chậm qua ống mao.
     SV.zE.forEach(z => z.setAttribute("d", "")); SV.zK.forEach(z => z.setAttribute("d", ""));
-    PIPES.cE.base.setAttribute("stroke", mau("idle")); PIPES.cE.v = 0; PIPES.cE.fl.style.display = "none";
-    PIPES.cK.base.setAttribute("stroke", mau("idle")); PIPES.cK.v = 0; PIPES.cK.fl.style.display = "none";
+    const set = (p, col, v) => { p.base.setAttribute("stroke", col); p.kind = "svc"; p.v = v; p.fl.style.display = v ? "" : "none"; };
+    const cl = modeP ? cLo : mau("idle"), ch = modeP ? cHi : mau("idle"), cm = modeP ? cMid : mau("idle");
+    set(PIPES.nap, cl, S.vLo * 0.8); set(PIPES.hut, cl, S.vLo); set(PIPES.cE, cl, S.vLo * 0.7);
+    set(PIPES.mao, cm, S.vHi * 0.6); set(PIPES.long, ch, S.vHi); set(PIPES.cK, ch, S.vHi * 0.8); set(PIPES.day, ch, S.vHi);
   }
+  // Chú thích dòng khí, áp suất phía cao áp
+  const kVao = S.vLo < 0, kRa = S.vLo > 0;
+  SV.vaoT.textContent = act ? "" : kVao ? (S.vang === "n2" ? "N₂ vào hệ thống" : `Gas ${MC} vào hệ thống`) : kRa ? (S.bom ? "Khí bị hút ra (bơm)" : "Xả N₂ ra ngoài") : S.vHi ? "Cân bằng áp qua ống mao" : "";
+  SV.vaoT.setAttribute("fill", kVao ? (S.vang === "gas" ? "var(--warn)" : "var(--accent)") : "var(--fg)");
+  const anT = act || (!S.conn && !S.vHi && Math.abs(psig(pHi)) < 0.5);
+  SV.vaoT2.textContent = anT ? "" : `thấp áp ${fmtAp(pLo)}`; SV.vaoT3.textContent = anT ? "" : `cao áp ≈ ${fmtAp(pHi)}`;
+  SV.lgTT.style.display = modeP ? "none" : ""; SV.lgAP.style.display = modeP ? "" : "none";
+  const mk = (m, Pv) => { const x = 44 + apX(psig(Pv)) * 560; m.setAttribute("transform", `translate(${x.toFixed(1)},0)`); };
+  mk(SV.lgLo, pLo); mk(SV.lgHi, pHi);
   for (const k in PIPES) dash(PIPES[k]);
   // Tuyết bám: dàn lạnh (phần đang sôi), ống hút khi hồi ẩm (thừa gas)
   const fr = clamp(S.lanh / 900, 0, 1);
@@ -978,7 +1045,7 @@ function capNhatSoDo() {
   if (act) {
     const nt = (id, t, Pv, h) => SV.nodes[id].textContent = `Điểm ${id}: t = ${fmt(t, 1)} °C; P = ${fmt(psia(Pv), 1)} psia; h = ${fmt(h, 1)} kJ/kg`;
     nt("2", C.t2, C.Pk, C.h2); nt("3", C.t3, C.Pk, C.h3); nt("3a", C.t0, C.P0, C.h3a); nt("1a", C.t0 + C.sh1a, C.P0, C.h1a); nt("1", C.t1, C.P0, C.h1);
-  } else for (const id in SV.nodes) SV.nodes[id].textContent = `Điểm ${id}: máy nén chưa chạy`;
+  } else for (const id in SV.nodes) SV.nodes[id].textContent = `Điểm ${id} (${id === "2" || id === "3" ? "phía cao áp" : "phía thấp áp"}): P ≈ ${fmtAp(id === "2" || id === "3" ? pHi : pLo)} – máy nén đang dừng`;
 }
 function miniKim(m, f) { const a = Math.PI * 0.75 + clamp(f, 0, 1) * Math.PI * 1.5; m.nd.setAttribute("x2", m.cx + 7 * Math.cos(a)); m.nd.setAttribute("y2", m.cy + 7 * Math.sin(a)); }
 
@@ -1176,6 +1243,7 @@ function ganSuKien() {
   $("iN2").addEventListener("input", e => { cfg.n2 = +e.target.value; dongBo(); });
   $("iTA").addEventListener("input", e => { cfg.tamb = +e.target.value; dongBo(); });
   $("iAn").onchange = e => { cfg.an = e.target.checked; dongBo(); veTat(); };
+  document.querySelectorAll(".xem button").forEach(b => b.addEventListener("click", () => { cfg.mau = b.dataset.m; document.querySelectorAll(".xem button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false")); capNhatSoDo(); }));
 }
 function chayNhanh(giay) { for (let t = 0; t < giay * 2; t++) { buoc(0.5); ghiLichSu(false); } ghiLog(`Chạy nhanh ${fmt(giay / 60, 0)} phút`); veTat(); }
 function hienTrangThai() {
