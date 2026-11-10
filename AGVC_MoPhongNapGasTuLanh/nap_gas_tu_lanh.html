@@ -436,6 +436,12 @@ function cachLy() { return !mo() || !S.vL; }   // hệ thống kín: van thấp 
 
 /* ===================== Một bước thời gian ===================== */
 const BAM = [0, 20, 20, 15, 40, 20];      // s: bấm lần 1, bấm lần 2, cắt ống – tháo đồng hồ, hàn kín, thử bọt
+function tangGiu(M0) {                   // micron tăng sau 5 phút giữ chân không theo mức chân không lúc khóa van
+  const B5 = [[450, 0], [500, 50], [800, 150], [2000, 500], [5000, 1000]];
+  if (M0 <= 450) return 0; if (M0 >= 5000) return 0.2 * M0;
+  for (let i = 1; i < B5.length; i++) if (M0 <= B5[i][0]) { const [x0, y0] = B5[i - 1], [x1, y1] = B5[i]; return y0 + (y1 - y0) * (M0 - x0) / (x1 - x0); }
+  return 0;
+}
 function buoc(h) {
   const PlTruoc = S.Plow;
   S.t += h; S.tamb += (cfg.tamb - S.tamb) * Math.min(1, h / 600);
@@ -452,6 +458,9 @@ function buoc(h) {
       if (S.bam === 6) { Q.bam = Q.bam || "dat"; ghiLog("Hoàn thành: hệ thống đã kín, tủ tiếp tục chạy, theo dõi nhiệt độ hai ngăn."); }
     }
   }
+  // Giữ chân không: máy nén dừng, chưa có gas, hệ thống đã khóa kín với bộ đồng hồ – đồng hồ tăng theo mức chân không lúc khóa van
+  if (!S.mn && S.mR <= 0.5 && !(mo() && S.vL) && micron(S.Plow) < 25000) { if (!S.hold) S.hold = { t: S.t, M0: micron(S.Plow) }; }
+  else S.hold = null;
   const vN = S.vangDH;                        // đầu ống vàng nối vào cổng giữa bộ đồng hồ
   const pump = mo() && S.vL && vN && S.vang === "bom" && S.bom;
   let ap = apSuat(pump);
@@ -565,10 +574,10 @@ function buoc(h) {
   if (S.khiVao === "kk" && S.Plow < PATM * 0.9 && (Q.hutT > 0 || S.mR > 1)) baoLoi("kkvao", "Để không khí ẩm bên ngoài lọt vào hệ thống đang chân không (do mở đường thông ra ngoài khi áp suất trong hệ thống thấp hơn khí quyển).");
   S.qLo = (S.nNC - n0) / h + (S.mR - m0 + raR * 0) / h / 1000 / MOL[MC];
   // Ẩm ngấm trong dầu, lớp cách điện máy nén bay ra từ từ
-  if (S.mWd > 0) { const q = S.mWd / 480 * h; S.mWd -= q; S.mW += q; }
+  if (S.mWd > 0 && !S.hold) { const q = S.mWd / 480 * h; S.mWd -= q; S.mW += q; }
   // Khí hòa tan trong dầu máy nén thoát ra khi áp suất thấp
   { const Ppa = S.Plow * 1e5, rel = S.nOil / P.tauOil * (pump ? 1 : Math.max(0, 1 - Ppa / P.pOil)) * h;
-    if (S.mR < 1) { S.nOil -= rel; S.nNC += rel; } }
+    if (S.mR < 1 && !S.hold) { S.nOil -= rel; S.nNC += rel; } }
   // ---- Hai ngăn tủ ----
   const beta = P.beta;
   let QF = 0, QR = 0;
@@ -608,9 +617,17 @@ function buoc(h) {
   } else if (S.giu && !S.giu.xong) S.giu = null;
   else if (S.giu && (!kin || mic > 20000)) S.giu = null;
   // Áp suất phía cao áp (dàn ngưng, phin, ống đẩy): khi máy dừng cân bằng chậm với phía thấp áp qua ống mao
+  // Giữ chân không: hơi ẩm, khí còn bám trong hệ thống thoát ra – sau 5 phút tăng theo mức lúc khóa van
+  // (5000 → 6000, 2000 → 2500, 800 → 950, 500 → 550 micron; dưới 500 micron đứng yên), rồi chậm dần
+  if (S.hold) {
+    const tt = S.t - S.hold.t, M = S.hold.M0 + tangGiu(S.hold.M0) * (1 - Math.exp(-tt / 300)) / (1 - Math.exp(-1));
+    const a3 = apSuat(false), dP = M / 750061.7 - a3.P;
+    if (dP > 0) S.mW += dP * 1e5 * a3.V / (R_ * (S.tamb + 273.15)) * 18;
+  }
   // Khí không ngưng qua lại hai phía qua ống mao: áp suất càng thấp dẫn khí càng kém (dòng phân tử) – hút chân không phía thấp áp
   // giảm trước, khí phía dàn nóng đi qua ống mao về từ từ; máy nén chạy: khí dồn về dàn ngưng
-  { const Vt = vTong(), xEq = C ? 0.7 : P.Vk / Vt, pm = Math.max(1e-5, (S.Plow + S.pHv) / 2), tau = C ? 30 : Math.min(900, 15 + 1 / pm);
+  if (S.hold) S.qHi = 0;
+  else { const Vt = vTong(), xEq = C ? 0.7 : P.Vk / Vt, pm = Math.max(1e-5, (S.Plow + S.pHv) / 2), tau = C ? 30 : Math.min(900, 15 + 1 / pm);
     const n1 = clamp(S.nHi + (xEq * S.nNC - S.nHi) * Math.min(1, h / tau), 0, S.nNC); S.qHi = (n1 - S.nHi) / h; S.nHi = n1; }
   if (C) S.pHv = C.Pk;
   else if (S.mR > 0.5) S.pHv += (S.Plow - S.pHv) * Math.min(1, h / P.tauMao);
