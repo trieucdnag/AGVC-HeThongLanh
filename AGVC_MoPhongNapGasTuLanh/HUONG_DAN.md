@@ -15,18 +15,23 @@ Bấm nút trên bảng điều khiển, hoặc bấm trực tiếp trên sơ đ
 | Bộ đồng hồ nạp gas | Lắp / tháo **ống xanh** vào van nạp; **van thấp áp (xanh)** mở/khóa; **van cao áp (đỏ)** mở/khóa (ống đỏ để hở – mở là thông ra ngoài); **đầu ống vàng ↔ cổng giữa** nối / tháo |
 | Ống vàng (ống giữa) | Hai đầu thao tác riêng: **đầu thiết bị** – bấm đầu nối máy hút, van giảm áp nitơ hoặc chai gas để nối, bấm lần nữa để tháo (đầu ống để hở); **đầu đồng hồ** – bấm cổng giữa bộ đồng hồ để tháo / nối. Chỉ nối ống, không tự chạy máy hay mở van |
 | Thiết bị | **Máy hút chân không** bật / tắt; **van chai nitơ** mở / khóa (van giảm áp chỉnh 50 – 300 psig); **van chai gas** mở / khóa – chỉ mở được khi ống vàng đã nối vào chai |
-| Cân điện tử – nạp gas | Đặt **khối lượng gas nạp** (mặc định theo định mức); **nạp tay**: trừ bì cân, mở – khóa van thấp áp theo số cân; **nạp tự động theo cân**: bấm bắt đầu (mở van điện từ), mở van chai gas và van thấp áp, cân **tự ngắt khi tổng lượng đã nạp đủ khối lượng đặt**. Chuyển qua lại giữa nạp tay và nạp tự động **giữ nguyên lượng gas đã nạp** (cân và nhãn “đã nạp … g” tính tiếp, nạp tự động chỉ nạp phần còn thiếu) |
+| Cân điện tử – nạp gas | Đặt **khối lượng gas nạp** (mặc định theo định mức); **nạp tay**: trừ bì cân, mở – khóa van thấp áp theo số cân; **nạp tự động theo cân**: tuyến nạp là chai gas → **dây rời (nối sẵn)** → **van điện từ** (2 đầu rắc co) → ống vàng; nối ống vàng vào đầu ra van điện từ, bấm bắt đầu (cân cấp điện mở van điện từ), mở van chai gas và van thấp áp, cân **ngắt điện van điện từ khi tổng lượng đã nạp đủ khối lượng đặt** – van đóng, gas không qua; nút **Van điện từ (mở tay)** dùng để đuổi gió ống vàng. Chuyển qua lại giữa nạp tay và nạp tự động **giữ nguyên lượng gas đã nạp** (cân và nhãn “đã nạp … g” tính tiếp, nạp tự động chỉ nạp phần còn thiếu); đổi chế độ phải khóa van thấp áp, ống vàng được tháo ra để nối lại đúng tuyến (chai gas hoặc van điện từ) và đuổi gió lại |
 | Tủ lạnh | **Máy nén** cắm điện / rút điện; **bấm ống – hàn kín** (bấm 2 lần, cắt, tháo đồng hồ, hàn kín đầu ống, thử bọt) |
 
 ## Đuổi gió ống vàng
 Ống vàng mới nối vào chai nitơ / chai gas còn chứa không khí. Làm như thực tế:
 1. Van thấp áp khóa; **tháo đầu ống vàng khỏi cổng giữa bộ đồng hồ**.
 2. **Mở van chai** vài giây: nitơ / gas đẩy không khí ra ở đầu ống (hạt trắng phun ra, sau đó là gas / nitơ).
+   Ở chế độ nạp tự động: mở van chai gas (gas qua dây rời, chờ ở van điện từ), bấm van điện từ **mở tay** vài giây, rồi đóng.
 3. **Nối lại đầu ống vàng vào cổng giữa**, rồi mới mở van thấp áp.
 
 Cách khác: ống xanh chưa lắp vào van nạp, mở van chai rồi **mở van thấp áp** vài giây – vì van xanh mở là thông ống vàng với ống xanh, khí từ chai đẩy không khí ra ở đầu ống xanh (đuổi gió cả ống vàng và ống xanh); khóa van thấp áp rồi lắp ống xanh vào van nạp.
 
 Mở van thấp áp khi chưa đuổi gió → không khí trong ống bị đẩy vào hệ thống (lỗi quy trình). Để van chai mở lâu khi đầu ống chưa nối → lãng phí gas (R600a dễ cháy). Tháo đầu ống ở cổng giữa khi van thấp áp đang mở → hệ thống hở ra ngoài qua cổng giữa.
+
+## Áp suất trong chai theo nhiệt độ môi trường
+- **Chai nitơ**: khí, áp suất tỉ lệ nhiệt độ tuyệt đối (đầy 150 bar ở 15 °C, khoảng 158 bar ở 30 °C) – đồng hồ cao áp trên van giảm áp.
+- **Chai gas**: còn lỏng nên là **áp suất bão hòa** của môi chất ở nhiệt độ môi trường (R600a khoảng 44 psig, R134a khoảng 98 psig ở 30 °C) – đồng hồ nhỏ cạnh chai. Gas chỉ vào hệ thống khi áp suất hệ thống thấp hơn áp suất chai.
 
 ## Dòng khí theo chênh lệch áp suất
 Hạt khí trong ống xanh, ống vàng chạy **mỗi khi có khí đi qua** (không khí, nitơ, gas), **đúng chiều**: hút chân không – từ van nạp về bộ đồng hồ rồi theo ống vàng về máy hút; nạp nitơ, nạp gas – từ chai theo ống vàng về bộ đồng hồ rồi theo ống xanh vào van nạp; xả – từ hệ thống ra đầu ống hở.
