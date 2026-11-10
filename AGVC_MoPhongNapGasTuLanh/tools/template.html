@@ -868,7 +868,7 @@ function dungSoDo() {
   // ---------- Khoang máy và đường ống ----------
   el("rect", { x: 40, y: 566, width: 560, height: 200, rx: 8, fill: "var(--mc)", stroke: "var(--cab-edge)", "stroke-width": 1.5, "fill-opacity": .9 });
   el("text", { x: 52, y: 584, class: "t-s t-mu" }, "KHOANG MÁY · DÀN NGƯNG SAU LƯNG TỦ");
-  ong("day", [[130, 648], [130, 610], [22, 610], [22, 22], [560, 22], [560, 32], [32, 32], [32, 590], [340, 590], [340, 600]], 7);
+  ong("day", [[130, 648], [130, 610], [22, 610], [22, 22], [560, 22], [560, 32], [32, 32], [32, 590], [340, 590], [340, 600]], 8 * 2 / 3);   // ống đẩy (nén): cỡ ống bằng 2/3 ống hút (8)
   el("text", { x: 300, y: 16, class: "t-s t-mu", "text-anchor": "middle" }, "ống sưởi chống đọng sương (khung tủ)");
   SV.cond = serp(340, 560, 600, 720, 5, false);
   ong("cK", SV.cond.pts, 6);
