@@ -437,6 +437,7 @@ function cachLy() { return !mo() || !S.vL; }   // hệ thống kín: van thấp 
 /* ===================== Một bước thời gian ===================== */
 const BAM = [0, 20, 20, 15, 40, 20];      // s: bấm lần 1, bấm lần 2, cắt ống – tháo đồng hồ, hàn kín, thử bọt
 function buoc(h) {
+  const PlTruoc = S.Plow;
   S.t += h; S.tamb += (cfg.tamb - S.tamb) * Math.min(1, h / 600);
   const T = S.tamb + 273.15;
   // Trình tự bấm ống – hàn kín
@@ -624,7 +625,12 @@ function buoc(h) {
     if (C || S.mn) S.vHi = 0;
     else if (S.mR > 0.5) S.vHi = Math.abs(d) > Math.min(0.02, 0.3 * pm) && pm > 0.002 ? -Math.sign(d) * clamp(15 + 25 * Math.abs(d), 15, 60) : 0;
     else { const r = -(S.qHi || 0) / Math.max(1e-12, S.nNC);   // > 0: khí phía dàn nóng qua ống mao về dàn lạnh (giữ chân không, hút chân không)
-      S.vHi = Math.abs(r) > 3e-5 && micron(pm) >= 1 ? Math.sign(r) * clamp(30 + 4e4 * Math.abs(r), 30, 60) : 0; } }
+      S.vHi = Math.abs(r) > 3e-5 && micron(pm) >= 1 ? Math.sign(r) * clamp(30 + 4e4 * Math.abs(r), 30, 60) : 0;
+      // Khóa van (hệ thống kín) mà đồng hồ tăng (khí dàn nóng tràn về, hơi nước bay hơi, khí thoát từ dầu): khí dồn về phía đồng hồ
+      S.dPl = (S.dPl || 0) + ((S.Plow - PlTruoc) / h - (S.dPl || 0)) * Math.min(1, h / 3);
+      const r2 = S.dPl / Math.max(1e-7, S.Plow), vR = !(mo() && S.vL) && r2 > 2e-4 ? clamp(30 + 2e4 * r2, 30, 60) : 0;
+      if (vR > S.vHi) S.vHi = vR; } 
+    S.vNap = !C && !S.mn && S.mR <= 0.5 && !(mo() && S.vL) && S.vHi > 0 ? S.vHi * 0.6 : 0; }
   if (S.mn && C) { Q.test += h; if (Q.test > 300) { Q.testP.push(psig(S.Plow)); if (Q.testP.length > 400) Q.testP.shift(); } }
 }
 
@@ -1221,7 +1227,7 @@ function capNhatSoDo() {
   } else {
     // Máy dừng: khí vào theo chiều ống nạp → máy nén → ống hút → dàn lạnh → ống mao → phin → dàn ngưng → ống đẩy;
     // hút chân không, xả ra ngoài: ngược lại. Phía cao áp nhận khí chậm qua ống mao.
-    datV("nap", S.vLo * 0.8); datV("nap2", S.vLo * 0.8); datV("hut", S.vLo || S.vHi * 0.9); datV("cE", S.vLo ? S.vLo * 0.7 : S.vHi * 0.8);
+    datV("nap", S.vLo * 0.8 || S.vNap); datV("nap2", S.vLo * 0.8 || S.vNap); datV("hut", S.vLo || S.vHi * 0.9); datV("cE", S.vLo ? S.vLo * 0.7 : S.vHi * 0.8);
     datV("mao", S.vHi * 1.2); datV("long", S.vHi); datV("cK", S.vHi * 0.8); datV("day", S.vHi);
   }
   // Nhãn điểm: nhiệt độ, áp suất
