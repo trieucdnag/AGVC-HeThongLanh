@@ -15,10 +15,11 @@ from CoolProp.CoolProp import PropsSI
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-MOI_CHAT = ["R600a", "R134a"]
+MOI_CHAT = ["R600a", "R134a", "R290"]
 TEN_CP = {"R600a": "IsoButane", "R134a": "R134a", "R290": "Propane"}
-# Lượng nạp điển hình cho tủ 2 cửa ~ 250 lít (g)
-LUONG_NAP = {"R600a": 45, "R134a": 110, "R290": 40}
+# Lượng nạp điển hình (g): tủ lạnh 2 cửa ~ 250 lít; tủ mát 1 cửa kính ~ 300 lít
+LUONG_NAP = {"2cua": {"R600a": 45, "R134a": 110, "R290": 40},
+             "mat": {"R600a": 65, "R134a": 160, "R290": 55}}
 NHOM_AT = {"R600a": "A3 (dễ cháy)", "R134a": "A1 (không cháy)", "R290": "A3 (dễ cháy)"}
 GWP = {"R600a": 3, "R134a": 1430, "R290": 3}
 
@@ -36,6 +37,8 @@ EPS_HX = 0.55         # hiệu quả trao đổi nhiệt hồi nhiệt (ống l�
 F_VO = 0.30           # tỉ lệ công nén tỏa ra qua vỏ máy nén kín (làm mát vỏ bằng gió khoang máy)
 DM_F = dict(t0=-25.0, tk=42.0, sh=5.0, sc=3.0, n=2900, Q0=110.0)   # điểm định mức (máy nén 2 cực 50 Hz)
 DM_R = dict(t0=-12.0, tk=45.0, sh=5.0, sc=3.0, n=2900, Q0=110.0)   # điểm so sánh khi tải nặng
+DM_TU = {"2cua": DM_F,                                                  # tủ lạnh 2 cửa: dàn lạnh ngăn đông
+         "mat": dict(t0=-10.0, tk=45.0, sh=5.0, sc=3.0, n=2900, Q0=250.0)}   # tủ mát: máy nén, ống mao chọn theo t0 −10 °C
 MO_DM = 1.0           # ống mao: tiết diện cố định
 
 
@@ -159,7 +162,16 @@ def main():
         # Tiết diện tương đương lớn nhất của từng cửa van (k·A·√(2ρΔP) = m)
         dP_F = (cF["Pk"] - cF["P0"]) * 1e5
         kC = mF / (math.sqrt(2 * cF["rho3"] * dP_F) * (1 + 0.04 * DM_F["sc"]))   # hằng số ống mao
-        b.update(Vh=r(Vh * 1e6, 3), kC=kC, nap=LUONG_NAP[fl], nhom=NHOM_AT[fl], gwp=GWP[fl])
+        b.update(Vh=r(Vh * 1e6, 3), kC=kC, nap=LUONG_NAP["2cua"][fl], nhom=NHOM_AT[fl], gwp=GWP[fl])
+        # Theo loại tủ: dung tích xi lanh, hằng số ống mao, lượng nạp
+        b["tu"] = {}
+        for tu, dm in DM_TU.items():
+            c = chu_trinh(fl, **{k: dm[k] for k in ("t0", "tk", "sh", "sc")})
+            m_ = dm["Q0"] / 1e3 / c["q0"]
+            Vh_ = m_ * c["v1"] / (c["lam"] * dm["n"] / 60)
+            kC_ = m_ / (math.sqrt(2 * c["rho3"] * (c["Pk"] - c["P0"]) * 1e5) * (1 + 0.04 * dm["sc"]))
+            b["tu"][tu] = dict(Vh=r(Vh_ * 1e6, 3), kC=kC_, nap=LUONG_NAP[tu][fl])
+            print(f"   {tu}: Vh = {Vh_*1e6:.2f} cm³, kC = {kC_:.3e}, nạp {LUONG_NAP[tu][fl]} g")
         data["moi_chat"][fl] = b
         ss = {}
         for ten, c, dm in (("F", cF, DM_F), ("R", cR, DM_R)):

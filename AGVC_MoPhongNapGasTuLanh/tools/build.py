@@ -3,7 +3,7 @@ import base64, io, json, os
 from PIL import Image
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 d = json.load(open('data.json', encoding='utf-8'))
-GIU = ('sat', 'H1', 'V1', 'H2S', 'T2', 'Vh', 'kC', 'nap', 'nhom', 'gwp')       # chỉ giữ bảng cần cho mô phỏng
+GIU = ('sat', 'H1', 'V1', 'H2S', 'T2', 'Vh', 'kC', 'nap', 'nhom', 'gwp', 'tu')       # chỉ giữ bảng cần cho mô phỏng
 d = dict(luoi=d['luoi'], hang=d['hang'], moi_chat={k: {x: v[x] for x in GIU} for k, v in d['moi_chat'].items()})
 t = open('template.html', encoding='utf-8').read()
 im = Image.open('../logo_truong.png').convert('RGBA'); im.thumbnail((160, 160))

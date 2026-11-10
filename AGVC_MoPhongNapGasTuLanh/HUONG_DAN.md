@@ -4,6 +4,16 @@
 
 Lấy phần **mô phỏng hệ thống lạnh** của `AGVC_MoPhongTuLanhMono` (tủ 2 cửa ~ 250 lít, máy nén piston tốc độ cố định, dàn ngưng đối lưu tự nhiên, ống sưởi chống đọng sương, phin lọc, ống mao hàn với ống hút, dàn lạnh có quạt; R600a 45 g / R134a 110 g), bỏ mạch điện, bổ sung **dụng cụ và thao tác thực tế khi bảo dưỡng – nạp gas**.
 
+## Loại tủ – môi chất
+Chọn **Tủ lạnh 2 cửa** (ngăn đông trên, ngăn mát dưới, dàn ngưng đối lưu tự nhiên) hoặc **Tủ mát** (1 ngăn cửa kính, kệ chai, dàn lạnh có quạt ở nóc tủ, dàn ngưng có quạt giải nhiệt); môi chất **R600a**, **R134a** hoặc **R290**. Máy nén (dung tích xi lanh), ống mao và lượng nạp định mức tính theo từng loại tủ (gen.py, CoolProp):
+
+| Loại tủ | Điểm chọn máy nén – ống mao | R600a | R134a | R290 |
+|---|---|---|---|---|
+| Tủ lạnh 2 cửa ~ 250 L | t0 −25 °C, tk 42 °C, Q0 110 W | 45 g | 110 g | 40 g |
+| Tủ mát ~ 300 L | t0 −10 °C, tk 45 °C, Q0 250 W | 65 g | 160 g | 55 g |
+
+R600a, R290: dễ cháy (A3) – xả ra ngoài trời, nơi thoáng, xa lửa; R134a: không cháy, GWP 1430 – phải thu hồi.
+
 ## Trạng thái ban đầu
 Tủ vừa sửa xong: đã thay phin lọc, đã hàn ống nạp có **van nạp** vào ống nạp máy nén (phía hút). Trong hệ thống là **không khí ẩm** ở áp suất khí quyển (có khoảng 0,25 g hơi nước, thêm ẩm ngấm trong dầu máy nén). Không chọn tình huống: sự cố phát sinh theo lượng không khí, hơi nước thực tế còn lại do thao tác.
 
