@@ -8,7 +8,7 @@ Lấy phần **mô phỏng hệ thống lạnh** của `AGVC_MoPhongTuLanhMono` 
 Tủ vừa sửa xong: đã thay phin lọc, đã hàn ống nạp có **van nạp** vào ống nạp máy nén (phía hút). Trong hệ thống là **không khí ẩm** ở áp suất khí quyển (có khoảng 0,25 g hơi nước, thêm ẩm ngấm trong dầu máy nén). Không chọn tình huống: sự cố phát sinh theo lượng không khí, hơi nước thực tế còn lại do thao tác.
 
 ## Thao tác thực tế
-Bấm nút trên bảng điều khiển, hoặc bấm trực tiếp trên sơ đồ: núm van đồng hồ, máy nén, van nạp; **đầu nối** của máy hút, van giảm áp nitơ, chai gas và **cổng giữa bộ đồng hồ** để nối / tháo ống vàng; **thân máy hút, tay van chai** để chạy máy / mở van.
+Trên sơ đồ, **vòng nét đứt nhấp nháy** đánh dấu đầu nối ống (van nạp, cổng giữa đồng hồ, máy hút, đầu ra van giảm áp nitơ, chai gas, van điện từ) – bấm để nối / tháo; **nhãn viền xanh** (⏻ BẬT/TẮT máy hút, VAN chai nitơ, VAN chai gas, MỞ TAY van điện từ) – bấm để vận hành. Bấm nút trên bảng điều khiển, hoặc bấm trực tiếp trên sơ đồ: núm van đồng hồ, máy nén, van nạp; **đầu nối** của máy hút, van giảm áp nitơ, chai gas và **cổng giữa bộ đồng hồ** để nối / tháo ống vàng; **thân máy hút, tay van chai** để chạy máy / mở van.
 
 | Nhóm | Thao tác |
 |---|---|
@@ -48,7 +48,7 @@ Khi van thấp áp mở và ống xanh đã lắp, hệ thống thông với thi
 
 ## Sự cố phát sinh theo không khí và hơi nước còn lại
 - **Không khí** (khí không ngưng): khi chạy dồn về dàn ngưng – áp suất ngưng, nhiệt độ đầu đẩy, dòng điện tăng, kém lạnh.
-- **Hơi nước** vượt khả năng hút ẩm của phin lọc (khoảng 0,2 g): đóng băng ở đầu ra ống mao → **nghẹt ẩm**: áp suất hút tụt sâu vào chân không, dàn lạnh hết lạnh, vài phút sau băng tan thông lại, rồi nghẹt lại theo chu kỳ.
+- **Hơi nước**: không khí lọt vào mang theo hơi nước theo **độ ẩm không khí** (chỉnh 40 – 100 %RH, mặc định 80 %RH). Phin lọc hút ẩm **dần dần** khi gas tuần hoàn (tối đa khoảng 0,2 g); hơi nước tự do chưa bị phin giữ đến đầu ra ống mao (dưới 0 °C) thì **đóng băng** → **nghẹt ẩm**: áp suất hút tụt sâu vào chân không, dàn lạnh hết lạnh, khoảng 6 phút sau băng tan thông lại, rồi nghẹt lại theo chu kỳ cho đến khi phin hút hết ẩm (hoặc phin bão hòa thì nghẹt mãi). Ví dụ: máy đang chạy, áp suất hút âm, mở van cho không khí ẩm lọt vào khoảng nửa phút → vài phút sau nghẹt ẩm.
 - Thiếu gas / thừa gas, chạy máy nén khi chưa có gas hoặc còn nitơ: biểu hiện trên đồng hồ, dòng điện, tuyết bám như thực tế.
 
 ## Hiển thị trên sơ đồ
