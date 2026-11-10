@@ -8,22 +8,21 @@ Lấy phần **mô phỏng hệ thống lạnh** của `AGVC_MoPhongTuLanhMono` 
 Tủ vừa sửa xong: đã thay phin lọc, đã hàn ống nạp có **van nạp** vào ống nạp máy nén (phía hút). Trong hệ thống là **không khí ẩm** ở áp suất khí quyển (có khoảng 0,25 g hơi nước, thêm ẩm ngấm trong dầu máy nén). Không chọn tình huống: sự cố phát sinh theo lượng không khí, hơi nước thực tế còn lại do thao tác.
 
 ## Thao tác thực tế
-Bấm nút trên bảng điều khiển, hoặc bấm trực tiếp lên núm van đồng hồ, van chai, máy hút, máy nén, van nạp trên sơ đồ.
+Bấm nút trên bảng điều khiển, hoặc bấm trực tiếp lên núm van đồng hồ, máy hút / chai nitơ / chai gas (nối ống vàng vào đó), máy nén, van nạp trên sơ đồ.
 
 | Nhóm | Thao tác |
 |---|---|
 | Bộ đồng hồ nạp gas | Lắp / tháo **ống xanh** vào van nạp; **van thấp áp (xanh)** mở/khóa; **van cao áp (đỏ)** mở/khóa (ống đỏ để hở – mở là thông ra ngoài) |
-| Ống vàng (ống giữa) | Nối với **máy hút chân không**, **chai nitơ** (van giảm áp chỉnh 50 – 300 psig), **chai gas trên cân**, hoặc **để hở ra ngoài**; **đuổi khí ống vàng** |
-| Thiết bị | **Máy hút chân không** bật/tắt; **van chai nitơ** mở/khóa; **van chai gas** mở/khóa; **trừ bì cân** (cân về 0, khi nạp số âm là lượng gas đã ra khỏi chai) |
+| Ống vàng (ống giữa) | Nối với **máy hút chân không** (máy hút chạy), **chai nitơ** (van chai mở, van giảm áp chỉnh 50 – 300 psig), **chai gas trên cân** (van chai mở), hoặc **để hở ra ngoài**; **đuổi khí ống vàng**. Dòng khí được điều khiển bằng van thấp áp của bộ đồng hồ |
+| Cân điện tử | **Trừ bì cân** (cân về 0, khi nạp số âm là lượng gas đã ra khỏi chai) |
 | Tủ lạnh | **Máy nén** cắm điện / rút điện; **bấm ống – hàn kín** (bấm 2 lần, cắt, tháo đồng hồ, hàn kín đầu ống, thử bọt) |
 
 ## Dòng khí theo chênh lệch áp suất
 Khi van thấp áp mở và ống xanh đã lắp, hệ thống thông với thiết bị nối ở ống vàng (và ra ngoài nếu van đỏ mở):
 - **Máy hút đang chạy**: khí, hơi nước, gas bị hút ra (chỉ hút một phía qua ống mao nên lâu; hơi nước làm chân không đứng ở khoảng 10 000 micron).
-- **Máy hút đã tắt mà van còn mở**: không khí, dầu lọt ngược vào hệ thống.
 - **Chai nitơ mở**: nitơ vào đến áp suất van giảm áp.
 - **Chai gas mở**: gas dạng hơi vào khi áp suất hệ thống thấp hơn chai; máy dừng chỉ vào được khoảng một phần ba lượng nạp, phải chạy máy nén để nạp tiếp.
-- **Ống vàng để hở / van đỏ mở**: áp suất hệ thống **trên 0 psig** thì khí, gas thoát ra ngoài (gas ra qua van mở hé); **dưới 0 psig** thì **không khí ẩm bên ngoài đi vào** – ví dụ xả gas khi máy đang chạy với áp suất hút R600a trong chân không.
+- **Ống vàng để hở / van đỏ mở**: áp suất hệ thống **trên 0 psig** thì khí, gas thoát ra ngoài (gas ra qua van mở hé) – hạt chạy dọc ống xanh, ống vàng và **tỏa ra ở đầu ống hở**; **dưới 0 psig** thì **không khí ẩm bên ngoài bị hút vào** – hạt trắng viền đen **chụm vào đầu ống hở** rồi chạy vào hệ thống (ví dụ xả gas khi máy đang chạy với áp suất hút R600a trong chân không).
 - Chuyển ống vàng khi van thấp áp đang mở: hệ thống hở ra ngoài trong lúc tháo ống.
 
 ## Sự cố phát sinh theo không khí và hơi nước còn lại
@@ -40,7 +39,7 @@ Khi van thấp áp mở và ống xanh đã lắp, hệ thống thông với thi
 - Bộ đồng hồ (thấp áp kép inHg – psig, cao áp), đồng hồ chân không micron, máy hút, chai nitơ có van giảm áp, chai gas trên cân điện tử; bảng đo, đèn trạng thái, gợi ý bước tiếp theo (ẩn được ở chế độ kiểm tra).
 
 ## Đánh giá quy trình (tự nhận biết từ thao tác)
-Lắp đồng hồ; thử kín nitơ 100 – 150 psig, hệ thống kín giữ ≥ 10 phút (giảm ≤ 1 psi); xả hết nitơ; hút ≤ 500 micron; giữ chân không 10 phút tăng ≤ 500 micron; nạp đúng khối lượng (± 5 %); hệ thống sạch không khí, hơi nước; chạy thử ≥ 15 phút; bấm ống khi máy chạy. Thao tác sai được ghi vào **Lỗi quy trình**: mở van cho máy hút khi còn áp, tắt máy hút khi van còn mở, mở van đỏ, chuyển ống vàng khi van mở, chưa đuổi khí ống vàng, nạp gas khi chưa hút đạt, để không khí ẩm lọt vào, nạp nitơ khi còn gas, thử kín quá áp / giữ áp chưa đủ, xả R134a ra môi trường, chạy máy nén khi chưa có gas / còn nitơ, bấm ống khi lượng gas sai hoặc chưa chạy thử đủ.
+Lắp đồng hồ; thử kín nitơ 100 – 150 psig, hệ thống kín giữ ≥ 10 phút (giảm ≤ 1 psi); xả hết nitơ; hút ≤ 500 micron; giữ chân không 10 phút tăng ≤ 500 micron; nạp đúng khối lượng (± 5 %); hệ thống sạch không khí, hơi nước; chạy thử ≥ 15 phút; bấm ống khi máy chạy. Thao tác sai được ghi vào **Lỗi quy trình**: mở van cho máy hút khi còn áp, mở van đỏ, chuyển ống vàng khi van mở, chưa đuổi khí ống vàng, nạp gas khi chưa hút đạt, để không khí ẩm lọt vào, nạp nitơ khi còn gas, thử kín quá áp / giữ áp chưa đủ, xả R134a ra môi trường, chạy máy nén khi chưa có gas / còn nitơ, bấm ống khi lượng gas sai hoặc chưa chạy thử đủ.
 
 ## Thời gian
 **⏸ Tạm dừng / ▶ Chạy**, tốc độ ×1 – ×60 (mặc định ×10), **⏩ +1 phút**, **⏩ +5 phút**, **↺ Làm lại**.
