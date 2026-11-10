@@ -36,7 +36,7 @@ Mở van thấp áp khi chưa đuổi gió → không khí trong ống bị đ�
 ## Dòng khí theo chênh lệch áp suất
 Hạt khí trong ống xanh, ống vàng chạy **mỗi khi có khí đi qua** (không khí, nitơ, gas), **đúng chiều**: hút chân không – từ van nạp về bộ đồng hồ rồi theo ống vàng về máy hút; nạp nitơ, nạp gas – từ chai theo ống vàng về bộ đồng hồ rồi theo ống xanh vào van nạp; xả – từ hệ thống ra đầu ống hở.
 Khi van thấp áp mở và ống xanh đã lắp, hệ thống thông với thiết bị nối ở ống vàng (và ra ngoài nếu van đỏ mở):
-- **Máy hút đang chạy** (ống vàng nối máy hút và cổng giữa): khí, hơi nước, gas bị hút ra (chỉ hút một phía qua ống mao nên lâu; hơi nước làm chân không đứng ở khoảng 10 000 micron).
+- **Máy hút đang chạy** (ống vàng nối máy hút và cổng giữa): **phía thấp áp (ống hút, dàn lạnh) hết khí trước**, phía dàn nóng (ống đẩy, dàn ngưng, ống sưởi) nhận / trả khí qua ống mao nên **còn khí lâu hơn** – chân không càng sâu, khí qua ống mao càng chậm – cho đến khi hết hẳn; khí, hơi nước, gas bị hút ra (chỉ hút một phía qua ống mao nên lâu; hơi nước làm chân không đứng ở khoảng 10 000 micron).
 - **Bộ đồng hồ**: van xanh mở thông ống xanh với ống vàng, van đỏ mở thông ống đỏ với ống vàng. Ống xanh chưa lắp vào van nạp (hoặc ống đỏ để treo) thì đầu ống hở ra ngoài trời:
   - ống vàng nối chai nitơ / chai gas đang mở van → nitơ / gas **thoát ra ngoài ở đầu ống xanh** (ống đỏ);
   - ống vàng nối máy hút đang chạy → **không khí bên ngoài bị hút vào ống xanh** (ống đỏ) đến máy hút.
@@ -48,7 +48,7 @@ Khi van thấp áp mở và ống xanh đã lắp, hệ thống thông với thi
 
 ## Sự cố phát sinh theo không khí và hơi nước còn lại
 - **Không khí** (khí không ngưng): khi chạy dồn về dàn ngưng – áp suất ngưng, nhiệt độ đầu đẩy, dòng điện tăng, kém lạnh.
-- **Hơi nước**: không khí lọt vào mang theo hơi nước theo **độ ẩm không khí** (chỉnh 40 – 100 %RH, mặc định 80 %RH). Phin lọc hút ẩm **dần dần** khi gas tuần hoàn (tối đa khoảng 0,2 g); hơi nước tự do chưa bị phin giữ đến đầu ra ống mao (dưới 0 °C) thì **đóng băng** → **nghẹt ẩm**: áp suất hút tụt sâu vào chân không, dàn lạnh hết lạnh, khoảng 6 phút sau băng tan thông lại, rồi nghẹt lại theo chu kỳ cho đến khi phin hút hết ẩm (hoặc phin bão hòa thì nghẹt mãi). Ví dụ: máy đang chạy, áp suất hút âm, mở van cho không khí ẩm lọt vào khoảng nửa phút → vài phút sau nghẹt ẩm.
+- **Hơi nước**: không khí lọt vào mang theo hơi nước theo **độ ẩm không khí** (chỉnh 40 – 100 %RH, mặc định 80 %RH). Phin lọc hút ẩm **dần dần** khi gas tuần hoàn (tối đa khoảng 0,2 g); hơi nước tự do chưa bị phin giữ đến đầu ra ống mao (dưới 0 °C) thì **đóng băng** → **nghẹt ẩm**: gas không lưu thông (hạt môi chất đứng yên), máy nén hút dồn gas về dàn ngưng nên **áp suất hút giảm dần** vào chân không, dàn lạnh ấm dần; nghẹt **khoảng 20 phút**, sau đó băng **tan – thông dần khoảng 5 phút**, rồi **1 – 2 phút sau nghẹt lại** (theo chu kỳ) cho đến khi phin hút hết ẩm. Ví dụ: máy đang chạy, áp suất hút âm, mở van cho không khí ẩm lọt vào khoảng nửa phút → vài phút sau nghẹt ẩm.
 - Thiếu gas / thừa gas, chạy máy nén khi chưa có gas hoặc còn nitơ: biểu hiện trên đồng hồ, dòng điện, tuyết bám như thực tế.
 
 ## Hiển thị trên sơ đồ
