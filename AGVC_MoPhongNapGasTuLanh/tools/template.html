@@ -209,18 +209,24 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <label class="tog"><input type="checkbox" id="iAn"> Chế độ kiểm tra: ẩn gợi ý bước tiếp theo</label>
     </div>
     <div class="grp" style="grid-column:1/-1">
-      <span class="lab">Thao tác kỹ thuật – ống vàng: bấm vào máy hút, chai nitơ, chai gas trên sơ đồ để nối (máy chạy / van chai mở), bấm lần nữa để tháo ra để hở</span>
+      <span class="lab">Thao tác kỹ thuật – trên sơ đồ: bấm đầu nối của máy hút, chai nitơ, chai gas hoặc cổng giữa đồng hồ để nối / tháo ống vàng; bấm thân máy hút, tay van chai để chạy / mở</span>
       <div class="ttac">
         <div class="cot"><span class="cot-h">Bộ đồng hồ nạp gas</span>
           <button type="button" class="tg" id="bKN"><span>Ống xanh ↔ van nạp</span><b></b></button>
           <button type="button" class="tg lo" id="bVL"><span>Van thấp áp (xanh)</span><b></b></button>
           <button type="button" class="tg hi" id="bVH"><span>Van cao áp (đỏ)</span><b></b></button>
+          <button type="button" class="tg" id="bDH"><span>Ống vàng ↔ đồng hồ</span><b></b></button>
         </div>
         <div class="cot"><span class="cot-h">Cân điện tử – nạp gas</span>
           <label class="rng">Khối lượng gas nạp <b id="vMN"></b><input type="number" id="iMN" min="1" max="400" step="1" class="so"></label>
           <div class="seg" id="segNap"></div>
           <button type="button" class="tg" id="bTD"><span>Nạp tự động theo cân</span><b></b></button>
-          <div class="thanh"><button type="button" class="btn" id="bTare">Trừ bì cân</button><button type="button" class="btn" id="bDuoi">Đuổi khí ống vàng</button></div>
+          <button type="button" class="btn" id="bTare">Trừ bì cân</button>
+        </div>
+        <div class="cot"><span class="cot-h">Thiết bị</span>
+          <button type="button" class="tg" id="bBom"><span>Máy hút chân không</span><b></b></button>
+          <button type="button" class="tg" id="bN2"><span>Van chai nitơ</span><b></b></button>
+          <button type="button" class="tg" id="bGas"><span>Van chai gas</span><b></b></button>
         </div>
         <div class="cot"><span class="cot-h">Tủ lạnh</span>
           <button type="button" class="tg" id="bMN"><span>Máy nén (phích cắm)</span><b></b></button>
@@ -347,7 +353,7 @@ let S = {}, H = [], LOG = [], Q = {};
 function khoiDong() {
   const T = cfg.tamb + 273.15;
   S = { t: 0, tamb: cfg.tamb, nNC: PATM * 1e5 * P.V / (R_ * T), nN2: 0, mR: 0, mW: P.mW0, mWd: P.mWd0, nOil: P.nOil,
-    conn: false, vL: false, vH: false, vang: "ho", ongKK: false, bom: false, vN2: false, vGas: false, mn: false, kin: false, bam: 0, bamT: 0,
+    conn: false, vL: false, vH: false, vang: "ho", vangDH: true, ongKK: false, duoi: false, tDuoi: 0, baoPhi: false, bom: false, vN2: false, vGas: false, mn: false, kin: false, bam: 0, bamT: 0,
     binh: P.binhGas, tare: 0, TF: cfg.tamb, TR: cfg.tamb, Tc: cfg.tamb, tk: cfg.tamb, tlo: cfg.tamb, SH: 5, SC: 3, fr: 0,
     ice: 0, tBlk: 0, blk: false, lanh: 0, C: null, Plow: PATM, Phi: PATM, pHv: PATM, vLo: 0, vHi: 0, qLo: 0, khiVao: "", daXa: 0, I: 0,
     giu: null, n2Hold: null, baoGasNguoc: false, baoMat: false, tuDong: false, napBD: 0 };
@@ -410,7 +416,6 @@ function giaiCT(st, kc) {
 
 /* ===================== Đường thông qua bộ đồng hồ ===================== */
 const mo = () => S.conn && !S.kin;
-function thietBi() { S.bom = S.vang === "bom"; S.vN2 = S.vang === "n2"; S.vGas = S.vang === "gas"; }   // nối ống vàng là máy hút chạy / van chai mở
 function cachLy() { return !mo() || !S.vL; }   // hệ thống kín: van thấp áp khóa   // hệ thống kín, không thông ra ngoài qua đồng hồ
 
 /* ===================== Một bước thời gian ===================== */
@@ -430,8 +435,8 @@ function buoc(h) {
       if (S.bam === 6) { Q.bam = Q.bam || "dat"; ghiLog("Hoàn thành: hệ thống đã kín, tủ tiếp tục chạy, theo dõi nhiệt độ hai ngăn."); }
     }
   }
-  thietBi();
-  const pump = mo() && S.vL && S.vang === "bom";
+  const vN = S.vangDH;                        // đầu ống vàng nối vào cổng giữa bộ đồng hồ
+  const pump = mo() && S.vL && vN && S.vang === "bom" && S.bom;
   let ap = apSuat(pump);
   // ---- Máy nén và chu trình lạnh ----
   const nap = B.nap, r = S.mR / nap;
@@ -478,7 +483,11 @@ function buoc(h) {
   if (mo() && S.vL) {
     const Pp = S.Plow, V = ap.V, RT = ap.RT;
     // Máy hút chân không
-    if (S.vang === "bom") {
+    if (vN && S.ongKK && ((S.vang === "n2" && S.vN2) || (S.vang === "gas" && S.vGas))) {   // ống vàng chưa đuổi gió
+      if (Pp < PATM) themKK(PATM * 1e5 * P.Vh / (R_ * T));
+      S.ongKK = false; baoLoi("duoikhi", "Chưa đuổi gió ống vàng – không khí trong ống bị đẩy vào hệ thống.");
+    }
+    if (vN && S.vang === "bom") {
       if (S.bom) {
         const Ppa = Pp * 1e5, k = P.k0 * Ppa / (Ppa + P.pc) + P.kmin, f = k * h;
         botNC(Math.min(1, f));
@@ -490,12 +499,12 @@ function buoc(h) {
       } else if (Pp < PATM) { themKK(P.cBom * (PATM - Pp) * h); S.khiVao = "kk"; }    // máy hút tắt, van còn mở: không khí lọt ngược
     }
     // Chai nitơ qua van giảm áp
-    if (S.vang === "n2" && S.vN2) {
+    if (vN && S.vang === "n2" && S.vN2) {
       const Pt = cfg.n2 / PSI + PATM;
       if (Pp < Pt - 0.03) { themN2(P.kN2 * (Pt - Pp) * 1e5 * V / RT * h); S.khiVao = "n2"; if (S.mR > 2) baoLoi("n2gas", "Nạp nitơ khi hệ thống đang có gas – phải xả/thu hồi gas trước."); }
     }
     // Chai gas trên cân (nạp dạng hơi)
-    if (S.vang === "gas" && S.vGas && (cfg.napMode === "tay" || S.tuDong)) {
+    if (vN && S.vang === "gas" && S.vGas && (cfg.napMode === "tay" || S.tuDong)) {
       const Pc = Psat(S.tamb), q = Math.min(S.binh, P.cNap * Math.sqrt(Math.max(0, Pc - Pp)) * h);
       S.binh -= q; S.mR += q; if (q / h > 0.003) S.khiVao = "gas";
       if (q > 0 && Q.hutMin > 1000) baoLoi("napchuahut", "Nạp gas khi chưa hút chân không đạt (≤ 1.000 micron): không khí, hơi nước còn trong hệ thống.");
@@ -503,7 +512,7 @@ function buoc(h) {
       if (S.binh <= 0.5 && !S.baoHet) { S.baoHet = true; ghiLog("Chai gas đã hết."); }
     }
     // Thông ra ngoài trời: ống vàng để hở, hoặc mở van cao áp khi ống đỏ để hở
-    const ho = (S.vang === "ho" ? 1 : 0) + (S.vH ? 1 : 0);
+    const ho = (!vN || S.vang === "ho" ? 1 : 0) + (S.vH ? 1 : 0);   // cổng giữa hở, hoặc đầu kia ống vàng để hở; van đỏ mở
     if (ho) {
       if (Pp > PATM + 0.002) {
         const f = Math.min(1, P.kXa * ho * h * (Pp - PATM) / Pp);
@@ -513,6 +522,13 @@ function buoc(h) {
       } else if (Pp < PATM - 0.002) { themKK(P.kVao * ho * (PATM - Pp) * 1e5 * V / RT * h); S.khiVao = "kk"; }
     }
   }
+  S.duoi = !vN && ((S.vang === "n2" && S.vN2) || (S.vang === "gas" && S.vGas));
+  if (S.duoi) {
+    S.tDuoi += h;
+    if (S.vang === "gas") S.binh = Math.max(0, S.binh - 0.25 * h);
+    if (S.ongKK && S.tDuoi >= 2) { S.ongKK = false; ghiLog(`Đuổi gió: ${S.vang === "gas" ? "gas" : "nitơ"} từ chai đẩy không khí ra khỏi ống vàng – khóa van chai hoặc nối ngay đầu ống vào bộ đồng hồ.`); }
+    if (S.tDuoi > 20 && !S.baoPhi) { S.baoPhi = true; baoLoi("duoilau", `Để van chai ${S.vang === "gas" ? "gas" : "nitơ"} mở lâu khi đầu ống vàng chưa nối đồng hồ – ${S.vang === "gas" ? (MC === "R600a" ? "lãng phí gas, R600a dễ cháy" : "lãng phí gas, xả ra môi trường") : "lãng phí nitơ"}.`); }
+  } else { S.tDuoi = 0; S.baoPhi = false; }
   if (S.tuDong && S.napBD - S.binh >= cfg.mNap - 0.05) { S.tuDong = false; ghiLog(`Cân tự ngắt van điện từ: đã nạp ${fmt(S.napBD - S.binh, 1)} g (đặt ${cfg.mNap} g). Khóa van thấp áp.`); }
   if (raR > 0) { S.daXa += raR; if (MC === "R134a" && S.daXa > 1) baoLoi("xa134", "Xả R134a ra môi trường – phải thu hồi vào chai thu hồi gas."); }
   if (S.khiVao === "kk" && S.Plow < PATM * 0.9 && (Q.hutT > 0 || S.mR > 1)) baoLoi("kkvao", "Để không khí ẩm bên ngoài lọt vào hệ thống đang chân không (do mở đường thông ra ngoài khi áp suất trong hệ thống thấp hơn khí quyển).");
@@ -586,10 +602,6 @@ function ketNoi() {
 function vanThap() {
   if (S.kin) return thongBaoKin();
   S.vL = !S.vL;
-  if (S.vL && S.ongKK && (S.vang === "n2" || S.vang === "gas") && mo()) {
-    if (apSuat(false).P < PATM) themKK(PATM * 1e5 * P.Vh / (R_ * (S.tamb + 273.15)));
-    S.ongKK = false; baoLoi("duoikhi", "Mở van khi chưa đuổi khí ống vàng – không khí trong ống bị đẩy vào hệ thống.");
-  }
   ghiLog(`${S.vL ? "Mở" : "Khóa"} van thấp áp (xanh) trên bộ đồng hồ${S.vL && !S.conn ? " – ống xanh chưa lắp vào van nạp" : ""}.`);
 }
 function vanCao() {
@@ -598,37 +610,43 @@ function vanCao() {
   ghiLog(`${S.vH ? "Mở" : "Khóa"} van cao áp (đỏ) – ống đỏ đang để hở.`);
   if (S.vH) baoLoi("vando", "Mở van cao áp khi ống đỏ để hở: bộ đồng hồ thông thẳng ra ngoài trời.");
 }
-function doiVang(k) {
+function doiVang(k) {                        // đầu ống vàng phía thiết bị: nối máy hút / chai nitơ / chai gas, hoặc "ho" (để hở)
   if (k === S.vang) return;
   if (S.kin) { S.vang = k; return; }
-  if (S.vL && mo()) {
-    const ap = apSuat(false);
-    if (ap.P < PATM) themKK(PATM * 1e5 * P.Vh / (R_ * (S.tamb + 273.15)));
-    else { botNC(0.05); S.mR *= 0.98; }
-    baoLoi("doiong", "Tháo, chuyển ống vàng khi van thấp áp đang mở.");
-  }
-  if (S.vang === "bom") ghiLog("Tắt máy hút chân không, tháo ống vàng.");
-  else if (S.vang === "n2" || S.vang === "gas") ghiLog(`Khóa van chai ${S.vang === "n2" ? "nitơ" : "gas"}, tháo ống vàng.`);
-  S.vang = k; S.ongKK = k === "n2" || k === "gas"; thietBi();
-  ghiLog({ bom: "Nối ống vàng vào máy hút chân không, bật máy hút.", n2: `Nối ống vàng vào chai nitơ, mở van chai (van giảm áp chỉnh ${cfg.n2} psig).`,
-    gas: `Nối ống vàng vào chai gas ${MC} đặt trên cân, mở van chai${Math.abs(S.tare) < 0.1 && cfg.napMode === "tay" ? " – chưa trừ bì cân, số trên cân là khối lượng cả chai" : ""}.`, ho: "Tháo ống vàng ra, để hở ra ngoài trời." }[k]);
+  if (S.vangDH && S.vL && mo()) baoLoi("doiong", "Tháo, chuyển đầu ống vàng khi van thấp áp đang mở – hệ thống hở ra ngoài.");
+  if (S.vang === "n2" && S.vN2) { S.vN2 = false; ghiLog("Khóa van chai nitơ trước khi tháo ống."); }
+  if (S.vang === "gas" && S.vGas) { S.vGas = false; ghiLog("Khóa van chai gas trước khi tháo ống."); }
+  const cu = S.vang; S.vang = k;
+  if (k === "n2" || k === "gas") S.ongKK = true;
+  if (k !== "gas") S.tuDong = false;
+  ghiLog(k === "ho" ? `Tháo đầu ống vàng khỏi ${{ bom: "máy hút chân không", n2: "chai nitơ", gas: "chai gas" }[cu]}.`
+    : `Nối đầu ống vàng vào ${{ bom: "máy hút chân không", n2: `chai nitơ (van giảm áp ${cfg.n2} psig)`, gas: `chai gas ${MC} trên cân` }[k]}${k !== "bom" ? " – ống vàng đang chứa không khí, cần đuổi gió" : ""}.`);
 }
-function duoiKhi() {
-  if (!(S.vang === "n2" || S.vang === "gas")) return;
-  S.ongKK = false;
-  if (S.vang === "gas") { const q = Math.min(S.binh, 0.4); S.binh -= q; }
-  ghiLog(`Đuổi khí ống vàng: hé van chai ${S.vang === "gas" ? "gas" : "nitơ"}, nới đầu ống ở bộ đồng hồ vài giây rồi siết lại.`);
-}
-function chonThietBi(k) {                    // bấm vào máy hút / chai nitơ / chai gas: nối ống vàng; bấm lần nữa: tháo ống ra để hở
+function chonThietBi(k) { if (!(S.kin || S.bam > 0)) doiVang(S.vang === k ? "ho" : k); }   // bấm đầu nối thiết bị: nối / tháo
+function dauDH() {                            // đầu ống vàng phía bộ đồng hồ (cổng giữa)
   if (S.kin || S.bam > 0) return;
-  doiVang(S.vang === k ? "ho" : k);
-  if (S.vang !== "gas") S.tuDong = false;
+  S.vangDH = !S.vangDH;
+  if (!S.vangDH && S.vL && mo()) baoLoi("doiong", "Tháo đầu ống vàng khỏi bộ đồng hồ khi van thấp áp đang mở – hệ thống hở ra ngoài qua cổng giữa.");
+  ghiLog(S.vangDH ? "Nối đầu ống vàng vào cổng giữa bộ đồng hồ." : "Tháo đầu ống vàng khỏi cổng giữa bộ đồng hồ (để đuổi gió: mở van chai cho khí đẩy không khí ra rồi nối lại).");
+}
+function mayHut() {
+  S.bom = !S.bom;
+  if (!S.bom && S.vL && S.vangDH && S.vang === "bom" && mo() && apSuat(false).P < PATM * 0.5) baoLoi("tatbom", "Tắt máy hút chân không khi van thấp áp còn mở – không khí, dầu bơm lọt ngược vào hệ thống (phải khóa van trước rồi mới tắt máy).");
+  ghiLog(`${S.bom ? "Bật" : "Tắt"} máy hút chân không${S.bom && S.vang !== "bom" ? " (ống vàng chưa nối vào máy hút)" : ""}.`);
+}
+function vanN2() {
+  if (!S.vN2 && S.vang !== "n2") return ghiLog("Ống vàng chưa nối vào chai nitơ – không mở van chai.", true);
+  S.vN2 = !S.vN2; ghiLog(`${S.vN2 ? "Mở" : "Khóa"} van chai nitơ (van giảm áp ${cfg.n2} psig).`);
+}
+function vanGas() {
+  if (!S.vGas && S.vang !== "gas") return ghiLog("Ống vàng chưa nối vào chai gas – không mở van chai.", true);
+  S.vGas = !S.vGas; ghiLog(`${S.vGas ? "Mở" : "Khóa"} van chai gas ${MC}${S.vGas ? "" : ` – cân chỉ ${fmt(canCan(), 1)} g`}.`);
 }
 function napTuDong() {
   if (S.tuDong) { S.tuDong = false; return ghiLog(`Dừng nạp tự động: đã nạp ${fmt(S.napBD - S.binh, 1)} g.`); }
-  if (S.vang !== "gas") return ghiLog("Chưa nối ống vàng vào chai gas – bấm vào chai gas trên sơ đồ.", true);
+  if (S.vang !== "gas") return ghiLog("Chưa nối ống vàng vào chai gas – bấm đầu nối chai gas trên sơ đồ.", true);
   S.tare = P.voChai + S.binh; S.napBD = S.binh; S.tuDong = true;
-  ghiLog(`Cân điện tử: đặt ${cfg.mNap} g, trừ bì, bắt đầu nạp tự động (van điện từ trên cân mở, tự ngắt khi đủ)${S.vL ? "" : " – mở van thấp áp để gas vào"}.`);
+  ghiLog(`Cân điện tử: đặt ${cfg.mNap} g, trừ bì, bắt đầu nạp tự động (van điện từ trên cân mở, tự ngắt khi đủ)${!S.vGas ? " – mở van chai gas" : ""}${S.vL ? "" : " – mở van thấp áp để gas vào"}.`);
 }
 function truBi() { S.tare = P.voChai + S.binh; ghiLog("Trừ bì cân điện tử: cân về 0 g (khi nạp, số âm là lượng gas đã ra khỏi chai)."); }
 function mayNen() {
@@ -860,7 +878,6 @@ function dungSoDo() {
   SV.mic2 = el("text", { x: 1114, y: 138, class: "t-s", "text-anchor": "middle", style: "fill:#8fb3c4;font-size:10px" }, "");
   // Bơm chân không
   el("rect", { x: 664, y: 512, width: 148, height: 8, rx: 2, fill: "var(--cab-edge)" });
-  SV.bomKhoi = el("rect", { x: 664, y: 436, width: 148, height: 84, fill: "transparent" });
   el("rect", { x: 672, y: 452, width: 72, height: 60, rx: 6, class: "eq" });
   el("rect", { x: 744, y: 458, width: 60, height: 48, rx: 12, class: "eq" });
   for (let x = 754; x <= 794; x += 8) el("line", { x1: x, y1: 462, x2: x, y2: 502, stroke: "var(--cab-edge)", "stroke-width": 1 });
@@ -904,11 +921,23 @@ function dungSoDo() {
   SV.xaKK = el("text", { x: 892, y: 306, class: "t-v" }, "ống vàng để hở");
   SV.hD = day("hD", "M950,228 L950,238 Q950,250 962,250 L994,250", "--h-hi");
   SV.phun = luong(934, 286, 1, 0); SV.phunDo = luong(998, 250, 1, 0);
-  SV.n2Khoi = el("rect", { x: 832, y: 308, width: 84, height: 222, fill: "transparent" }, null);
-  SV.gasKhoi = el("rect", { x: 956, y: 338, width: 128, height: 192, fill: "transparent" }, null);
-  sd.appendChild(SV.bomKhoi);
-  el("text", { x: 716, y: 386, class: "t-s t-mu", style: "font-size:10px" }, "Bấm máy hút / chai để");
-  el("text", { x: 716, y: 399, class: "t-s t-mu", style: "font-size:10px" }, "nối – tháo ống vàng");
+  // Ống vàng tháo khỏi đồng hồ: đầu tự do gần cổng giữa; ống vàng tháo cả hai đầu: cuộn bên cạnh
+  SV.hYL = {
+    bom: day("bomL", "M888,250 Q872,252 870,264 Q868,276 856,276 L719,276 Q705,276 705,290 L705,428", "--h-mid"),
+    n2: day("n2L", "M888,250 Q873,256 871,272 L870,312", "--h-mid"),
+    gas: day("gasL", "M888,250 Q872,254 872,268 Q872,276 884,276 L1006,276 Q1020,276 1020,290 L1020,344", "--h-mid")
+  };
+  SV.hYR = el("path", { d: "M900,318 q12,-10 24,0 q12,10 24,0 q12,-10 24,0 l10,0", class: "hose", stroke: "var(--h-mid)" });
+  SV.phunCong = luong(870, 234, 0, 1); SV.phunL = luong(888, 250, 1, 0.15);
+  // Vùng bấm: đầu nối (nối / tháo ống vàng) và thân thiết bị (chạy / mở van)
+  const vung = (x, y, w, h, tt) => { const r = el("rect", { x, y, width: w, height: h, fill: "transparent" }); el("title", {}, r, tt); return r; };
+  SV.bomKhoi = vung(720, 436, 92, 84, "Máy hút chân không: bật / tắt");
+  SV.n2Khoi = vung(838, 356, 66, 172, "Van chai nitơ: mở / khóa");
+  SV.gasKhoi = vung(984, 354, 72, 146, "Van chai gas: mở / khóa");
+  SV.bomCong = vung(688, 416, 34, 40, "Đầu nối máy hút: nối / tháo ống vàng");
+  SV.n2Cong = vung(854, 300, 32, 32, "Đầu ra van giảm áp nitơ: nối / tháo ống vàng");
+  SV.gasCong = vung(1004, 330, 32, 24, "Đầu nối chai gas: nối / tháo ống vàng");
+  SV.dhCong = vung(856, 210, 28, 30, "Cổng giữa bộ đồng hồ: nối / tháo ống vàng");
   SV.canMode = el("text", { x: 1020, y: 558, class: "t-s", "text-anchor": "middle", style: "font-size:10px" }, "");
   el("circle", { cx: 998, cy: 250, r: 4, fill: "var(--fg)" });
   el("text", { x: 1008, y: 254, class: "t-s t-mu" }, "ống đỏ treo (không dùng)");
@@ -1096,7 +1125,7 @@ function capNhatSoDo() {
   // Chú thích dòng khí
   const kVao = S.vLo < 0, kRa = S.vLo > 0;
   SV.vaoT.textContent = kVao ? { n2: "N₂ vào hệ thống", gas: `Gas ${MC} vào hệ thống`, kk: "Không khí ẩm lọt vào" }[S.khiVao || "kk"] || "Khí vào hệ thống"
-    : kRa ? (mo() && S.vL && S.vang === "bom" ? "Khí bị hút ra (máy hút)" : S.mR > 0.5 ? `Gas ${MC} xả ra ngoài` : "Khí xả ra ngoài") : (!act && S.vHi ? "Cân bằng áp qua ống mao" : "");
+    : kRa ? (mo() && S.vL && S.vangDH && S.vang === "bom" && S.bom ? "Khí bị hút ra (máy hút)" : S.mR > 0.5 ? `Gas ${MC} xả ra ngoài` : "Khí xả ra ngoài") : (!act && S.vHi ? "Cân bằng áp qua ống mao" : "");
   SV.vaoT.setAttribute("fill", kVao ? (S.khiVao === "kk" ? "var(--bad)" : S.khiVao === "gas" ? "var(--warn)" : "var(--accent)") : "var(--fg)");
   const mkT = (m, t) => { m.style.display = act ? "" : "none"; m.setAttribute("transform", `translate(${(44 + ndX(t) * 272).toFixed(1)},0)`); };
   if (act) { mkT(SV.lgT0, C.t0); mkT(SV.lgTk, C.tk); } else { SV.lgT0.style.display = SV.lgTk.style.display = "none"; }
@@ -1129,24 +1158,33 @@ function capNhatSoDo() {
   SV.hL.g.style.display = S.conn ? "" : "none"; SV.hLlab.style.display = S.conn ? "" : "none"; SV.hL0.style.display = S.conn ? "none" : "";
   const ra = kRa, dong = S.vL && conn && (kVao || kRa);
   SV.hL.v = dong ? (ra ? -40 : 40) : 0;
-  const kv = S.vang === "ho" ? "kk" : S.vang;
-  for (const k in SV.hY) { const la = kv === k, d = SV.hY[k]; d.g.style.display = la ? "" : "none"; d.v = la && dong ? (ra ? 40 : -40) : 0; }
-  SV.hY0.style.display = "none"; SV.xaKK.style.display = S.vang === "ho" ? "" : "none";
+  const kv = S.vang === "ho" ? "kk" : S.vang, vN = S.vangDH;
+  for (const k in SV.hY) { const la = vN && kv === k, d = SV.hY[k]; d.g.style.display = la ? "" : "none"; d.v = la && dong ? (ra ? 40 : -40) : 0; }
+  for (const k in SV.hYL) { const la = !vN && S.vang === k, d = SV.hYL[k]; d.g.style.display = la ? "" : "none"; d.v = la && S.duoi ? -40 : 0; }
+  SV.hYR.style.display = !vN && S.vang === "ho" ? "" : "none";
+  const honD = S.vang === "gas" ? { fa: S.ongKK ? 0.75 : 0, fN2: 0, c: sang(mauNd(S.tamb), 0.42) } : { fa: 1, fN2: S.vang === "n2" && !S.ongKK ? 1 : 0.3, c: null };
+  for (const k in SV.hYL) SV.hYL[k].m.hon = honD;
+  SV.phunL.chieu = S.duoi ? 1 : 0; SV.phunL.hon = honD;
+  SV.hY0.style.display = "none"; SV.xaKK.style.display = (vN && S.vang === "ho") || !vN ? "" : "none";
   const hon = honHop(ra);
   SV.hL.m.hon = hon; SV.hD.m.hon = hon; for (const k in SV.hY) SV.hY[k].m.hon = hon;
-  const xaHo = dong && S.vang === "ho", xaDo = dong && S.vH;
+  const xaHo = dong && vN && S.vang === "ho", xaDo = dong && S.vH, xaCong = dong && !vN;
   SV.hD.v = xaDo ? (ra ? 40 : -40) : 0;
-  SV.xaKK.textContent = S.vang === "ho" ? (xaHo ? (ra ? (S.mR > 0.5 ? `${MC} xả ra ngoài trời` : "khí xả ra ngoài") : "không khí ẩm bị hút vào") : "ống vàng để hở") : "";
-  SV.xaKK.setAttribute("style", `fill:${xaHo ? (ra ? "var(--warn)" : "var(--bad)") : "var(--muted)"}`);
+  const xa1 = xaHo || xaCong;
+  SV.xaKK.textContent = !vN ? (S.duoi ? (S.ongKK ? "đuổi gió ống vàng" : `${S.vang === "gas" ? "gas" : "nitơ"} đang phun ra`) : xaCong ? (ra ? "xả ra ở cổng giữa" : "hút khí vào cổng giữa") : "đã tháo khỏi đồng hồ")
+    : S.vang === "ho" ? (xaHo ? (ra ? (S.mR > 0.5 ? `${MC} xả ra ngoài trời` : "khí xả ra ngoài") : "không khí ẩm bị hút vào") : "đầu ống vàng để hở") : "";
+  SV.xaKK.setAttribute("style", `fill:${xa1 ? (ra ? "var(--warn)" : "var(--bad)") : S.duoi ? "var(--accent)" : "var(--muted)"}`);
+  SV.xaKK.setAttribute("y", !vN ? 300 : 306);
+  SV.phunCong.chieu = xaCong ? (ra ? 1 : -1) : 0; SV.phunCong.hon = hon;
   SV.phun.chieu = xaHo ? (ra ? 1 : -1) : 0; SV.phun.hon = hon;
   SV.phunDo.chieu = xaDo ? (ra ? 1 : -1) : 0; SV.phunDo.hon = hon;
   SV.hHo.style.display = S.vH ? "" : "none";
   // Dụng cụ
-  SV.bomLed.setAttribute("fill", S.vang === "bom" ? "var(--ok)" : "var(--idle)");
-  miniKim(SV.rg1, 0.75); miniKim(SV.rg2, S.vang === "n2" ? cfg.n2 / 400 : 0);
+  SV.bomLed.setAttribute("fill", S.bom ? "var(--ok)" : "var(--idle)");
+  miniKim(SV.rg1, 0.75); miniKim(SV.rg2, S.vN2 ? cfg.n2 / 400 : 0);
   SV.n2Set.textContent = `đặt ${cfg.n2} psig`;
-  SV.vanN2.setAttribute("fill", S.vang === "n2" ? "var(--ok)" : "var(--fg)");
-  SV.vanGas.setAttribute("fill", S.vang === "gas" ? "var(--ok)" : "var(--fg)");
+  SV.vanN2.setAttribute("fill", S.vN2 ? "var(--ok)" : "var(--fg)");
+  SV.vanGas.setAttribute("fill", S.vGas ? "var(--ok)" : "var(--fg)");
   SV.binhTen.textContent = MC;
   SV.can.textContent = fmt(canCan(), 1) + " g";
   SV.canMode.textContent = cfg.napMode === "tudong" ? (S.tuDong ? `tự động: ${fmt(S.napBD - S.binh, 1)} / ${cfg.mNap} g` : `tự động · đặt ${cfg.mNap} g`) : "nạp theo mở van";
@@ -1158,7 +1196,7 @@ function capNhatSoDo() {
   const rd = (k, v) => SV.rd[k].textContent = v;
   rd("p", conn ? (psig(S.Plow) >= 0 ? fmt(psig(S.Plow), 1) + " psig" : fmt(-psig(S.Plow) * 2.036, 1) + " inHg chân không") + " · " + fmt(psia(S.Plow), 1) + " psia" + (S.mR > 0.5 && S.Plow > 0.02 ? " · ts " + fmt(tsat(S.Plow), 0) + " °C" : "") : S.kin ? "đã tháo đồng hồ" : "chưa lắp đồng hồ");
   rd("mic", conn ? (m > 25000 ? "> 25.000 micron" : fmt(m, 0) + " micron") : "–");
-  rd("vang", { bom: "máy hút chân không – đang chạy", n2: `chai nitơ – van mở, giảm áp ${cfg.n2} psig`, gas: `chai gas ${MC} – van mở`, ho: "để hở ra ngoài trời" }[S.vang]);
+  rd("vang", (S.vangDH ? "đồng hồ ↔ " : "(tháo khỏi đồng hồ) ↔ ") + { bom: `máy hút (${S.bom ? "đang chạy" : "tắt"})`, n2: `chai nitơ (van ${S.vN2 ? "mở" : "khóa"})`, gas: `chai gas (van ${S.vGas ? "mở" : "khóa"})`, ho: "để hở" }[S.vang] + (S.vang !== "bom" && S.vang !== "ho" && S.ongKK ? " · chưa đuổi gió" : ""));
   rd("can", `${fmt(canCan(), 1)} g` + (Math.abs(S.tare) > 0.1 ? " (đã trừ bì)" : " (cả chai)"));
   rd("I", S.mn ? fmt(S.I, 2) + " A" : "0 A (máy dừng)");
   rd("t", S.mn && C_ ? `${fmt(C_.t2, 0)} °C / ${fmt(C_.t1, 1)} °C` : S.mn ? `${fmt(S.tamb + 8, 0)} °C / ${fmt(S.tamb, 0)} °C` : "–");
@@ -1180,13 +1218,20 @@ function trangThai() {
   if (thong && S.khiVao === "kk") return ["KHÔNG KHÍ ẨM ĐANG LỌT VÀO", `Áp suất trong hệ thống thấp hơn khí quyển (${fmtAp(S.Plow)}) và đang thông ra ngoài – không khí ẩm đi vào theo chênh lệch áp suất.`, b];
   if (thong && S.khiVao === "n2") return ["ĐANG NẠP NITƠ", `Van giảm áp ${cfg.n2} psig, hệ thống ${fmtAp(S.Plow)}.`, a];
   if (S.n2Hold) return ["GIỮ ÁP NITƠ – THỬ KÍN", `Hệ thống kín ở ${fmt(S.n2Hold.P, 0)} psig: đã giữ ${fmt(Q.n2Dur / 60, 1)} / 10 phút, giảm ${fmt(Q.n2Drop || 0, 1)} psi.`, a];
-  if (thong && S.vang === "bom") return ["ĐANG HÚT CHÂN KHÔNG", `${mic > 25000 ? "> 25.000" : fmt(mic, 0)} micron · đã hút ${fmt(Q.hutT / 60, 1)} phút.`, a];
+  if (thong && S.vangDH && S.vang === "bom" && S.bom) return ["ĐANG HÚT CHÂN KHÔNG", `${mic > 25000 ? "> 25.000" : fmt(mic, 0)} micron · đã hút ${fmt(Q.hutT / 60, 1)} phút.`, a];
   if (S.giu && mo()) return ["GIỮ CHÂN KHÔNG", `Hệ thống kín: ${fmt((S.giu.dur || 0) / 60, 1)} / 10 phút, tăng ${fmt(Q.giuRise || 0, 0)} micron.`, a];
   if (thong && S.khiVao === "gas") return ["ĐANG SẠC GAS", `Gas dạng hơi vào ống hút; cân ${fmt(canCan(), 1)} g${S.mn ? "" : " – máy dừng nên gas vào chậm dần"}.`, a];
   if (thong && S.vLo > 0) return [S.mR > 0.5 ? "ĐANG XẢ GAS RA NGOÀI" : "ĐANG XẢ KHÍ RA NGOÀI", `Áp suất hệ thống ${fmtAp(S.Plow)} cao hơn khí quyển – khí thoát ra qua đường hở.`, w];
   if (S.mn && C) return ["CHẠY THỬ", `Máy nén, quạt chạy: áp suất hút ${fmtAp(S.Plow)}, dòng ${fmt(S.I, 2)} A, đã chạy ${fmt(Q.test / 60, 1)} phút.`, ok];
   if (!S.conn) return ["CHƯA LẮP ĐỒNG HỒ", "Van nạp còn nắp chụp.", mu];
   return [S.vL ? "VAN THẤP ÁP MỞ – KHÔNG CÓ DÒNG KHÍ" : "ĐỒNG HỒ ĐÃ NỐI – VAN KHÓA", `Áp suất trong hệ thống ${fmtAp(S.Plow)}.`, mu];
+}
+function duoiGio() {                         // các bước đuổi gió ống vàng (chai nitơ / chai gas)
+  const mo_ = S.vang === "n2" ? S.vN2 : S.vGas, ten = S.vang === "n2" ? "nitơ" : "gas";
+  if (!S.ongKK) return S.vangDH ? "" : (mo_ ? "Đã đuổi gió: nối ngay đầu ống vàng vào cổng giữa bộ đồng hồ." : "Nối đầu ống vàng vào cổng giữa bộ đồng hồ.");
+  if (S.vL) return "Khóa van thấp áp trước khi đuổi gió ống vàng.";
+  if (S.vangDH) return "Đuổi gió: tháo đầu ống vàng khỏi cổng giữa bộ đồng hồ.";
+  return `Đuổi gió: mở van chai ${ten} vài giây cho ${ten} đẩy không khí ra khỏi ống vàng.`;
 }
 function goiY() {
   const ap = apSuat(false), g = psig(S.Plow), mic = micron(S.Plow);
@@ -1198,27 +1243,31 @@ function goiY() {
   if (S.vH) return "Khóa van cao áp (đỏ): ống đỏ đang để hở ra ngoài.";
   // Thử kín bằng nitơ
   if (Q.n2 !== "dat" && S.mR < 1 && Q.hutT === 0) {
-    if (S.vang !== "n2") return "Thử kín: chỉnh van giảm áp 100 – 150 psig, bấm vào chai nitơ trên sơ đồ để nối ống vàng.";
-    if (S.ongKK) return "Đuổi khí ống vàng trước khi mở van thấp áp.";
+    if (S.vang !== "n2") return S.vL ? "Khóa van thấp áp trước khi chuyển ống vàng." : "Thử kín: chỉnh van giảm áp 100 – 150 psig, bấm đầu ra van giảm áp chai nitơ trên sơ đồ để nối ống vàng.";
+    const dg = duoiGio(); if (dg) return dg;
+    if (!S.vN2) return "Mở van chai nitơ.";
     if (!S.vL && g < 100) return "Mở van thấp áp (xanh) để nitơ vào hệ thống.";
     if (S.vL && g < cfg.n2 - 2) return `Chờ áp suất lên ${cfg.n2} psig.`;
     if (S.vL) return "Đạt áp suất thử: khóa van thấp áp, giữ áp 10 phút, bôi bọt xà phòng các mối hàn.";
     return S.n2Hold ? `Giữ áp đủ 10 phút (đã ${fmt(Q.n2Dur / 60, 1)} phút) – dùng ⏩ +5 phút.` : "Khóa van chai nitơ, van thấp áp để giữ áp.";
   }
-  if (g > 2 && S.mR < 1) return S.vang !== "ho" ? "Xả nitơ: bấm vào chai nitơ trên sơ đồ để tháo ống vàng ra (van thấp áp đang khóa), rồi mở van thấp áp." : (S.vL ? "Chờ nitơ xả hết, đồng hồ về 0 psig." : "Mở van thấp áp để xả nitơ ra ngoài.");
+  if (g > 2 && S.mR < 1) return S.vN2 ? "Khóa van chai nitơ." : (S.vangDH && S.vang !== "ho") ? "Xả nitơ: tháo đầu ống vàng khỏi chai nitơ (bấm đầu nối) để đầu ống hở, rồi mở van thấp áp." : (S.vL ? "Chờ nitơ xả hết, đồng hồ về 0 psig." : "Mở van thấp áp để xả nitơ ra ngoài.");
   // Hút chân không
   if (S.mR < 1 && Q.giu !== "dat") {
-    if (S.vang !== "bom") return S.vL ? "Khóa van thấp áp trước khi chuyển ống vàng sang máy hút chân không." : "Bấm vào máy hút chân không trên sơ đồ để nối ống vàng (máy hút chạy), sau đó mở van thấp áp.";
+    if (S.vang !== "bom") return S.vL ? "Khóa van thấp áp trước khi chuyển ống vàng sang máy hút chân không." : "Bấm đầu nối máy hút chân không trên sơ đồ để nối ống vàng.";
+    if (!S.vangDH) return "Nối đầu ống vàng vào cổng giữa bộ đồng hồ.";
+    if (!S.bom) return S.vL && mic < 0.5 * micron(PATM) ? "Khóa van thấp áp rồi mới tắt máy hút – hoặc bật lại máy hút." : "Bật máy hút chân không, sau đó mở van thấp áp.";
     if (!S.vL) return S.giu ? `Đang giữ chân không ${fmt((S.giu.dur || 0) / 60, 1)}/10 phút.` : "Mở van thấp áp để hút chân không.";
     if (mic > 500) return `Tiếp tục hút (thường 20 – 30 phút) đến ≤ 500 micron (đang ${mic > 25000 ? "> 25.000" : fmt(mic, 0)} micron, đã hút ${fmt(Q.hutT / 60, 1)} phút).`;
-    return "Đã ≤ 500 micron: khóa van thấp áp, giữ chân không 10 phút.";
+    return "Đã ≤ 500 micron: khóa van thấp áp rồi tắt máy hút, giữ chân không 10 phút.";
   }
   if (S.mR < 1 && S.giu && !S.giu.xong) return "Giữ chân không đủ 10 phút: tăng ≤ 500 micron là đạt; tăng rồi đứng là còn ẩm, tăng mãi là hở.";
   // Sạc gas
   const da = S.mR;
   if (da < B.nap * 0.95) {
-    if (S.vang !== "gas") return S.vL ? "Khóa van thấp áp trước khi chuyển ống vàng sang chai gas." : `Bấm vào chai gas ${MC} trên sơ đồ để nối ống vàng.`;
-    if (S.ongKK) return "Bấm “Đuổi khí ống vàng” (hé van chai, nới đầu ống ở bộ đồng hồ vài giây).";
+    if (S.vang !== "gas") return S.vL ? "Khóa van thấp áp trước khi chuyển ống vàng sang chai gas." : `Bấm đầu nối chai gas ${MC} trên sơ đồ để nối ống vàng.`;
+    const dg = duoiGio(); if (dg) return dg;
+    if (!S.vGas) return "Mở van chai gas.";
     if (cfg.napMode === "tudong") {
       if (!S.tuDong) return S.napBD - S.binh >= cfg.mNap - 0.05 && S.napBD > 0 ? "Cân đã tự ngắt: khóa van thấp áp." : `Đặt khối lượng ${cfg.mNap} g, bấm “Nạp tự động theo cân”.`;
       if (!S.vL) return "Mở van thấp áp để gas vào – cân tự ngắt khi đủ khối lượng đặt.";
@@ -1228,8 +1277,8 @@ function goiY() {
     if (!S.vL) return "Mở van thấp áp để nạp gas dạng hơi vào ống hút.";
     return S.mn ? `Đang nạp khi máy chạy – theo dõi cân, khóa van thấp áp khi cân giảm đủ ${B.nap} g.` : da > 10 ? "Gas vào chậm vì áp suất đã cân bằng: cắm điện chạy máy nén để nạp tiếp." : `Theo dõi cân, khóa van khi đủ ${B.nap} g.`;
   }
-  if (da > B.nap * 1.05) return mo() && S.vL && S.vang === "ho" ? (S.mn && S.Plow < PATM ? "Áp suất hút dưới khí quyển: không khí sẽ lọt vào – khóa van, rút điện máy nén, chờ áp suất cân bằng (trên 0 psig) rồi mới xả." : "Xả từng ít, khóa van thấp áp khi đủ.") : `Nạp dư (${fmt(da, 1)} g so với ${B.nap} g): khóa van thấp áp, rút điện, bấm chai gas để tháo ống vàng ra (để hở), mở hé van thấp áp xả bớt (hoặc xả hết, hút chân không, nạp lại theo cân).`;
-  if (S.vL && S.vang === "gas") return "Đủ gas: khóa van thấp áp, tháo ống vàng khỏi chai gas.";
+  if (da > B.nap * 1.05) return mo() && S.vL && S.vang === "ho" ? (S.mn && S.Plow < PATM ? "Áp suất hút dưới khí quyển: không khí sẽ lọt vào – khóa van, rút điện máy nén, chờ áp suất cân bằng (trên 0 psig) rồi mới xả." : "Xả từng ít, khóa van thấp áp khi đủ.") : `Nạp dư (${fmt(da, 1)} g so với ${B.nap} g): khóa van thấp áp, rút điện, khóa van chai gas, bấm đầu nối chai gas để tháo ống vàng ra (để hở), mở hé van thấp áp xả bớt (hoặc xả hết, hút chân không, nạp lại theo cân).`;
+  if ((S.vL && S.vang === "gas") || S.vGas) return "Đủ gas: khóa van thấp áp, khóa van chai gas, tháo ống vàng khỏi chai gas.";
   if (!S.mn) return "Cắm điện chạy thử ≥ 15 phút: theo dõi áp suất hút, dòng điện, tuyết bám dàn lạnh.";
   if (Q.test < 900) return `Chạy thử đủ 15 phút (đã ${fmt(Q.test / 60, 1)} phút).`;
   return "Bấm ống – hàn kín khi máy đang chạy.";
@@ -1335,7 +1384,7 @@ function bangQT() {
 
 /* ===================== Giao diện ===================== */
 const NUT = {
-  bKN: ketNoi, bVL: vanThap, bVH: vanCao, bDuoi: duoiKhi, bTare: truBi, bTD: napTuDong, bMN: mayNen, bBam: hanBam
+  bKN: ketNoi, bVL: vanThap, bVH: vanCao, bDH: dauDH, bBom: mayHut, bN2: vanN2, bGas: vanGas, bTare: truBi, bTD: napTuDong, bMN: mayNen, bBam: hanBam
 };
 function thaoTac(fn) { fn(); buoc(0.01); ghiLichSu(true); veTat(); }
 function dungNut() {
@@ -1349,8 +1398,10 @@ function capNhatNut() {
   tg("bKN", S.conn, S.conn ? "ĐÃ LẮP" : "CHƯA LẮP", kin);
   tg("bVL", S.vL, S.vL ? "MỞ" : "KHÓA", kin); tg("bVH", S.vH, S.vH ? "MỞ" : "KHÓA", kin);
   tg("bMN", S.mn, S.mn ? "ĐANG CHẠY" : "RÚT ĐIỆN", false);
-  $("bDuoi").disabled = !(S.vang === "n2" || S.vang === "gas") || !S.ongKK || kin;
-  $("bDuoi").textContent = S.vang === "gas" || S.vang === "n2" ? (S.ongKK ? "Đuổi khí ống vàng" : "Ống vàng đã đuổi khí") : "Đuổi khí ống vàng";
+  tg("bDH", S.vangDH, S.vangDH ? "ĐÃ NỐI" : "ĐÃ THÁO", kin);
+  tg("bBom", S.bom, S.bom ? "BẬT" : "TẮT", false);
+  tg("bN2", S.vN2, S.vN2 ? "MỞ" : "KHÓA", S.vang !== "n2" && !S.vN2);
+  tg("bGas", S.vGas, S.vGas ? "MỞ" : "KHÓA", S.vang !== "gas" && !S.vGas);
   $("bTare").disabled = kin; $("bBam").disabled = S.bam > 0;
   $("bBam").querySelector("b").textContent = S.bam >= 6 ? "ĐÃ HÀN KÍN" : S.bam > 0 ? "ĐANG LÀM…" : "";
   $("segNap").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cfg.napMode ? "true" : "false"));
@@ -1382,7 +1433,7 @@ function ganSuKien() {
   $("iTA").addEventListener("input", e => { cfg.tamb = +e.target.value; dongBo(); });
   $("iAn").onchange = e => { cfg.an = e.target.checked; dongBo(); veTat(); };
   // Bấm trực tiếp trên sơ đồ: núm van đồng hồ, van chai, máy hút, máy nén
-  for (const [el_, fn] of [[SV.kL, vanThap], [SV.kH, vanCao], [SV.gasKhoi, () => chonThietBi("gas")], [SV.n2Khoi, () => chonThietBi("n2")], [SV.bomKhoi, () => chonThietBi("bom")], [SV.mnKhoi, mayNen], [SV.vanNap, ketNoi]]) {
+  for (const [el_, fn] of [[SV.kL, vanThap], [SV.kH, vanCao], [SV.gasKhoi, vanGas], [SV.n2Khoi, vanN2], [SV.bomKhoi, mayHut], [SV.gasCong, () => chonThietBi("gas")], [SV.n2Cong, () => chonThietBi("n2")], [SV.bomCong, () => chonThietBi("bom")], [SV.dhCong, dauDH], [SV.mnKhoi, mayNen], [SV.vanNap, ketNoi]]) {
     el_.style.cursor = "pointer"; el_.classList.add("chon"); el_.addEventListener("click", () => thaoTac(fn));
   }
 }
@@ -1450,16 +1501,16 @@ let tAn = performance.now();
 function hoatCanh(now) {
   const dt = Math.min(0.1, (now - tAn) / 1000); tAn = now;
   for (const k in PIPES) veBot(PIPES[k], cfg.chay ? dt : 0);
-  const hs = [SV.hL, ...Object.values(SV.hY), SV.hD];
+  const hs = [SV.hL, ...Object.values(SV.hY), ...Object.values(SV.hYL), SV.hD];
   const dtc = cfg.chay ? dt : 0;
   for (const d of hs) { d.f.style.display = "none"; d.m.v = d.v; veMem(d.m, dtc); }
-  veLuong(SV.phun, dtc); veLuong(SV.phunDo, dtc);
+  veLuong(SV.phun, dtc); veLuong(SV.phunDo, dtc); veLuong(SV.phunCong, dtc); veLuong(SV.phunL, dtc);
   const chay = cfg.chay;
   if (chay && S.mn) {
     SV.fanE.a = (SV.fanE.a + 600 * dt) % 360; SV.fanE.rot.setAttribute("transform", `rotate(${SV.fanE.a.toFixed(1)})`);
     SV.rotA = ((SV.rotA || 0) + 430 * dt) % 360; SV.rot.setAttribute("transform", `translate(130,700) rotate(${SV.rotA.toFixed(1)})`);
   }
-  if (chay && S.vang === "bom") { SV.bomA = ((SV.bomA || 0) + 720 * dt) % 360; SV.bomRot.setAttribute("transform", `translate(774,482) rotate(${SV.bomA.toFixed(1)})`); }
+  if (chay && S.bom) { SV.bomA = ((SV.bomA || 0) + 720 * dt) % 360; SV.bomRot.setAttribute("transform", `translate(774,482) rotate(${SV.bomA.toFixed(1)})`); }
   requestAnimationFrame(hoatCanh);
 }
 let last = performance.now(), lastMid = 0, lastSlow = 0;
