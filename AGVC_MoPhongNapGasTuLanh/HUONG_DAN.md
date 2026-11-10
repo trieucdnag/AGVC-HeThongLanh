@@ -8,13 +8,13 @@ Lấy phần **mô phỏng hệ thống lạnh** của `AGVC_MoPhongTuLanhMono` 
 Tủ vừa sửa xong: đã thay phin lọc, đã hàn ống nạp có **van nạp** vào ống nạp máy nén (phía hút). Trong hệ thống là **không khí ẩm** ở áp suất khí quyển (có khoảng 0,25 g hơi nước, thêm ẩm ngấm trong dầu máy nén). Không chọn tình huống: sự cố phát sinh theo lượng không khí, hơi nước thực tế còn lại do thao tác.
 
 ## Thao tác thực tế
-Bấm nút trên bảng điều khiển, hoặc bấm trực tiếp lên núm van đồng hồ, máy hút / chai nitơ / chai gas (nối ống vàng vào đó), máy nén, van nạp trên sơ đồ.
+Bấm nút trên bảng điều khiển, hoặc bấm trực tiếp lên núm van đồng hồ, máy nén, van nạp trên sơ đồ. Ống vàng chỉ thao tác trên sơ đồ.
 
 | Nhóm | Thao tác |
 |---|---|
 | Bộ đồng hồ nạp gas | Lắp / tháo **ống xanh** vào van nạp; **van thấp áp (xanh)** mở/khóa; **van cao áp (đỏ)** mở/khóa (ống đỏ để hở – mở là thông ra ngoài) |
-| Ống vàng (ống giữa) | Nối với **máy hút chân không** (máy hút chạy), **chai nitơ** (van chai mở, van giảm áp chỉnh 50 – 300 psig), **chai gas trên cân** (van chai mở), hoặc **để hở ra ngoài**; **đuổi khí ống vàng**. Dòng khí được điều khiển bằng van thấp áp của bộ đồng hồ |
-| Cân điện tử | **Trừ bì cân** (cân về 0, khi nạp số âm là lượng gas đã ra khỏi chai) |
+| Ống vàng (ống giữa) | **Bấm vào máy hút chân không, chai nitơ hoặc chai gas trên sơ đồ** để nối ống vàng (máy hút chạy / van chai mở, van giảm áp nitơ chỉnh 50 – 300 psig); **bấm lần nữa** để tháo ống ra, để hở ra ngoài. Dòng khí điều khiển bằng van thấp áp |
+| Cân điện tử – nạp gas | Đặt **khối lượng gas nạp** (mặc định theo định mức); **nạp theo mở van**: trừ bì cân, mở – khóa van thấp áp theo số cân; **nạp tự động theo cân**: bấm bắt đầu (cân tự trừ bì, mở van điện từ), mở van thấp áp, cân **tự ngắt khi đủ khối lượng đặt**; **đuổi khí ống vàng** khi đã nối chai gas / chai nitơ |
 | Tủ lạnh | **Máy nén** cắm điện / rút điện; **bấm ống – hàn kín** (bấm 2 lần, cắt, tháo đồng hồ, hàn kín đầu ống, thử bọt) |
 
 ## Dòng khí theo chênh lệch áp suất
