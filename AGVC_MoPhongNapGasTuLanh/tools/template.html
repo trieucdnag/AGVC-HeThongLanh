@@ -875,8 +875,8 @@ function dungSoDo() {
   el("text", { x: 450, y: 586, class: "t-s", "text-anchor": "middle" }, "Dàn ngưng tụ (đối lưu tự nhiên)");
   ong("long", [[560, 720], [612, 720], [612, 690]], 6);
   el("rect", { x: 572, y: 713, width: 30, height: 14, rx: 7, class: "eq" }); el("text", { x: 587, y: 708, class: "t-s", "text-anchor": "middle" }, "phin");
-  ong("mao", xoan([[612, 690], [612, 214], [384, 214], [384, 202]], 9, 4.2).concat([[384, 152]]), 3);
-  el("text", { x: 600, y: 420, class: "t-s", "text-anchor": "end", transform: "rotate(-90 600 420)" }, "ống mao xoắn (3 → 3a), hàn với ống hút");
+  ong("mao", [[612, 690], [612, 214], [384, 214], [384, 152]], 2);   // ống mao: đi thẳng, cỡ ống bằng 1/4 ống hút (8)
+  el("text", { x: 600, y: 420, class: "t-s", "text-anchor": "end", transform: "rotate(-90 600 420)" }, "ống mao (3 → 3a), hàn với ống hút");
   SV.frE = tuyet(); 
   ong("cE", SV.ev.pts, 6);
   SV.frH = tuyet(15);

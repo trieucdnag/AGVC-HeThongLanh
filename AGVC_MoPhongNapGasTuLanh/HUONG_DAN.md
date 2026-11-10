@@ -2,7 +2,7 @@
 
 **Tác giả:** ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
-Lấy phần **mô phỏng hệ thống lạnh** của `AGVC_MoPhongTuLanhMono` (tủ 2 cửa ~ 250 lít, máy nén piston tốc độ cố định, dàn ngưng đối lưu tự nhiên, ống sưởi chống đọng sương, phin lọc, ống mao xoắn hàn với ống hút, dàn lạnh có quạt; R600a 45 g / R134a 110 g), bỏ mạch điện, bổ sung **dụng cụ và thao tác thực tế khi bảo dưỡng – nạp gas**.
+Lấy phần **mô phỏng hệ thống lạnh** của `AGVC_MoPhongTuLanhMono` (tủ 2 cửa ~ 250 lít, máy nén piston tốc độ cố định, dàn ngưng đối lưu tự nhiên, ống sưởi chống đọng sương, phin lọc, ống mao hàn với ống hút, dàn lạnh có quạt; R600a 45 g / R134a 110 g), bỏ mạch điện, bổ sung **dụng cụ và thao tác thực tế khi bảo dưỡng – nạp gas**.
 
 ## Trạng thái ban đầu
 Tủ vừa sửa xong: đã thay phin lọc, đã hàn ống nạp có **van nạp** vào ống nạp máy nén (phía hút). Trong hệ thống là **không khí ẩm** ở áp suất khí quyển (có khoảng 0,25 g hơi nước, thêm ẩm ngấm trong dầu máy nén). Không chọn tình huống: sự cố phát sinh theo lượng không khí, hơi nước thực tế còn lại do thao tác.
@@ -56,7 +56,7 @@ Khi van thấp áp mở và ống xanh đã lắp, hệ thống thông với thi
 - **Gas lạnh**: bọt màu theo nhiệt độ – bọt nhỏ dày là lỏng, bọt lớn thưa là hơi, lẫn hai cỡ là đang sôi / đang ngưng.
 - **Không khí ẩm**: hạt **trắng viền đen**; **nitơ**: hạt **xám**; **băng ẩm**: hạt **xanh băng** và cục băng ở đầu ra ống mao (3a). Hạt chạy theo chiều khí đi trong ống khi nạp, hút, xả; phía cao áp nhận khí chậm qua ống mao.
 - **Nhãn nhiệt độ – áp suất các điểm** 2 (đầu đẩy), 2' (vào dàn ngưng), 3 (ra dàn ngưng – vào ống mao), 3a (vào dàn lạnh), 1a (ra dàn lạnh), 1 (vào máy nén).
-- **Ống mao vẽ cuộn xoắn từ điểm 3 đến điểm 3a.**
+- **Ống mao** từ phin lọc (điểm 3) đến đầu vào dàn lạnh (điểm 3a) vẽ đi thẳng, cỡ ống bằng 1/4 ống hút.
 - Bộ đồng hồ (thấp áp kép inHg – psig, cao áp), đồng hồ chân không micron, máy hút, chai nitơ có van giảm áp, chai gas trên cân điện tử; bảng đo, đèn trạng thái, gợi ý bước tiếp theo (ẩn được ở chế độ kiểm tra).
 
 ## Bấm ống – hàn kín
