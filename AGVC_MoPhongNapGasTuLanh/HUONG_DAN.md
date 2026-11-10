@@ -36,7 +36,7 @@ Mở van thấp áp khi chưa đuổi gió → không khí trong ống bị đ�
 ## Dòng khí theo chênh lệch áp suất
 Hạt khí trong ống xanh, ống vàng chạy **mỗi khi có khí đi qua** (không khí, nitơ, gas), **đúng chiều**: hút chân không – từ van nạp về bộ đồng hồ rồi theo ống vàng về máy hút; nạp nitơ, nạp gas – từ chai theo ống vàng về bộ đồng hồ rồi theo ống xanh vào van nạp; xả – từ hệ thống ra đầu ống hở.
 Khi van thấp áp mở và ống xanh đã lắp, hệ thống thông với thiết bị nối ở ống vàng (và ra ngoài nếu van đỏ mở):
-- **Máy hút đang chạy** (ống vàng nối máy hút và cổng giữa): **phía thấp áp (ống hút, dàn lạnh) hết khí trước**, phía dàn nóng (ống đẩy, dàn ngưng, ống sưởi) nhận / trả khí qua ống mao nên **còn khí lâu hơn** – chân không càng sâu, khí qua ống mao càng chậm – cho đến khi hết hẳn; khí, hơi nước, gas bị hút ra (chỉ hút một phía qua ống mao nên lâu; hơi nước làm chân không đứng ở khoảng 10 000 micron).
+- **Máy hút đang chạy** (ống vàng nối máy hút và cổng giữa): **phía thấp áp (ống hút, dàn lạnh) hết khí trước**, khí phía dàn nóng (ống đẩy, dàn ngưng, ống sưởi) **đi qua ống mao về phía thấp áp từ từ** – chân không càng sâu, khí qua ống mao càng chậm – nên đồng hồ giảm chậm dần cho đến khi hết hẳn; khóa van giữ chân không mà phía dàn nóng còn khí thì khí tràn về làm đồng hồ micron tăng (hút vừa chạm 500 micron đã khóa thì độ tăng gần sát 500 micron); khí, hơi nước, gas bị hút ra (chỉ hút một phía qua ống mao nên lâu; hơi nước làm chân không đứng ở khoảng 10 000 micron).
 - **Bộ đồng hồ**: van xanh mở thông ống xanh với ống vàng, van đỏ mở thông ống đỏ với ống vàng. Ống xanh chưa lắp vào van nạp (hoặc ống đỏ để treo) thì đầu ống hở ra ngoài trời:
   - ống vàng nối chai nitơ / chai gas đang mở van → nitơ / gas **thoát ra ngoài ở đầu ống xanh** (ống đỏ);
   - ống vàng nối máy hút đang chạy → **không khí bên ngoài bị hút vào ống xanh** (ống đỏ) đến máy hút.
@@ -58,6 +58,9 @@ Khi van thấp áp mở và ống xanh đã lắp, hệ thống thông với thi
 - **Nhãn nhiệt độ – áp suất các điểm** 2 (đầu đẩy), 2' (vào dàn ngưng), 3 (ra dàn ngưng – vào ống mao), 3a (vào dàn lạnh), 1a (ra dàn lạnh), 1 (vào máy nén).
 - **Ống mao vẽ cuộn xoắn từ điểm 3 đến điểm 3a.**
 - Bộ đồng hồ (thấp áp kép inHg – psig, cao áp), đồng hồ chân không micron, máy hút, chai nitơ có van giảm áp, chai gas trên cân điện tử; bảng đo, đèn trạng thái, gợi ý bước tiếp theo (ẩn được ở chế độ kiểm tra).
+
+## Bấm ống – hàn kín
+Trạng thái môi chất trong hệ thống lúc bấm ống **giữ nguyên** sau khi hàn kín: còn không khí thì áp suất ngưng vẫn cao, còn hơi nước thì vẫn nghẹt ẩm theo chu kỳ, sai lượng gas thì vẫn thiếu / thừa – trạng thái và gợi ý hiển thị đúng sự cố.
 
 ## Đánh giá quy trình (tự nhận biết từ thao tác)
 Lắp đồng hồ; thử kín nitơ 100 – 150 psig, hệ thống kín giữ ≥ 10 phút (giảm ≤ 1 psi); xả hết nitơ; hút ≤ 500 micron; giữ chân không 10 phút tăng ≤ 500 micron; nạp đúng khối lượng (± 5 %); hệ thống sạch không khí, hơi nước; chạy thử ≥ 15 phút; bấm ống khi máy chạy. Thao tác sai được ghi vào **Lỗi quy trình**: mở van cho máy hút khi còn áp, mở van đỏ, chuyển ống vàng khi van mở, tắt máy hút khi van còn mở, chưa đuổi gió ống vàng, mở van chai lâu khi đuổi gió, nạp gas khi chưa hút đạt, để không khí ẩm lọt vào, nạp nitơ khi còn gas, thử kín quá áp / giữ áp chưa đủ, xả R134a ra môi trường, chạy máy nén khi chưa có gas / còn nitơ, bấm ống khi lượng gas sai hoặc chưa chạy thử đủ.

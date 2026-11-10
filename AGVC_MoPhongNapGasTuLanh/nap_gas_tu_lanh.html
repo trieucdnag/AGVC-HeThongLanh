@@ -358,7 +358,7 @@ const cfg = { n2: 150, tamb: 30, rh: 80, speed: 10, chay: true, an: false, napMo
 let S = {}, H = [], LOG = [], Q = {};
 function khoiDong() {
   const T = cfg.tamb + 273.15;
-  S = { t: 0, tamb: cfg.tamb, nNC: PATM * 1e5 * P.V / (R_ * T), nN2: 0, mR: 0, mW: P.mW0, mWd: P.mWd0, mWp: 0, hTB: 0, hHT: 0, kvHT: "", nOil: P.nOil,
+  S = { t: 0, tamb: cfg.tamb, nNC: PATM * 1e5 * P.V / (R_ * T), nN2: 0, mR: 0, nHi: PATM * 1e5 * P.Vk / (R_ * T), mW: P.mW0, mWd: P.mWd0, mWp: 0, hTB: 0, hHT: 0, kvHT: "", nOil: P.nOil,
     conn: false, vL: false, vH: false, vang: "ho", vangDH: true, ongKK: false, duoi: false, tDuoi: 0, baoPhi: false, bom: false, vN2: false, vGas: false, mn: false, kin: false, bam: 0, bamT: 0,
     binh: P.binhGas, tare: 0, TF: cfg.tamb, TR: cfg.tamb, Tc: cfg.tamb, tk: cfg.tamb, tlo: cfg.tamb, SH: 5, SC: 3, fr: 0,
     ice: 0, tBlk: 0, blk: false, tan: false, P0f: PATM, lanh: 0, C: null, Plow: PATM, Phi: PATM, pHv: PATM, vLo: 0, vHi: 0, qLo: 0, khiVao: "", daXa: 0, I: 0,
@@ -375,7 +375,9 @@ function dongHo() { const s = Math.floor(S.t || 0), p = n => String(n).padStart(
 const yW = () => cfg.rh / 100 * 0.0061094 * Math.exp(17.625 * S.tamb / (S.tamb + 243.04)) / PATM;   // phần mol hơi nước trong không khí môi trường
 function themKK(dn) { if (dn <= 0) return; S.nNC += dn; S.mW += dn * yW() * 18; }
 function themN2(dn) { if (dn <= 0) return; S.nNC += dn; S.nN2 += dn; }
-function botNC(f) { f = clamp(f, 0, 1); S.nNC *= 1 - f; S.nN2 *= 1 - f; }
+function botNC(f) {                // lấy khí ra ở phía thấp áp (van nạp): chỉ phần khí đang ở phía thấp áp
+  f = clamp(f, 0, 1); const nLo = Math.max(0, S.nNC - S.nHi), dn = f * nLo, x2 = S.nNC > 0 ? S.nN2 / S.nNC : 0;
+  S.nNC -= dn; S.nN2 = Math.max(0, S.nN2 - dn * x2); }
 const canCan = () => P.voChai + S.binh - S.tare;     // số chỉ cân điện tử
 const quaDT = () => cfg.napMode === "tay" || S.tuDong || S.dtTay;   // nạp tự động: gas chỉ qua khi van điện từ có điện (hoặc mở tay)
 const khoaY = () => S.vang === "ho" ? "kk" : S.vang === "gas" && cfg.napMode === "tudong" ? "gasA" : S.vang;   // tuyến ống vàng trên sơ đồ
@@ -385,13 +387,13 @@ const pGasChai = () => S.binh > 0.5 ? Psat(S.tamb) - PATM : 0;            // bar
 const vTong = () => P.V + (S.conn ? P.Vh : 0);
 function apSuat(bom) {            // áp suất tĩnh khi máy nén dừng (bar tuyệt đối) – tổng các áp suất riêng phần
   const V = vTong(), T = S.tamb + 273.15, RT = R_ * T;
-  const pNC = S.nNC * RT / V / 1e5;
+  const pNC = Math.max(0, S.nNC - S.nHi) * RT / (V - P.Vk) / 1e5, pNCtb = S.nNC * RT / V / 1e5;   // phía thấp áp (đồng hồ đo); trung bình
   const capW = psW(S.tamb) * V / RT * 18;
-  const pW = S.mW >= capW ? psW(bom ? S.tamb - 18 : S.tamb) / 1e5 : S.mW / 18 * RT / V / 1e5;
+  const pW = Math.min(psW(bom ? S.tamb - 18 : S.tamb), S.mW / 18 * RT / V) / 1e5;   // nước còn lỏng: áp suất bão hòa (đang hút thì nước bay hơi lạnh đi); hết lỏng: hơi theo khối lượng
   const Ts = Math.min(S.tlo, S.tamb), capR = V / vvs(Ts) * 1000;
   const liqR = S.mR >= capR;
   const pR = S.mR <= 0 ? 0 : liqR ? Psat(Ts) : S.mR / 1000 / MOL[MC] * R_ * (Ts + 273.15) / V / 1e5;
-  return { pNC, pW, pR, P: pNC + pW + pR, liqR, capR, V, RT };
+  return { pNC, pNCtb, pW, pR, P: pNC + pW + pR, liqR, capR, V, RT };
 }
 
 /* ===================== Chu trình lạnh khi chạy thử ===================== */
@@ -451,9 +453,9 @@ function buoc(h) {
   let ap = apSuat(pump);
   // ---- Máy nén và chu trình lạnh ----
   const nap = B.nap, r = S.mR / nap;
-  const pNCh = S.nNC * R_ * T / P.Vk / 1e5 * 0.7, pNCl = ap.pNC * 0.3;
+  const pNCh = S.nNC * R_ * T / P.Vk / 1e5 * 0.7, pNCl = ap.pNCtb * 0.3;
   let C = null;
-  if (S.mn && S.mR >= 0.15 * nap && ap.pNC < 2) {
+  if (S.mn && S.mR >= 0.15 * nap && ap.pNCtb < 2) {
     const kNap = r >= 0.95 ? 1 : Math.pow(clamp((r - 0.15) / 0.8, 0.03, 1), 1.2);
     const kc = kNap * (1 - S.ice);
     const tkCT = tsat(Math.min(Psat(68), Psat(S.tk) + pNCh));
@@ -481,7 +483,7 @@ function buoc(h) {
     S.Plow = S.P0f + pNCl; S.Phi = C.Pk;
   } else {
     if (S.mn) {                                    // máy nén chạy khi không có / thiếu nghiêm trọng gas hoặc đang chứa nitơ
-      S.Plow = ap.pNC >= 2 ? ap.P * 0.85 : Math.max(0.06, ap.P * 0.15 + 0.03); S.Phi = ap.pNC >= 2 ? ap.P * 1.6 : Math.max(ap.P, PATM) * 1.4;
+      S.Plow = ap.pNCtb >= 2 ? ap.P * 0.85 : Math.max(0.06, ap.P * 0.15 + 0.03); S.Phi = ap.pNCtb >= 2 ? ap.P * 1.6 : Math.max(ap.P, PATM) * 1.4;
     } else { S.Plow = ap.P; S.Phi = ap.liqR ? ap.P - ap.pR + Psat(Math.min(S.tk, S.tamb + 3)) : ap.P; }
     const teq = Math.min(S.tk, Math.max(S.Tc + 4, S.tamb - 2));
     S.tk += (Math.max(teq, S.tamb) - S.tk) * Math.min(1, h / 160);
@@ -602,7 +604,13 @@ function buoc(h) {
   } else if (S.giu && !S.giu.xong) S.giu = null;
   else if (S.giu && (!kin || mic > 20000)) S.giu = null;
   // Áp suất phía cao áp (dàn ngưng, phin, ống đẩy): khi máy dừng cân bằng chậm với phía thấp áp qua ống mao
-  if (C) S.pHv = C.Pk; else S.pHv += (S.Plow - S.pHv) * Math.min(1, h / (P.tauMao * (1 + P.pMol / Math.max(1e-5, (S.Plow + S.pHv) / 2))));   // áp suất thấp: dẫn khí qua ống mao kém, phía dàn nóng còn khí lâu hơn
+  // Khí không ngưng qua lại hai phía qua ống mao: áp suất càng thấp dẫn khí càng kém (dòng phân tử) – hút chân không phía thấp áp
+  // giảm trước, khí phía dàn nóng đi qua ống mao về từ từ; máy nén chạy: khí dồn về dàn ngưng
+  { const Vt = vTong(), xEq = C ? 0.7 : P.Vk / Vt, pm = Math.max(1e-5, (S.Plow + S.pHv) / 2), tau = C ? 30 : 15 + 2 / pm;
+    S.nHi = clamp(S.nHi + (xEq * S.nNC - S.nHi) * Math.min(1, h / tau), 0, S.nNC); }
+  if (C) S.pHv = C.Pk;
+  else if (S.mR > 0.5) S.pHv += (S.Plow - S.pHv) * Math.min(1, h / P.tauMao);
+  else { const a2 = apSuat(false); S.pHv = S.nHi * a2.RT / P.Vk / 1e5 + a2.pW; }
   const q = S.qLo, nTong = Math.max(1e-6, ap.P * 1e5 * ap.V / ap.RT);
   S.hTB += ((!mo() || !S.vL ? 0 : S.huong) - S.hTB) * Math.min(1, h / 1.5);     // lọc chiều dòng (tránh đảo chiều liên tục quanh áp suất khí quyển)
   if (!mo() || !S.vL) { S.hHT = 0; S.hTB = 0; }
@@ -1172,7 +1180,7 @@ function capNhatSoDo() {
   const apS = apSuat(false), T_ = S.tamb + 273.15, mWf = Math.max(0, S.mW - P.mWtd);
   let faHi, faLo, fw = 0;
   if (act) {
-    const pNCh = S.nNC * R_ * T_ / P.Vk / 1e5 * 0.7, pNCl = apS.pNC * 0.3;
+    const pNCh = S.nNC * R_ * T_ / P.Vk / 1e5 * 0.7, pNCl = apS.pNCtb * 0.3;
     faHi = clamp(pNCh / C.Pk, 0, 0.6); faLo = clamp(pNCl / (C.P0 + pNCl), 0, 0.6); fw = clamp(mWf * 4, 0, 0.35);
   } else faHi = faLo = apS.P > 1e-6 ? clamp((apS.pNC + apS.pW) / apS.P, 0, 1) : 0;
   const fN2 = S.nNC > 1e-9 ? clamp(S.nN2 / S.nNC, 0, 1) : 0;
@@ -1315,11 +1323,15 @@ function miniKim(m, f) { const a = Math.PI * 0.75 + clamp(f, 0, 1) * Math.PI * 1
 function trangThai() {
   const ap = apSuat(false), C = S.C, ok = "var(--ok)", w = "var(--warn)", b = "var(--bad)", a = "var(--accent)", mu = "var(--muted)";
   const g = psig(S.Plow), mic = micron(S.Plow), thong = mo() && S.vL;
-  if (S.bam >= 6) return ["HOÀN THÀNH – HỆ THỐNG ĐÃ KÍN", "Ống nạp đã bấm và hàn kín; tủ tiếp tục chạy, theo dõi nhiệt độ hai ngăn.", ok];
+  const kinTxt = S.bam >= 6 ? " (ống nạp đã bấm, hàn kín – trạng thái môi chất giữ nguyên như lúc bấm ống)" : S.bam > 0 ? " (đang bấm ống – hàn kín)" : "";
+  if (S.mn && S.blk) return ["NGHẸT ẨM ỐNG MAO", `Băng chặn đầu ra ống mao: gas không lưu thông, bị dồn về dàn ngưng; áp suất hút giảm dần (${fmtAp(S.Plow)}), dàn lạnh hết lạnh – đã nghẹt ${fmt(S.tBlk / 60, 0)} / khoảng ${P.tNghet / 60} phút.` + kinTxt, b];
+  if (S.mn && S.tan) return ["BĂNG TAN – ỐNG MAO THÔNG DẦN", "Dàn lạnh ấm lên làm băng ở đầu ra ống mao tan dần, gas lưu thông trở lại từ từ; hơi nước còn trong hệ thống sẽ đóng băng nghẹt lại sau ít phút." + kinTxt, w];
+  if (S.mn && !C) return ["MÁY NÉN CHẠY KHÔNG TẢI", ap.pNCtb >= 2 ? "Máy nén đang nén nitơ – rút điện ngay." : "Hệ thống chưa có gas: máy nén chạy trong chân không, nóng, hỏng van." + kinTxt, b];
+  if (S.bam >= 6) { const kkC = S.nNC * R_ * (S.tamb + 273.15) / P.V / 1e5, wC = S.mW + S.mWd, loi = [];
+    if (kkC > 0.01) loi.push("còn không khí – áp suất ngưng cao"); if (wC > P.mWtd) loi.push("còn hơi nước – sẽ nghẹt ẩm");
+    if (Math.abs(S.mR - B.nap) / B.nap > 0.05) loi.push(`lượng gas ${fmt(S.mR, 1)} g (định mức ${B.nap} g)`);
+    return ["HOÀN THÀNH – HỆ THỐNG ĐÃ KÍN", "Ống nạp đã bấm và hàn kín; tủ tiếp tục chạy với đúng trạng thái môi chất lúc bấm ống" + (loi.length ? ": " + loi.join("; ") + "." : ", theo dõi nhiệt độ hai ngăn."), loi.length ? w : ok]; }
   if (S.bam > 0) return [["", "BẤM ỐNG LẦN 1", "BẤM ỐNG LẦN 2", "CẮT ỐNG – THÁO ĐỒNG HỒ", "HÀN KÍN ĐẦU ỐNG NẠP", "KIỂM TRA MỐI HÀN"][S.bam], "Dùng kìm bấm ống ép dẹt ống nạp hai lần, cắt phía ngoài, hàn kín đầu ống rồi kiểm tra bằng bọt xà phòng.", a];
-  if (S.mn && S.blk) return ["NGHẸT ẨM ỐNG MAO", `Băng chặn đầu ra ống mao: gas không lưu thông, bị dồn về dàn ngưng; áp suất hút giảm dần (${fmtAp(S.Plow)}), dàn lạnh hết lạnh – đã nghẹt ${fmt(S.tBlk / 60, 0)} / khoảng ${P.tNghet / 60} phút.`, b];
-  if (S.mn && S.tan) return ["BĂNG TAN – ỐNG MAO THÔNG DẦN", "Dàn lạnh ấm lên làm băng ở đầu ra ống mao tan dần, gas lưu thông trở lại từ từ; hơi nước còn trong hệ thống sẽ đóng băng nghẹt lại sau ít phút.", w];
-  if (S.mn && !C) return ["MÁY NÉN CHẠY KHÔNG TẢI", ap.pNC >= 2 ? "Máy nén đang nén nitơ – rút điện ngay." : "Hệ thống chưa có gas: máy nén chạy trong chân không, nóng, hỏng van.", b];
   if (thong && S.kvHT === "kk") return ["KHÔNG KHÍ ẨM ĐANG LỌT VÀO", `Áp suất trong hệ thống thấp hơn khí quyển (${fmtAp(S.Plow)}) và đang thông ra ngoài – không khí ẩm đi vào theo chênh lệch áp suất.`, b];
   if (thong && S.kvHT === "n2") return ["ĐANG NẠP NITƠ", `Van giảm áp ${cfg.n2} psig, hệ thống ${fmtAp(S.Plow)}.`, a];
   if (S.n2Hold) return ["GIỮ ÁP NITƠ – THỬ KÍN", `Hệ thống kín ở ${fmt(S.n2Hold.P, 0)} psig: đã giữ ${fmt(Q.n2Dur / 60, 1)} / 10 phút, giảm ${fmt(Q.n2Drop || 0, 1)} psi.`, a];
@@ -1342,7 +1354,7 @@ function duoiGio() {                         // các bước đuổi gió ống 
 }
 function goiY() {
   const ap = apSuat(false), g = psig(S.Plow), mic = micron(S.Plow);
-  if (S.bam >= 6) return "Đã hoàn thành quy trình. Bấm ↺ Làm lại để thực hành lại.";
+  if (S.bam >= 6) return S.mn && (S.blk || S.tan) ? "Hệ thống đã hàn kín nhưng còn hơi nước nên nghẹt ẩm theo chu kỳ: phải xả gas, thay phin lọc, hút chân không lại rồi nạp gas. Bấm ↺ Làm lại để thực hành lại." : "Đã hoàn thành quy trình. Bấm ↺ Làm lại để thực hành lại.";
   if (S.bam > 0) return "Chờ hoàn tất bấm ống – hàn kín.";
   if (S.mn && !S.C) return "Rút điện máy nén ngay: hệ thống chưa có gas hoặc đang chứa nitơ.";
   if (S.duoi && S.vangDH && S.duoiQua === "xanh") return S.ongKK ? "Đang đuổi gió qua ống xanh: vài giây rồi khóa van thấp áp." : `Khóa van thấp áp: ${S.vang === "gas" ? "gas" : "nitơ"} đang thoát ra ngoài qua ống xanh chưa lắp.`;
