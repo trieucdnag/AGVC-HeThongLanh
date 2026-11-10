@@ -624,7 +624,7 @@ function buoc(h) {
     if (C || S.mn) S.vHi = 0;
     else if (S.mR > 0.5) S.vHi = Math.abs(d) > Math.min(0.02, 0.3 * pm) && pm > 0.002 ? -Math.sign(d) * clamp(15 + 25 * Math.abs(d), 15, 60) : 0;
     else { const r = -(S.qHi || 0) / Math.max(1e-12, S.nNC);   // > 0: khí phía dàn nóng qua ống mao về dàn lạnh (giữ chân không, hút chân không)
-      S.vHi = Math.abs(r) > 3e-5 && micron(pm) >= 1 ? Math.sign(r) * clamp(15 + 2e4 * Math.abs(r), 15, 45) : 0; } }
+      S.vHi = Math.abs(r) > 3e-5 && micron(pm) >= 1 ? Math.sign(r) * clamp(30 + 4e4 * Math.abs(r), 30, 60) : 0; } }
   if (S.mn && C) { Q.test += h; if (Q.test > 300) { Q.testP.push(psig(S.Plow)); if (Q.testP.length > 400) Q.testP.shift(); } }
 }
 
@@ -752,7 +752,7 @@ function xoan(base, buoc, R) {          // ống mao cuộn xoắn: vòng tròn 
   return out;
 }
 function dPts(pts) { return "M" + pts.map(p => p[0] + "," + p[1]).join(" L"); }
-function ong(id, pts, w, gap) {          // ống: vỏ, các đoạn tô màu theo nhiệt độ/áp suất, bọt môi chất chạy dọc ống
+function ong(id, pts, w, gap, wb) {      // wb: cỡ hạt hiển thị (mặc định theo cỡ ống)          // ống: vỏ, các đoạn tô màu theo nhiệt độ/áp suất, bọt môi chất chạy dọc ống
   const g = el("g", {});
   if (gap) el("path", { d: gap, class: "gap" }, g);
   el("path", { d: dPts(pts), class: "vo", "stroke-width": w + 3 }, g);
@@ -761,7 +761,7 @@ function ong(id, pts, w, gap) {          // ống: vỏ, các đoạn tô màu t
   for (let k = 0; k < K; k++) segs.push(el("path", { d: cat(pts, k / K, (k + 1) / K), class: "seg", "stroke-width": w }, g));
   const bg = el("g", { class: "bot" }, g), sp = w >= 7 ? 9 : w >= 5 ? 8 : 14, n = Math.max(2, Math.floor(L / sp)), parts = [];
   for (let i = 0; i < n; i++) parts.push(el("circle", { r: 0 }, bg));
-  PIPES[id] = { g, pts, cum, L, K, segs, parts, sp: L / n, w, off: 0, v: 0, xs: null, loai: "", hien: false };
+  PIPES[id] = { g, pts, cum, L, K, segs, parts, sp: L / n, w, wb: wb || w, off: 0, v: 0, xs: null, loai: "", hien: false };
   return PIPES[id];
 }
 function diem(P, s) {                     // toạ độ tại độ dài s dọc ống
@@ -875,7 +875,7 @@ function dungSoDo() {
   el("text", { x: 450, y: 586, class: "t-s", "text-anchor": "middle" }, "Dàn ngưng tụ (đối lưu tự nhiên)");
   ong("long", [[560, 720], [612, 720], [612, 690]], 6);
   el("rect", { x: 572, y: 713, width: 30, height: 14, rx: 7, class: "eq" }); el("text", { x: 587, y: 708, class: "t-s", "text-anchor": "middle" }, "phin");
-  ong("mao", [[612, 690], [612, 214], [384, 214], [384, 152]], 2);   // ống mao: đi thẳng, cỡ ống bằng 1/4 ống hút (8)
+  ong("mao", [[612, 690], [612, 214], [384, 214], [384, 152]], 2, null, 5.5);   // ống mao: vẽ ống nhỏ (1/4 ống hút), chức năng như cũ; hạt cỡ dễ thấy
   el("text", { x: 600, y: 420, class: "t-s", "text-anchor": "end", transform: "rotate(-90 600 420)" }, "ống mao (3 → 3a), hàn với ống hút");
   SV.frE = tuyet(); 
   ong("cE", SV.ev.pts, 6);
@@ -1221,8 +1221,8 @@ function capNhatSoDo() {
   } else {
     // Máy dừng: khí vào theo chiều ống nạp → máy nén → ống hút → dàn lạnh → ống mao → phin → dàn ngưng → ống đẩy;
     // hút chân không, xả ra ngoài: ngược lại. Phía cao áp nhận khí chậm qua ống mao.
-    datV("nap", S.vLo * 0.8); datV("nap2", S.vLo * 0.8); datV("hut", S.vLo || S.vHi * 0.8); datV("cE", S.vLo ? S.vLo * 0.7 : S.vHi * 0.6);
-    datV("mao", S.vHi * 0.6); datV("long", S.vHi); datV("cK", S.vHi * 0.8); datV("day", S.vHi);
+    datV("nap", S.vLo * 0.8); datV("nap2", S.vLo * 0.8); datV("hut", S.vLo || S.vHi * 0.9); datV("cE", S.vLo ? S.vLo * 0.7 : S.vHi * 0.8);
+    datV("mao", S.vHi * 1.2); datV("long", S.vHi); datV("cK", S.vHi * 0.8); datV("day", S.vHi);
   }
   // Nhãn điểm: nhiệt độ, áp suất
   const dpt = { "2": [PR.day(0)[0], pHi], "2'": [PR.cK(0)[0], pHi], "3": [PR.long(1)[0], pHi], "3a": [PR.cE(0)[0], pLo], "1a": [PR.cE(1)[0], pLo], "1": [PR.hut(1)[0], pLo] };
@@ -1622,7 +1622,7 @@ function veLuong(L_, dt) {                   // luồng ở đầu ống hở
 function veBot(p, dt) {   // môi chất: màu theo nhiệt độ, bọt nhỏ dày – lỏng, bọt lớn thưa – hơi, lẫn – hơi ẩm; không khí ẩm: hạt tròn trắng; băng ẩm: hạt xanh nhạt
   if (!p.hien) { if (p.daAn !== true) { p.parts.forEach(c => c.setAttribute("r", 0)); p.daAn = true; } return; }
   p.daAn = false; p.off = (p.off + p.v * dt) % p.L;
-  const rN = Math.max(1, p.w * 0.23), rL = Math.max(1.6, p.w * 0.38), rA = Math.max(1.4, p.w * 0.3), n = p.parts.length;
+  const rN = Math.max(1, p.wb * 0.23), rL = Math.max(1.6, p.wb * 0.38), rA = Math.max(1.4, p.wb * 0.3), n = p.parts.length;
   for (let i = 0; i < n; i++) {
     const c = p.parts[i]; let s = (i * p.sp + p.off) % p.L; if (s < 0) s += p.L;
     const f = s / p.L, j = Math.min(19, Math.floor(f * 20)), u = f * 20 - j, jn = u < 0.5 ? j : j + 1;
