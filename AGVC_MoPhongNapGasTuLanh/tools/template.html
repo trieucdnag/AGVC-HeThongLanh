@@ -360,7 +360,8 @@ const cfg = { n2: 150, tamb: 30, rh: 80, speed: 10, chay: true, an: false, napMo
 let S = {}, H = [], LOG = [], Q = {};
 function khoiDong() {
   const T = cfg.tamb + 273.15;
-  S = { t: 0, tamb: cfg.tamb, nNC: PATM * 1e5 * P.V / (R_ * T), nN2: 0, mR: 0, nHi: PATM * 1e5 * P.Vk / (R_ * T), mW: P.mW0, mWd: P.mWd0, mWp: 0, hTB: 0, hHT: 0, kvHT: "", nOil: P.nOil,
+  const pKK0 = PATM * 1e5 - psW(cfg.tamb);    // Pa – trạng thái ban đầu: không khí ẩm, tổng áp suất bằng áp suất khí quyển (có nước lỏng: hơi nước bão hòa)
+  S = { t: 0, tamb: cfg.tamb, nNC: pKK0 * P.V / (R_ * T), nN2: 0, mR: 0, nHi: pKK0 * P.Vk / (R_ * T), mW: P.mW0, mWd: P.mWd0, mWp: 0, hTB: 0, hHT: 0, kvHT: "", nOil: P.nOil,
     conn: false, vL: false, vH: false, vang: "ho", vangDH: true, ongKK: false, duoi: false, tDuoi: 0, baoPhi: false, bom: false, vN2: false, vGas: false, mn: false, kin: false, bam: 0, bamT: 0,
     binh: P.binhGas, tare: 0, TF: cfg.tamb, TR: cfg.tamb, Tc: cfg.tamb, tk: cfg.tamb, tlo: cfg.tamb, SH: 5, SC: 3, fr: 0,
     ice: 0, tBlk: 0, blk: false, tan: false, P0f: PATM, lanh: 0, C: null, Plow: PATM, Phi: PATM, pHv: PATM, vLo: 0, vHi: 0, qLo: 0, khiVao: "", daXa: 0, I: 0,
@@ -634,11 +635,12 @@ function ketNoi() {
   if (S.kin) return thongBaoKin();
   if (!S.conn) {
     S.conn = true; Q.ketNoi = true;
-    if (apSuat(false).P < PATM - 0.05) themKK(PATM * 1e5 * P.Vh / (R_ * (S.tamb + 273.15)) * 0.5);   // không khí trong ống xanh
+    themKK(PATM * 1e5 * P.Vh / (R_ * (S.tamb + 273.15)) * (1 - yW()));   // không khí ẩm trong ống xanh, bộ đồng hồ (áp suất khí quyển) hòa vào hệ thống
     ghiLog("Lắp ống xanh (thấp áp) vào van nạp trên ống nạp máy nén – đồng hồ thấp áp chỉ áp suất trong hệ thống.");
   } else {
     if (S.vL && apSuat(false).P > PATM && S.mR > 1) S.mR = Math.max(0, S.mR - 0.3);
     if (S.mR > 1 && apSuat(false).P > PATM) S.mR = Math.max(0, S.mR - 0.1);
+    botNC(P.Vh / (vTong() - P.Vk));        // phần khí trong ống xanh đi theo ống khi tháo
     S.conn = false; ghiLog("Tháo ống xanh khỏi van nạp (van nạp tự đóng).");
   }
 }
