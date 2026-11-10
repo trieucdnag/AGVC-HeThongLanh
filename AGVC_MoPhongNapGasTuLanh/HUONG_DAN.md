@@ -11,7 +11,8 @@ Tủ vừa sửa xong: đã thay phin lọc, đã hàn sẵn ống nạp có **v
 - **Bộ đồng hồ nạp gas**: đồng hồ thấp áp (xanh, kép: 30 inHg chân không … psig), cao áp (đỏ), van khóa xanh – đỏ, ống xanh – vàng – đỏ. Tủ lạnh ống mao không có cửa nạp phía cao áp nên **ống đỏ để treo**.
 - **Đồng hồ chân không điện tử** (micron), **bơm chân không 2 cấp**, **bình nitơ + van giảm áp** (chỉnh 50 – 300 psig), **bình gas đặt trên cân điện tử** (hiển thị số gam đã nạp).
 - Ống vàng tự chuyển sang dụng cụ của thao tác đang làm; nét chạy trên ống cho biết chiều dòng khí.
-- **Màu ống theo áp suất** (mặc định) hoặc **theo trạng thái môi chất** – chọn ngay trên sơ đồ. Thang màu theo psig: tím – chân không, xám – áp suất khí quyển, xanh – áp thấp, cam → đỏ – áp cao; hai dấu tam giác trên thang chỉ áp suất phía thấp áp và phía cao áp.
+- **Màu ống theo nhiệt độ** (mặc định, thang −40 … 100 °C, dấu t0 – tk trên thang khi máy chạy) hoặc **theo áp suất** (psig: tím – chân không, xám – khí quyển, xanh – áp thấp, cam → đỏ – áp cao; hai dấu tam giác chỉ áp suất phía thấp áp và cao áp) – chọn ngay trên sơ đồ.
+- **Bọt môi chất chạy trong ống** theo chiều dòng chảy, tốc độ theo lưu lượng: **bọt nhỏ dày – lỏng**, **bọt lớn thưa – hơi**, **lẫn hai cỡ – hơi bão hòa ẩm** (đang ngưng trong dàn ngưng, đang sôi sau ống mao và trong dàn lạnh). Thiếu gas: lỏng ra dàn ngưng còn lẫn bọt lớn; thừa gas: hơi ẩm ra khỏi dàn lạnh về ống hút. Khi nạp nitơ / gas, hút chân không, xả: bọt khí (trắng: nitơ, không khí; vàng nhạt: gas) chạy theo chiều nạp hoặc xả.
 - **Nitơ / gas đi theo chiều đường ống**: khi nạp (máy dừng) khí vào ống nạp → vỏ máy nén → ống hút → dàn lạnh → ống mao → phin → dàn ngưng → ống đẩy (nét trắng: nitơ, nét vàng: gas); khi hút chân không, xả nitơ thì chạy ngược lại. Phía cao áp nhận khí chậm qua ống mao nên đổi màu sau phía thấp áp; khi dừng máy, hai phía cân bằng dần (khoảng vài phút). Ghi chú cạnh máy nén cho biết khí đang vào/ra và áp suất ước tính hai phía.
 - Máy chạy: phía cao áp (ống đẩy, dàn ngưng, phin) màu cam đỏ, phía thấp áp (dàn lạnh, ống hút) màu theo áp suất hút – với R600a phía hút nằm trong vùng chân không nhẹ nên có màu tím nhạt.
 - Trên tủ: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, **tuyết bám dàn lạnh** (phần đang sôi), **tuyết bám ống hút** khi hồi ẩm (thừa gas), **bọt xà phòng** ở chỗ xì khi giữ áp nitơ, **vết bấm ống, đèn hàn, đầu ống hàn kín**.
@@ -27,6 +28,7 @@ Bấm để thực hiện, bấm lần nữa để kết thúc thao tác; nút �
 | ③ Hút chân không | Nối ống vàng vào bơm, mở van thấp áp, chạy bơm | Khóa van, tắt bơm – **giữ chân không 10 phút** (tự đánh giá) |
 | ④ Sạc gas | Nối ống vàng vào bình gas trên cân, đuổi khí ống, mở van – nạp dạng hơi vào ống hút | Khóa van bình gas |
 | ⑤ Chạy test | Cắm điện: máy nén, quạt dàn lạnh chạy | Rút điện |
+| ⑦ Xả gas | Khi nạp dư: nối ống vàng ra ngoài trời (R600a) hoặc vào bình thu hồi (R134a), mở hé van thấp áp – xả bớt gas dạng hơi (máy chạy mà áp suất hút dưới khí quyển thì gas không ra, phải dừng máy) | Khóa van, ngừng xả |
 | ⑥ Hàn bấm ống | Tự thực hiện: bấm ống lần 1 – lần 2 – cắt ống, tháo đồng hồ – hàn kín đầu ống – thử bọt mối hàn | – |
 
 Nút phụ **🔥 Hàn lại chỗ xì** hiện khi hệ thống có dấu hiệu xì (chỉ hàn được khi đã xả hết áp, không còn gas).
