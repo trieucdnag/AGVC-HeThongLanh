@@ -24,11 +24,16 @@ Bấm nút trên bảng điều khiển, hoặc bấm trực tiếp trên sơ đ
 2. **Mở van chai** vài giây: nitơ / gas đẩy không khí ra ở đầu ống (hạt trắng phun ra, sau đó là gas / nitơ).
 3. **Nối lại đầu ống vàng vào cổng giữa**, rồi mới mở van thấp áp.
 
+Cách khác: ống xanh chưa lắp vào van nạp, mở van chai rồi **mở van thấp áp** vài giây – vì van xanh mở là thông ống vàng với ống xanh, khí từ chai đẩy không khí ra ở đầu ống xanh (đuổi gió cả ống vàng và ống xanh); khóa van thấp áp rồi lắp ống xanh vào van nạp.
+
 Mở van thấp áp khi chưa đuổi gió → không khí trong ống bị đẩy vào hệ thống (lỗi quy trình). Để van chai mở lâu khi đầu ống chưa nối → lãng phí gas (R600a dễ cháy). Tháo đầu ống ở cổng giữa khi van thấp áp đang mở → hệ thống hở ra ngoài qua cổng giữa.
 
 ## Dòng khí theo chênh lệch áp suất
 Khi van thấp áp mở và ống xanh đã lắp, hệ thống thông với thiết bị nối ở ống vàng (và ra ngoài nếu van đỏ mở):
 - **Máy hút đang chạy** (ống vàng nối máy hút và cổng giữa): khí, hơi nước, gas bị hút ra (chỉ hút một phía qua ống mao nên lâu; hơi nước làm chân không đứng ở khoảng 10 000 micron).
+- **Bộ đồng hồ**: van xanh mở thông ống xanh với ống vàng, van đỏ mở thông ống đỏ với ống vàng. Ống xanh chưa lắp vào van nạp (hoặc ống đỏ để treo) thì đầu ống hở ra ngoài trời:
+  - ống vàng nối chai nitơ / chai gas đang mở van → nitơ / gas **thoát ra ngoài ở đầu ống xanh** (ống đỏ);
+  - ống vàng nối máy hút đang chạy → **không khí bên ngoài bị hút vào ống xanh** (ống đỏ) đến máy hút.
 - **Máy hút tắt khi van thấp áp còn mở**: không khí, dầu bơm lọt ngược vào hệ thống (phải khóa van rồi mới tắt máy).
 - **Chai nitơ mở**: nitơ vào đến áp suất van giảm áp.
 - **Chai gas mở**: gas dạng hơi vào khi áp suất hệ thống thấp hơn chai; máy dừng chỉ vào được khoảng một phần ba lượng nạp, phải chạy máy nén để nạp tiếp.
