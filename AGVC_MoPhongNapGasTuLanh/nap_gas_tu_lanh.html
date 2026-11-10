@@ -76,6 +76,10 @@ section{display:flex;flex-direction:column;gap:14px}
 .step[data-st="xong"] .so::after{content:" ✓";color:var(--ok);font-weight:700}
 .step[data-st="loi"]{border-left-color:var(--bad)}
 .step[disabled]{opacity:.45;cursor:not-allowed}
+.tso{display:grid;grid-template-columns:minmax(230px,1.2fr) repeat(3,minmax(160px,1fr)) minmax(190px,1fr);gap:10px 24px;align-items:center}
+.tso .mc{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tso .note{font-size:12.5px}
+@media (max-width:1100px){.tso{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 .ttac{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 16px}
 .cot{display:flex;flex-direction:column;gap:7px;min-width:0}
 .cot-h{font-size:12.5px;font-weight:600;color:var(--fg)}
@@ -200,20 +204,18 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
         <button type="button" class="btn" id="bDatLai" title="Làm lại từ đầu: hệ thống vừa sửa xong, còn không khí ẩm, chưa lắp đồng hồ">↺ Làm lại</button>
       </div>
     </div>
-    <div class="grp">
-      <span class="lab">Môi chất</span>
-      <div class="seg" id="segMC"></div>
-      <span class="note" id="mcNote"></span>
-    </div>
-    <div class="grp">
-      <span class="lab">Thông số</span>
-      <label class="rng">Van giảm áp chai nitơ <b id="vN2"></b><input type="range" id="iN2" min="50" max="300" step="10"></label>
-      <label class="rng">Nhiệt độ phòng <b id="vTA"></b><input type="range" id="iTA" min="20" max="40" step="1"></label>
-      <label class="rng">Độ ẩm không khí <b id="vRH"></b><input type="range" id="iRH" min="40" max="100" step="5"></label>
-      <label class="tog"><input type="checkbox" id="iAn"> Chế độ kiểm tra: ẩn gợi ý bước tiếp theo</label>
+    <div class="grp" style="grid-column:1/-1">
+      <span class="lab">Môi chất – thông số</span>
+      <div class="tso">
+        <div class="mc"><div class="seg" id="segMC"></div><span class="note" id="mcNote"></span></div>
+        <label class="rng">Van giảm áp N₂ <b id="vN2"></b><input type="range" id="iN2" min="50" max="300" step="10"></label>
+        <label class="rng">Nhiệt độ phòng <b id="vTA"></b><input type="range" id="iTA" min="20" max="40" step="1"></label>
+        <label class="rng">Độ ẩm không khí <b id="vRH"></b><input type="range" id="iRH" min="40" max="100" step="5"></label>
+        <label class="tog"><input type="checkbox" id="iAn"> Chế độ kiểm tra (ẩn gợi ý)</label>
+      </div>
     </div>
     <div class="grp" style="grid-column:1/-1">
-      <span class="lab">Thao tác kỹ thuật – trên sơ đồ: bấm vòng nét đứt (đầu nối van nạp, cổng giữa đồng hồ, máy hút, chai nitơ, chai gas, van điện từ) để nối / tháo ống; bấm nhãn BẬT/TẮT, VAN, MỞ TAY để vận hành</span>
+      <span class="lab">Thao tác kỹ thuật</span><span class="note">Trên sơ đồ: bấm vòng nét đứt để nối / tháo ống; bấm nhãn BẬT/TẮT, VAN, MỞ TAY để vận hành.</span>
       <div class="ttac">
         <div class="cot"><span class="cot-h">Bộ đồng hồ nạp gas</span>
           <button type="button" class="tg" id="bKN"><span>Ống xanh ↔ van nạp</span><b></b></button>
@@ -1537,7 +1539,7 @@ function seg(id, items, set) {
 }
 function dongBo() {
   $("segMC").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === MC ? "true" : "false"));
-  $("iN2").value = cfg.n2; $("vN2").textContent = cfg.n2 + " psig (" + fmt(cfg.n2 / PSI, 1) + " bar)";
+  $("iN2").value = cfg.n2; $("vN2").textContent = cfg.n2 + " psig"; $("vN2").title = fmt(cfg.n2 / PSI, 1) + " bar";
   $("iTA").value = cfg.tamb; $("vTA").textContent = cfg.tamb + " °C";
   $("iRH").value = cfg.rh; $("vRH").textContent = cfg.rh + " %RH";
   $("selToc").value = String(cfg.speed); $("bChay").textContent = cfg.chay ? "⏸ Tạm dừng" : "▶ Chạy";
