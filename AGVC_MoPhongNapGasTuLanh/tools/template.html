@@ -608,7 +608,7 @@ function buoc(h) {
   // Áp suất phía cao áp (dàn ngưng, phin, ống đẩy): khi máy dừng cân bằng chậm với phía thấp áp qua ống mao
   // Khí không ngưng qua lại hai phía qua ống mao: áp suất càng thấp dẫn khí càng kém (dòng phân tử) – hút chân không phía thấp áp
   // giảm trước, khí phía dàn nóng đi qua ống mao về từ từ; máy nén chạy: khí dồn về dàn ngưng
-  { const Vt = vTong(), xEq = C ? 0.7 : P.Vk / Vt, pm = Math.max(1e-5, (S.Plow + S.pHv) / 2), tau = C ? 30 : 15 + 2 / pm;
+  { const Vt = vTong(), xEq = C ? 0.7 : P.Vk / Vt, pm = Math.max(1e-5, (S.Plow + S.pHv) / 2), tau = C ? 30 : Math.min(900, 15 + 1 / pm);
     S.nHi = clamp(S.nHi + (xEq * S.nNC - S.nHi) * Math.min(1, h / tau), 0, S.nNC); }
   if (C) S.pHv = C.Pk;
   else if (S.mR > 0.5) S.pHv += (S.Plow - S.pHv) * Math.min(1, h / P.tauMao);
@@ -1188,7 +1188,7 @@ function capNhatSoDo() {
   const fN2 = S.nNC > 1e-9 ? clamp(S.nN2 / S.nNC, 0, 1) : 0;
   const coR = S.mR > 0.5, conKhi = apS.P > 0.25;
   // Không có gas: mật độ hạt không khí theo áp suất từng phía (thấp áp: S.Plow, cao áp: S.pHv) – hút chân không phía thấp áp hết trước
-  const matK = pv => { const u = Math.log10(Math.max(1, micron(pv))); return u > 3 ? clamp((u - 3) / 2.2, 0.1, 1) : 0; };   // < 1000 micron: coi như hết khí
+  const matK = pv => { const mi = micron(pv); if (mi < 1) return 0; const u = Math.log10(mi) / 5.88; return clamp(0.02 + 0.98 * u * u, 0.02, 1); };   // còn khí là còn hạt (theo thang log micron), chỉ hết khi về 0 micron
   const datV = (k, v) => { const p = PIPES[k]; p.v = v; p.loai = coR ? "mc" : "khi";
     p.mat = coR || act ? 1 : matK(BEN[k] === "hi" ? S.pHv : BEN[k] === "lo" ? S.Plow : Math.max(S.pHv, S.Plow)); p.hien = act || coR || p.mat > 0;
     p.fa = BEN[k] === "hi" ? faHi : BEN[k] === "lo" ? faLo : (faHi + faLo) / 2; p.fw = BEN[k] === "hi" ? 0 : fw; p.fN2 = fN2; };
@@ -1608,7 +1608,7 @@ function veBot(p, dt) {   // môi chất: màu theo nhiệt độ, bọt nhỏ d
     const h2 = (i * 0.7548776) % 1, t = p.ts[jn];
     let r, fill, st;
     const n2 = (i * 0.4142136) % 1 < p.fN2;
-    if (p.loai === "khi") { r = i % 3 === 0 && (i * 0.618034) % 1 < (p.mat ?? 1) ? rL : 0; fill = n2 ? "#9aa5b1" : "#ffffff"; st = n2 ? "#343a40" : "#212529"; }
+    if (p.loai === "khi") { r = i % 3 === 0 && ((i / 3 * 0.618034) % 1 < (p.mat ?? 1) || i === 3) ? rL : 0; fill = n2 ? "#9aa5b1" : "#ffffff"; st = n2 ? "#343a40" : "#212529"; }
     else if (h2 < p.fw && t < 0) { r = rA + 0.4; fill = "#99e9f2"; st = "#0b7285"; }
     else if (h2 < p.fw + p.fa) { r = i % 2 === 0 ? rA + 0.3 : 0; fill = n2 ? "#9aa5b1" : "#ffffff"; st = n2 ? "#343a40" : "#212529"; }
     else {
