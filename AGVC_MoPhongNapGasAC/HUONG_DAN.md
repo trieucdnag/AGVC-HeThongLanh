@@ -35,13 +35,21 @@ Lượng nạp sẵn đủ cho ống 5 m (tham khảo – thực tế theo nhãn
 - **Siết hở**: siết chưa đủ lực / đầu loe chưa đạt – mối nối xì (giả lập sự cố);
 - **Siết kín**: loe lại (nếu đã mở), siết đúng lực – kín.
 
-Sơ đồ hiện đai ốc dịch ra, khe hở màu cam (siết hở) / đỏ (mở), nhãn kín – hở – MỞ. Ở rắc co mở hoặc siết hở, khí đi theo chênh lệch áp suất: trong ống cao hơn khí quyển thì **gas** (bọt màu theo nhiệt độ), **nitơ** (hạt xám) hoặc **không khí** (hạt trắng viền đen) đang có trong ống xì ra; trong ống chân không thì **không khí ẩm bị hút vào** – kèm nhãn «gas R32 xì ra», «nitơ xì ra», «không khí hút vào». Luồng mở rộng, mạnh hơn khi mở; nhỏ hơn khi siết hở. Rắc co hở do sự cố ẩn chỉ hiện luồng khí khi bôi bọt xà phòng.
+Sơ đồ hiện đai ốc dịch ra, khe hở màu cam (siết hở) / đỏ (mở), nhãn kín – hở – MỞ. Ở rắc co mở hoặc siết hở, khí đi theo chênh lệch áp suất: trong ống cao hơn khí quyển thì **gas** (bọt màu theo nhiệt độ), **nitơ** (hạt xám) hoặc **không khí** (hạt trắng viền đen) đang có trong ống xì ra; trong ống chân không thì **không khí ẩm bị hút vào** – kèm nhãn «gas R32 xì ra», «nitơ xì ra», «không khí hút vào». Luồng mở rộng, mạnh hơn khi mở; nhỏ hơn khi siết hở. Rắc co đầu loe không đạt (sự cố ẩn) chỉ hiện luồng khí khi thử bọt.
 
-**Sự cố kết nối rắc co (ngẫu nhiên):** bật nút **Sự cố ngẫu nhiên** (hoặc **🎲 Tạo trường hợp khác**) – máy chọn ngẫu nhiên 0 – 3 rắc co lỗi trong 4 rắc co, mỗi rắc co lỗi là một trong hai kiểu, được giấu (nhìn bên ngoài như đang kín):
-- **hở** – đai ốc siết chưa chặt: xì mạnh, bọt nhiều;
-- **không kín** – đầu loe chưa đạt: xì ít, bọt ít.
+**Thử bọt xà phòng từng rắc co:** bấm rắc co → **Thử bọt** (nút **Bôi bọt xà phòng** ở bảng điều khiển bôi cả 4 rắc co):
+- trong ống **cao hơn khí quyển** (nitơ / gas): rắc co xì → **sủi bọt** (nhiều khi siết hở, ít khi đầu loe không đạt); rắc co kín → bọt đứng yên;
+- trong ống **chân không**: rắc co xì → **nước xà phòng bị hút vào** hệ thống (giọt xanh chạy vào rắc co), hệ thống nhiễm ẩm, ghi lỗi quy trình – phải thử bọt khi có áp suất dương;
+- áp suất bằng khí quyển: bọt không chỉ ra được chỗ xì.
 
-Tắt nút: 4 rắc co ban đầu đều kín; bật lại hoặc bấm ↺ Làm lại khi đang bật sẽ ra trường hợp mới. Biểu hiện: giữ áp nitơ kim tụt (nhiều chỗ xì tụt nhanh hơn), giữ chân không tăng liên tục, máy thiếu gas dần. Tìm bằng **Bôi bọt xà phòng** (chỉ thấy bọt khi trong ống có áp suất dương – bọt hiện đúng ở rắc co xì); xử lý: xả hết nitơ, **Mở** rắc co, loe lại, **Siết kín**, rồi thử kín, hút chân không lại.
+**Sự cố kết nối rắc co (ngẫu nhiên):** bật nút **Sự cố ngẫu nhiên** (hoặc **🎲 Tạo trường hợp khác**) – máy chọn ngẫu nhiên 0 – 3 rắc co lỗi trong 4 rắc co, mỗi rắc co lỗi là một trong ba kiểu:
+- **mở** – đầu ống hở ra ngoài (thấy được);
+- **siết hở** – đai ốc siết chưa chặt (thấy được): xì mạnh, bọt nhiều;
+- **không kín** – đầu loe chưa đạt, được giấu (nhìn bên ngoài như đang kín): xì ít, bọt ít.
+
+Ở rắc co mở / siết hở luôn thấy dòng khí theo chênh lệch áp suất: áp suất trong ống cao hơn khí quyển thì gas, nitơ (hoặc không khí) xì ra; thấp hơn thì không khí bị hút vào.
+
+Tắt nút: 4 rắc co ban đầu đều kín; bật lại hoặc bấm ↺ Làm lại khi đang bật sẽ ra trường hợp mới. Biểu hiện: giữ áp nitơ kim tụt (nhiều chỗ xì tụt nhanh hơn), giữ chân không tăng liên tục, máy thiếu gas dần. Tìm bằng **Thử bọt** / **Bôi bọt xà phòng** (chỉ thấy bọt khi trong ống có áp suất dương – bọt hiện đúng ở rắc co xì; khi chân không nước xà phòng bị hút vào); xử lý: xả hết nitơ, **Mở** rắc co, loe lại, **Siết kín**, rồi thử kín, hút chân không lại.
 
 ## Thao tác
 Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp trên sơ đồ), thêm:
@@ -49,7 +57,7 @@ Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp tr�
 - **Remote** (bấm màn hình dàn lạnh hoặc nút): COOL 16 °C, quạt cao; bo mạch trễ bảo vệ 3 phút khi khởi động lại.
 - **Chai gas – nạp hơi / nạp lỏng** (nút trên bảng hoặc nhãn ⇅ HƠI / LỎNG trên chai) cho cả R32, R410A, R22 – khi chọn môi chất mặc định **nạp hơi** (chai dựng đứng); nạp lỏng thì chai lật ngược (tay van xuống dưới, tựa trên cân), nạp nhanh gấp ~3 lần, khi máy chạy phải mở hé van; R410A bắt buộc nạp lỏng (nạp hơi bị ghi lỗi). Chai gas, chai nitơ: tay van ở đầu chai, rắc co đầu ra thẳng sang trái (chai nitơ qua van giảm áp có 2 đồng hồ) – tách xa tay van để không bấm nhầm.
 - **Ống xanh lắp vào cửa nạp khi máy có gas:** gas tràn vào ống, ép không khí về bộ đồng hồ – phải đuổi gió (mở hé van thấp áp cho gas đẩy ra ở đầu ống vàng) trước khi nạp.
-- **Hoàn tất – tháo đồng hồ:** khóa van thấp áp → tháo nhanh ống xanh (mất gas trong ống, nên tháo khi máy chạy) → lắp nắp cửa nạp, nắp van → thử bọt 4 rắc co.
+- **Hoàn tất – tháo đồng hồ:** khóa van thấp áp → tháo nhanh ống xanh (mất gas trong ống, nên tháo khi máy chạy) → lắp nắp cửa nạp, nắp van → thử bọt 4 rắc co. Sau khi tháo đồng hồ mô phỏng vẫn tiếp tục: đèn trạng thái hiện trực tiếp lượng gas còn lại, áp suất hút / đẩy, dòng điện, SH, SC, nhiệt độ phòng (máy chạy) hoặc áp suất cân bằng (máy dừng); rắc co còn xì thì gas hao dần, máy chuyển sang thiếu gas.
 - **Mũi tên gió động** (chạy theo chiều gió khi quạt chạy), **màu theo nhiệt độ**: thấp – xanh dương, xanh ngọc; cao – vàng, cam, đỏ.
 - **Nhiệt độ gió:** dàn lạnh – nhiệt độ phòng ghi ở mũi tên gió hồi, nhiệt độ gió ra ở mũi tên dưới dàn lạnh; dàn nóng – gió vào bằng nhiệt độ môi trường (ngoài trời) ở mũi tên bên phải, gió ra (= gió vào + nhiệt thải dàn ngưng / lưu lượng gió) ở mũi tên bên trái.
 - **Hoạt cảnh quạt:** lồng sóc dàn lạnh – cánh ở mặt trước quay từ dưới lên; quạt dàn nóng hút gió từ phải sang trái, cánh quay trên hình elip (nhìn xiên), theo chiều kim đồng hồ.
