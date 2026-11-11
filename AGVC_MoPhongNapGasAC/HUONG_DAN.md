@@ -47,7 +47,7 @@ Tắt nút: 4 rắc co ban đầu đều kín; bật lại hoặc bấm ↺ Làm
 Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp trên sơ đồ), thêm:
 - **Van 2 ngả, van 3 ngả:** bấm thân van trên sơ đồ hoặc nút – mở / khóa bằng lục giác. Khóa cả hai van: dàn nóng cách ly, đồng hồ chỉ áp suất ống nối + dàn lạnh. Mở van đầu tiên: gas từ dàn nóng tràn vào ống nối, dàn lạnh.
 - **Remote** (bấm màn hình dàn lạnh hoặc nút): COOL 16 °C, quạt cao; bo mạch trễ bảo vệ 3 phút khi khởi động lại.
-- **Chai gas – nạp hơi / nạp lỏng** (nút trên bảng hoặc nhãn ⇅ HƠI / LỎNG trên chai) cho cả R32, R410A, R22: dựng đứng lấy hơi, lật ngược lấy lỏng (nạp nhanh gấp ~3 lần, nạp lỏng khi máy chạy phải mở hé van); R410A bắt buộc nạp lỏng. Tay van chai ở đỉnh, rắc co đầu ra ở bên phải quay xuống – tách xa nhau để không bấm nhầm.
+- **Chai gas – nạp hơi / nạp lỏng** (nút trên bảng hoặc nhãn ⇅ HƠI / LỎNG trên chai) cho cả R32, R410A, R22: dựng đứng lấy hơi; nạp lỏng thì chai được vẽ lật ngược (tay van xuống dưới, tựa trên cân, rắc co đầu ra quay lên, ống vàng nối lại theo vị trí mới) để lấy lỏng (nạp nhanh gấp ~3 lần, nạp lỏng khi máy chạy phải mở hé van); R410A bắt buộc nạp lỏng. Tay van chai ở đỉnh, rắc co đầu ra ở bên phải quay xuống – tách xa nhau để không bấm nhầm.
 - **Ống xanh lắp vào cửa nạp khi máy có gas:** gas tràn vào ống, ép không khí về bộ đồng hồ – phải đuổi gió (mở hé van thấp áp cho gas đẩy ra ở đầu ống vàng) trước khi nạp.
 - **Hoàn tất – tháo đồng hồ:** khóa van thấp áp → tháo nhanh ống xanh (mất gas trong ống, nên tháo khi máy chạy) → lắp nắp cửa nạp, nắp van → thử bọt 4 rắc co.
 - **Mũi tên gió động** (chạy theo chiều gió khi quạt chạy), **màu theo nhiệt độ**: thấp – xanh dương, xanh ngọc; cao – vàng, cam, đỏ.
