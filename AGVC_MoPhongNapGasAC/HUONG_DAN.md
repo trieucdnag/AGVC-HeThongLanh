@@ -35,7 +35,7 @@ Lượng nạp sẵn đủ cho ống 5 m (tham khảo – thực tế theo nhãn
 - **Siết hở**: siết chưa đủ lực / đầu loe chưa đạt – mối nối xì (giả lập sự cố);
 - **Siết kín**: loe lại (nếu đã mở), siết đúng lực – kín.
 
-Sơ đồ hiện đai ốc dịch ra, khe hở màu cam (siết hở) / đỏ (mở) (không ghi chữ trạng thái; trạng thái chỉ hiện trong menu khi bấm vào rắc co). Ở rắc co mở hoặc siết hở, khí đi theo chênh lệch áp suất: trong ống cao hơn khí quyển thì **gas** (bọt màu theo nhiệt độ), **nitơ** (hạt xám) hoặc **không khí** (hạt trắng viền đen) đang có trong ống xì ra; trong ống chân không thì **không khí ẩm bị hút vào** – kèm nhãn «gas R32 xì ra», «nitơ xì ra», «không khí hút vào». Luồng mở rộng, mạnh hơn khi mở; nhỏ hơn khi siết hở. Rắc co đầu loe không đạt (sự cố ẩn) chỉ hiện luồng khí khi thử bọt.
+Sơ đồ hiện đai ốc dịch ra, khe hở màu cam (siết hở) / đỏ (mở) (không ghi chữ trạng thái; trạng thái chỉ hiện trong menu khi bấm vào rắc co). Ở rắc co **mở**, khí luôn đi theo chênh lệch áp suất: trong ống cao hơn khí quyển thì **gas** (bọt màu theo nhiệt độ), **nitơ** (hạt xám) hoặc **không khí** (hạt trắng viền đen) đang có trong ống xì ra; trong ống chân không thì **không khí ẩm bị hút vào** – kèm nhãn «gas R32 xì ra», «nitơ xì ra», «không khí hút vào». Rắc co **siết hở** hoặc đầu loe không đạt **không hiện** dòng khí – chỉ thấy khi bôi **Xà phòng**: áp suất trong ống cao hơn khí quyển thì sủi bọt và gas / nitơ xì ra; thấp hơn thì nước xà phòng bị hút vào.
 
 **Thử xì bằng xà phòng:** bấm rắc co trên sơ đồ → menu **Mở / Siết hở / Siết kín / Xà phòng**; trạng thái hiện tại của rắc co được tô đậm trong menu; chọn **Xà phòng** để bôi bọt rắc co đó:
 - trong ống **cao hơn khí quyển** (nitơ / gas): rắc co xì → **sủi bọt** (nhiều khi siết hở, ít khi đầu loe không đạt); rắc co kín → bọt đứng yên;
@@ -47,7 +47,7 @@ Sơ đồ hiện đai ốc dịch ra, khe hở màu cam (siết hở) / đỏ (m
 - **siết hở** – đai ốc siết chưa chặt (thấy được): xì mạnh, bọt nhiều;
 - **không kín** – đầu loe chưa đạt, được giấu (nhìn bên ngoài như đang kín): xì ít, bọt ít.
 
-Ở rắc co mở / siết hở luôn thấy dòng khí theo chênh lệch áp suất: áp suất trong ống cao hơn khí quyển thì gas, nitơ (hoặc không khí) xì ra; thấp hơn thì không khí bị hút vào.
+Ở rắc co mở luôn thấy dòng khí theo chênh lệch áp suất (cao hơn khí quyển thì gas, nitơ xì ra; thấp hơn thì không khí bị hút vào); rắc co siết hở, không kín chỉ phát hiện khi bôi xà phòng.
 
 Tắt nút (mặc định): 4 rắc co ban đầu ở trạng thái **mở** (chưa lắp ống) – học sinh phải bấm từng rắc co → **Siết kín** trước khi thử kín; bật lại hoặc bấm ↺ Làm lại khi đang bật sẽ ra trường hợp mới. Biểu hiện: giữ áp nitơ kim tụt (nhiều chỗ xì tụt nhanh hơn), giữ chân không tăng liên tục, máy thiếu gas dần. Tìm bằng **Xà phòng** tại từng rắc co (chỉ thấy bọt khi trong ống có áp suất dương – bọt hiện đúng ở rắc co xì; khi chân không nước xà phòng bị hút vào); xử lý: xả hết nitơ, **Mở** rắc co, loe lại, **Siết kín**, rồi thử kín, hút chân không lại.
 

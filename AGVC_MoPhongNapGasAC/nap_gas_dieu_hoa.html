@@ -1612,10 +1612,12 @@ function capNhatSoDo() {
     // Rắc co mở / siết hở: khí đi theo chênh lệch áp suất – trong ống cao hơn khí quyển thì gas / nitơ / không khí trong ống xì ra,
     // thấp hơn (chân không) thì không khí ẩm bên ngoài bị hút vào. Sự cố ẩn chỉ thấy khi bôi bọt.
     const dp = S.Plow - PATM, chieu = Math.abs(dp) > 0.01 ? Math.sign(dp) : 0;
-    const hien = S.ro[k] === "mo" || S.ro[k] === "ho" || (XI_RC[S.ro[k]] && (S.rcDat[k] || S.xp[k] > 0));
+    // Rắc co mở: luôn thấy dòng khí. Siết hở / không kín: chỉ thấy khi bôi xà phòng – áp suất trong ống cao hơn thì gas / nitơ xì ra
+    // (sủi bọt), thấp hơn thì nước xà phòng bị hút vào (không hiện dòng không khí).
+    const hien = S.ro[k] === "mo" || (XI_RC[S.ro[k]] && xp && chieu > 0);
     q.luong.chieu = hien ? chieu : 0; q.luong.sc = S.ro[k] === "mo" ? 1 : clamp((S.ro[k] === "kk" ? 0.25 : 0.4) + 0.25 * Math.abs(dp), 0.25, 0.65);
     q.luong.hon = chieu > 0 ? honHop(true) : { fa: 1, fN2: 0, c: null };
-    q.xiT.textContent = hien && chieu && !(chieu < 0 && S.xp[k] > 0) ? (chieu > 0 ? `${honTen()} xì ra` : "không khí hút vào") : "";
+    q.xiT.textContent = hien && chieu ? (chieu > 0 ? `${honTen()} xì ra` : "không khí hút vào") : "";
     q.xiT.style.fill = chieu > 0 ? "var(--warn)" : "var(--bad)"; }
   SV.ongLab.textContent = `ống nối ${cfg.L} m · ${ONG[cfg.btu][2]}`;
   // Đồng hồ
