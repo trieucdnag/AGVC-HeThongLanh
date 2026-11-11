@@ -30,21 +30,18 @@ Lượng nạp sẵn đủ cho ống 5 m (tham khảo – thực tế theo nhãn
 | **Lắp đặt sau khi sửa chữa** | Đã sửa chữa xong: không còn gas, toàn hệ thống không khí ẩm, dầu máy nén ngấm ẩm, hai van mở | Thử kín toàn hệ thống (nitơ sang phía dàn ngưng qua ống mao – chờ ổn định) → xả → hút chân không lâu (30 – 45 phút, phía dàn ngưng qua ống mao) → nạp đủ định mức theo cân → chạy thử → tháo đồng hồ |
 
 ## 4 rắc co – thao tác và giả lập sự cố
-Ống nối có **4 rắc co**: 2 ở dàn lạnh (ống hơi, ống lỏng) và 2 ở dàn nóng (ống hơi nối van 3 ngả, ống lỏng nối van 2 ngả). Mỗi rắc co thao tác được (bảng **Rắc co ống nối** hoặc bấm trực tiếp rắc co trên sơ đồ để mở menu):
+Ống nối có **4 rắc co**: 2 ở dàn lạnh (ống hơi, ống lỏng) và 2 ở dàn nóng (ống hơi nối van 3 ngả, ống lỏng nối van 2 ngả). Mỗi rắc co thao tác được – bấm trực tiếp rắc co trên sơ đồ để mở menu:
 - **Mở** (tháo): đầu ống hở ra ngoài – còn áp suất thì khí phụt ra, đang chân không thì không khí ẩm tràn vào (ghi lỗi nếu mở khi còn áp / đang chân không); phải thử kín, hút chân không lại;
 - **Siết hở**: siết chưa đủ lực / đầu loe chưa đạt – mối nối xì (giả lập sự cố);
 - **Siết kín**: loe lại (nếu đã mở), siết đúng lực – kín.
 
 Sơ đồ hiện đai ốc dịch ra, khe hở màu cam (siết hở) / đỏ (mở), nhãn kín – hở – MỞ. Ở rắc co mở hoặc siết hở, khí đi theo chênh lệch áp suất: trong ống cao hơn khí quyển thì **gas** (bọt màu theo nhiệt độ), **nitơ** (hạt xám) hoặc **không khí** (hạt trắng viền đen) đang có trong ống xì ra; trong ống chân không thì **không khí ẩm bị hút vào** – kèm nhãn «gas R32 xì ra», «nitơ xì ra», «không khí hút vào». Luồng mở rộng, mạnh hơn khi mở; nhỏ hơn khi siết hở. Rắc co hở do sự cố ẩn chỉ hiện luồng khí khi bôi bọt xà phòng.
 
-Chọn **Rắc co** (trạng thái ban đầu, ẩn – nhìn bên ngoài như đang kín):
-- Dàn lạnh kín · dàn nóng kín (bình thường);
-- Dàn lạnh không kín · dàn nóng kín;
-- Dàn lạnh kín · dàn nóng không kín;
-- Dàn lạnh và dàn nóng đều không kín;
-- Ngẫu nhiên (ẩn) – một trong bốn trường hợp trên.
+**Sự cố kết nối rắc co (ngẫu nhiên):** bật nút **Sự cố ngẫu nhiên** (hoặc **🎲 Tạo trường hợp khác**) – máy chọn ngẫu nhiên 0 – 3 rắc co lỗi trong 4 rắc co, mỗi rắc co lỗi là một trong hai kiểu, được giấu (nhìn bên ngoài như đang kín):
+- **hở** – đai ốc siết chưa chặt: xì mạnh, bọt nhiều;
+- **không kín** – đầu loe chưa đạt: xì ít, bọt ít.
 
-Ở phía không kín, máy chọn ngẫu nhiên rắc co ống hơi hoặc ống lỏng bị xì (học viên phải tự tìm). Biểu hiện: giữ áp nitơ kim tụt, giữ chân không tăng liên tục, máy thiếu gas dần; hai chỗ xì thì tụt nhanh hơn. Tìm bằng **Bôi bọt xà phòng** (chỉ thấy bọt khi trong ống có áp suất dương – bọt hiện đúng ở rắc co xì); xử lý: xả hết nitơ, **Mở** rắc co, loe lại, **Siết kín**, rồi thử kín, hút chân không lại.
+Tắt nút: 4 rắc co ban đầu đều kín; bật lại hoặc bấm ↺ Làm lại khi đang bật sẽ ra trường hợp mới. Biểu hiện: giữ áp nitơ kim tụt (nhiều chỗ xì tụt nhanh hơn), giữ chân không tăng liên tục, máy thiếu gas dần. Tìm bằng **Bôi bọt xà phòng** (chỉ thấy bọt khi trong ống có áp suất dương – bọt hiện đúng ở rắc co xì); xử lý: xả hết nitơ, **Mở** rắc co, loe lại, **Siết kín**, rồi thử kín, hút chân không lại.
 
 ## Thao tác
 Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp trên sơ đồ), thêm:
@@ -53,6 +50,7 @@ Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp tr�
 - **Chai gas lật ngược (nạp lỏng):** nạp nhanh gấp ~3 lần; R410A bắt buộc nạp lỏng; nạp lỏng khi máy chạy phải mở hé van.
 - **Ống xanh lắp vào cửa nạp khi máy có gas:** gas tràn vào ống, ép không khí về bộ đồng hồ – phải đuổi gió (mở hé van thấp áp cho gas đẩy ra ở đầu ống vàng) trước khi nạp.
 - **Hoàn tất – tháo đồng hồ:** khóa van thấp áp → tháo nhanh ống xanh (mất gas trong ống, nên tháo khi máy chạy) → lắp nắp cửa nạp, nắp van → thử bọt 4 rắc co.
+- **Mũi tên gió động** (chạy theo chiều gió khi quạt chạy), **màu theo nhiệt độ**: thấp – xanh dương, xanh ngọc; cao – vàng, cam, đỏ.
 - **Nhiệt độ gió:** dàn lạnh – nhiệt độ phòng ghi ở mũi tên gió hồi, nhiệt độ gió ra ở mũi tên dưới dàn lạnh; dàn nóng – gió vào bằng nhiệt độ môi trường (ngoài trời) ở mũi tên bên phải, gió ra (= gió vào + nhiệt thải dàn ngưng / lưu lượng gió) ở mũi tên bên trái.
 - **Hoạt cảnh quạt:** lồng sóc dàn lạnh – cánh ở mặt trước quay từ dưới lên; quạt dàn nóng hút gió từ phải sang trái, cánh quay trên hình elip (nhìn xiên), theo chiều kim đồng hồ.
 
