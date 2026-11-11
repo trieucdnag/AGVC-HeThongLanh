@@ -1606,7 +1606,7 @@ function capNhatSoDo() {
     const dx = st === "mo" ? 12 : st === "ho" ? 4 : 0;
     q.dai.setAttribute("transform", r.dung ? `translate(0,${-dx})` : `translate(${dx},0)`);
     q.khe.setAttribute("fill", st === "mo" ? "var(--bad)" : st === "ho" ? "var(--warn)" : "var(--surface)");
-    q.nhan.textContent = S.rcDat[k] ? (st === "mo" ? "MỞ" : st === "ho" ? "hở" : "kín") : "";
+    q.nhan.textContent = "";                    // trạng thái rắc co chỉ hiện trong menu khi bấm vào
     q.nhan.style.fill = st === "mo" ? "var(--bad)" : st === "ho" ? "var(--warn)" : "var(--ok)";
     q.vong.style.display = S.ht > 0 && S.ht < 5 ? "none" : "";
     // Rắc co mở / siết hở: khí đi theo chênh lệch áp suất – trong ống cao hơn khí quyển thì gas / nitơ / không khí trong ống xì ra,
