@@ -564,6 +564,7 @@ function buoc(h) {
   const T = S.tamb + 273.15;
   if (S.ht > 0 && S.ht < 5) { S.htT += h; if (S.htT >= HT[S.ht]) { S.htT = 0; S.ht++; buocHT(); } }
   if (S.bot > 0) S.bot = Math.max(0, S.bot - h);
+  if (h > 0.05) { S.tocNap = (S.tocNap || 0) + ((S.qNapT || 0) / h * 60 - (S.tocNap || 0)) * Math.min(1, h / 4); S.qNapT = 0; }   // g/phút
   for (const k in S.xp) if (S.xp[k] > 0) S.xp[k] = Math.max(0, S.xp[k] - h);
   if (S.ddMo) { S.ddMo.t -= h; if (S.ddMo.t <= 0) S.ddMo = null; }
   // Remote – bo mạch: trễ bảo vệ 3 phút khi khởi động lại
@@ -670,8 +671,9 @@ function buoc(h) {
       if (Pp < Pt - 0.03) { themN2(P.kN2 * (Pt - Pp) * 1e5 * V / RT * h); S.khiVao = "n2"; S.huong = -1; if (S.mR > 2) baoLoi("n2gas", "Nạp nitơ khi hệ thống đang có gas – phải thu hồi gas trước."); }
     }
     if (vN && S.vang === "gas" && S.vGas && quaDT()) {
-      const Pc = Psat(S.tamb), q = Math.min(S.binh, P.cNap * (cfg.lat ? P.kLong : 1) * Math.sqrt(Math.max(0, Pc - Pp)) * h);
-      S.binh -= q; S.mR += q; S.daNap += q; Q.napVao += q; if (q > 1e-6) { S.khiVao = "gas"; S.huong = -1; }
+      const Pc = Psat(S.tamb), dPn = Math.max(0, Pc - Pp);
+      const q = Math.min(S.binh, P.cNap * (cfg.lat ? P.kLong * Math.sqrt(dPn) : dPn / Math.sqrt(14)) * h);
+      S.binh -= q; S.mR += q; S.daNap += q; S.qNapT = (S.qNapT || 0) + q; Q.napVao += q; if (q > 1e-6) { S.khiVao = "gas"; S.huong = -1; }
       if (q > 0 && (cfg.th === "lap" || cfg.th === "sua") && Q.hutMin > 1000) baoLoi("napchuahut", "Nạp gas khi chưa hút chân không đạt (≤ 1.000 micron): không khí, hơi nước còn trong hệ thống.");
       if (q > 0 && MC === "R410A" && !cfg.lat) baoLoi("hoi410", "Nạp R410A dạng hơi – R410A là hỗn hợp, nạp hơi làm lệch thành phần; phải lật ngược chai để nạp lỏng (mở hé van khi máy chạy).");
       if (q > 0 && cfg.lat && S.mn && !S.baoLong) { S.baoLong = true; ghiLog("Nạp lỏng khi máy đang chạy: chỉ mở hé van thấp áp, nạp từ từ để lỏng kịp hóa hơi, tránh va đập lỏng máy nén."); }
@@ -927,7 +929,9 @@ function vanHai() {                  // van 2 ngả – ống lỏng (lục giá
     ghiLog(`Dùng lục giác mở van 2 ngả (ống lỏng) – vặn ngược chiều kim đồng hồ đến hết${iso0 ? `; gas từ dàn nóng tràn vào ống nối, dàn lạnh` : ""}.`);
   } else {
     if (!S.v3) { tachDanNong(); ghiLog("Khóa van 2 ngả – hai van chặn đều khóa: dàn nóng cách ly với ống nối, dàn lạnh."); }
-    else if (S.mn) { ghiLog("Khóa van 2 ngả khi máy đang chạy: gas lỏng không qua ống lỏng nữa – máy nén hút gas trong dàn lạnh, ống nối dồn về dàn nóng (thu hồi gas)."); if (!Q.khoaV2) Q.khoaV2 = "dat"; }
+    else if (S.mn) { const nap = S.vang === "gas" && S.vGas && S.vL && mo();
+      ghiLog(nap ? "Khóa van 2 ngả khi đang nạp gas, máy chạy: máy nén hút gas phía ống nối, dàn lạnh – áp suất hút giảm nên gas từ chai vào hệ thống nhanh hơn. Nạp xong phải mở lại van 2 ngả."
+        : "Khóa van 2 ngả khi máy đang chạy: gas lỏng không qua ống lỏng nữa – máy nén hút gas trong dàn lạnh, ống nối dồn về dàn nóng (thu hồi gas)."); if (!Q.khoaV2) Q.khoaV2 = "dat"; }
     else { ghiLog("Khóa van 2 ngả (máy đang dừng)."); if (cfg.th === "thuhoi" && !Q.khoaV2) Q.khoaV2 = "dung"; }
     if (cfg.th === "thuhoi" && S.mn && Q.chayTruoc < 180) baoLoi("chayngan", `Khóa van 2 ngả khi máy mới chạy ${fmt(Q.chayTruoc / 60, 1)} phút – nên chạy ổn định ≥ 3 phút để gas phân bố đều.`);
   }
@@ -1229,9 +1233,9 @@ function dungSoDo() {
   el("rect", { x: 450, y: 368, width: 12, height: 12, rx: 2, class: "vk" }, SV.cuaNap);
   SV.nap = el("rect", { x: 445, y: 369, width: 6, height: 10, rx: 2, fill: "var(--fg)" }, SV.cuaNap);
   el("title", {}, SV.cuaNap, "Cửa nạp (van kim): lắp / tháo ống xanh");
-  el("text", { x: 420, y: 352, class: "t-s", "text-anchor": "end" }, "Van 3 ngả");
-  el("text", { x: 420, y: 366, class: "t-s t-mu", "text-anchor": "end" }, "cửa nạp");
-  el("text", { x: 418, y: 456, class: "t-s", "text-anchor": "end" }, "Van 2 ngả");
+  el("text", { x: 474, y: 356, class: "t-s", "text-anchor": "end" }, "Van 3 ngả");
+  el("text", { x: 474, y: 393, class: "t-s t-mu", "text-anchor": "end", style: "font-size:10px" }, "cửa nạp");
+  el("text", { x: 480, y: 448, class: "t-s", "text-anchor": "end" }, "Van 2 ngả");
   SV.v3T = el("text", { x: 493, y: 405, class: "t-v", "text-anchor": "middle", style: "font-size:9.5px" }, "");
   SV.v2T = el("text", { x: 493, y: 429, class: "t-v", "text-anchor": "middle", style: "font-size:9.5px" }, "");
   // 4 rắc co và bọt xà phòng
@@ -1339,6 +1343,8 @@ function dungSoDo() {
   el("rect", { x: 1010, y: 970, width: 80, height: 16, rx: 2, fill: "var(--glass)" });
   SV.can = el("text", { x: 1050, y: 982, class: "t-m", "text-anchor": "middle", style: "fill:var(--led);font-size:10.5px" }, "");
   SV.gasP = el("text", { x: 1050, y: 934, class: "t-s", "text-anchor": "middle", style: "fill:#fff;font-size:9.5px;pointer-events:none" }, "");
+  SV.gasChai = el("text", { x: 1096, y: 900, class: "t-s", "text-anchor": "start" }, "");
+  SV.gasChai2 = el("text", { x: 1096, y: 914, class: "t-s t-mu", "text-anchor": "start", style: "font-size:10px" }, "");
   el("text", { x: 1050, y: 1002, class: "t-v", "text-anchor": "middle", style: "font-size:10.5px" }, "Chai gas trên cân");
   // Ống mềm: xanh (bộ đồng hồ → cửa nạp van 3 ngả), vàng (cổng giữa → dụng cụ), đỏ (treo)
   SV.hL = day("hL", "M560,816 L560,832 Q560,844 548,844 L438,844 Q426,844 426,832 L426,386 Q426,374 438,374 L446,374", "--h-lo");
@@ -1396,6 +1402,7 @@ function dungSoDo() {
   SV.ttDK = nhanTT(286, 386, "⏻ REMOTE", 58);
   el("text", { x: 440, y: 1001, class: "t-s t-mu", style: "font-size:10px" }, "◌ đầu nối ống: bấm để nối / tháo · nhãn viền xanh: bấm vận hành");
   SV.canMode = el("text", { x: 1150, y: 940, class: "t-s", "text-anchor": "middle", style: "font-size:10px" }, "");
+  SV.canToc = el("text", { x: 1150, y: 954, class: "t-s", "text-anchor": "middle", style: "font-size:10px;fill:var(--accent)" }, "");
   el("circle", { cx: 762, cy: 850, r: 3.5, fill: "var(--fg)" });
   SV.doLab = el("text", { x: 770, y: 846, class: "t-s t-mu" }, "ống đỏ treo");
   SV.hLlab = el("text", { x: 420, y: 640, class: "t-v", "text-anchor": "end", style: "fill:var(--h-lo)" }, "");
@@ -1709,6 +1716,7 @@ function capNhatSoDo() {
   miniKim(SV.rg1, pn * PSI / 4000);
   SV.n2Chai.textContent = `chai N₂ ${fmt(pn * PSI, 0)} psig`; SV.n2Chai2.textContent = `${fmt(pn, 0)} bar ở ${fmt(S.tamb, 0)} °C`;
   SV.gasP.textContent = `${fmt(pg * PSI, 0)} psig`;
+  SV.gasChai.textContent = `chai ${MC} ${fmt(pg * PSI, 0)} psig`; SV.gasChai2.textContent = S.binh > 0.5 ? `${fmt(pg, 1)} bar ở ${fmt(S.tamb, 0)} °C` : "chai hết gas";
   SV.bomLed.setAttribute("fill", S.bom ? "var(--ok)" : "var(--idle)");
   miniKim(SV.rg2, S.vN2 ? cfg.n2 / 800 : 0);
   SV.n2Set.textContent = `đặt ${cfg.n2} psig`;
@@ -1720,7 +1728,8 @@ function capNhatSoDo() {
   SV.longGas.setAttribute("y", cfg.lat ? 870 : 922); SV.longGas.setAttribute("height", Math.max(6, 40 * clamp(S.binh / P.binhGas, 0.15, 1)));
   SV.binhGas.setAttribute("fill", MC === "R22" ? "#2b8a3e" : MC === "R410A" ? "#c2255c" : "#4dabf7");
   SV.can.textContent = fmt(canCan(), 1) + " g";
-  SV.canMode.textContent = cfg.napMode === "tudong" ? (S.tuDong ? `tự động ${fmt(S.daNap, 0)}/${cfg.mNap} g` : `tự động · đặt ${cfg.mNap} g`) : `nạp tay${S.daNap > 0.05 ? ` · ${fmt(S.daNap, 0)} g` : ""}`;
+  SV.canMode.textContent = (cfg.napMode === "tudong" ? (S.tuDong ? `tự động ${fmt(S.daNap, 0)}/${cfg.mNap} g` : `tự động · đặt ${cfg.mNap} g`) : `nạp tay${S.daNap > 0.05 ? ` · ${fmt(S.daNap, 0)} g` : ""}`);
+  SV.canToc.textContent = S.tocNap > 0.5 ? `gas vào ${fmt(S.tocNap, 0)} g/phút` : "";
   SV.canMode.setAttribute("style", `font-size:10px;fill:${S.tuDong ? "var(--ok)" : "var(--muted)"}`);
   // Bảng đo
   const lamp = trangThai();
