@@ -368,7 +368,7 @@ const TH = {
   sua: { ten: "Lắp đặt sau khi sửa chữa", nho: "hệ thống trống, toàn không khí ẩm – nạp lại toàn bộ" }
 };
 // 4 rắc co ống nối: dàn lạnh (ống hơi, ống lỏng), dàn nóng (nối van 3 ngả – ống hơi, van 2 ngả – ống lỏng)
-const RC = { lH: { ten: "rắc co ống hơi – dàn lạnh", x: 356, y: 101, dung: false }, lL: { ten: "rắc co ống lỏng – dàn lạnh", x: 356, y: 486, dung: false },
+const RC = { lH: { ten: "rắc co ống hơi – dàn lạnh", x: 386, y: 300, dung: false }, lL: { ten: "rắc co ống lỏng – dàn lạnh", x: 386, y: 336, dung: false, duoi: true },
   nH: { ten: "rắc co ống hơi – van 3 ngả (dàn nóng)", x: 493, y: 350, dung: true }, nL: { ten: "rắc co ống lỏng – van 2 ngả (dàn nóng)", x: 493, y: 474, dung: true } };
 const dsXi = () => Object.keys(RC).filter(k => S.ro[k] !== "kin");
 const TT_RC = { mo: "Mở", ho: "Siết hở", kin: "Siết kín" };
@@ -1032,7 +1032,7 @@ const VUNG = { day: "O", cK: "O", long: "O", mao: "O", lo1: "O", hut2: "O", hut3
 const BEN = { day: "hi", cK: "hi", long: "hi", mao: "mid", lo1: "lo", lo2: "lo", cE: "lo", hut1: "lo", hut2: "lo", hut3: "lo", cua: "lo" };
 const HUT1 = [[290, 101], [363, 101], [363, 300], [493, 300], [493, 364]];
 const LO1 = [[736, 408], [516, 408], [516, 451], [504, 451]];                       // ra ống mao → van 2 ngả
-const LO2 = [[493, 462], [493, 486], [343, 486], [343, 136], [336, 128], [320, 128], [312, 136], [312, 336], [290, 336]];   // van 2 ngả → dàn lạnh
+const LO2 = [[493, 462], [493, 486], [410, 486], [410, 336], [343, 336], [343, 136], [336, 128], [320, 128], [312, 136], [312, 336], [290, 336]];   // van 2 ngả → dàn lạnh
 function xoan(base, buoc, R) {
   const out = [];
   for (let i = 1; i < base.length; i++) {
@@ -1165,8 +1165,8 @@ function dungSoDo() {
   SV.frH = tuyet(15);
   ong("hut1", HUT1, 8);
   SV.bub = {};
-  el("text", { x: 390, y: 502, class: "t-s t-mu", "text-anchor": "middle" }, "ống lỏng");
-  el("text", { x: 428, y: 294, class: "t-s t-mu", "text-anchor": "middle" }, "ống hơi");
+  el("text", { x: 452, y: 502, class: "t-s t-mu", "text-anchor": "middle" }, "ống lỏng");
+  el("text", { x: 458, y: 318, class: "t-s t-mu", "text-anchor": "middle" }, "ống hơi");
   SV.ongLab = el("text", { x: 506, y: 492, class: "t-s t-mu" }, "");
 
   // ---------- Dàn nóng (phải) ----------
@@ -1242,22 +1242,24 @@ function dungSoDo() {
   SV.rc = {};
   for (const k in RC) { const r = RC[k]; SV.rc[k] = racCo(r.x, r.y, r.dung);
     SV.rc[k].nhan = el("text", { x: r.dung ? r.x + 12 : r.x - 2, y: r.dung ? r.y + 4 : r.y + 20, class: "t-v", "text-anchor": r.dung ? "start" : "middle", style: "font-size:9.5px;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
-    SV.rc[k].xiT = el("text", { x: r.dung ? r.x - 19 : r.x + 14, y: r.dung ? (r.y < 400 ? r.y - 13 : r.y + 18) : r.y + 4, class: "t-s", "text-anchor": r.dung ? "end" : "start", style: "font-size:9.5px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
-    SV.rc[k].luong = luong(r.x + (r.dung ? -8 : 0), r.y + (r.dung ? 0 : -8), r.dung ? -1 : 0.2, r.dung ? 0.2 : -1);
+    const D = r.duoi ? 1 : 0;                         // rắc co ống lỏng dàn lạnh: luồng khí, nhãn hướng xuống dưới
+    SV.rc[k].xiT = el("text", { x: r.dung ? r.x - 19 : D ? r.x : r.x + 14, y: r.dung ? (r.y < 400 ? r.y - 13 : r.y + 18) : D ? r.y + 70 : r.y - 28, class: "t-s", "text-anchor": r.dung ? "end" : D ? "middle" : "start", style: "font-size:9.5px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
+    SV.rc[k].luong = luong(r.x + (r.dung ? -8 : 0), r.y + (r.dung ? 0 : D ? 8 : -8), r.dung ? -1 : 0.2, r.dung ? 0.2 : D ? 1 : -1);
     el("title", {}, SV.rc[k].g, r.ten + " – bấm để mở / siết hở / siết kín / xà phòng");
-    const g = SV.bub[k] = el("g", { opacity: 0, style: "pointer-events:none" }), bx = r.dung ? r.x - 14 : r.x - 6, by = r.y - 9;
-    for (let i = 0; i < 6; i++) el("circle", { cx: bx + (i % 3) * 6, cy: by - (i > 2 ? 6 : 0), r: 2.4 + (i % 2), fill: "none", stroke: "var(--s-am)", "stroke-width": 1.3, class: "bub", style: `animation-delay:${(i * 0.18).toFixed(2)}s` }, g);
-    el("text", { x: r.dung ? r.x - 20 : r.x + 14, y: r.dung ? r.y + 4 : r.y - 14, class: "t-v", "text-anchor": r.dung ? "end" : "start", style: "fill:var(--bad);paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, g, "sủi bọt");
+    const g = SV.bub[k] = el("g", { opacity: 0, style: "pointer-events:none" }), bx = r.dung ? r.x - 14 : r.x - 6, by = D ? r.y + 9 : r.y - 9;
+    for (let i = 0; i < 6; i++) el("circle", { cx: bx + (i % 3) * 6, cy: by + (i > 2 ? 6 : 0) * (D ? 1 : -1), r: 2.4 + (i % 2), fill: "none", stroke: "var(--s-am)", "stroke-width": 1.3, class: "bub", style: `animation-delay:${(i * 0.18).toFixed(2)}s` }, g);
+    el("text", { x: r.dung ? r.x - 20 : D ? r.x : r.x + 14, y: r.dung ? r.y + 4 : D ? r.y + 30 : r.y - 14, class: "t-v", "text-anchor": r.dung ? "end" : D ? "middle" : "start", style: "fill:var(--bad);paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, g, "sủi bọt");
     el("title", {}, g, r.ten);
     // màng xà phòng (bôi lên rắc co) và giọt nước xà phòng bị hút vào khi chân không
     SV.xpF = SV.xpF || {}; SV.nuoc = SV.nuoc || {};
     const fm = SV.xpF[k] = el("g", { opacity: 0, style: "pointer-events:none" });
     el("ellipse", { cx: r.x, cy: r.y, rx: r.dung ? 9 : 13, ry: r.dung ? 13 : 9, fill: "rgba(231,245,255,.55)", stroke: "#74c0fc", "stroke-width": 1, "stroke-dasharray": "2 2" }, fm);
-    fm.tx = el("text", { x: r.dung ? r.x + 12 : r.x + 14, y: r.dung ? r.y - 16 : r.y + 20, class: "t-v", style: "font-size:9.5px;fill:#1971c2;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, fm, "");
+    fm.tx = el("text", { x: r.dung ? r.x + 12 : D ? r.x : r.x + 14, y: r.dung ? r.y - 16 : D ? r.y + 30 : r.y - 14, class: "t-v", "text-anchor": D ? "middle" : "start", style: "font-size:9.5px;fill:#1971c2;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, fm, "");
     const gn = SV.nuoc[k] = el("g", { opacity: 0, style: "pointer-events:none" });
-    for (let i = 0; i < 5; i++) { const dx = r.dung ? -22 - (i % 2) * 6 : (i - 2) * 5, dy = r.dung ? (i - 2) * 5 : -20 - (i % 2) * 6;
-      el("circle", { cx: r.x + (r.dung ? -3 : 0), cy: r.y + (r.dung ? 0 : -3), r: 2.2, fill: "#339af0", class: "giot", style: `--dx:${dx}px;--dy:${dy}px;animation-delay:${(i * 0.26).toFixed(2)}s` }, gn); }
-    el("text", { x: r.dung ? r.x - 20 : r.x + 14, y: r.dung ? r.y + 22 : r.y - 22, class: "t-v", "text-anchor": r.dung ? "end" : "start", style: "font-size:9.5px;fill:#1971c2;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, gn, "nước xà phòng bị hút vào"); }
+    for (let i = 0; i < 5; i++) { const dx = r.dung ? -22 - (i % 2) * 6 : (i - 2) * 5, dy = r.dung ? (i - 2) * 5 : (-20 - (i % 2) * 6) * (D ? -1 : 1);
+      el("circle", { cx: r.x + (r.dung ? -3 : 0), cy: r.y + (r.dung ? 0 : D ? 3 : -3), r: 2.2, fill: "#339af0", class: "giot", style: `--dx:${dx}px;--dy:${dy}px;animation-delay:${(i * 0.26).toFixed(2)}s` }, gn); }
+    const nt = el("text", { x: r.dung ? r.x - 20 : D ? r.x : r.x + 14, y: r.dung ? r.y + 22 : D ? r.y + 40 : r.y - 22, class: "t-v", "text-anchor": r.dung ? "end" : D ? "middle" : "start", style: "font-size:9.5px;fill:#1971c2;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, gn, D ? "" : "nước xà phòng bị hút vào");
+    if (D) { el("tspan", { x: r.x, dy: 0 }, nt, "nước xà phòng"); el("tspan", { x: r.x, dy: 12 }, nt, "bị hút vào"); } }
   // Menu thao tác rắc co trên sơ đồ
   RC_MENU = el("g", { style: "display:none" });
   el("rect", { x: 0, y: 0, width: 268, height: 50, rx: 6, fill: "var(--surface)", stroke: "var(--accent)", "stroke-width": 1.4 }, RC_MENU);
