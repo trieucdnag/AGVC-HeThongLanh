@@ -32,6 +32,7 @@ và **Streamlit Community Cloud**.
 | [`AGVC_MoPhongNapGasTuLanh`](AGVC_MoPhongNapGasTuLanh) | **Mô phỏng thao tác hút chân không – thử xì – nạp gas tủ lạnh mono** (lấy phần hệ thống lạnh của `AGVC_MoPhongTuLanhMono`): **thao tác thực tế** – lắp ống xanh vào van nạp, mở/khóa van thấp áp – cao áp, chuyển ống vàng sang máy hút chân không / chai nitơ / chai gas trên cân / để hở, đuổi khí ống, bật máy hút, mở van chai, trừ bì cân, cắm điện máy nén, bấm ống – hàn kín; **khí đi theo chênh lệch áp suất** (dưới 0 psig mà thông ra ngoài thì không khí ẩm lọt vào); **sự cố phát sinh theo không khí, hơi nước còn lại** (áp suất ngưng cao, nghẹt ẩm ống mao theo chu kỳ); màu ống theo nhiệt độ, bọt gas lỏng/hơi màu theo nhiệt độ, không khí ẩm hạt trắng viền đen, nitơ hạt xám, băng ẩm; nhãn t – P các điểm 2, 2', 3, 3a, 1a, 1; ống mao 3 → 3a; tự đánh giá quy trình, ghi lỗi thao tác; **tủ lạnh 2 cửa / tủ mát**; R600a / R134a / R290 | 8517 | không dùng |
 | [`AGVC_MoPhongNapGasAC`](AGVC_MoPhongNapGasAC) | **Mô phỏng thao tác hút chân không – thử xì – nạp gas máy điều hòa mono** (Non-Inverter, ống mao; kế thừa `AGVC_MoPhongNapGasTuLanh` và mô hình `AGVC_MoPhongAC_Non_Inverter`): sơ đồ bố trí theo bản vẽ tác giả – dàn lạnh (lồng sóc quay từ dưới lên), ống nối với **4 rắc co thao tác được (mở / siết hở / siết kín)**, **van 2 ngả – van 3 ngả có cửa nạp**, dàn nóng (bình tách lỏng, máy nén rôto, quạt hút gió phải → trái, cánh quay trên hình elip, dàn ngưng, phin lọc, ống mao); **2 tình huống**: lắp đặt mới (dàn nóng có sẵn gas, nạp bổ sung theo chiều dài ống) và lắp đặt sau khi sửa chữa (nạp lại toàn bộ); **giả lập sự cố rắc co**: dàn lạnh kín / không kín × dàn nóng kín / không kín (bôi bọt tìm chỗ xì, loe lại – siết); mở – khóa van chặn bằng lục giác, remote (trễ 3 phút), nạp hơi / **nạp lỏng** (R410A), đuổi gió ống; 9 000 – 24 000 BTU/h; R32 / R410A / R22; tự đánh giá quy trình, ghi lỗi thao tác | 8518 | không dùng |
 | [`AGVC_MoPhongNgungTu`](AGVC_MoPhongNgungTu) | **Mô phỏng theo thời gian mô hình thí nghiệm quá trình ngưng tụ GUNT WL 230**: bình thủy tinh đun sôi nước cất bằng điện trở 3 kW, hai ống ngưng giải nhiệt nước – **ống đồng mờ (ngưng tụ màng)** và **ống mạ vàng (ngưng tụ giọt)** có hoạt cảnh màng nước, giọt ngưng, bọt sôi; van chỉnh lưu lượng V1, V2, bơm tia nước hút chân không, van thông khí, nạp khí không ngưng, rơ-le áp suất, van an toàn; đồng hồ số T1…T7, F1, F2, P1 như bảng máy; tính Q, q, **hệ số tỏa nhiệt khi ngưng α** (thế số), so với Nusselt / Griffith; đồ thị theo thời gian, **bảng ghi số liệu thí nghiệm**, đồ thị α – Δt, xuất CSV; chạy bằng trình duyệt hoặc Streamlit | 8519 | không dùng |
+| [`AGVC_MoPhongET411C`](AGVC_MoPhongET411C) | **Mô phỏng theo thời gian mô hình hệ thống lạnh nén hơi GUNT ET 411C** (R513A): máy nén kín, **dàn ngưng tụ và dàn bay hơi trong suốt** tô màu theo vùng làm mát hơi – ngưng tụ – quá lạnh / sôi – quá nhiệt, bình chứa cao áp, kính xem lỏng, lưu lượng kế, bình tách lỏng; **so sánh van tiết lưu nhiệt với ống mao 1,5 m – 3 m – 6 m**; **nạp thiếu / nạp thừa môi chất** qua bình chứa dự trữ; rơ-le áp suất PSH, PSL; đồng hồ số P1, P2, T1…T5, F1, E1; **chu trình trên đồ thị lgP-h**, bảng điểm nút, tính Q0, COP, hiệu suất máy nén (thế số), chẩn đoán; đồ thị theo thời gian, **bảng ghi số liệu thí nghiệm**, xuất CSV; chạy bằng trình duyệt hoặc Streamlit | 8520 | không dùng |
 
 | Một cấp nén | Kho đông – kho mát |
 |---|---|
@@ -126,6 +127,12 @@ và **Streamlit Community Cloud**.
 **Mô phỏng mô hình thí nghiệm quá trình ngưng tụ GUNT WL 230 (AGVC_MoPhongNgungTu)**
 
 ![](docs/images/sodo_mophong_ngung_tu.png)
+
+**Mô phỏng mô hình hệ thống lạnh nén hơi GUNT ET 411C (AGVC_MoPhongET411C)**
+
+![](docs/images/sodo_mophong_et411c.png)
+
+![](docs/images/dothi_et411c.png)
 
 ## Chức năng chính
 - **Sơ đồ mô phỏng hoạt động** vẽ lại theo dữ liệu nhập tay hoặc MQTT: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, dàn chia vùng theo entanpi, đồng hồ áp suất, thẻ cảm biến (đánh dấu giá trị nhận từ MQTT), đèn cảnh báo.

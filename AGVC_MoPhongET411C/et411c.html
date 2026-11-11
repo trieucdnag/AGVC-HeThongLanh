@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AGVC – Mô phỏng mô hình hệ thống lạnh nén hơi (GUNT ET 411C)</title>
+<!-- Nguồn: tools/template.html → python tools/gen.py → python tools/build.py → et411c.html (nhúng logo, bảng tính chất R513A) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Bố cục: thanh mô phỏng → [sơ đồ động | bảng máy: đồng hồ số + thao tác] → [lgP-h | tính toán] → đồ thị → bảng ghi số liệu → nhật ký */
+:root{
+  --bg:#e9edf0; --surface:#ffffff; --ink:#18212a; --muted:#5a6873; --line:#c8d0d6; --accent:#245b8f; --accent-ink:#ffffff;
+  --svgbg:#f6f8f9; --panel:#dfe3e6; --eq:#e1e7ec; --eqs:#5f6e79; --pipeo:#4b5862; --tagb:#ffffff;
+  --plate:#22282d; --plate-ink:#f1f3f4; --lcd:#0e2a1d; --lcd-ink:#86f0b0;
+  --hot:#e03131; --cond:#f76707; --liq:#f0a400; --wet:#1c7ed6; --suc:#0ca678; --cu:#b87333; --glass:#a5d8ff;
+  --ok:#2f9e44; --warn:#e8900c; --crit:#e03131; --off:#a3adb5;
+  --c1:#b3541e; --c2:#b8860b; --c3:#1c7ed6; --c4:#7048e8; --c5:#2f9e44;
+  --f-disp:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161a; --surface:#192026; --ink:#e4eaee; --muted:#97a6b0; --line:#2b353d; --accent:#6ea8e0; --accent-ink:#0d1418;
+  --svgbg:#151b20; --panel:#1f272e; --eq:#26303a; --eqs:#8f9eaa; --pipeo:#0a0e11; --tagb:#1d252c;
+  --plate:#0c1013; --plate-ink:#e8ecee; --lcd:#081a12; --lcd-ink:#7cf0a8;
+  --hot:#ff5f5f; --cond:#ff9a3c; --liq:#ffcd3c; --wet:#58b8ff; --suc:#3ae0a1; --cu:#c98549; --glass:#1c3a52;
+  --ok:#51cf66; --warn:#ffa94d; --crit:#ff6b6b; --off:#56616a;
+  --c1:#f08c4a; --c2:#f0c040; --c3:#58b8ff; --c4:#b197fc; --c5:#51cf66; color-scheme:dark}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+.wrap{max-width:1640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-disp);font-weight:700;margin:0;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+header.top h1{font-size:clamp(26px,3.2vw,38px);line-height:1.05;text-transform:uppercase}
+header.top .brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+header.top .brand img{width:56px;height:56px;object-fit:contain;flex:none}
+header.top .school{font-family:var(--f-disp);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase}
+header.top .eyebrow{font-size:12.5px;color:var(--muted)}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:86ch}
+.credit{font-size:12.5px;color:var(--muted);text-align:right}
+.credit b{color:var(--ink);font-weight:600}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.pill{font-family:var(--f-disp);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:999px;border:2px solid currentColor;display:inline-flex;align-items:center;gap:8px}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill.s-run{color:var(--ok)} .pill.s-trans{color:var(--accent)} .pill.s-idle{color:var(--muted)} .pill.s-flt{color:var(--crit)}
+.pill.s-flt::before{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.clock{font-family:var(--f-mono);font-size:15px;font-variant-numeric:tabular-nums}
+.clock small{font-family:var(--f-body);color:var(--muted);font-size:12px;margin-right:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 13px/1 var(--f-body);padding:7px 10px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.btn{font:600 13px/1 var(--f-body);padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.sp{flex:1}
+
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);gap:14px;align-items:start}
+@media (max-width:1100px){.main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.dg{background:var(--svgbg);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+#dg{display:block;width:100%;min-width:720px;height:auto}
+#dg text{font-family:var(--f-disp);fill:var(--ink)}
+#dg .lbl{font-size:15px;font-weight:600}
+#dg .sm{font-size:13px;fill:var(--muted);font-weight:500}
+#dg .tag rect{fill:var(--tagb);stroke:var(--line);rx:3}
+#dg .tag text{font-family:var(--f-mono);font-size:12.5px;font-weight:700}
+#dg .tag .k{font-family:var(--f-disp);font-size:13px;fill:var(--muted);font-weight:600}
+.po{fill:none;stroke:var(--pipeo);stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+.pi{fill:none;stroke-width:5.5;stroke-linejoin:round;stroke-linecap:round}
+.pf{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:5 13;stroke-linecap:round;opacity:.85}
+.eq{fill:var(--eq);stroke:var(--eqs);stroke-width:1.5}
+.vk{cursor:pointer}
+.vk:hover .eq{stroke:var(--accent);stroke-width:2.5}
+
+/* Bảng máy */
+.unit{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.plate{background:var(--plate);color:var(--plate-ink);border-radius:5px;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.plate span{font-family:var(--f-disp);font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+.plate small{font-size:11.5px;opacity:.8}
+.lcds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px}
+.col h3{font-size:15px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.col h3 i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.lcd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
+.lcd label{font-size:11.5px;color:var(--muted);line-height:1.25}
+.lcd label b{color:var(--ink);font-family:var(--f-disp);font-size:14px}
+.lcd output{font-family:var(--f-mono);font-weight:700;font-size:17px;background:var(--lcd);color:var(--lcd-ink);padding:3px 8px;border-radius:4px;min-width:96px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lcd output small{font-size:11px;font-weight:500;opacity:.85;margin-left:3px}
+.ctl{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px;display:grid;gap:9px}
+.ctl h3{font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.row{display:grid;grid-template-columns:150px 1fr 82px;align-items:center;gap:8px}
+.row label{font-size:12.5px}
+.row output{font-family:var(--f-mono);font-size:13px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.lampr{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}
+.lampr span{display:inline-flex;align-items:center;gap:6px}
+.lamp{width:12px;height:12px;border-radius:50%;background:var(--off);border:1px solid rgba(0,0,0,.35);display:inline-block}
+.lamp.on{background:var(--lc,var(--ok));box-shadow:0 0 8px var(--lc,var(--ok))}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.hint b{color:var(--ink)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:1000px){.two{grid-template-columns:1fr}}
+.calc{display:grid;gap:5px;font-size:13.5px;margin-top:8px}
+.calc div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.calc .f{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);flex:1 1 300px}
+.calc .v{font-family:var(--f-mono);font-weight:700;white-space:nowrap}
+.calc .n{flex:0 0 190px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;display:inline-block;border-radius:2px}
+.tblw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:4px 7px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{background:var(--panel);font-family:var(--f-disp);font-size:13.5px;letter-spacing:.03em;text-align:center}
+td:nth-child(2),td:nth-child(3){text-align:left}
+#log{font-family:var(--f-mono);font-size:12px;max-height:190px;overflow:auto;margin:8px 0 0;padding:0;list-style:none}
+#log li{padding:2px 0;border-bottom:1px dashed var(--line)}
+#log li.w{color:var(--warn)} #log li.c{color:var(--crit)}
+ol.steps{margin:6px 0 0;padding-left:20px;font-size:13px}
+ol.steps li{margin-bottom:3px}
+.coil{fill:none;stroke-linejoin:round;stroke-linecap:butt}
+.br.off{opacity:.38}
+.diag{font-size:13px;margin:0;padding:8px 10px;border-radius:6px;border-left:4px solid var(--ok);background:var(--surface)}
+.diag.w{border-left-color:var(--warn)} .diag.c{border-left-color:var(--crit)}
+.diag b{font-family:var(--f-disp);font-size:15px;letter-spacing:.03em;text-transform:uppercase;display:block}
+.lcds3{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+#lgph text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+#lgph .pt{font-family:var(--f-disp);font-size:15px;font-weight:700;fill:var(--ink)}
+table.np td:nth-child(2){text-align:left;white-space:normal}
+.klist{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;padding:8px 12px;border-top:1px solid var(--line)}
+.klist span{display:inline-flex;align-items:center;gap:6px}
+.legend em{font-style:normal}
+.klist i{width:18px;height:5px;display:inline-block;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="brand"><img src="data:image/png;base64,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" alt="Logo Trường Cao đẳng nghề An Giang" width="56" height="56"><div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh</div></div></div>
+    <h1>Mô phỏng mô hình hệ thống lạnh nén hơi ET 411C</h1>
+    <p>Mô hình GUNT ET 411C: máy nén kín, dàn ngưng tụ và dàn bay hơi ống cánh trong suốt có quạt, môi chất R513A. So sánh van tiết lưu nhiệt với ống mao dài 1,5 m – 3 m – 6 m; khảo sát nạp thiếu, nạp thừa môi chất qua bình chứa dự trữ; dựng chu trình trên đồ thị lgP-h, tính năng suất lạnh, hệ số lạnh và hiệu suất máy nén.</p>
+  </div>
+  <div class="credit">Tác giả: <b>ThS. Lê Vĩnh Triều</b><br>Trưởng bộ môn Điện lạnh</div>
+</header>
+
+<div class="bar" role="toolbar" aria-label="Điều khiển mô phỏng">
+  <span class="pill s-idle" id="pill">Dừng</span>
+  <span class="clock"><small>Thời gian mô phỏng</small><span id="clk">00:00:00</span></span>
+  <div class="grp"><span>Tốc độ</span>
+    <div class="seg" id="spd">
+      <button data-s="0" aria-pressed="false">Tạm dừng</button><button data-s="1" aria-pressed="true">×1</button><button data-s="5" aria-pressed="false">×5</button><button data-s="20" aria-pressed="false">×20</button><button data-s="60" aria-pressed="false">×60</button>
+    </div></div>
+  <span class="sp"></span>
+  <div class="grp"><span>Trạng thái đầu</span>
+    <button class="btn" id="ps-txv">Ổn định · van TXV</button>
+    <button class="btn" id="ps-cap">Ổn định · ống mao 3 m</button>
+    <button class="btn" id="ps-low">Nạp thiếu</button>
+    <button class="btn" id="ps-high">Nạp thừa</button>
+    <button class="btn" id="ps-cold">Khởi động nguội</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="dg"><svg id="dg" viewBox="0 52 980 700" role="img" aria-label="Sơ đồ mô hình ET 411C: máy nén, dàn ngưng tụ, bình chứa cao áp, phin lọc, lưu lượng kế, cụm tiết lưu, dàn bay hơi, bình tách lỏng, bình chứa dự trữ">
+    <defs>
+      <clipPath id="cpRec"><rect x="675" y="520" width="50" height="130" rx="10"/></clipPath>
+      <clipPath id="cpSep"><rect x="135" y="510" width="65" height="120" rx="10"/></clipPath>
+      <clipPath id="cpRes"><rect x="395" y="540" width="50" height="110" rx="10"/></clipPath>
+    </defs>
+    <!-- Hai dàn trong suốt: vỏ, cánh, quạt -->
+    <g id="hx"></g>
+    <g id="pipes"></g>
+    <g id="coils"></g>
+
+    <!-- Bình chứa cao áp -->
+    <rect x="675" y="520" width="50" height="130" rx="10" class="eq"/>
+    <rect id="lvRec" x="675" y="600" width="50" height="50" fill="var(--liq)" opacity=".8" clip-path="url(#cpRec)"/>
+    <rect x="675" y="520" width="50" height="130" rx="10" fill="none" stroke="var(--eqs)" stroke-width="1.5"/>
+    <text x="733" y="585" class="lbl">Bình chứa</text><text x="733" y="601" class="lbl">cao áp</text><text x="733" y="618" class="sm" id="tRec"></text>
+    <!-- Bình tách lỏng -->
+    <rect x="135" y="510" width="65" height="120" rx="10" class="eq"/>
+    <rect id="lvSep" x="135" y="630" width="65" height="0" fill="var(--wet)" opacity=".8" clip-path="url(#cpSep)"/>
+    <rect x="135" y="510" width="65" height="120" rx="10" fill="none" stroke="var(--eqs)" stroke-width="1.5"/>
+    <text x="167" y="650" text-anchor="middle" class="lbl">Bình tách lỏng</text><text x="167" y="666" text-anchor="middle" class="sm" id="tSep"></text>
+    <!-- Bình chứa dự trữ -->
+    <rect x="395" y="540" width="50" height="110" rx="10" class="eq"/>
+    <rect id="lvRes" x="395" y="600" width="50" height="50" fill="var(--liq)" opacity=".8" clip-path="url(#cpRes)"/>
+    <rect x="395" y="540" width="50" height="110" rx="10" fill="none" stroke="var(--eqs)" stroke-width="1.5"/>
+    <text x="453" y="588" class="lbl">Bình chứa dự trữ</text><text x="453" y="605" class="sm" id="tRes"></text>
+    <g class="vk" id="kAdd" role="button" tabindex="0" aria-label="Van nạp thêm môi chất VN"><rect x="398" y="662" width="44" height="36" fill="transparent" pointer-events="all"/><path d="M409 668l11 12 11-12zM409 692l11-12 11 12z" class="eq" id="vAdd"/></g>
+    <text x="436" y="685" class="sm">VN · nạp thêm</text>
+    <g class="vk" id="kRem" role="button" tabindex="0" aria-label="Van rút bớt môi chất VR"><rect x="480" y="420" width="40" height="40" fill="transparent" pointer-events="all"/><path d="M488 429l12 11-12 11zM512 429l-12 11 12 11z" class="eq" id="vRem"/></g>
+    <text x="500" y="420" text-anchor="middle" class="sm">VR · rút bớt</text>
+
+    <!-- Phin lọc – sấy, kính xem lỏng, lưu lượng kế -->
+    <rect x="578" y="610" width="24" height="52" rx="6" class="eq"/><path d="M578 622h24M578 650h24" stroke="var(--eqs)" stroke-width="1"/>
+    <text x="570" y="640" text-anchor="end" class="sm">Phin lọc – sấy</text>
+    <rect x="577" y="520" width="26" height="52" rx="4" class="eq"/><path id="fmFloat" d="M583 560h14l-7 -9z" fill="var(--crit)"/>
+    <circle cx="590" cy="482" r="11" fill="var(--svgbg)" stroke="var(--eqs)" stroke-width="2.5"/><circle id="sgFill" cx="590" cy="482" r="8" fill="var(--liq)" opacity=".85"/>
+    <g id="sgBub" fill="#fff" stroke="var(--eqs)" stroke-width=".6"><circle cx="586" cy="485" r="2.6"/><circle cx="592" cy="479" r="2"/><circle cx="594" cy="486" r="1.6"/></g>
+    <text x="606" y="478" class="sm">Kính xem</text><text x="606" y="493" class="sm">lỏng</text>
+
+    <!-- Máy nén kín -->
+    <circle id="cmpRing" cx="850" cy="600" r="44" fill="none" stroke="var(--crit)" stroke-width="3" opacity="0"/>
+    <circle cx="850" cy="600" r="38" class="eq"/>
+    <g id="rotor"><path d="M850 600l0 -24a10 10 0 0 1 9 14zM850 600l20.8 12a10 10 0 0 1 -16.6 0.8zM850 600l-20.8 12a10 10 0 0 1 7.6 -14.8z" fill="var(--eqs)"/></g>
+    <circle cx="850" cy="600" r="5" fill="var(--svgbg)" stroke="var(--eqs)"/>
+    <text x="896" y="598" class="lbl">Máy nén kín</text><text x="896" y="614" class="sm" id="tCmp"></text>
+    <!-- Rơ-le áp suất -->
+    <path d="M850 535H890" stroke="var(--eqs)" stroke-width="2"/><rect x="890" y="524" width="48" height="22" rx="3" class="eq" id="bPSH"/><text x="914" y="540" text-anchor="middle" class="sm" style="font-weight:700">PSH</text>
+    <path d="M780 676H800" stroke="var(--eqs)" stroke-width="2"/><rect x="800" y="665" width="48" height="22" rx="3" class="eq" id="bPSL"/><text x="824" y="681" text-anchor="middle" class="sm" style="font-weight:700">PSL</text>
+
+    <!-- Áp kế -->
+    <path d="M250 530H282" stroke="var(--eqs)" stroke-width="2"/><g id="gLP"></g>
+    <path d="M850 505H818" stroke="var(--eqs)" stroke-width="2"/><g id="gHP"></g>
+
+    <!-- Cụm tiết lưu -->
+    <text x="545" y="104" text-anchor="middle" class="lbl">Cụm tiết lưu</text>
+    <path id="bulb" d="M470 110V72H30V430H72" fill="none" stroke="var(--cu)" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <rect x="72" y="424" width="16" height="12" rx="3" fill="var(--cu)" stroke="var(--eqs)"/>
+    <text x="40" y="66" class="sm">Bầu cảm nhiệt của van TXV</text>
+    <g id="mani"></g>
+
+    <!-- Nhãn dàn -->
+    <text x="60" y="142" class="lbl">Dàn bay hơi</text>
+    <text x="714" y="142" class="lbl">Dàn ngưng tụ</text>
+    <text x="172" y="418" text-anchor="middle" class="sm" id="tEv"></text>
+    <text x="832" y="418" text-anchor="middle" class="sm" id="tCd"></text>
+    <g id="fit"></g>
+    <g id="tags"></g>
+  </svg>
+  <div class="klist" aria-label="Chú giải màu ống">
+    <span><i style="background:var(--hot)"></i>Hơi quá nhiệt cao áp</span><span><i style="background:var(--cond)"></i>Đang ngưng tụ</span><span><i style="background:var(--liq)"></i>Lỏng cao áp</span><span><i style="background:var(--wet)"></i>Hơi ẩm – đang sôi</span><span><i style="background:var(--suc)"></i>Hơi hút</span>
+    <span style="color:var(--muted)">Bấm vào van trên sơ đồ để chọn phần tử tiết lưu, nạp thêm hoặc rút bớt môi chất.</span>
+  </div></div>
+
+  <div class="unit">
+    <div class="plate"><span>ET 411C · Hệ thống lạnh nén hơi</span><small>R513A · áp suất dư trên đồng hồ</small></div>
+    <div class="lcds">
+      <div class="col"><h3><i style="background:var(--wet)"></i>Phía thấp áp</h3>
+        <div class="lcd"><label><b>P1</b><br>Áp suất hút</label><output id="oP1"></output></div>
+        <div class="lcd"><label><b>T4</b><br>Vào dàn bay hơi</label><output id="oT4"></output></div>
+        <div class="lcd"><label><b>T5</b><br>Ra dàn bay hơi</label><output id="oT5"></output></div>
+        <div class="lcd"><label><b>T1</b><br>Hút máy nén</label><output id="oT1"></output></div>
+      </div>
+      <div class="col"><h3><i style="background:var(--hot)"></i>Phía cao áp</h3>
+        <div class="lcd"><label><b>P2</b><br>Áp suất đẩy</label><output id="oP2"></output></div>
+        <div class="lcd"><label><b>T2</b><br>Đẩy máy nén</label><output id="oT2"></output></div>
+        <div class="lcd"><label><b>T3</b><br>Lỏng trước tiết lưu</label><output id="oT3"></output></div>
+        <div class="lcd"><label><b>F1</b><br>Lưu lượng môi chất</label><output id="oF1"></output></div>
+      </div>
+    </div>
+    <div class="col lcds3">
+      <div class="lcd"><label><b>E1</b><br>Công suất máy nén</label><output id="oE1"></output></div>
+      <div class="lcd"><label><b>t<sub>kk</sub></b><br>Không khí phòng</label><output id="oTa"></output></div>
+    </div>
+    <p class="diag" id="diag"></p>
+
+    <div class="ctl">
+      <h3>Nguồn và máy nén</h3>
+      <div class="sw">
+        <button class="btn" id="bMain" aria-pressed="false">Công tắc nguồn</button>
+        <button class="btn" id="bComp" aria-pressed="false">Máy nén</button>
+      </div>
+      <div class="lampr">
+        <span><i class="lamp" id="lPow"></i>Nguồn</span>
+        <span><i class="lamp" id="lCmp"></i>Máy nén chạy</span>
+        <span><i class="lamp" id="lPSH" style="--lc:#e03131"></i>PSH áp suất cao</span>
+        <span><i class="lamp" id="lPSL" style="--lc:#e03131"></i>PSL áp suất thấp</span>
+        <span><i class="lamp" id="lWet" style="--lc:#e8900c"></i>Lỏng về máy nén</span>
+      </div>
+    </div>
+    <div class="ctl">
+      <h3>Quạt và không khí</h3>
+      <div class="row"><label for="rFk">Quạt dàn ngưng tụ</label><input type="range" id="rFk" min="0" max="100" step="5"><output id="oFk"></output></div>
+      <div class="row"><label for="rFe">Quạt dàn bay hơi</label><input type="range" id="rFe" min="0" max="100" step="5"><output id="oFe"></output></div>
+      <div class="row"><label for="rTa">Nhiệt độ không khí</label><input type="range" id="rTa" min="18" max="38" step="0.5"><output id="oTaS"></output></div>
+    </div>
+    <div class="ctl">
+      <h3>Phần tử tiết lưu</h3>
+      <div class="seg" id="dev">
+        <button data-d="txv" aria-pressed="true">Van TXV</button><button data-d="c15" aria-pressed="false">Ống mao 1,5 m</button><button data-d="c30" aria-pressed="false">Ống mao 3 m</button><button data-d="c60" aria-pressed="false">Ống mao 6 m</button>
+      </div>
+      <div class="row"><label for="rSh">Quá nhiệt đặt của TXV</label><input type="range" id="rSh" min="3" max="14" step="0.5"><output id="oSh"></output></div>
+    </div>
+    <div class="ctl">
+      <h3>Lượng môi chất</h3>
+      <div class="sw">
+        <button class="btn" id="bAdd" aria-pressed="false">Nạp thêm (VN)</button>
+        <button class="btn" id="bRem" aria-pressed="false">Rút bớt (VR)</button>
+        <button class="btn" id="bNom">Về lượng nạp chuẩn</button>
+      </div>
+      <p class="hint" id="chg"></p>
+    </div>
+  </div>
+</div>
+
+<div class="two">
+  <section class="card"><h2>Chu trình trên đồ thị lgP-h · R513A</h2>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Nén 1–2, tiết lưu 3–4</span><span><i style="background:var(--hot)"></i>Ngưng tụ 2–3</span><span><i style="background:var(--wet)"></i>Bay hơi 4–1</span><span><i style="background:var(--warn)"></i>Nén đoạn nhiệt 1–2s</span></div>
+    <svg class="chart" id="lgph" viewBox="0 0 640 400" role="img" aria-label="Đồ thị lgP-h của chu trình theo số đo hiện tại"></svg>
+    <div class="tblw"><table class="np"><thead><tr><th>Điểm</th><th>Vị trí</th><th>t, °C</th><th>p, bar</th><th>h, kJ/kg</th><th>x</th></tr></thead><tbody id="npb"></tbody></table></div>
+  </section>
+  <section class="card"><h2>Tính toán theo số đo hiện tại</h2>
+    <p class="hint">Áp suất tuyệt đối p = p<sub>dư</sub> + 1,013 bar. Entanpi tra theo bảng R513A (h′ = 200 kJ/kg ở 0 °C).</p>
+    <div class="calc" id="calc"></div></section>
+</div>
+
+<div class="two">
+  <section class="card"><h2>Nhiệt độ theo thời gian</h2>
+    <div class="legend"><span><i style="background:var(--c3)"></i><em>t<sub>0</sub> bay hơi</em></span><span><i style="background:var(--c1)"></i><em>t<sub>k</sub> ngưng tụ</em></span><span><i style="background:var(--c5)"></i>T1 hút</span><span><i style="background:var(--crit)"></i>T2 đẩy</span></div>
+    <svg class="chart" id="ch1" viewBox="0 0 640 260"></svg></section>
+  <section class="card"><h2>Năng suất lạnh, công suất, lưu lượng</h2>
+    <div class="legend"><span><i style="background:var(--c3)"></i><em>Q<sub>0</sub>, W</em></span><span><i style="background:var(--crit)"></i>E1 công suất điện, W</span><span><i style="background:var(--c4)"></i>F1, kg/h (trục phải)</span></div>
+    <svg class="chart" id="ch2" viewBox="0 0 640 260"></svg></section>
+</div>
+
+<section class="card">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h2>Bảng ghi số liệu thí nghiệm</h2><span class="sp"></span>
+    <button class="btn pri" id="bRec">Ghi điểm đo</button><button class="btn" id="bCsv">Xuất CSV</button><button class="btn" id="bClr">Xóa bảng</button></div>
+  <p class="hint">Chờ số đo ổn định rồi bấm <b>Ghi điểm đo</b>. Áp suất P1, P2 ghi theo bar dư như đọc trên áp kế.</p>
+  <div class="tblw"><table><thead><tr><th>#</th><th>Giờ</th><th>Tiết lưu</th><th>Môi chất, kg</th><th>Quạt NT, %</th><th>Quạt BH, %</th><th>t<sub>kk</sub></th><th>P1</th><th>P2</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>F1, kg/h</th><th>E1, W</th><th>SH, K</th><th>SC, K</th><th>Q<sub>0</sub>, W</th><th>COP</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+
+<div class="two">
+  <section class="card"><h2>Bài thí nghiệm gợi ý</h2>
+    <ol class="steps">
+      <li><b>Nhận biết chu trình:</b> chạy ổn định với van TXV, quan sát vùng làm mát hơi – ngưng tụ – quá lạnh trong dàn ngưng và vùng sôi – quá nhiệt trong dàn bay hơi; đối chiếu bốn điểm nút trên đồ thị lgP-h.</li>
+      <li><b>So sánh phần tử tiết lưu:</b> lần lượt chọn ống mao 1,5 m, 3 m, 6 m; ghi áp suất hút, độ quá nhiệt, lưu lượng, Q<sub>0</sub>, COP. Nhận xét ống mao ngắn (ngập lỏng) và ống mao dài (thiếu lỏng).</li>
+      <li><b>Thay đổi tải:</b> giảm quạt dàn bay hơi với van TXV rồi với ống mao 3 m; so sánh khả năng tự điều chỉnh của hai loại.</li>
+      <li><b>Nạp thiếu môi chất:</b> mở VR rút dần môi chất về bình chứa dự trữ, theo dõi mức lỏng bình chứa cao áp, bọt ở kính xem lỏng, áp suất hút, độ quá nhiệt.</li>
+      <li><b>Nạp thừa môi chất:</b> mở VN nạp thêm đến khi bình chứa cao áp đầy; theo dõi độ quá lạnh, áp suất ngưng tụ, công suất máy nén.</li>
+      <li><b>Giải nhiệt kém:</b> giảm quạt dàn ngưng tụ đến khi rơ-le áp suất cao PSH tác động.</li>
+    </ol></section>
+  <section class="card"><h2>Nhật ký vận hành</h2><ul id="log"></ul></section>
+</div>
+</div>
+
+<script>
+'use strict';
+const W = {"sat":{"T":[-50,-48,-46,-44,-42,-40,-38,-36,-34,-32,-30,-28,-26,-24,-22,-20,-18,-16,-14,-12,-10,-8,-6,-4,-2,0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80],"p":[0.359863,0.401775,0.44753,0.497375,0.551568,0.610376,0.674072,0.742938,0.817264,0.897347,0.983493,1.07601,1.17523,1.28146,1.39505,1.51633,1.64566,1.78338,1.92985,2.08545,2.25053,2.42549,2.6107,2.80656,3.01345,3.23178,3.46196,3.70439,3.9595,4.2277,4.50943,4.80512,5.1152,5.44012,5.78034,6.13631,6.50848,6.89734,7.30335,7.72699,8.16876,8.62914,9.10865,9.60779,10.1271,10.6671,11.2282,11.8112,12.4165,13.0447,13.6963,14.3721,15.0725,15.7983,16.5501,17.3285,18.1342,18.9681,19.8307,20.7229,21.6456,22.5996,23.5858,24.6053,25.6591,26.7483],"hl":[136954.0,139374.0,141801.0,144235.0,146676.0,149126.0,151582.0,154047.0,156520.0,159001.0,161491.0,163989.0,166496.0,169011.0,171536.0,174070.0,176614.0,179167.0,181731.0,184304.0,186888.0,189482.0,192087.0,194703.0,197331.0,199970.0,202620.0,205283.0,207959.0,210647.0,213348.0,216062.0,218791.0,221533.0,224291.0,227063.0,229851.0,232655.0,235476.0,238314.0,241170.0,244044.0,246938.0,249851.0,252786.0,255742.0,258721.0,261723.0,264751.0,267805.0,270887.0,273998.0,277141.0,280316.0,283527.0,286776.0,290065.0,293398.0,296779.0,300212.0,303703.0,307258.0,310884.0,314592.0,318393.0,322304.0],"hv":[343904.0,345219.0,346536.0,347852.0,349169.0,350485.0,351800.0,353114.0,354427.0,355739.0,357048.0,358355.0,359659.0,360960.0,362258.0,363552.0,364842.0,366127.0,367408.0,368684.0,369955.0,371219.0,372478.0,373729.0,374974.0,376211.0,377440.0,378661.0,379872.0,381075.0,382267.0,383449.0,384620.0,385779.0,386926.0,388059.0,389179.0,390284.0,391374.0,392447.0,393503.0,394541.0,395559.0,396557.0,397533.0,398486.0,399414.0,400316.0,401190.0,402033.0,402844.0,403620.0,404359.0,405057.0,405712.0,406319.0,406873.0,407371.0,407805.0,408169.0,408455.0,408653.0,408752.0,408735.0,408584.0,408275.0],"sv":[1674.13,1671.74,1669.49,1667.37,1665.38,1663.52,1661.77,1660.13,1658.61,1657.18,1655.86,1654.62,1653.48,1652.43,1651.45,1650.56,1649.74,1648.99,1648.3,1647.68,1647.13,1646.63,1646.18,1645.79,1645.44,1645.14,1644.88,1644.65,1644.47,1644.32,1644.19,1644.1,1644.03,1643.97,1643.94,1643.92,1643.92,1643.92,1643.93,1643.94,1643.94,1643.95,1643.94,1643.92,1643.88,1643.82,1643.74,1643.62,1643.47,1643.28,1643.04,1642.74,1642.38,1641.95,1641.43,1640.83,1640.13,1639.31,1638.36,1637.26,1635.98,1634.52,1632.82,1630.86,1628.58,1625.91],"rl":[1369.69,1364.16,1358.61,1353.03,1347.43,1341.8,1336.15,1330.46,1324.74,1318.99,1313.21,1307.39,1301.54,1295.65,1289.72,1283.75,1277.73,1271.68,1265.58,1259.43,1253.23,1246.98,1240.68,1234.32,1227.91,1221.43,1214.9,1208.3,1201.63,1194.89,1188.08,1181.19,1174.22,1167.17,1160.03,1152.8,1145.48,1138.05,1130.52,1122.88,1115.12,1107.24,1099.22,1091.08,1082.78,1074.34,1065.73,1056.95,1047.98,1038.81,1029.44,1019.83,1009.99,999.873,989.475,978.765,967.715,956.29,944.453,932.156,919.346,905.955,891.903,877.087,861.38,844.611],"rv":[2.14928,2.38253,2.63545,2.90921,3.20499,3.52406,3.86768,4.23719,4.63394,5.05935,5.51488,6.00202,6.52233,7.07741,7.66892,8.29855,8.96809,9.67936,10.4343,11.2348,12.0829,12.9808,13.9306,14.9347,15.9954,17.1152,18.2967,19.5427,20.856,22.2395,23.6965,25.2302,26.8442,28.542,30.3277,32.2053,34.1793,36.2543,38.4354,40.7278,43.1374,45.6703,48.3332,51.1332,54.0782,57.1766,60.4377,63.8717,67.4896,71.3038,75.3279,79.577,84.0683,88.8207,93.8559,99.1985,104.877,110.923,117.376,124.281,131.69,139.67,148.298,157.675,167.927,179.222],"cpv":[740.396,746.246,752.172,758.176,764.262,770.434,776.694,783.046,789.493,796.039,802.686,809.439,816.3,823.275,830.366,837.579,844.918,852.387,859.992,867.74,875.635,883.685,891.898,900.282,908.845,917.597,926.55,935.715,945.105,954.735,964.621,974.78,985.232,995.999,1007.1,1018.58,1030.44,1042.74,1055.5,1068.77,1082.6,1097.03,1112.14,1127.98,1144.64,1162.21,1180.79,1200.49,1221.47,1243.88,1267.92,1293.81,1321.82,1352.28,1385.58,1422.2,1462.76,1507.99,1558.85,1616.57,1682.77,1759.62,1850.08,1958.36,2090.6,2256.11]},"sup":{"T":[-50,-45,-40,-35,-30,-25,-20,-15,-10,-5,0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80],"D":[0,10,20,30,40,50,60,70,80,90,100,110,120,130],"h":[[343904.0,351381.0,359019.0,366830.0,374819.0,382987.0,391335.0,399864.0,408571.0,417457.0,426518.0,435754.0,445162.0,454740.0],[347194.0,354813.0,362584.0,370520.0,378629.0,386912.0,395373.0,404009.0,412822.0,421809.0,430970.0,440303.0,449805.0,459475.0],[350485.0,358250.0,366157.0,374221.0,382452.0,390853.0,399427.0,408173.0,417091.0,426182.0,435443.0,444873.0,454471.0,464234.0],[353771.0,361687.0,369733.0,377929.0,386285.0,394806.0,403494.0,412351.0,421377.0,430572.0,439934.0,449463.0,459156.0,469012.0],[357048.0,365120.0,373310.0,381641.0,390124.0,398767.0,407572.0,416542.0,425676.0,434976.0,444441.0,454068.0,463858.0,473808.0],[360310.0,368544.0,376882.0,385351.0,393965.0,402732.0,411657.0,420741.0,429986.0,439392.0,448960.0,458687.0,468574.0,478619.0],[363552.0,371954.0,380445.0,389056.0,397805.0,406699.0,415745.0,424945.0,434302.0,443816.0,453488.0,463317.0,473302.0,483442.0],[366769.0,375346.0,383995.0,392753.0,401639.0,410663.0,419833.0,429152.0,438622.0,448246.0,458024.0,467955.0,478039.0,488275.0],[369955.0,378714.0,387528.0,396437.0,405465.0,414622.0,423918.0,433358.0,442944.0,452679.0,462564.0,472598.0,482782.0,493115.0],[373104.0,382055.0,391039.0,400105.0,409277.0,418572.0,427997.0,437560.0,447264.0,457112.0,467105.0,477245.0,487530.0,497960.0],[376211.0,385362.0,394524.0,403751.0,413074.0,422508.0,432066.0,441754.0,451579.0,461541.0,471645.0,481891.0,492279.0,502808.0],[379268.0,388630.0,397977.0,407373.0,416850.0,426429.0,436122.0,445939.0,455886.0,465966.0,476181.0,486535.0,497027.0,507656.0],[382267.0,391852.0,401394.0,410965.0,420602.0,430330.0,440162.0,450111.0,460182.0,470381.0,480711.0,491174.0,501771.0,512503.0],[385201.0,395023.0,404770.0,414522.0,424326.0,434207.0,444183.0,454267.0,464466.0,474786.0,485232.0,495806.0,506510.0,517345.0],[388059.0,398135.0,408098.0,418042.0,428018.0,438057.0,448181.0,458403.0,468733.0,479177.0,489742.0,500429.0,511241.0,522180.0],[390831.0,401181.0,411373.0,421517.0,431673.0,441877.0,452153.0,462517.0,472981.0,483552.0,494237.0,505040.0,515962.0,527007.0],[393503.0,404151.0,414588.0,424943.0,435287.0,445662.0,456096.0,466606.0,477207.0,487909.0,498717.0,509636.0,520671.0,531824.0],[396061.0,407036.0,417735.0,428314.0,438856.0,449409.0,460005.0,470667.0,481409.0,492243.0,503177.0,514217.0,525366.0,536628.0],[398486.0,409824.0,420808.0,431625.0,442375.0,453113.0,463879.0,474696.0,485584.0,496554.0,507617.0,518779.0,530044.0,541418.0],[400756.0,412503.0,423797.0,434869.0,445838.0,456771.0,467712.0,478691.0,489728.0,500839.0,512033.0,523320.0,534704.0,546191.0],[402844.0,415058.0,426693.0,438040.0,449241.0,460378.0,471502.0,482648.0,493840.0,505094.0,516424.0,527838.0,539344.0,550947.0],[404713.0,417471.0,429486.0,441129.0,452578.0,463929.0,475245.0,486564.0,497915.0,509318.0,520787.0,532332.0,543962.0,555682.0],[406319.0,419724.0,432163.0,444130.0,455843.0,467421.0,478937.0,490437.0,501953.0,513508.0,525119.0,536798.0,548555.0,560395.0],[407596.0,421792.0,434713.0,447034.0,459030.0,470849.0,482574.0,494262.0,505949.0,517661.0,529419.0,541235.0,553121.0,565085.0],[408455.0,423647.0,437122.0,449832.0,462134.0,474207.0,486152.0,498036.0,509900.0,521775.0,533683.0,545641.0,557660.0,569749.0],[408759.0,425257.0,439374.0,452514.0,465146.0,477490.0,489667.0,501755.0,513803.0,525846.0,537910.0,550012.0,562167.0,574384.0],[408275.0,426582.0,441451.0,455071.0,468060.0,480691.0,493113.0,505414.0,517653.0,529870.0,542094.0,554345.0,566639.0,578988.0]],"s":[[1674.13,1706.9,1738.98,1770.46,1801.4,1831.87,1861.88,1891.48,1920.69,1949.52,1978.0,2006.15,2033.97,2061.48],[1668.41,1701.09,1733.06,1764.41,1795.22,1825.55,1855.43,1884.89,1913.96,1942.67,1971.02,1999.03,2026.72,2054.11],[1663.52,1696.13,1727.99,1759.23,1789.93,1820.14,1849.89,1879.22,1908.17,1936.74,1964.97,1992.85,2020.42,2047.68],[1659.36,1691.92,1723.7,1754.85,1785.44,1815.54,1845.18,1874.39,1903.22,1931.67,1959.78,1987.54,2014.99,2042.13],[1655.86,1688.39,1720.11,1751.18,1781.69,1811.68,1841.22,1870.32,1899.04,1927.38,1955.37,1983.02,2010.36,2037.39],[1652.94,1685.47,1717.16,1748.17,1778.59,1808.5,1837.94,1866.95,1895.56,1923.8,1951.68,1979.22,2006.45,2033.37],[1650.56,1683.11,1714.77,1745.74,1776.1,1805.93,1835.29,1864.21,1892.72,1920.86,1948.64,1976.09,2003.21,2030.02],[1648.64,1681.23,1712.9,1743.83,1774.15,1803.92,1833.2,1862.04,1890.47,1918.51,1946.2,1973.55,2000.57,2027.29],[1647.13,1679.8,1711.49,1742.41,1772.69,1802.41,1831.63,1860.39,1888.74,1916.71,1944.31,1971.56,1998.5,2025.12],[1645.98,1678.75,1710.48,1741.41,1771.67,1801.35,1830.52,1859.22,1887.5,1915.39,1942.91,1970.08,1996.93,2023.46],[1645.14,1678.04,1709.84,1740.79,1771.04,1800.7,1829.83,1858.48,1886.7,1914.52,1941.96,1969.06,1995.82,2022.27],[1644.56,1677.62,1709.51,1740.51,1770.78,1800.42,1829.52,1858.13,1886.29,1914.05,1941.43,1968.45,1995.14,2021.51],[1644.19,1677.46,1709.47,1740.53,1770.82,1800.47,1829.55,1858.12,1886.25,1913.95,1941.27,1968.22,1994.84,2021.13],[1644.0,1677.51,1709.66,1740.81,1771.15,1800.81,1829.88,1858.44,1886.52,1914.18,1941.45,1968.34,1994.89,2021.12],[1643.92,1677.72,1710.06,1741.31,1771.72,1801.41,1830.49,1859.03,1887.09,1914.71,1941.93,1968.77,1995.27,2021.43],[1643.92,1678.07,1710.62,1742.01,1772.5,1802.24,1831.34,1859.88,1887.92,1915.51,1942.69,1969.49,1995.93,2022.03],[1643.94,1678.5,1711.31,1742.87,1773.46,1803.26,1832.4,1860.95,1888.98,1916.55,1943.7,1970.46,1996.85,2022.9],[1643.93,1678.98,1712.1,1743.86,1774.58,1804.46,1833.64,1862.21,1890.25,1917.81,1944.93,1971.65,1998.0,2024.0],[1643.82,1679.47,1712.94,1744.94,1775.81,1805.8,1835.04,1863.65,1891.7,1919.26,1946.36,1973.06,1999.37,2025.33],[1643.55,1679.91,1713.82,1746.09,1777.15,1807.26,1836.58,1865.23,1893.31,1920.87,1947.97,1974.64,2000.92,2026.85],[1643.04,1680.26,1714.68,1747.27,1778.55,1808.8,1838.22,1866.94,1895.05,1922.63,1949.72,1976.38,2002.64,2028.53],[1642.17,1680.48,1715.49,1748.47,1780.0,1810.42,1839.96,1868.75,1896.91,1924.51,1951.61,1978.26,2004.51,2030.37],[1640.83,1680.49,1716.23,1749.64,1781.46,1812.08,1841.75,1870.64,1898.85,1926.49,1953.61,1980.27,2006.5,2032.34],[1638.85,1680.24,1716.83,1750.76,1782.92,1813.77,1843.59,1872.58,1900.87,1928.55,1955.7,1982.36,2008.59,2034.43],[1635.98,1679.64,1717.27,1751.8,1784.34,1815.45,1845.45,1874.57,1902.94,1930.68,1957.86,1984.54,2010.78,2036.6],[1631.87,1678.62,1717.51,1752.73,1785.7,1817.1,1847.31,1876.57,1905.04,1932.84,1960.07,1986.78,2013.02,2038.84],[1625.91,1677.08,1717.48,1753.5,1786.97,1818.7,1849.13,1878.55,1907.14,1935.03,1962.3,1989.04,2015.31,2041.13]],"r":[[2.14928,2.04993,1.96026,1.8787,1.80408,1.73546,1.67211,1.61339,1.5588,1.50788,1.46027,1.41564,1.37371,1.33423],[2.76965,2.64236,2.52761,2.42331,2.32792,2.24023,2.15925,2.08419,2.01439,1.94927,1.88836,1.83125,1.77757,1.72702],[3.52406,3.36261,3.21731,3.08539,2.96481,2.85401,2.75171,2.6569,2.56872,2.48645,2.40949,2.3373,2.26944,2.20552],[4.43207,4.22913,4.04689,3.88165,3.73077,3.5922,3.46433,3.34585,3.23567,3.13288,3.03671,2.94651,2.86169,2.78178],[5.51488,5.2618,5.03512,4.82996,4.64286,4.47119,4.31288,4.16626,4.02994,3.9028,3.78386,3.67229,3.56739,3.46855],[6.79543,6.482,6.20214,5.94939,5.71926,5.50835,5.31403,5.13417,4.96705,4.81121,4.66546,4.52878,4.40027,4.27917],[8.29855,7.91273,7.56944,7.26023,6.97921,6.72205,6.48538,6.2665,6.06326,5.87385,5.69676,5.53072,5.37465,5.2276],[10.0512,9.57874,9.16006,8.78405,8.44312,8.13167,7.84542,7.58098,7.33564,7.10714,6.89362,6.69351,6.50546,6.32833],[12.0829,11.5067,10.9986,10.5439,10.1326,9.75765,9.41361,9.0962,8.802,8.52824,8.27259,8.03312,7.80818,7.59638],[14.4257,13.7257,13.1116,12.5642,12.0705,11.6216,11.2104,10.8316,10.481,10.155,9.85085,9.56614,9.29885,9.04729],[17.1152,16.2671,15.5275,14.8711,14.2813,13.7462,13.2573,12.8076,12.392,12.006,11.6462,11.3097,10.994,10.6971],[20.1907,19.1654,18.2772,17.4928,16.7907,16.1557,15.5769,15.0456,14.5553,14.1006,13.6773,13.2817,12.9109,12.5623],[23.6965,22.4585,21.3942,20.4595,19.6265,18.8757,18.193,17.5679,16.9921,16.459,15.9632,15.5005,15.0671,14.66],[27.6824,26.1884,24.9151,23.8039,22.8182,21.9332,21.131,20.3983,19.7247,19.1022,18.5241,17.9852,17.481,17.0078],[32.2053,30.4021,28.8802,27.5613,26.3977,25.3574,24.4176,23.5615,22.7764,22.0521,21.3807,20.7556,20.1714,19.6238],[37.3313,35.1525,33.334,31.7705,30.3994,29.1793,28.0811,27.0839,26.1716,25.3318,24.5547,23.8323,23.1582,22.5268],[43.1374,40.4998,38.3261,36.474,34.8606,33.4322,32.152,30.9934,29.9363,28.9655,28.069,27.2369,26.4616,25.7363],[49.7156,46.5128,43.912,41.7185,39.8218,38.1522,36.6627,35.3195,34.0977,32.9786,31.9472,30.9918,30.1029,29.2726],[57.1766,53.2715,50.1546,47.5558,45.3274,43.3783,41.6479,40.0938,38.6849,37.3979,36.2145,35.1205,34.1043,33.1566],[65.6569,60.8693,57.1249,54.0438,51.4262,49.1527,47.1453,45.3502,43.7287,42.2518,40.8973,39.6477,38.4892,37.4104],[75.3279,69.4169,64.9044,61.2469,58.1719,55.5215,53.1953,51.125,49.262,47.5706,46.0235,44.5996,43.282,42.0572],[86.4106,79.0465,73.5869,69.2378,65.6238,62.5353,59.842,57.4573,55.3203,53.3866,51.6231,50.0039,48.5088,47.1214],[99.1985,89.9185,83.2809,78.0984,73.8481,70.2496,67.1335,64.3896,61.9416,59.7346,57.7279,55.8903,54.1972,52.6291],[114.097,102.229,94.113,87.9219,82.9185,78.7256,75.1224,71.9682,69.1675,66.6523,64.3727,62.2908,60.3772,58.6085],[131.69,116.222,106.231,98.8143,92.918,88.0318,83.8672,80.2445,77.0438,74.1812,71.5955,69.2408,67.0817,65.0904],[152.886,132.202,119.811,110.898,103.941,98.2456,93.4339,89.2762,85.6222,82.3681,79.4392,76.7799,74.3478,72.1096],[179.222,150.56,135.06,124.315,116.097,109.457,103.899,99.1305,94.9627,91.2676,87.9541,84.9549,82.2191,79.7072]]},"dome":{"p":[0.359863,0.401775,0.44753,0.497375,0.551568,0.610376,0.674072,0.742938,0.817264,0.897347,0.983493,1.07601,1.17523,1.28146,1.39505,1.51633,1.64566,1.78338,1.92985,2.08545,2.25053,2.42549,2.6107,2.80656,3.01345,3.23178,3.46196,3.70439,3.9595,4.2277,4.50943,4.80512,5.1152,5.44012,5.78034,6.13631,6.50848,6.89734,7.30335,7.72699,8.16876,8.62914,9.10865,9.60779,10.1271,10.6671,11.2282,11.8112,12.4165,13.0447,13.6963,14.3721,15.0725,15.7983,16.5501,17.3285,18.1342,18.9681,19.8307,20.7229,21.6456,22.5996,23.5858,24.6053,25.6591,26.7483,29.0389,30.2434,31.4902],"hl":[136954.0,139374.0,141801.0,144235.0,146676.0,149126.0,151582.0,154047.0,156520.0,159001.0,161491.0,163989.0,166496.0,169011.0,171536.0,174070.0,176614.0,179167.0,181731.0,184304.0,186888.0,189482.0,192087.0,194703.0,197331.0,199970.0,202620.0,205283.0,207959.0,210647.0,213348.0,216062.0,218791.0,221533.0,224291.0,227063.0,229851.0,232655.0,235476.0,238314.0,241170.0,244044.0,246938.0,249851.0,252786.0,255742.0,258721.0,261723.0,264751.0,267805.0,270887.0,273998.0,277141.0,280316.0,283527.0,286776.0,290065.0,293398.0,296779.0,300212.0,303703.0,307258.0,310884.0,314592.0,318393.0,322304.0,330552.0,334966.0,339665.0],"hv":[343904.0,345219.0,346536.0,347852.0,349169.0,350485.0,351800.0,353114.0,354427.0,355739.0,357048.0,358355.0,359659.0,360960.0,362258.0,363552.0,364842.0,366127.0,367408.0,368684.0,369955.0,371219.0,372478.0,373729.0,374974.0,376211.0,377440.0,378661.0,379872.0,381075.0,382267.0,383449.0,384620.0,385779.0,386926.0,388059.0,389179.0,390284.0,391374.0,392447.0,393503.0,394541.0,395559.0,396557.0,397533.0,398486.0,399414.0,400316.0,401190.0,402033.0,402844.0,403620.0,404359.0,405057.0,405712.0,406319.0,406873.0,407371.0,407805.0,408169.0,408455.0,408653.0,408752.0,408735.0,408584.0,408275.0,407032.0,405982.0,404509.0],"pc":37.7,"hc":372087.0},"VD":0.000223087,"ETA":0.3251};
+/* ---------- Tiện ích ---------- */
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+function fm(x, n){ return (Math.abs(x) < 5e-10 ? 0 : x).toFixed(n).replace('.', ','); }
+function el(tag, at, parent){ const e = document.createElementNS(NS, tag); for(const k in at) e.setAttribute(k, at[k]); if(parent) parent.appendChild(e); return e; }
+function log(msg, cls){ if(S.quiet) return; const li = document.createElement('li'); if(cls) li.className = cls; li.textContent = clock(S.t) + '  ' + msg; const L = $('log'); L.insertBefore(li, L.firstChild); while(L.children.length > 60) L.removeChild(L.lastChild); }
+function clock(t){ const s = Math.floor(t), p = x => String(x).padStart(2,'0'); return p(Math.floor(s/3600)) + ':' + p(Math.floor(s/60)%60) + ':' + p(s%60); }
+
+/* ---------- Tính chất R513A (bảng CoolProp, nội suy) ---------- */
+const SA = W.sat, SU = W.sup;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function ipS(a, T){ let x = (T - SA.T[0]) / 2; x = clamp(x, 0, SA.T.length - 1.0001); const i = Math.floor(x), f = x - i; return a[i]*(1-f) + a[i+1]*f; }
+const LP = SA.p.map(Math.log);
+function psat(T){ return Math.exp(ipS(LP, T)); }                 // bar tuyệt đối
+function tsat(p){ let a = -50, b = 80; for(let i=0;i<36;i++){ const m=(a+b)/2; if(psat(m) < p) a = m; else b = m; } return (a+b)/2; }
+function sup(k, Ts, d){                                          // hơi quá nhiệt: k = 'h' | 's' | 'r'; Ts nhiệt độ bão hòa, d độ quá nhiệt
+  const A = SU[k]; let x = clamp((Ts - SU.T[0]) / 5, 0, SU.T.length - 1.0001), y = clamp(d / 10, 0, SU.D.length - 1.0001);
+  const i = Math.floor(x), f = x - i, j = Math.floor(y), g = y - j;
+  return (A[i][j]*(1-g) + A[i][j+1]*g)*(1-f) + (A[i+1][j]*(1-g) + A[i+1][j+1]*g)*f;
+}
+function invSup(k, Ts, v){ if(v <= sup(k, Ts, 0)) return 0; let a = 0, b = 130; for(let i=0;i<30;i++){ const m=(a+b)/2; if(sup(k, Ts, m) < v) a = m; else b = m; } return (a+b)/2; }
+
+/* ---------- Thông số mô hình (giả định cho mô phỏng, trừ các số lấy theo catalogue) ---------- */
+const PATM = 1.013;
+const VD = W.VD, ETAI = 0.72, PNL = 45, ETAC = W.ETA * 288 / (288 - PNL);   // máy nén: hiệu chỉnh 463 W / 288 W ở 7,2 / 54,4 °C
+const CK = 100, UAK = 70;        // dàn ngưng: nhiệt dung dòng không khí (300 m³/h), k·F, W/K khi quạt 100 %
+const CE = 60,  UAE = 22;        // dàn bay hơi: 180 m³/h
+const MELF = 0.22;               // kg lỏng khi dàn bay hơi ướt toàn bộ
+const MSEPMAX = 0.40;            // kg lỏng tối đa trong bình tách lỏng
+const MHOLD = 0.45;              // kg môi chất nằm trong dàn ngưng, đường ống, hơi
+const MRECMAX = 1.40;            // kg lỏng khi bình chứa cao áp 1,3 lít đầy
+const MFLOOD = 0.50;             // kg lỏng làm ngập toàn bộ dàn ngưng
+const MTOT = 2.5, MNOM = 1.5;    // tổng lượng nạp theo catalogue; lượng tuần hoàn danh định
+const CEV = 0.020, CKV = 0.035;  // quán tính phía thấp áp, cao áp, kg/K
+const PSH_OUT = 16, PSH_IN = 12, PSL_OUT = 0.3, PSL_IN = 1.5;   // rơ-le áp suất, bar dư
+const CAPL = {c15:1.5, c30:3, c60:6};
+let KCAP = 1.1e-7, KMAX = 3e-7;  // hệ số lưu lượng ống mao 3 m và van TXV mở hoàn toàn (hiệu chỉnh khi khởi tạo)
+
+const S = { t:0, speed:1, Te:28, Tk:28, Mel:0.2, Msep:0, Mc:MNOM, main:true, comp:true, fk:100, fe:100, Ta:28,
+            dev:'txv', shset:7, yi:0.4, add:false, rem:false, hp:false, lp:false, mcp:0, quiet:false };
+const D = { T1:28, T2:28, T3:28, T4:28, T5:28, F:0, SHb:0 };   // số đo hiển thị (có trễ cảm biến)
+let R = {};
+
+function effC(UA, C){ return C * (1 - Math.exp(-UA / C)); }      // ε·C, W/K (môi chất đổi pha)
+function step(dt){
+  const p0 = psat(S.Te), pk = psat(S.Tk), g0 = p0 - PATM, gk = pk - PATM;
+  if(!S.hp && gk >= PSH_OUT){ S.hp = true; log('Rơ-le áp suất cao PSH tác động ở ' + fm(gk,1) + ' bar: dừng máy nén. Kiểm tra quạt dàn ngưng, lượng môi chất.', 'c'); }
+  if(S.hp && gk <= PSH_IN){ S.hp = false; log('Áp suất đẩy về ' + fm(gk,1) + ' bar: PSH đóng lại.'); }
+  if(!S.lp && g0 <= PSL_OUT){ S.lp = true; log('Rơ-le áp suất thấp PSL tác động ở ' + fm(g0,2) + ' bar: dừng máy nén. Kiểm tra lượng môi chất, phần tử tiết lưu.', 'c'); }
+  if(S.lp && g0 >= PSL_IN){ S.lp = false; log('Áp suất hút về ' + fm(g0,2) + ' bar: PSL đóng lại.'); }
+  const run = S.main && S.comp && !S.hp && !S.lp;
+  // nạp thêm / rút bớt môi chất qua bình chứa dự trữ
+  if(S.add){ const d = Math.min(MTOT - S.Mc, 0.008*dt); S.Mc += d; if(MTOT - S.Mc < 1e-6){ S.add = false; log('Bình chứa dự trữ đã hết môi chất: đóng van nạp.', 'w'); } }
+  if(S.rem){ const d = Math.min(S.Mc - 0.15, 0.008*dt); S.Mc -= Math.max(d, 0); if(S.Mc <= 0.1501){ S.rem = false; log('Không rút thêm được môi chất: đóng van rút.', 'w'); } }
+  // phân bố môi chất
+  const mfree = S.Mc - S.Mel - S.Msep - MHOLD;
+  const mrec = clamp(mfree, 0, MRECMAX), phi = clamp((mfree - MRECMAX) / MFLOOD, 0, 1), xin = clamp(-mfree / 0.25, 0, 0.95);
+  const fk = S.main ? S.fk/100 : 0, fe = S.main ? S.fe/100 : 0;
+  const ek = effC(UAK*(0.06 + 0.94*Math.pow(fk, 0.6))*(1 - 0.8*phi), CK*(0.03 + 0.97*fk));
+  const uae = UAE*(0.06 + 0.94*Math.pow(fe, 0.6)), ee = effC(uae, CE*(0.03 + 0.97*fe));
+  // lỏng trước tiết lưu
+  const SC = xin > 0 ? 0 : 1.5 + phi*0.85*Math.max(S.Tk - S.Ta, 0), T3 = S.Tk - SC;
+  const hlk = ipS(SA.hl, S.Tk), hvk = ipS(SA.hv, S.Tk), h3 = ipS(SA.hl, T3) + xin*(hvk - hlk);
+  const hle = ipS(SA.hl, S.Te), hve = ipS(SA.hv, S.Te), hfge = hve - hle, x4 = clamp((h3 - hle)/hfge, 0, 1);
+  // dàn bay hơi: phần ướt w, độ quá nhiệt
+  const w = Math.min(1, S.Mel / MELF), dTe = S.Ta - S.Te;
+  let SH = 0;
+  if(run){ const ntu = uae*0.5*(1 - w) / (Math.max(S.mcp, 3e-4) * ipS(SA.cpv, S.Te)); SH = Math.max(dTe, 0)*(1 - Math.exp(-ntu)); }
+  // máy nén
+  let mc = 0, h1 = sup('h', S.Te, SH), h2 = hvk, h2s = hvk, T2 = S.Tk, Pel = 0;
+  if(run){
+    mc = sup('r', S.Te, SH) * VD * clamp(0.92 - 0.04*pk/p0, 0.05, 1);
+    const s1 = sup('s', S.Te, SH); h2s = Math.max(sup('h', S.Tk, invSup('s', S.Tk, s1)), h1);
+    h2 = h1 + (h2s - h1)/ETAI; T2 = S.Tk + invSup('h', S.Tk, h2); Pel = PNL + mc*(h2s - h1)/ETAC;
+  }
+  // phần tử tiết lưu
+  const dp = Math.max(pk - p0, 0)*1e5, rmix = 1 / (xin/ipS(SA.rv, S.Tk) + (1 - xin)/ipS(SA.rl, T3));
+  let K, y = 1;
+  if(S.dev === 'txv'){ const e = D.SHb - S.shset; if(run) S.yi = clamp(S.yi + 0.0015*e*dt, 0.2, 1); y = run ? clamp(S.yi + 0.05*e, 0.03, 1) : 0.05; K = y*KMAX; }
+  else K = KCAP*Math.sqrt(3 / CAPL[S.dev])*(1 + 0.012*SC);
+  let me = K*Math.sqrt(rmix*dp);
+  if(!run && S.Mel >= MELF && S.Msep >= MSEPMAX) me = 0;
+  // cân bằng lỏng dàn bay hơi, bình tách lỏng
+  let ev = (dTe >= 0 ? ee*dTe*Math.pow(w, 0.8) : ee*dTe) / hfge;
+  ev = Math.min(ev, S.Mel/dt*0.5 + me*(1 - x4));
+  S.Mel = Math.max(0, S.Mel + (me*(1 - x4) - ev)*dt);
+  let ov = 0; if(S.Mel > MELF){ ov = (S.Mel - MELF)/2; S.Mel -= ov*dt; S.Msep += ov*dt; }
+  const boil = S.Msep > 0 ? Math.min(S.Msep/dt, run ? 0.0005 : 0.00008) : 0; S.Msep -= boil*dt;
+  let slug = false; if(S.Msep > MSEPMAX){ slug = run; S.Msep = MSEPMAX; }
+  // cân bằng hơi phía thấp áp, cao áp
+  const Qk = ek*(S.Tk - S.Ta), cr = (Qk - mc*(h2 - hvk)) / (hvk - hlk);
+  S.Te = clamp(S.Te + (me*x4 + ev + boil - mc)/CEV*dt, -48, 78);
+  S.Tk = clamp(S.Tk + (mc - cr - me*xin)/CKV*dt, -45, 79);
+  if(!run && S.Te > S.Tk){ const m = (S.Te*CEV + S.Tk*CKV)/(CEV + CKV); S.Te = m; S.Tk = m; }
+  S.mcp = mc; S.t += dt;
+  // cảm biến
+  const lag = (k, v, tau) => { D[k] += (v - D[k])*Math.min(1, dt/tau); };
+  const tsu = run ? S.Te + SH : S.Te + 0.7*(S.Ta - S.Te);
+  lag('T5', tsu, 4); lag('T1', tsu, 7); lag('T2', run ? T2 : S.Ta, run ? 15 : 90); lag('T3', run || dp > 1e4 ? T3 : S.Ta, 8); lag('T4', S.Te, 3);
+  lag('F', me, 2); lag('SHb', SH, 6);
+  const zd = Qk > 1 ? clamp(mc*(h2 - hvk)/Qk, 0, 0.6) : 0;
+  R = {p0, pk, run, mc, me, h1, h2, h2s, h3, x4, SH, SC, T2, T3, Pel, Q0: mc*(h1 - h3), Qk, mrec, phi, xin, w, ov, slug, mfree, y, zd, fk, fe};
+}
+function settle(sec){ const q = S.quiet; S.quiet = true; for(let i = 0, n = Math.round(sec/0.05); i < n; i++) step(0.05); S.quiet = q; }
+function calibrate(){   // ống mao 3 m vừa với chế độ danh định (TXV giữ quá nhiệt 7 K, quạt 100 %, không khí 28 °C)
+  settle(1500); KCAP = R.y*KMAX*(1 + 0) / (1 + 0.012*R.SC); const k = KMAX; KMAX = 2.2*KCAP; S.yi *= k/KMAX;
+}
+
+/* ---------- Sơ đồ: dàn trong suốt, ống, cụm tiết lưu, áp kế, thẻ số đo ---------- */
+const DEVN = {txv:'Van TXV', c15:'Ống mao 1,5 m', c30:'Ống mao 3 m', c60:'Ống mao 6 m'}, DEVS = ['txv','c15','c30','c60'], BY = [130, 190, 250, 310];
+const PIPES = {
+  dis: {d:'M850 562V450H945V125H890V150', c:'hot'},
+  cl:  {d:'M730 400V460H700V520', c:'liq'},
+  liq: {d:'M700 650V690H590V370H650V130', c:'liq'},
+  hdB: {d:'M650 130V310', c:'liq', nf:1},
+  hdA: {d:'M330 130V220', c:'wet'},
+  hdC: {d:'M330 310V220', c:'wet'},
+  evin:{d:'M330 220H295V125H240V150', c:'wet'},
+  eo:  {d:'M80 400V470H150V510', c:'suc'},
+  suc: {d:'M185 510V485H250V710H780V625H812', c:'suc'},
+  chg: {d:'M420 650V710', c:'liq'},
+  rem: {d:'M590 440H420V540', c:'liq'},
+};
+const flow = {}, pin = {}, coil = {};
+function pipe(k, d, c, parent, nf){
+  el('path', {d, class:'po'}, parent); pin[k] = el('path', {d, class:'pi', stroke:`var(--${c})`}, parent);
+  if(!nf){ flow[k] = el('path', {d, class:'pf'}, parent); flow[k].off = 0; }
+}
+function coilPath(ox){ let d = `M${240+ox} 150V170`; for(let i=0;i<7;i++){ d += `H${(i%2 ? 225 : 95)+ox}`; if(i < 6) d += `a17.5 17.5 0 0 ${i%2 ? 1 : 0} 0 35`; } return d + `H${80+ox}V400`; }
+function gauge(g, cx, cy, min, max, nums){
+  el('circle', {cx, cy, r:28, fill:'var(--tagb)', stroke:'var(--eqs)', 'stroke-width':2.5}, g);
+  for(let v = Math.ceil(min); v <= max; v += (max > 12 ? 2 : 1)){ const a = (135 + 270*(v - min)/(max - min))*Math.PI/180, big = nums.includes(v);
+    el('line', {x1:cx + Math.cos(a)*(big ? 20 : 23), y1:cy + Math.sin(a)*(big ? 20 : 23), x2:cx + Math.cos(a)*26, y2:cy + Math.sin(a)*26, stroke:'var(--eqs)', 'stroke-width':big ? 1.6 : .8}, g);
+    if(big){ const t = el('text', {x:cx + Math.cos(a)*14, y:cy + Math.sin(a)*14 + 3, 'text-anchor':'middle', style:'font-size:9px;font-family:var(--f-mono)'}, g); t.textContent = v; } }
+  const t = el('text', {x:cx, y:cy + 21, 'text-anchor':'middle', style:'font-size:8px;fill:var(--muted)'}, g); t.textContent = 'bar';
+  const n = el('line', {x1:cx, y1:cy, x2:cx + 22, y2:cy, stroke:'var(--crit)', 'stroke-width':2, 'stroke-linecap':'round'}, g);
+  el('circle', {cx, cy, r:3, fill:'var(--eqs)'}, g);
+  return v => n.setAttribute('transform', `rotate(${(135 + 270*(clamp(v, min, max) - min)/(max - min)).toFixed(1)} ${cx} ${cy})`);
+}
+let needleLP, needleHP;
+(function(){
+  const gh = $('hx'), gp = $('pipes'), gc = $('coils');
+  for(const [ox, id] of [[0,'E'],[650,'K']]){
+    el('rect', {x:60+ox, y:150, width:200, height:250, rx:4, fill:'var(--glass)', opacity:.28}, gh);
+    for(let x = 70; x <= 250; x += 10) el('line', {x1:x+ox, y1:153, x2:x+ox, y2:397, stroke:'var(--eqs)', 'stroke-width':1, opacity:.2}, gh);
+    el('circle', {cx:160+ox, cy:275, r:64, fill:'none', stroke:'var(--eqs)', 'stroke-width':2, opacity:.4}, gh);
+    const f = el('g', {id:'fan'+id, opacity:.4}, gh);
+    for(const a of [0, 120, 240]) el('ellipse', {cx:160+ox, cy:245, rx:13, ry:30, fill:'var(--eqs)', transform:`rotate(${a} ${160+ox} 275)`}, f);
+    el('circle', {cx:160+ox, cy:275, r:8, fill:'var(--eqs)', opacity:.6}, gh);
+    el('rect', {x:60+ox, y:150, width:200, height:250, rx:4, fill:'none', stroke:'var(--eqs)', 'stroke-width':2}, gh);
+    const d = coilPath(ox); el('path', {d, class:'coil', stroke:'var(--pipeo)', 'stroke-width':13, opacity:.75}, gc);
+    coil[id+'0'] = el('path', {d, class:'coil', 'stroke-width':9}, gc);
+    coil[id+'1'] = el('path', {d, class:'coil', 'stroke-width':9, pathLength:100}, gc);
+    coil[id+'2'] = el('path', {d, class:'coil', 'stroke-width':9, pathLength:100}, gc);
+    flow['coil'+id] = el('path', {d, class:'pf'}, gc); flow['coil'+id].off = 0;
+  }
+  coil.E0.setAttribute('stroke', 'var(--suc)'); coil.E1.setAttribute('stroke', 'var(--wet)'); coil.E2.setAttribute('stroke', 'none');
+  coil.K0.setAttribute('stroke', 'var(--liq)'); coil.K1.setAttribute('stroke', 'var(--cond)'); coil.K2.setAttribute('stroke', 'var(--hot)');
+  for(const k in PIPES) pipe(k, PIPES[k].d, PIPES[k].c, gp, PIPES[k].nf);
+  // Cụm tiết lưu: 4 nhánh song song, mỗi nhánh một van chặn
+  const gm = $('mani');
+  DEVS.forEach((dv, i) => { const y = BY[i], g = el('g', {class:'br', id:'br'+i}, gm);
+    pipe('b'+i+'l', `M650 ${y}H470`, 'liq', g); pipe('b'+i+'r', `M470 ${y}H330`, 'wet', g);
+    if(i === 0){ el('path', {d:`M457 ${y-10}l13 10-13 10zM483 ${y-10}l-13 10 13 10z`, class:'eq'}, g); el('path', {d:`M470 ${y}V${y-13}M459 ${y-13}a11 9 0 0 1 22 0z`, class:'eq'}, g); }
+    else { const n = [0, 2, 4, 7][i], x0 = 470 - (n-1)*4.5; el('rect', {x:x0-9, y:y-13, width:(n-1)*9+18, height:26, fill:'var(--svgbg)'}, g);
+      for(let k=0;k<n;k++) el('ellipse', {cx:x0+9*k, cy:y, rx:6.5, ry:11, fill:'none', stroke:'var(--cu)', 'stroke-width':2.6}, g); }
+    const t = el('text', {x:392, y:y-10, 'text-anchor':'middle', class:'sm'}, g); t.textContent = DEVN[dv];
+    const v = el('g', {class:'vk', id:'kD'+i, role:'button', tabindex:0, 'aria-label':'Van chặn nhánh ' + DEVN[dv]}, g);
+    el('rect', {x:580, y:y-24, width:40, height:38, fill:'transparent', 'pointer-events':'all'}, v);
+    el('path', {d:`M589 ${y-9}l11 9-11 9zM611 ${y-9}l-11 9 11 9z`, class:'eq', id:'vD'+i}, v);
+    el('path', {d:`M600 ${y}V${y-14}`, stroke:'var(--eqs)', 'stroke-width':2}, v); el('circle', {cx:600, cy:y-16, r:5, fill:'#339af0', stroke:'var(--eqs)'}, v);
+  });
+  needleLP = gauge($('gLP'), 310, 530, -1, 9, [0, 3, 6, 9]); needleHP = gauge($('gHP'), 790, 505, -1, 24, [0, 8, 16, 24]);
+  const gt = $('tags'), gf = $('fit');
+  function tag(id, k, x, y, w){ const g = el('g', {class:'tag'}, gt); el('rect', {x, y, width:w||92, height:22}, g);
+    const a = el('text', {x:x+6, y:y+16, class:'k'}, g); a.textContent = k; el('text', {x:x+(w||92)-6, y:y+16, 'text-anchor':'end', id}, g); }
+  tag('gP1','P1',262,566,98); tag('gP2','P2',740,540,98); tag('gT1','T1',650,722); tag('gT2','T2',860,470); tag('gT3','T3',598,382);
+  tag('gT4','T4',268,96); tag('gT5','T5',94,430); tag('gF1','F1',468,535,104); tag('gE1','E1',868,650,100);
+  for(const [x,y] of [[700,710],[850,480],[620,370],[295,170],[80,452]]) el('circle', {cx:x, cy:y, r:5, fill:'var(--crit)', stroke:'var(--pipeo)'}, gf);
+})();
+
+/* ---------- Hoạt cảnh ---------- */
+let angC = 0, angE = 0, angK = 0;
+function animate(dtReal){
+  const run = R.run, i0 = DEVS.indexOf(S.dev), gs = 3600/4;   // quy lưu lượng về tốc độ chạy nét
+  const vm = run ? clamp(R.mc*gs, .6, 6) : 0, lm = clamp(R.me*gs, 0, 6), ad = S.add ? 3 : 0, rm = S.rem ? 3 : 0;
+  const sp = {dis:vm*1.6, cl:run ? vm : 0, liq:lm, hdA:i0 < 2 ? lm*1.4 : 0, hdC:i0 >= 2 ? lm*1.4 : 0, evin:lm*1.4, eo:vm*1.6, suc:vm*1.6, chg:ad, rem:rm, coilE:Math.max(lm, vm)*1.3, coilK:vm*1.3};
+  DEVS.forEach((d, i) => { sp['b'+i+'l'] = i === i0 ? lm : 0; sp['b'+i+'r'] = i === i0 ? lm*1.4 : 0; $('br'+i).classList.toggle('off', i !== i0); $('vD'+i).style.fill = i === i0 ? 'var(--ok)' : ''; });
+  for(const k in flow){ const f = flow[k], v = sp[k] || 0; f.style.display = v > .05 ? '' : 'none'; f.off -= v*26*dtReal; f.setAttribute('stroke-dashoffset', f.off.toFixed(1)); }
+  const wet = run && (R.ov > 1e-5 || R.SH < 1);
+  pin.eo.setAttribute('stroke', wet ? 'var(--wet)' : 'var(--suc)'); pin.suc.setAttribute('stroke', run && R.slug ? 'var(--wet)' : 'var(--suc)');
+  // vùng trong hai dàn
+  const zsc = R.phi*0.8, zd = run ? Math.min(R.zd, 1 - zsc) : 0;
+  coil.E1.setAttribute('stroke-dasharray', `${(R.w*100).toFixed(1)} 200`);
+  coil.K1.setAttribute('stroke-dasharray', `${((1 - zsc)*100).toFixed(1)} 200`); coil.K2.setAttribute('stroke-dasharray', `${(zd*100).toFixed(1)} 200`);
+  // quạt, máy nén
+  angE = (angE + R.fe*900*dtReal) % 360; angK = (angK + R.fk*900*dtReal) % 360; if(run) angC = (angC + 1100*dtReal) % 360;
+  $('fanE').setAttribute('transform', `rotate(${angE.toFixed(0)} 160 275)`); $('fanK').setAttribute('transform', `rotate(${angK.toFixed(0)} 810 275)`);
+  $('rotor').setAttribute('transform', `rotate(${angC.toFixed(0)} 850 600)`);
+  $('cmpRing').setAttribute('opacity', run && (R.slug || D.T2 > 110) ? (Math.floor(performance.now()/400) % 2 ? 1 : .25) : 0);
+  // mức lỏng
+  const hr = 130*R.mrec/MRECMAX; $('lvRec').setAttribute('y', 650 - hr); $('lvRec').setAttribute('height', hr);
+  const hs = 100*S.Msep/MSEPMAX; $('lvSep').setAttribute('y', 630 - hs); $('lvSep').setAttribute('height', hs);
+  const hq = 110*(MTOT - S.Mc)/MTOT; $('lvRes').setAttribute('y', 650 - hq); $('lvRes').setAttribute('height', hq);
+  $('sgBub').style.display = R.xin > .01 && lm > .05 ? '' : 'none'; $('sgFill').setAttribute('opacity', R.xin > .3 ? .3 : .85);
+  $('fmFloat').setAttribute('transform', `translate(0 ${(-30*clamp(D.F*3600/19, 0, 1)).toFixed(1)})`);
+  $('vAdd').style.fill = S.add ? 'var(--ok)' : ''; $('vRem').style.fill = S.rem ? 'var(--ok)' : '';
+  $('bPSH').style.fill = S.hp ? 'var(--crit)' : ''; $('bPSL').style.fill = S.lp ? 'var(--crit)' : '';
+  $('bulb').style.opacity = S.dev === 'txv' ? 1 : .3;
+  needleLP(R.p0 - PATM); needleHP(R.pk - PATM);
+}
+
+/* ---------- Số đo, điểm nút, tính toán ---------- */
+function meas(){   // số liệu như sinh viên đọc trên máy rồi tự tra bảng, tự tính
+  const p0 = R.p0, pk = R.pk, t0 = S.Te, tk = S.Tk;
+  const SH = Math.max(D.T1 - t0, 0), h1 = sup('h', t0, SH), s1 = sup('s', t0, SH), v1 = 1/sup('r', t0, SH);
+  const d2s = invSup('s', tk, s1), h2s = Math.max(sup('h', tk, d2s), h1), d2 = Math.max(D.T2 - tk, 0), h2 = sup('h', tk, d2);
+  const T3 = Math.min(D.T3, tk), SC = tk - T3, h3 = ipS(SA.hl, T3), hl0 = ipS(SA.hl, t0), hv0 = ipS(SA.hv, t0), x4 = clamp((h3 - hl0)/(hv0 - hl0), 0, 1);
+  const m = D.F, q0 = h1 - h3, l = h2 - h1, qk = h2 - h3, ok = R.run && l > 2000 && m > 1e-4;
+  return {p0, pk, t0, tk, SH, SC, h1, h2, h2s, t2s:tk + d2s, h3, x4, v1, m, q0, l, qk, ok, T3, Q0:m*q0, Qk:m*qk, cop: R.Pel > 1 ? m*q0/R.Pel : 0};
+}
+function lcd(id, v, n, u){ $(id).innerHTML = fm(v, n) + '<small>' + u + '</small>'; }
+function diagnose(M){
+  if(!S.main) return ['', 'Chưa cấp nguồn', 'Bật công tắc nguồn, đặt quạt hai dàn rồi bật máy nén.', 's-idle', 'Dừng'];
+  if(S.hp) return ['c', 'Rơ-le áp suất cao PSH tác động', 'Áp suất đẩy vượt ' + fm(PSH_OUT,0) + ' bar. Nguyên nhân thường gặp: quạt dàn ngưng yếu hoặc dừng, nhiệt độ không khí cao, nạp thừa môi chất. Máy nén chạy lại khi áp suất đẩy về ' + fm(PSH_IN,0) + ' bar.', 's-flt', 'Bảo vệ áp suất cao'];
+  if(S.lp) return ['c', 'Rơ-le áp suất thấp PSL tác động', 'Áp suất hút xuống dưới ' + fm(PSL_OUT,1) + ' bar. Nguyên nhân thường gặp: thiếu môi chất, phần tử tiết lưu cấp quá ít lỏng, quạt dàn bay hơi dừng.', 's-flt', 'Bảo vệ áp suất thấp'];
+  if(!R.run) return ['', 'Máy nén dừng', R.pk - R.p0 > .3 ? 'Áp suất hai phía đang cân bằng dần qua phần tử tiết lưu.' : 'Áp suất hai phía đã cân bằng.', 's-idle', 'Dừng'];
+  if(R.slug) return ['c', 'Lỏng về máy nén', 'Dàn bay hơi ngập lỏng, độ quá nhiệt ≈ 0 và bình tách lỏng đã đầy: nguy cơ va đập thủy lực. Phần tử tiết lưu cấp nhiều lỏng hơn khả năng bay hơi của dàn (ống mao ngắn, tải nhiệt nhỏ, quạt dàn bay hơi yếu).', 's-flt', 'Hút ẩm'];
+  if(R.xin > .02) return ['w', 'Thiếu lỏng cấp cho tiết lưu', 'Bình chứa cao áp cạn, kính xem lỏng có bọt (độ quá lạnh ≈ 0). Lưu lượng giảm, áp suất hút thấp, độ quá nhiệt ' + fm(M.SH,1) + ' K, năng suất lạnh giảm: dấu hiệu nạp thiếu môi chất.', 's-flt', 'Thiếu môi chất'];
+  if(R.phi > .05) return ['w', 'Lỏng dâng trong dàn ngưng tụ', 'Bình chứa cao áp đầy, lỏng chiếm ' + fm(R.phi*80,0) + ' % dàn ngưng: độ quá lạnh ' + fm(M.SC,1) + ' K, áp suất ngưng tụ và công suất máy nén tăng: dấu hiệu nạp thừa môi chất.', 's-flt', 'Thừa môi chất'];
+  if(R.ov > 2e-5 || S.Msep > .02) return ['w', 'Dàn bay hơi ngập lỏng', 'Độ quá nhiệt ≈ 0, lỏng chưa bay hơi hết đang về bình tách lỏng (mức ' + fm(S.Msep/MSEPMAX*100,0) + ' %).', 's-trans', 'Quá nhiệt thấp'];
+  if(D.T2 > 110) return ['w', 'Nhiệt độ đầu đẩy cao', 'T2 vượt 110 °C: kiểm tra giải nhiệt dàn ngưng, độ quá nhiệt hơi hút, tỷ số nén.', 's-flt', 'Đầu đẩy nóng'];
+  if(M.SH > 15) return ['w', 'Độ quá nhiệt lớn', 'SH = ' + fm(M.SH,1) + ' K: dàn bay hơi thiếu lỏng, chỉ ' + fm(R.w*100,0) + ' % dàn làm việc ở vùng sôi (ống mao dài, quá nhiệt đặt của TXV lớn hoặc thiếu môi chất).', 's-trans', 'Quá nhiệt cao'];
+  if(rate > .03) return ['', 'Đang chuyển chế độ', 'Áp suất và nhiệt độ còn thay đổi; chờ ổn định rồi mới ghi điểm đo.', 's-trans', 'Quá độ'];
+  return ['', 'Vận hành bình thường', 'SH = ' + fm(M.SH,1) + ' K, SC = ' + fm(M.SC,1) + ' K, tỷ số nén ' + fm(M.pk/M.p0,2) + '.', 's-run', 'Ổn định'];
+}
+function render(){
+  const M = meas(), g0 = R.p0 - PATM, gk = R.pk - PATM, F = D.F*3600;
+  lcd('oP1', g0, 2, 'bar'); lcd('oP2', gk, 2, 'bar'); for(const k of ['T1','T2','T3','T4','T5']) lcd('o'+k, D[k], 1, '°C');
+  lcd('oF1', F, 1, 'kg/h'); lcd('oE1', R.Pel, 0, 'W'); lcd('oTa', S.Ta, 1, '°C');
+  const T = {gP1:fm(g0,2)+' bar', gP2:fm(gk,2)+' bar', gT1:fm(D.T1,1)+' °C', gT2:fm(D.T2,1)+' °C', gT3:fm(D.T3,1)+' °C', gT4:fm(D.T4,1)+' °C', gT5:fm(D.T5,1)+' °C', gF1:fm(F,1)+' kg/h', gE1:fm(R.Pel,0)+' W'};
+  for(const k in T) $(k).textContent = T[k];
+  $('oFk').textContent = S.fk + ' %'; $('oFe').textContent = S.fe + ' %'; $('oTaS').textContent = fm(S.Ta,1) + ' °C'; $('oSh').textContent = fm(S.shset,1) + ' K';
+  $('lPow').classList.toggle('on', S.main); $('lCmp').classList.toggle('on', R.run); $('lPSH').classList.toggle('on', S.hp); $('lPSL').classList.toggle('on', S.lp); $('lWet').classList.toggle('on', R.run && R.slug);
+  $('bMain').setAttribute('aria-pressed', S.main); $('bComp').setAttribute('aria-pressed', S.comp); $('bAdd').setAttribute('aria-pressed', S.add); $('bRem').setAttribute('aria-pressed', S.rem);
+  for(const b of $('dev').children) b.setAttribute('aria-pressed', b.dataset.d === S.dev);
+  $('rSh').disabled = S.dev !== 'txv';
+  $('tRec').textContent = 'Mức ' + fm(R.mrec/MRECMAX*100, 0) + ' %'; $('tSep').textContent = S.Msep > .004 ? 'Có lỏng ' + fm(S.Msep/MSEPMAX*100, 0) + ' %' : 'Không có lỏng';
+  $('tRes').textContent = fm(MTOT - S.Mc, 2) + ' kg'; $('tCmp').textContent = R.run ? 'Đang chạy' : 'Dừng';
+  const zsc = R.phi*80, zd = R.run ? Math.min(R.zd*100, 100 - zsc) : 0;
+  $('tEv').textContent = 'Sôi ' + fm(R.w*100,0) + ' % · quá nhiệt ' + fm(100 - R.w*100,0) + ' %';
+  $('tCd').textContent = 'Hơi ' + fm(zd,0) + ' · ngưng ' + fm(100 - zd - zsc,0) + ' · lỏng ' + fm(zsc,0) + ' %';
+  $('chg').innerHTML = 'Trong vòng tuần hoàn <b>' + fm(S.Mc,2) + ' kg</b> (' + fm(S.Mc/MNOM*100,0) + ' % lượng chuẩn ' + fm(MNOM,2) + ' kg) · bình chứa dự trữ <b>' + fm(MTOT - S.Mc,2) + ' kg</b> · mức lỏng bình chứa cao áp <b>' + fm(R.mrec/MRECMAX*100,0) + ' %</b>.';
+  const dg = diagnose(M); $('diag').className = 'diag ' + dg[0]; $('diag').innerHTML = '<b>' + dg[1] + '</b>' + dg[2];
+  $('pill').textContent = dg[4]; $('pill').className = 'pill ' + dg[3];
+  $('clk').textContent = clock(S.t);
+  calc(M); lgph(M);
+}
+function calc(M){
+  const r = (n, f, v) => `<div><span class="n">${n}</span><span class="f">${f}</span><span class="v">${v}</span></div>`, k = x => fm(x/1000, 1), o = M.ok;
+  let h = r('Nhiệt độ bay hơi, ngưng tụ', `t<sub>0</sub> = t<sub>s</sub>(${fm(M.p0,2)} bar); t<sub>k</sub> = t<sub>s</sub>(${fm(M.pk,2)} bar)`, fm(M.t0,1) + ' °C; ' + fm(M.tk,1) + ' °C');
+  h += r('Độ quá nhiệt hơi hút', `SH = T1 − t<sub>0</sub> = ${fm(D.T1,1)} − (${fm(M.t0,1)})`, fm(M.SH,1) + ' K');
+  h += r('Độ quá lạnh lỏng', `SC = t<sub>k</sub> − T3 = ${fm(M.tk,1)} − ${fm(M.T3,1)}`, fm(M.SC,1) + ' K');
+  h += r('Tỷ số nén', `π = p<sub>k</sub> / p<sub>0</sub> = ${fm(M.pk,2)} / ${fm(M.p0,2)}`, fm(M.pk/M.p0,2));
+  h += r('Năng suất lạnh riêng', `q<sub>0</sub> = h<sub>1</sub> − h<sub>4</sub> = ${k(M.h1)} − ${k(M.h3)}`, k(M.q0) + ' kJ/kg');
+  h += r('Công nén riêng', `l = h<sub>2</sub> − h<sub>1</sub> = ${k(M.h2)} − ${k(M.h1)}`, o ? k(M.l) + ' kJ/kg' : '–');
+  h += r('Nhiệt thải riêng', `q<sub>k</sub> = h<sub>2</sub> − h<sub>3</sub> = ${k(M.h2)} − ${k(M.h3)}`, o ? k(M.qk) + ' kJ/kg' : '–');
+  h += r('Năng suất lạnh', `Q<sub>0</sub> = ṁ·q<sub>0</sub> = ${fm(M.m*3600,1)} / 3600 × ${k(M.q0)}`, o ? fm(M.Q0,0) + ' W' : '–');
+  h += r('Nhiệt thải ở dàn ngưng', `Q<sub>k</sub> = ṁ·q<sub>k</sub> = ${fm(M.m*3600,1)} / 3600 × ${k(M.qk)}`, o ? fm(M.Qk,0) + ' W' : '–');
+  h += r('Hệ số lạnh của chu trình', `ε = q<sub>0</sub> / l = ${k(M.q0)} / ${k(M.l)}`, o ? fm(M.q0/M.l,2) : '–');
+  h += r('Hệ số lạnh thực (COP)', `COP = Q<sub>0</sub> / E1 = ${fm(M.Q0,0)} / ${fm(R.Pel,0)}`, o ? fm(M.cop,2) : '–');
+  h += r('Hiệu suất nén đoạn nhiệt', `η<sub>s</sub> = (h<sub>2s</sub> − h<sub>1</sub>) / (h<sub>2</sub> − h<sub>1</sub>) = (${k(M.h2s)} − ${k(M.h1)}) / ${k(M.l)}`, o ? fm((M.h2s - M.h1)/M.l,2) : '–');
+  h += r('Hiệu suất tổng của máy nén', `η = ṁ·(h<sub>2s</sub> − h<sub>1</sub>) / E1 = ${fm(M.m*(M.h2s - M.h1),0)} / ${fm(R.Pel,0)}`, o ? fm(M.m*(M.h2s - M.h1)/R.Pel,2) : '–');
+  h += r('Thể tích hút thực', `V<sub>tt</sub> = ṁ·v<sub>1</sub> = ${fm(M.m*3600,1)} × ${fm(M.v1,4)}`, o ? fm(M.m*3600*M.v1,3) + ' m³/h' : '–');
+  $('calc').innerHTML = h;
+  const row = (a, b, t, p, hh, x) => `<tr><td style="text-align:center"><b>${a}</b></td><td>${b}</td><td>${fm(t,1)}</td><td>${fm(p,2)}</td><td>${k(hh)}</td><td>${x}</td></tr>`;
+  $('npb').innerHTML = row('1', 'Hút máy nén', D.T1, M.p0, M.h1, M.SH < .3 ? '≈ 1' : 'hơi quá nhiệt') + row('2s', 'Cuối nén đoạn nhiệt', M.t2s, M.pk, M.h2s, '–') + row('2', 'Đẩy máy nén', D.T2, M.pk, M.h2, 'hơi quá nhiệt') +
+    row('3', 'Lỏng trước tiết lưu', M.T3, M.pk, M.h3, M.SC < .3 ? '0' : 'lỏng quá lạnh') + row('4', 'Sau tiết lưu, vào dàn bay hơi', M.t0, M.p0, M.h3, fm(M.x4,3));
+}
+/* ---------- Đồ thị lgP-h ---------- */
+const DM = (d => { const i = d.p.findIndex(p => p >= 1); return {p:d.p.slice(i), hl:d.hl.slice(i), hv:d.hv.slice(i), hc:d.hc, pc:d.pc}; })(W.dome);
+function lgph(M){
+  const svg = $('lgph'), Wd = 640, Hd = 400, L = 44, Rr = 12, Tp = 12, B = 30, H0 = 170e3, H1 = 470e3, P0 = 1, P1 = 45; svg.innerHTML = '';
+  const X = h => L + (h - H0)/(H1 - H0)*(Wd - L - Rr), Y = p => Hd - B - Math.log(clamp(p, P0, P1)/P0)/Math.log(P1/P0)*(Hd - B - Tp);
+  for(const p of [1, 2, 5, 10, 20, 40]){ el('line', {x1:L, x2:Wd-Rr, y1:Y(p), y2:Y(p), class:'ax'}, svg); const t = el('text', {x:L-5, y:Y(p)+4, 'text-anchor':'end'}, svg); t.textContent = p; }
+  for(let h = 200e3; h <= 460e3; h += 40e3){ el('line', {x1:X(h), x2:X(h), y1:Tp, y2:Hd-B, class:'ax'}, svg); const t = el('text', {x:X(h), y:Hd-12, 'text-anchor':'middle'}, svg); t.textContent = h/1000; }
+  let t = el('text', {x:Wd-Rr, y:Hd-B-6, 'text-anchor':'end'}, svg); t.textContent = 'h, kJ/kg'; t = el('text', {x:L+6, y:Tp+10}, svg); t.textContent = 'p, bar (thang log)';
+  const pl = (pts, c, w, dash) => el('polyline', {points:pts.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' '), fill:'none', stroke:c, 'stroke-width':w, 'stroke-linejoin':'round', 'stroke-dasharray':dash || ''}, svg);
+  for(const x of [.2, .4, .6, .8]) pl(DM.p.map((p, i) => [DM.hl[i] + x*(DM.hv[i] - DM.hl[i]), p]).concat([[DM.hc, DM.pc]]), 'var(--line)', 1);
+  pl(DM.p.map((p, i) => [DM.hl[i], p]).concat([[DM.hc, DM.pc]]), 'var(--wet)', 1.6); pl(DM.p.map((p, i) => [DM.hv[i], p]).concat([[DM.hc, DM.pc]]), 'var(--hot)', 1.6);
+  pl([[M.h1, M.p0], [M.h2s, M.pk]], 'var(--warn)', 1.5, '5 4');
+  pl([[M.h2, M.pk], [M.h3, M.pk]], 'var(--hot)', 3); pl([[M.h3, M.p0], [M.h1, M.p0]], 'var(--wet)', 3);
+  pl([[M.h1, M.p0], [M.h2, M.pk]], 'var(--ink)', 2.2); pl([[M.h3, M.pk], [M.h3, M.p0]], 'var(--ink)', 2.2);
+  for(const [n, h, p, dx, dy] of [['1', M.h1, M.p0, 8, 16], ['2', M.h2, M.pk, 8, -7], ['3', M.h3, M.pk, -12, -7], ['4', M.h3, M.p0, -12, 16]]){
+    el('circle', {cx:X(h), cy:Y(p), r:4.5, fill:'var(--surface)', stroke:'var(--ink)', 'stroke-width':2}, svg); const q = el('text', {x:X(h)+dx, y:Y(p)+dy, 'text-anchor':'middle', class:'pt'}, svg); q.textContent = n; }
+  el('circle', {cx:X(M.h2s), cy:Y(M.pk), r:3, fill:'var(--warn)'}, svg);
+  t = el('text', {x:X((M.h3 + M.h1)/2), y:Y(M.p0)+15, 'text-anchor':'middle'}, svg); t.textContent = 't0 = ' + fm(M.t0,1) + ' °C · p0 = ' + fm(M.p0,2) + ' bar';
+  t = el('text', {x:X((M.h3 + M.h2)/2), y:Y(M.pk)-8, 'text-anchor':'middle'}, svg); t.textContent = 'tk = ' + fm(M.tk,1) + ' °C · pk = ' + fm(M.pk,2) + ' bar';
+}
+
+/* ---------- Đồ thị theo thời gian, bảng ghi ---------- */
+const H = [];   // lịch sử: t, t0, tk, T1, T2, Q0, E1, F
+function chart(svg, series, o){
+  o = o || {}; const Wd = 640, Hd = 260, L = 46, Rr = o.right ? 50 : 12, Tp = 10, B = 26; svg.innerHTML = '';
+  const xs = series.flatMap(s => s.pts.map(p => p[0])); if(!xs.length){ const t = el('text', {x:Wd/2, y:Hd/2, 'text-anchor':'middle'}, svg); t.textContent = o.empty || 'Chưa có số liệu'; return; }
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if(x1 - x0 < 1e-9){ x0 -= 1; x1 += 1; } if(o.x0 !== undefined) x0 = Math.min(o.x0, x0);
+  const rng = side => { const ys = series.filter(s => (s.right||false) === side).flatMap(s => s.pts.map(p => p[1])); if(!ys.length) return null; let a = Math.min(...ys), b = Math.max(...ys);
+    if(o.log && !side){ a = Math.pow(10, Math.floor(Math.log10(Math.max(a,1e-3)))); b = Math.pow(10, Math.ceil(Math.log10(Math.max(b,a*1.01)))); return [a,b]; }
+    if(o.zero) a = Math.min(a, 0); const d = (b - a) || 1; return [a - d*.06*(o.zero&&a===0?0:1), b + d*.08]; };
+  const yl = rng(false), yr = rng(true);
+  const X = x => L + (x - x0)/(x1 - x0)*(Wd - L - Rr);
+  const Y = (y, r) => { const q = r ? yr : yl; if(o.log && !r) return Hd - B - (Math.log10(y) - Math.log10(q[0]))/(Math.log10(q[1]) - Math.log10(q[0]))*(Hd - B - Tp); return Hd - B - (y - q[0])/(q[1] - q[0])*(Hd - B - Tp); };
+  for(let i=0;i<=4;i++){ const yy = Tp + i*(Hd - B - Tp)/4; el('line', {x1:L, x2:Wd-Rr, y1:yy, y2:yy, class:'ax'}, svg);
+    if(yl){ const v = o.log ? Math.pow(10, Math.log10(yl[1]) - i*(Math.log10(yl[1]) - Math.log10(yl[0]))/4) : yl[1] - i*(yl[1]-yl[0])/4; const t = el('text', {x:L-5, y:yy+4, 'text-anchor':'end'}, svg); t.textContent = fm(v, Math.abs(v) < 10 ? 1 : 0); }
+    if(yr){ const v = yr[1] - i*(yr[1]-yr[0])/4; const t = el('text', {x:Wd-Rr+5, y:yy+4}, svg); t.textContent = fm(v, 0); } }
+  for(let i=0;i<=4;i++){ const xv = x0 + i*(x1-x0)/4; const t = el('text', {x:X(xv), y:Hd-8, 'text-anchor': i===0 ? 'start' : (i===4 ? 'end' : 'middle')}, svg); t.textContent = o.xfmt ? o.xfmt(xv) : fm(xv,1); }
+  for(const s of series){ if(!s.pts.length) continue;
+    if(s.dots) for(const p of s.pts) el('circle', {cx:X(p[0]), cy:Y(p[1], s.right), r:4.5, fill:s.c, stroke:'var(--surface)', 'stroke-width':1}, svg);
+    else el('polyline', {points: s.pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1], s.right).toFixed(1)).join(' '), fill:'none', stroke:s.c, 'stroke-width':2, 'stroke-linejoin':'round'}, svg); }
+  if(o.xl){ const t = el('text', {x:Wd-Rr, y:Hd-B-5, 'text-anchor':'end'}, svg); t.textContent = o.xl; }
+  if(o.yl){ const t = el('text', {x:L+5, y:Tp+10}, svg); t.textContent = o.yl; }
+}
+function charts(){
+  const s = (i, c, right) => ({c, right, pts: H.map(h => [h[0], h[i]])});
+  chart($('ch1'), [s(1,'var(--c3)'), s(2,'var(--c1)'), s(3,'var(--c5)'), s(4,'var(--crit)')], {xfmt:clock, yl:'°C'});
+  chart($('ch2'), [s(5,'var(--c3)'), s(6,'var(--crit)'), s(7,'var(--c4)', true)], {xfmt:clock, right:true, zero:true, yl:'W'});
+}
+const REC = [];
+function record(){
+  const M = meas(); REC.push({n:REC.length + 1, t:clock(S.t), dev:DEVN[S.dev], mc:S.Mc, fk:S.fk, fe:S.fe, ta:S.Ta, p1:R.p0 - PATM, p2:R.pk - PATM, T1:D.T1, T2:D.T2, T3:D.T3, T4:D.T4, T5:D.T5, F:D.F*3600, E:R.Pel, SH:M.SH, SC:M.SC, Q0:M.ok ? M.Q0 : 0, cop:M.ok ? M.cop : 0});
+  drawRec(); log('Ghi điểm đo số ' + REC.length + ': ' + DEVN[S.dev] + ', P1 = ' + fm(R.p0 - PATM,2) + ' bar, P2 = ' + fm(R.pk - PATM,2) + ' bar.');
+}
+function drawRec(){
+  $('tb').innerHTML = REC.map(r => `<tr><td>${r.n}</td><td>${r.t}</td><td>${r.dev}</td><td>${fm(r.mc,2)}</td><td>${r.fk}</td><td>${r.fe}</td><td>${fm(r.ta,1)}</td><td>${fm(r.p1,2)}</td><td>${fm(r.p2,2)}</td><td>${fm(r.T1,1)}</td><td>${fm(r.T2,1)}</td><td>${fm(r.T3,1)}</td><td>${fm(r.T4,1)}</td><td>${fm(r.T5,1)}</td><td>${fm(r.F,1)}</td><td>${fm(r.E,0)}</td><td>${fm(r.SH,1)}</td><td>${fm(r.SC,1)}</td><td>${fm(r.Q0,0)}</td><td>${fm(r.cop,2)}</td></tr>`).join('');
+}
+function csv(){
+  const rows = [['STT','Gio','Tiet_luu','Moi_chat_kg','Quat_NT_%','Quat_BH_%','t_kk_C','P1_bar_du','P2_bar_du','T1_C','T2_C','T3_C','T4_C','T5_C','F1_kg/h','E1_W','SH_K','SC_K','Q0_W','COP']]
+    .concat(REC.map(r => [r.n, r.t, r.dev, r.mc.toFixed(2), r.fk, r.fe, r.ta.toFixed(1), r.p1.toFixed(2), r.p2.toFixed(2), r.T1.toFixed(1), r.T2.toFixed(1), r.T3.toFixed(1), r.T4.toFixed(1), r.T5.toFixed(1), r.F.toFixed(1), r.E.toFixed(0), r.SH.toFixed(1), r.SC.toFixed(1), r.Q0.toFixed(0), r.cop.toFixed(2)]));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.join(';')).join('\r\n')], {type:'text/csv'})); a.download = 'ET411C_so_lieu.csv'; a.click();
+}
+
+/* ---------- Trạng thái đầu ---------- */
+function preset(k){
+  Object.assign(S, {t:0, Te:28, Tk:28, Mel:0.2, Msep:0, Mc:MNOM, main:true, comp:true, fk:100, fe:100, Ta:28, dev:'txv', shset:7, yi:1/2.2, add:false, rem:false, hp:false, lp:false, mcp:0});
+  Object.assign(D, {T1:28, T2:28, T3:28, T4:28, T5:28, F:0, SHb:0});
+  if(k === 'cap') S.dev = 'c30';
+  if(k === 'low') S.Mc = 0.40;
+  if(k === 'high') S.Mc = 2.40;
+  if(k === 'cold'){ S.main = false; S.comp = false; S.quiet = true; step(1e-6); S.quiet = false; } else settle(1500);
+  S.t = 0; H.length = 0; lastH = -9; rate = 0; $('log').innerHTML = '';
+  $('rFk').value = S.fk; $('rFe').value = S.fe; $('rTa').value = S.Ta; $('rSh').value = S.shset;
+  log({txv:'Trạng thái đầu: chạy ổn định với van tiết lưu nhiệt TXV, lượng nạp chuẩn.', cap:'Trạng thái đầu: chạy ổn định với ống mao 3 m, lượng nạp chuẩn.', low:'Trạng thái đầu: nạp thiếu – trong vòng tuần hoàn chỉ còn 0,40 kg môi chất.', high:'Trạng thái đầu: nạp thừa – trong vòng tuần hoàn có 2,40 kg môi chất.', cold:'Khởi động nguội: máy dừng, áp suất hai phía cân bằng ở nhiệt độ phòng.'}[k]);
+}
+
+/* ---------- Sự kiện ---------- */
+$('spd').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; S.speed = +b.dataset.s; for(const x of $('spd').children) x.setAttribute('aria-pressed', x === b); });
+for(const k of ['txv','cap','low','high','cold']) $('ps-'+k).onclick = () => preset(k);
+$('bMain').onclick = () => { S.main = !S.main; log(S.main ? 'Bật công tắc nguồn: quạt hai dàn chạy.' : 'Tắt công tắc nguồn.'); };
+$('bComp').onclick = () => { S.comp = !S.comp; log(S.comp ? (S.main ? 'Bật máy nén.' : 'Bật công tắc máy nén (chưa có nguồn).') : 'Tắt máy nén.'); };
+$('rFk').oninput = e => S.fk = +e.target.value; $('rFe').oninput = e => S.fe = +e.target.value; $('rTa').oninput = e => S.Ta = +e.target.value; $('rSh').oninput = e => S.shset = +e.target.value;
+function setDev(d){ if(d === S.dev) return; S.dev = d; log('Chuyển phần tử tiết lưu sang ' + DEVN[d].toLowerCase().replace('txv', 'TXV') + '.'); }
+$('dev').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setDev(b.dataset.d); });
+function tAdd(){ if(!S.add && MTOT - S.Mc < .005){ log('Bình chứa dự trữ đã hết môi chất.', 'w'); return; } S.add = !S.add; if(S.add) S.rem = false; log(S.add ? 'Mở van VN: nạp thêm môi chất từ bình chứa dự trữ vào đường hút.' : 'Đóng van VN. Trong vòng tuần hoàn: ' + fm(S.Mc,2) + ' kg.'); }
+function tRem(){ S.rem = !S.rem; if(S.rem) S.add = false; log(S.rem ? 'Mở van VR: rút bớt lỏng từ đường lỏng về bình chứa dự trữ.' : 'Đóng van VR. Trong vòng tuần hoàn: ' + fm(S.Mc,2) + ' kg.'); }
+$('bAdd').onclick = tAdd; $('bRem').onclick = tRem;
+$('bNom').onclick = () => { S.add = S.rem = false; S.Mc = MNOM; log('Đưa lượng môi chất trong vòng tuần hoàn về mức chuẩn ' + fm(MNOM,2) + ' kg.'); };
+const keys = [['kAdd', tAdd], ['kRem', tRem]].concat(DEVS.map((d, i) => ['kD'+i, () => setDev(d)]));
+for(const [id, fn] of keys){ $(id).addEventListener('click', fn); $(id).addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fn(); } }); }
+$('bRec').onclick = record; $('bCsv').onclick = csv; $('bClr').onclick = () => { REC.length = 0; drawRec(); };
+
+/* ---------- Vòng lặp ---------- */
+let last = performance.now(), lastH = -9, lastR = 0, rate = 0, pT = [28, 28];
+function tick(now){
+  const dtReal = Math.min(.1, (now - last)/1000); last = now;
+  const dtSim = dtReal * S.speed, n = Math.max(1, Math.ceil(dtSim/0.02));
+  if(dtSim > 0) for(let i=0;i<n;i++) step(dtSim/n);
+  if(S.t - lastH >= 1){ rate = (Math.abs(S.Te - pT[0]) + Math.abs(S.Tk - pT[1])) / (S.t - lastH); pT = [S.Te, S.Tk]; lastH = S.t;
+    H.push([S.t, S.Te, S.Tk, D.T1, D.T2, R.Q0, R.Pel, D.F*3600]); if(H.length > 900) H.shift(); }
+  animate(dtReal);
+  if(now - lastR > 200){ lastR = now; render(); charts(); }
+  requestAnimationFrame(tick);
+}
+S.quiet = true; calibrate(); S.quiet = false;
+preset('txv'); drawRec(); render(); charts();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
