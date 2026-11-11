@@ -479,7 +479,7 @@ function khoiDong() {
     v2: true, v3: true, out: null, pd: null,
     conn: false, vL: false, vH: false, vang: "ho", vangDH: true, ongKK: false, ongXanhKK: false, duoi: false, tDuoi: 0, baoPhi: false, bom: false, vN2: false, vGas: false,
     dk: false, mn: false, tre: 0, tDung: -1e9, tChay: 0, kin: false, ht: 0, htT: 0,
-    binh: P.binhGas, tare: 0, Tp: cfg.tp, Ts: cfg.tp, Tc: cfg.tp, tk: cfg.tamb, tlo: Math.min(cfg.tamb, cfg.tp), SH: 6, SC: 5, x3: 0, am: 0, fr: 0,
+    binh: P.binhGas, tare: 0, Tp: cfg.tp, Ts: cfg.tp, Tc: cfg.tp, tk: cfg.tamb, tlo: Math.min(cfg.tamb, cfg.tp), SH: 6, SC: 5, x3: 0, am: 0, olp: 0, qt: 0, nOLP: 0, fr: 0,
     ice: 0, tBlk: 0, blk: false, tan: false, P0f: PATM, lanh: 0, C: null, Plow: PATM, Phi: PATM, pHv: PATM, vLo: 0, vHi: 0, qLo: 0, khiVao: "", daXa: 0, I: 0,
     giu: null, n2Hold: null, baoGasNguoc: false, tuDong: false, napBD: 0, daNap: 0, huong: 0, dtTay: false,
     xi, ro, rcDat: rcHien(ro), rcLoi: Object.fromEntries(Object.keys(ro).filter(k => cfg.nn && ro[k] !== "kin").map(k => [k, true])), daSua: [], bot: 0, xp: XP0(), xpW: XP0(), ddMo: null };
@@ -567,7 +567,9 @@ function buoc(h) {
   for (const k in S.xp) if (S.xp[k] > 0) S.xp[k] = Math.max(0, S.xp[k] - h);
   if (S.ddMo) { S.ddMo.t -= h; if (S.ddMo.t <= 0) S.ddMo = null; }
   // Remote – bo mạch: trễ bảo vệ 3 phút khi khởi động lại
-  if (S.dk && !S.mn) { S.tre -= h; if (S.tre <= 0) { S.mn = true; ghiLog("Bo mạch dàn lạnh đóng rơ-le: máy nén và quạt dàn nóng chạy."); } }
+  if (S.olp > 0) { S.olp = Math.max(0, S.olp - h);
+    if (S.olp === 0) { S.nOLP = (S.nOLP || 0); ghiLog(`Rơ-le bảo vệ quá tải (OLP) đã nguội, tự reset${S.dk ? " – máy nén chạy lại" : ""}.`); if (S.dk) { S.mn = true; S.tre = 0; } } }
+  if (S.dk && !S.mn && !(S.olp > 0)) { S.tre -= h; if (S.tre <= 0) { S.mn = true; ghiLog("Bo mạch dàn lạnh đóng rơ-le: máy nén và quạt dàn nóng chạy."); } }
   const ISO = iso();
   // Giữ chân không: hệ thống kín, chưa có gas, máy hút không hút
   if ((!S.mn || ISO) && S.mR <= 0.5 && !(mo() && S.vL) && micron(S.Plow) < 25000) { if (!S.hold) S.hold = { t: S.t, M0: micron(S.Plow) }; }
@@ -634,6 +636,8 @@ function buoc(h) {
     if (S.mn && (ISO || !S.v3) && !(cfg.th === "thuhoi" && Q.khoaV3)) baoLoi("mnkhoa", "Chạy máy nén khi van chặn (van 3 ngả) đang khóa – máy nén hút chân không trong dàn nóng, nóng máy, hỏng van máy nén.");
   }
   S.C = C;
+  // Tuyết bám sau tiết lưu khi nhiệt độ bay hơi < 0 °C (thiếu gas…): dày dần theo thời gian, tan khi máy dừng / hết âm
+  if (C && C.t0 < 0 && !S.blk) S.lanh = Math.min(600, S.lanh + h * clamp(-C.t0 / 3 + 0.5, 0.5, 2)); else S.lanh = Math.max(0, S.lanh - 2 * h);
   // ---- Phòng ----
   { const Qr = C ? 0.85 * C.Q0 : 0;
     S.Tp += (P.UAr * (S.tamb - S.Tp) + P.Qint - Qr) * h / P.Cr;
@@ -731,6 +735,11 @@ function buoc(h) {
   S.I = !S.mn ? 0 : C ? (C.N / P.etaM + P.Pquat) / (P.U * P.cosR)
     : hutVe ? (0.5 * M.N * clamp(Math.pow(S.Plow / Math.max(0.2, S.pd ? S.pd.P0 : 10), 0.5), 0.25, 1) / P.etaM + P.Pquat) / (P.U * P.cosR)
     : (0.3 * M.N / P.etaM + P.Pquat) / (P.U * P.cosR) * (ap.pNC >= 2 ? 1.4 : 1);
+  // ---- Bảo vệ quá tải máy nén (OLP): dòng > 110 % định mức kéo dài 60 s thì ngắt, tự reset sau 5 phút ----
+  if (S.mn && S.I > P.Idm * 1.1) S.qt = (S.qt || 0) + h; else S.qt = Math.max(0, (S.qt || 0) - 2 * h);
+  if (S.mn && S.qt > 60) {
+    ghiLog(`Dòng máy nén ${fmt(S.I, 2)} A vượt mức cho phép ${fmt(1.1 * P.Idm, 2)} A (110 % định mức) – rơ-le bảo vệ quá tải (OLP) ngắt máy nén, quạt dàn lạnh vẫn chạy; tự reset sau 5 phút.${mTong() > P.napTong * 1.05 ? " Nguyên nhân: dư gas." : ""}`, true);
+    S.mn = false; S.olp = 300; S.qt = 0; S.tDung = S.t; S.nOLP = (S.nOLP || 0) + 1; S.I = 0; }
   // ---- Ghi nhận cho đánh giá ----
   ap = apSuat(pump);
   if ((!S.mn || ISO || !S.v3) && !S.pd) S.Plow = ap.P;
@@ -1018,6 +1027,8 @@ const PIPES = {}, SV = {};
 const VUNG = { day: "O", cK: "O", long: "O", mao: "O", lo1: "O", hut2: "O", hut3: "O", lo2: "I", cE: "I", hut1: "I", cua: "I" };
 const BEN = { day: "hi", cK: "hi", long: "hi", mao: "mid", lo1: "lo", lo2: "lo", cE: "lo", hut1: "lo", hut2: "lo", hut3: "lo", cua: "lo" };
 const HUT1 = [[290, 101], [363, 101], [363, 300], [493, 300], [493, 364]];
+const LO1 = [[736, 408], [516, 408], [516, 451], [504, 451]];                       // ra ống mao → van 2 ngả
+const LO2 = [[493, 462], [493, 486], [343, 486], [343, 136], [336, 128], [320, 128], [312, 136], [312, 336], [290, 336]];   // van 2 ngả → dàn lạnh
 function xoan(base, buoc, R) {
   const out = [];
   for (let i = 1; i < base.length; i++) {
@@ -1143,7 +1154,8 @@ function dungSoDo() {
   el("title", {}, SV.manHinh, "Remote: bật / tắt (COOL 16 °C)");
   // Ống trong dàn lạnh, ống nối
   SV.frE = tuyet();
-  ong("lo2", [[493, 462], [493, 486], [343, 486], [343, 136], [336, 128], [320, 128], [312, 136], [312, 336], [290, 336]], 5);
+  SV.frL2 = tuyet(11);
+  ong("lo2", LO2, 5);
   ong("cE", SV.ev.pts, 6);
   SV.frH = tuyet(15);
   ong("hut1", HUT1, 8);
@@ -1181,7 +1193,9 @@ function dungSoDo() {
   el("text", { x: 976, y: 434, class: "t-s", "text-anchor": "middle" }, "phin lọc");
   ong("mao", xoan([[930, 408], [736, 408]], 22, 9), 2, null, 5);
   el("text", { x: 833, y: 434, class: "t-s", "text-anchor": "middle" }, "ống mao (cáp)");
-  ong("lo1", [[736, 408], [516, 408], [516, 451], [504, 451]], 4);
+  SV.frL1 = tuyet(11);
+  ong("lo1", LO1, 4);
+  SV.tuyetT = el("text", { x: 640, y: 462, class: "t-v", "text-anchor": "middle", style: "fill:#1971c2;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
   ong("hut2", [[504, 374], [527, 374], [527, 140], [564, 140], [564, 160]], 8);
   el("rect", { x: 546, y: 158, width: 36, height: 132, rx: 16, fill: "url(#agvsVo)", stroke: "#9fb0c0", "stroke-width": 1.2 });
   el("text", { x: 564, y: 226, class: "t-s", "text-anchor": "middle", transform: "rotate(-90 564 226)", style: "fill:#e9ecef" }, "bình tách lỏng");
@@ -1506,7 +1520,7 @@ function capNhatSoDo() {
     const f1 = clamp((a - 0.15 * tt) / (tt * 0.85), 0, 1), f2 = clamp(f1 + b / (tt * 0.85), 0, 1);
     const xe = S.x3 > 0.005 ? S.x3 : 0;
     const hb = hv(C.t0) - C.h3, hs = Math.max(0, C.h1a - hv(C.t0)), fb = C.x < 1 ? 1 : clamp(hb / (hb + hs), 0, 1);
-    fFrost = C.t0 < -1 && !S.blk ? fb : 0;
+    fFrost = C.t0 < 0 && !S.blk ? clamp(fb * clamp(-C.t0 / 4 + 0.35, 0.35, 1), 0.08, 1) : 0;
     const xra = C.x < 1 ? C.x : 1, t0 = C.t0;
     PR = {
       day: f => [lin(C.t2, C.tk + 4, Math.pow(f, 0.7)), 1],
@@ -1580,9 +1594,10 @@ function capNhatSoDo() {
   const mkT = (m, t) => { m.style.display = act ? "" : "none"; m.setAttribute("transform", `translate(${(24 + ndX(t) * 272).toFixed(1)},0)`); };
   if (act) { mkT(SV.lgT0, C.t0); mkT(SV.lgTk, C.tk); } else { SV.lgT0.style.display = SV.lgTk.style.display = "none"; }
   // Tuyết bám dàn lạnh khi t0 < 0 (thiếu gas, dàn bẩn)
-  const fr = clamp(S.lanh / 600, 0, 1);
-  if (act && C.t0 < -1) S.lanh = Math.min(900, (S.lanh || 0) + 1); else S.lanh = Math.max(0, (S.lanh || 0) - 2);
+  const fr = clamp(S.lanh / 240, 0, 1);
   SV.frE.set(fFrost > 0.02 ? cat(SV.ev.pts, 0, fFrost) : "", fr * 0.9);
+  SV.frL1.set(fr > 0 ? cat(LO1, 0, 1) : "", fr * 0.9); SV.frL2.set(fr > 0 ? cat(LO2, 0, 1) : "", fr * 0.9);
+  SV.tuyetT.textContent = fr > 0.3 ? "❄ đóng tuyết sau tiết lưu (t0 < 0 °C)" : "";
   const fh = act && C.t0 < -1 && (C.wet || C.x < 1) ? clamp(0.25 + (1 - C.x) * 6, 0.25, 0.9) : 0;
   SV.frH.set(fh > 0 ? cat(HUT1, 0, fh) : "", fh > 0 ? 0.85 * fr : 0);
   // Gió, nhiệt độ
@@ -1698,8 +1713,8 @@ function capNhatSoDo() {
   SV.vanN2.setAttribute("fill", S.vN2 ? "var(--ok)" : "var(--fg)");
   SV.vanGas.setAttribute("fill", S.vGas ? "var(--ok)" : "var(--fg)");
   SV.binhTen.textContent = MC; SV.mnNhan.textContent = MC;
-  SV.mnI.textContent = `${fmt(S.mn ? S.I : S.dk ? 0.2 : 0, 2)} A`;
-  SV.mnI.style.fill = !S.mn ? "#868e96" : S.I > P.Idm * 1.1 ? "#ff6b6b" : S.I < P.Idm * 0.85 ? "#ffd43b" : "#69db7c"; SV.latT.textContent = cfg.lat ? "ngược · lỏng" : "đứng · hơi";
+  SV.mnI.textContent = S.olp > 0 && !S.mn ? `OLP ${fmt(S.olp, 0)}s` : `${fmt(S.mn ? S.I : S.dk ? 0.2 : 0, 2)} A`;
+  SV.mnI.style.fill = S.olp > 0 && !S.mn ? "#ff6b6b" : !S.mn ? "#868e96" : S.I > P.Idm * 1.1 ? "#ff6b6b" : S.I < P.Idm * 0.85 ? "#ffd43b" : "#69db7c"; SV.latT.textContent = cfg.lat ? "ngược · lỏng" : "đứng · hơi";
   SV.longGas.setAttribute("y", cfg.lat ? 870 : 922); SV.longGas.setAttribute("height", Math.max(6, 40 * clamp(S.binh / P.binhGas, 0.15, 1)));
   SV.binhGas.setAttribute("fill", MC === "R22" ? "#2b8a3e" : MC === "R410A" ? "#c2255c" : "#4dabf7");
   SV.can.textContent = fmt(canCan(), 1) + " g";
@@ -1739,6 +1754,7 @@ function trangThai() {
     if (S.mn && C) return [`HOÀN THÀNH – MÁY CHẠY ${pct < 85 ? "(THIẾU GAS)" : pct > 115 ? "(DƯ GAS)" : ""}`.trim(),
       `${tg_}; hút ${fmtAp(S.Plow)} (t0 ${fmt(C.t0, 1)} °C), đẩy ${fmtAp(S.Phi)}, dòng ${fmt(S.I, 2)} A, SH ${fmt(S.SH, 1)} K, SC ${fmt(S.SC, 1)} K; phòng ${fmt(S.Tp, 1)} °C, gió ra ${fmt(S.Ts, 1)} °C${kq}`, loi.length ? w : ok];
     if (S.mn) return ["HOÀN THÀNH – MÁY CHẠY, KHÔNG LÀM LẠNH", `${tg_}; áp suất ${fmtAp(S.Plow)}, dòng ${fmt(S.I, 2)} A – gas quá ít, máy nén chạy không tải${kq}`, b];
+    if (S.dk && S.olp > 0) return ["HOÀN THÀNH – OLP NGẮT MÁY NÉN", `${tg_}; dòng vượt 110 % định mức, bảo vệ quá tải ngắt máy nén (lần ${S.nOLP}), chạy lại sau ${fmt(S.olp, 0)} s; áp suất ${fmtAp(S.Plow)}${kq}`, b];
     return [S.dk ? "HOÀN THÀNH – CHỜ MÁY NÉN" : "HOÀN THÀNH – MÁY DỪNG", `${tg_}; áp suất cân bằng ${fmtAp(S.Plow)}${S.mR > 1 && S.Plow > 0.05 ? ` (bão hòa ${fmt(tsat(S.Plow), 1)} °C)` : ""}; phòng ${fmt(S.Tp, 1)} °C${kq}`, loi.length ? w : mu];
   }
   if (S.ht > 0) return [["", "KHÓA VAN ĐỒNG HỒ", "THÁO ỐNG XANH", "LẮP NẮP VAN, CỬA NẠP", th === "thuhoi" ? "THÁO RẮC CO – BỊT ỐNG" : "THỬ BỌT RẮC CO"][S.ht], th === "thuhoi" ? "Tháo bộ đồng hồ, lắp nắp cửa nạp và nắp van, tháo rắc co ống nối ở dàn nóng, bịt kín đầu ống." : "Khóa van đồng hồ, tháo nhanh ống xanh khỏi cửa nạp, lắp nắp cửa nạp và nắp van, bôi bọt kiểm tra rắc co.", a];
@@ -1748,6 +1764,7 @@ function trangThai() {
   if (S.mn && S.pd) return ["ĐANG THU HỒI GAS VỀ DÀN NÓNG", `Van 2 ngả khóa: máy nén hút gas trong dàn lạnh, ống nối dồn về dàn nóng – áp suất cửa nạp ${fmtAp(S.Plow)}${g <= 2 ? " – khóa van 3 ngả ngay" : ""}.`, g < -2.5 ? b : g <= 5 ? w : a];
   if (S.pd && !S.mn) return ["DỪNG MÁY KHI CHƯA KHÓA VAN 3 NGẢ", `Gas trong dàn nóng rò ngược qua máy nén về ống hơi – áp suất cửa nạp tăng dần (${fmtAp(S.Plow)}).`, w];
   if (S.mn && !C) return ["MÁY NÉN CHẠY KHÔNG TẢI", ap.pNCtb >= 2 ? "Máy nén đang nén nitơ – tắt máy ngay." : "Hệ thống chưa có / thiếu nghiêm trọng gas: máy nén chạy trong chân không, nóng, hỏng van.", b];
+  if (S.dk && !S.mn && S.olp > 0) return ["BẢO VỆ QUÁ TẢI NGẮT MÁY NÉN", `Dòng vượt 110 % định mức – OLP ngắt máy nén (lần ${S.nOLP}); tự reset, máy nén chạy lại sau ${fmt(S.olp, 0)} s. Kiểm tra lượng gas (dư gas), giải nhiệt dàn nóng, không khí lọt vào.`, b];
   if (S.dk && !S.mn) return ["CHỜ TRỄ BẢO VỆ MÁY NÉN", `Quạt dàn lạnh chạy; bo mạch cho máy nén chạy sau ${fmt(Math.max(0, S.tre), 0)} s.`, mu];
   if (thong && S.kvHT === "kk") return ["KHÔNG KHÍ ẨM ĐANG LỌT VÀO", `Áp suất trong hệ thống thấp hơn khí quyển (${fmtAp(S.Plow)}) và đang thông ra ngoài – không khí ẩm đi vào.`, b];
   if (thong && S.kvHT === "n2") return ["ĐANG NẠP NITƠ", `Van giảm áp ${cfg.n2} psig, hệ thống ${fmtAp(S.Plow)}${ISO ? " (chỉ ống nối, dàn lạnh – van chặn khóa)" : ""}.`, a];
@@ -1757,7 +1774,7 @@ function trangThai() {
   if (thong && S.kvHT === "gas") return ["ĐANG NẠP GAS", `Gas ${cfg.lat ? "lỏng" : "hơi"} vào ống hơi qua cửa nạp; cân ${fmt(canCan(), 1)} g${S.mn ? "" : " – máy dừng nên gas vào chậm dần"}.`, a];
   if (thong && S.vLo > 0) return [S.mR > 0.5 ? "ĐANG XẢ GAS RA NGOÀI" : "ĐANG XẢ KHÍ RA NGOÀI", `Áp suất hệ thống ${fmtAp(S.Plow)} cao hơn khí quyển – khí thoát ra qua đường hở.`, w];
   if (S.mn && C) { const r = mTong() / P.napTong;
-    return ["MÁY ĐANG CHẠY", `Áp suất hút ${fmtAp(S.Plow)}, dòng ${fmt(S.I, 2)} A (định mức ${fmt(P.Idm, 1)} A), phòng ${fmt(S.Tp, 1)} °C, gió ra ${fmt(S.Ts, 1)} °C${C.t0 < -1 ? " – dàn lạnh đóng tuyết" : ""}.`, Math.abs(r - 1) <= 0.05 ? ok : w]; }
+    return ["MÁY ĐANG CHẠY", `Áp suất hút ${fmtAp(S.Plow)}, dòng ${fmt(S.I, 2)} A (định mức ${fmt(P.Idm, 1)} A), phòng ${fmt(S.Tp, 1)} °C, gió ra ${fmt(S.Ts, 1)} °C${C.t0 < 0 ? " – đóng tuyết sau tiết lưu" : ""}.`, Math.abs(r - 1) <= 0.05 ? ok : w]; }
   if (ISO) return ["HAI VAN CHẶN ĐANG KHÓA", `Dàn nóng giữ ${fmt(S.out ? S.out.mR : 0, 0)} g gas (${fmtAp(apNgoai())}); ống nối + dàn lạnh: ${fmtAp(S.Plow)}.`, mu];
   if (!S.conn) return ["CHƯA LẮP ĐỒNG HỒ", "Cửa nạp van 3 ngả còn nắp chụp.", mu];
   return [S.vL ? "VAN THẤP ÁP MỞ – KHÔNG CÓ DÒNG KHÍ" : "ĐỒNG HỒ ĐÃ NỐI – VAN KHÓA", `Áp suất cửa nạp ${fmtAp(S.Plow)}.`, mu];
@@ -1821,6 +1838,7 @@ function napDu() {
 }
 function chayThu() {
   if (!S.dk) return "Bật remote (COOL 16 °C, quạt cao) chạy thử ≥ 15 phút: đo áp suất hút, dòng điện, nhiệt độ gió ra.";
+  if (!S.mn && S.olp > 0) return `OLP ngắt máy nén do dòng cao (dư gas?) – máy nén chạy lại sau ${fmt(S.olp, 0)} s; kiểm tra lượng gas theo cân, rút bớt nếu dư.`;
   if (!S.mn) return `Chờ bo mạch cho máy nén chạy (trễ ${fmt(Math.max(0, S.tre), 0)} s).`;
   if (Q.test < 900) return `Chạy thử đủ 15 phút (đã ${fmt(Q.test / 60, 1)} phút): áp suất hút ${fmtAp(S.Plow)}, dòng ${fmt(S.I, 1)} A, gió ra ${fmt(S.Ts, 1)} °C.`;
   return "Bấm «Hoàn tất – tháo đồng hồ» khi máy đang chạy: khóa van thấp áp, tháo nhanh ống xanh, lắp nắp cửa nạp, nắp van, bôi bọt kiểm tra rắc co.";
@@ -2019,7 +2037,7 @@ function capNhatNut() {
   SV.ttLat.style.display = S.ht > 0 && S.ht < 5 ? "none" : "";
   tg("bV2", S.v2, S.v2 ? "MỞ" : "KHÓA", kin && cfg.th !== "thuhoi" || S.ht >= 3);
   tg("bV3", S.v3, S.v3 ? "MỞ" : "KHÓA", kin && cfg.th !== "thuhoi" || S.ht >= 3);
-  tg("bDK", S.dk, !S.dk ? "TẮT" : S.mn ? "MÁY CHẠY" : `CHỜ ${fmt(Math.max(0, S.tre), 0)} s`, false);
+  tg("bDK", S.dk, !S.dk ? "TẮT" : S.mn ? "MÁY CHẠY" : S.olp > 0 ? `OLP ${fmt(S.olp, 0)} s` : `CHỜ ${fmt(Math.max(0, S.tre), 0)} s`, false);
   tg("bHT", S.ht > 0, S.ht >= 5 ? "XONG" : S.ht > 0 ? "ĐANG LÀM…" : "", S.ht > 0);
   $("bTare").disabled = kin;
   tg("bNN", cfg.nn, cfg.nn ? "BẬT" : "TẮT", S.ht > 0 && S.ht < 5); $("bNNmoi").disabled = !cfg.nn || (S.ht > 0 && S.ht < 5);
