@@ -1155,6 +1155,7 @@ function dungSoDo() {
   // Ống trong dàn lạnh, ống nối
   SV.frE = tuyet();
   SV.frL2 = tuyet(11);
+  SV.tuyetE = el("text", { x: 200, y: 354, class: "t-v", "text-anchor": "middle", style: "fill:#1971c2;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
   ong("lo2", LO2, 5);
   ong("cE", SV.ev.pts, 6);
   SV.frH = tuyet(15);
@@ -1597,7 +1598,8 @@ function capNhatSoDo() {
   const fr = clamp(S.lanh / 240, 0, 1);
   SV.frE.set(fFrost > 0.02 ? cat(SV.ev.pts, 0, fFrost) : "", fr * 0.9);
   SV.frL1.set(fr > 0 ? cat(LO1, 0, 1) : "", fr * 0.9); SV.frL2.set(fr > 0 ? cat(LO2, 0, 1) : "", fr * 0.9);
-  SV.tuyetT.textContent = fr > 0.3 ? "❄ đóng tuyết sau tiết lưu (t0 < 0 °C)" : "";
+  SV.tuyetT.textContent = fr > 0.3 ? "❄ Đóng tuyết (t0 < 0 °C)" : "";
+  SV.tuyetE.textContent = fr > 0.3 && fFrost > 0.02 ? "❄ Đóng tuyết (t0 < 0 °C)" : "";
   const fh = act && C.t0 < -1 && (C.wet || C.x < 1) ? clamp(0.25 + (1 - C.x) * 6, 0.25, 0.9) : 0;
   SV.frH.set(fh > 0 ? cat(HUT1, 0, fh) : "", fh > 0 ? 0.85 * fr : 0);
   // Gió, nhiệt độ
@@ -1774,7 +1776,7 @@ function trangThai() {
   if (thong && S.kvHT === "gas") return ["ĐANG NẠP GAS", `Gas ${cfg.lat ? "lỏng" : "hơi"} vào ống hơi qua cửa nạp; cân ${fmt(canCan(), 1)} g${S.mn ? "" : " – máy dừng nên gas vào chậm dần"}.`, a];
   if (thong && S.vLo > 0) return [S.mR > 0.5 ? "ĐANG XẢ GAS RA NGOÀI" : "ĐANG XẢ KHÍ RA NGOÀI", `Áp suất hệ thống ${fmtAp(S.Plow)} cao hơn khí quyển – khí thoát ra qua đường hở.`, w];
   if (S.mn && C) { const r = mTong() / P.napTong;
-    return ["MÁY ĐANG CHẠY", `Áp suất hút ${fmtAp(S.Plow)}, dòng ${fmt(S.I, 2)} A (định mức ${fmt(P.Idm, 1)} A), phòng ${fmt(S.Tp, 1)} °C, gió ra ${fmt(S.Ts, 1)} °C${C.t0 < 0 ? " – đóng tuyết sau tiết lưu" : ""}.`, Math.abs(r - 1) <= 0.05 ? ok : w]; }
+    return ["MÁY ĐANG CHẠY", `Áp suất hút ${fmtAp(S.Plow)}, dòng ${fmt(S.I, 2)} A (định mức ${fmt(P.Idm, 1)} A), phòng ${fmt(S.Tp, 1)} °C, gió ra ${fmt(S.Ts, 1)} °C${C.t0 < 0 ? " – đóng tuyết (t0 < 0 °C)" : ""}.`, Math.abs(r - 1) <= 0.05 ? ok : w]; }
   if (ISO) return ["HAI VAN CHẶN ĐANG KHÓA", `Dàn nóng giữ ${fmt(S.out ? S.out.mR : 0, 0)} g gas (${fmtAp(apNgoai())}); ống nối + dàn lạnh: ${fmtAp(S.Plow)}.`, mu];
   if (!S.conn) return ["CHƯA LẮP ĐỒNG HỒ", "Cửa nạp van 3 ngả còn nắp chụp.", mu];
   return [S.vL ? "VAN THẤP ÁP MỞ – KHÔNG CÓ DÒNG KHÍ" : "ĐỒNG HỒ ĐÃ NỐI – VAN KHÓA", `Áp suất cửa nạp ${fmtAp(S.Plow)}.`, mu];
