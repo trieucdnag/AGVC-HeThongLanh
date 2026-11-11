@@ -35,7 +35,7 @@ Lượng nạp sẵn đủ cho ống 5 m (tham khảo – thực tế theo nhãn
 - **Siết hở**: siết chưa đủ lực / đầu loe chưa đạt – mối nối xì (giả lập sự cố);
 - **Siết kín**: loe lại (nếu đã mở), siết đúng lực – kín.
 
-Sơ đồ hiện đai ốc dịch ra, khe hở màu cam (siết hở) / đỏ (mở), nhãn kín – hở – MỞ; hạt khí phụt ra / hút vào ở rắc co đang mở.
+Sơ đồ hiện đai ốc dịch ra, khe hở màu cam (siết hở) / đỏ (mở), nhãn kín – hở – MỞ. Ở rắc co mở hoặc siết hở, khí đi theo chênh lệch áp suất: trong ống cao hơn khí quyển thì **gas** (bọt màu theo nhiệt độ), **nitơ** (hạt xám) hoặc **không khí** (hạt trắng viền đen) đang có trong ống xì ra; trong ống chân không thì **không khí ẩm bị hút vào** – kèm nhãn «gas R32 xì ra», «nitơ xì ra», «không khí hút vào». Luồng mở rộng, mạnh hơn khi mở; nhỏ hơn khi siết hở. Rắc co hở do sự cố ẩn chỉ hiện luồng khí khi bôi bọt xà phòng.
 
 Chọn **Rắc co** (trạng thái ban đầu, ẩn – nhìn bên ngoài như đang kín):
 - Dàn lạnh kín · dàn nóng kín (bình thường);

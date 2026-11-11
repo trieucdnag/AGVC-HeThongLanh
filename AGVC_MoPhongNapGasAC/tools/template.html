@@ -1186,6 +1186,7 @@ function dungSoDo() {
   SV.rc = {};
   for (const k in RC) { const r = RC[k]; SV.rc[k] = racCo(r.x, r.y, r.dung);
     SV.rc[k].nhan = el("text", { x: r.dung ? r.x + 12 : r.x - 2, y: r.dung ? r.y + 4 : r.y + 20, class: "t-v", "text-anchor": r.dung ? "start" : "middle", style: "font-size:9.5px;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
+    SV.rc[k].xiT = el("text", { x: r.dung ? r.x - 19 : r.x + 14, y: r.dung ? (r.y < 400 ? r.y - 13 : r.y + 18) : r.y + 4, class: "t-s", "text-anchor": r.dung ? "end" : "start", style: "font-size:9.5px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
     SV.rc[k].luong = luong(r.x + (r.dung ? -8 : 0), r.y + (r.dung ? 0 : -8), r.dung ? -1 : 0.2, r.dung ? 0.2 : -1);
     el("title", {}, SV.rc[k].g, r.ten + " – bấm để mở / siết hở / siết kín");
     const g = SV.bub[k] = el("g", { opacity: 0 }), bx = r.dung ? r.x - 14 : r.x - 6, by = r.y - 9;
@@ -1536,7 +1537,14 @@ function capNhatSoDo() {
     q.nhan.textContent = S.rcDat[k] ? (st === "mo" ? "MỞ" : st === "ho" ? "hở" : "kín") : "";
     q.nhan.style.fill = st === "mo" ? "var(--bad)" : st === "ho" ? "var(--warn)" : "var(--ok)";
     q.vong.style.display = S.ht > 0 && S.ht < 5 ? "none" : "";
-    q.luong.chieu = S.ro[k] === "mo" ? (S.rcRa || 0) : 0; q.luong.hon = honHop(S.rcRa > 0); }
+    // Rắc co mở / siết hở: khí đi theo chênh lệch áp suất – trong ống cao hơn khí quyển thì gas / nitơ / không khí trong ống xì ra,
+    // thấp hơn (chân không) thì không khí ẩm bên ngoài bị hút vào. Sự cố ẩn chỉ thấy khi bôi bọt.
+    const dp = S.Plow - PATM, chieu = Math.abs(dp) > 0.01 ? Math.sign(dp) : 0;
+    const hien = S.ro[k] === "mo" || (S.ro[k] === "ho" && (S.rcDat[k] || S.bot > 0));
+    q.luong.chieu = hien ? chieu : 0; q.luong.sc = S.ro[k] === "mo" ? 1 : clamp(0.35 + 0.25 * Math.abs(dp), 0.35, 0.65);
+    q.luong.hon = chieu > 0 ? honHop(true) : { fa: 1, fN2: 0, c: null };
+    q.xiT.textContent = hien && chieu ? (chieu > 0 ? `${honTen()} xì ra` : "không khí hút vào") : "";
+    q.xiT.style.fill = chieu > 0 ? "var(--warn)" : "var(--bad)"; }
   SV.ongLab.textContent = `ống nối ${cfg.L} m · ${ONG[cfg.btu][2]}`;
   // Đồng hồ
   const conn = mo();
@@ -2000,13 +2008,18 @@ function veMem(m, dt) {
     const [x, y] = diem(m, s), [f, st, w] = mauHat(i, m.hon);
     c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", y.toFixed(1)); c.setAttribute("r", 1.9); c.setAttribute("fill", f); c.setAttribute("stroke", st); c.setAttribute("stroke-width", w); });
 }
+function honTen() {                        // thành phần khí đang có trong ống (phía cửa nạp)
+  const ap = apSuat(false), fK = ap.P > 1e-6 ? (ap.pNC + ap.pW) / ap.P : 1, fN = S.nNC > 1e-9 ? S.nN2 / S.nNC : 0;
+  if (fK < 0.3) return `gas ${MC}`;
+  const k = fN > 0.6 ? "nitơ" : "không khí"; return fK > 0.8 ? k : `gas + ${k}`;
+}
 function veLuong(L_, dt) {
   if (!L_.chieu || !L_.hon) { L_.g.setAttribute("opacity", 0); return; }
   L_.g.setAttribute("opacity", 1); L_.a = (L_.a + dt * 0.9) % 1;
   L_.parts.forEach((c, i) => { const u0 = (L_.a + i / L_.parts.length) % 1, u = L_.chieu > 0 ? u0 : 1 - u0;
-    const d = 5 + u * 52, lech = Math.sin(i * 2.399) * u * 20;
+    const sc = L_.sc || 1, d = 5 + u * 52 * sc, lech = Math.sin(i * 2.399) * u * 20 * sc;
     const x = L_.x + L_.dx * d - L_.dy * lech, y = L_.y + L_.dy * d + L_.dx * lech, [f, st, w] = mauHat(i, L_.hon);
-    c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", y.toFixed(1)); c.setAttribute("r", (2 + u * 2).toFixed(2));
+    c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", y.toFixed(1)); c.setAttribute("r", ((2 + u * 2) * (0.7 + 0.3 * (L_.sc || 1))).toFixed(2));
     c.setAttribute("fill", f); c.setAttribute("stroke", st); c.setAttribute("stroke-width", w); c.setAttribute("opacity", (L_.chieu > 0 ? 1 - u0 * 0.85 : 0.2 + 0.8 * u0).toFixed(2)); });
 }
 function veBot(p, dt) {
