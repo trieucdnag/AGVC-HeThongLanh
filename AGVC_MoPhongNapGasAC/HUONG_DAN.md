@@ -58,6 +58,16 @@ Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp tr�
 - **Chai gas – nạp hơi / nạp lỏng** (nút trên bảng hoặc nhãn ⇅ HƠI / LỎNG trên chai) cho cả R32, R410A, R22 – khi chọn môi chất mặc định **nạp hơi** (chai dựng đứng); nạp lỏng thì chai lật ngược (tay van xuống dưới, tựa trên cân), nạp nhanh gấp ~3 lần, khi máy chạy phải mở hé van; R410A bắt buộc nạp lỏng (nạp hơi bị ghi lỗi). Chai gas, chai nitơ: tay van ở đầu chai, rắc co đầu ra thẳng sang trái (chai nitơ qua van giảm áp có 2 đồng hồ) – tách xa tay van để không bấm nhầm.
 - **Ống xanh lắp vào cửa nạp khi máy có gas:** gas tràn vào ống, ép không khí về bộ đồng hồ – phải đuổi gió (mở hé van thấp áp cho gas đẩy ra ở đầu ống vàng) trước khi nạp.
 - **Hoàn tất – tháo đồng hồ:** khóa van thấp áp → tháo nhanh ống xanh (mất gas trong ống, nên tháo khi máy chạy) → lắp nắp cửa nạp, nắp van → thử bọt 4 rắc co. Sau khi tháo đồng hồ mô phỏng vẫn tiếp tục: đèn trạng thái hiện trực tiếp lượng gas còn lại, áp suất hút / đẩy, dòng điện, SH, SC, nhiệt độ phòng (máy chạy) hoặc áp suất cân bằng (máy dừng); rắc co còn xì thì gas hao dần, máy chuyển sang thiếu gas.
+- **Dòng điện máy nén:** ô hiển thị số ngay dưới tem môi chất trên thân máy nén (ampe kìm dây nguồn) – xanh lá: bình thường; vàng: < 85 % định mức; đỏ: > 110 % định mức.
+- **Biểu hiện khi hệ thống không đạt** (tương tự app AGVC_MoPhongAC_Non_Inverter, R32 12.000 BTU/h, tham khảo):
+
+| Tình trạng | Áp suất hút | Áp suất đẩy | Dòng điện | SH | SC | Ghi chú |
+|---|---|---|---|---|---|---|
+| Thiếu gas | thấp | thấp | thấp | cao | ≈ 0 | ống đẩy nóng, gió ra kém lạnh |
+| Dư gas | cao | cao | cao | ≈ 0 | cao | dàn ngưng ngập lỏng, có thể hút ẩm (lỏng về máy nén) |
+| Lọt không khí | tăng nhẹ | **cao** | **cao** | giảm | giảm | khí không ngưng chiếm dàn ngưng, nhiệt độ đầu đẩy cao |
+| Lọt nước (ẩm) | thấp dần | giảm nhẹ | giảm nhẹ | cao | cao | phin lọc giữ tối đa ~0,6 g; ẩm dư gây nghẹt một phần ống mao, khi t0 < 0 °C đóng băng – nghẹt hẳn (áp hút về chân không, dòng ~1,3 A), băng tan rồi nghẹt lại theo chu kỳ |
+
 - **Mũi tên gió động** (chạy theo chiều gió khi quạt chạy), **màu theo nhiệt độ**: thấp – xanh dương, xanh ngọc; cao – vàng, cam, đỏ.
 - **Nhiệt độ gió:** dàn lạnh – nhiệt độ phòng ghi ở mũi tên gió hồi, nhiệt độ gió ra ở mũi tên dưới dàn lạnh; dàn nóng – gió vào bằng nhiệt độ môi trường (ngoài trời) ở mũi tên bên phải, gió ra (= gió vào + nhiệt thải dàn ngưng / lưu lượng gió) ở mũi tên bên trái.
 - **Hoạt cảnh quạt:** lồng sóc dàn lạnh – cánh ở mặt trước quay từ dưới lên; quạt dàn nóng hút gió từ phải sang trái, cánh quay trên hình elip (nhìn xiên), theo chiều kim đồng hồ.
