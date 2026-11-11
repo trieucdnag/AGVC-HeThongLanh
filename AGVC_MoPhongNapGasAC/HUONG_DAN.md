@@ -37,7 +37,7 @@ Lượng nạp sẵn đủ cho ống 5 m (tham khảo – thực tế theo nhãn
 
 Sơ đồ hiện đai ốc dịch ra, khe hở màu cam (siết hở) / đỏ (mở), nhãn kín – hở – MỞ. Ở rắc co mở hoặc siết hở, khí đi theo chênh lệch áp suất: trong ống cao hơn khí quyển thì **gas** (bọt màu theo nhiệt độ), **nitơ** (hạt xám) hoặc **không khí** (hạt trắng viền đen) đang có trong ống xì ra; trong ống chân không thì **không khí ẩm bị hút vào** – kèm nhãn «gas R32 xì ra», «nitơ xì ra», «không khí hút vào». Luồng mở rộng, mạnh hơn khi mở; nhỏ hơn khi siết hở. Rắc co đầu loe không đạt (sự cố ẩn) chỉ hiện luồng khí khi thử bọt.
 
-**Thử bọt xà phòng từng rắc co:** bấm rắc co → **Thử bọt** (nút **Bôi bọt xà phòng** ở bảng điều khiển bôi cả 4 rắc co):
+**Thử xì bằng xà phòng:** bấm rắc co trên sơ đồ → menu **Mở / Siết hở / Siết kín / Xà phòng**; chọn **Xà phòng** để bôi bọt rắc co đó:
 - trong ống **cao hơn khí quyển** (nitơ / gas): rắc co xì → **sủi bọt** (nhiều khi siết hở, ít khi đầu loe không đạt); rắc co kín → bọt đứng yên;
 - trong ống **chân không**: rắc co xì → **nước xà phòng bị hút vào** hệ thống (giọt xanh chạy vào rắc co), hệ thống nhiễm ẩm, ghi lỗi quy trình – phải thử bọt khi có áp suất dương;
 - áp suất bằng khí quyển: bọt không chỉ ra được chỗ xì.
@@ -49,7 +49,7 @@ Sơ đồ hiện đai ốc dịch ra, khe hở màu cam (siết hở) / đỏ (m
 
 Ở rắc co mở / siết hở luôn thấy dòng khí theo chênh lệch áp suất: áp suất trong ống cao hơn khí quyển thì gas, nitơ (hoặc không khí) xì ra; thấp hơn thì không khí bị hút vào.
 
-Tắt nút: 4 rắc co ban đầu đều kín; bật lại hoặc bấm ↺ Làm lại khi đang bật sẽ ra trường hợp mới. Biểu hiện: giữ áp nitơ kim tụt (nhiều chỗ xì tụt nhanh hơn), giữ chân không tăng liên tục, máy thiếu gas dần. Tìm bằng **Thử bọt** / **Bôi bọt xà phòng** (chỉ thấy bọt khi trong ống có áp suất dương – bọt hiện đúng ở rắc co xì; khi chân không nước xà phòng bị hút vào); xử lý: xả hết nitơ, **Mở** rắc co, loe lại, **Siết kín**, rồi thử kín, hút chân không lại.
+Tắt nút: 4 rắc co ban đầu đều kín; bật lại hoặc bấm ↺ Làm lại khi đang bật sẽ ra trường hợp mới. Biểu hiện: giữ áp nitơ kim tụt (nhiều chỗ xì tụt nhanh hơn), giữ chân không tăng liên tục, máy thiếu gas dần. Tìm bằng **Xà phòng** tại từng rắc co (chỉ thấy bọt khi trong ống có áp suất dương – bọt hiện đúng ở rắc co xì; khi chân không nước xà phòng bị hút vào); xử lý: xả hết nitơ, **Mở** rắc co, loe lại, **Siết kín**, rồi thử kín, hút chân không lại.
 
 ## Thao tác
 Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp trên sơ đồ), thêm:

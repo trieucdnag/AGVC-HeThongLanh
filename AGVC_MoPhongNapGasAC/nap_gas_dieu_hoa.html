@@ -252,7 +252,6 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
           <button type="button" class="tg" id="bBom"><span>Máy hút chân không</span><b></b></button>
           <button type="button" class="tg" id="bN2"><span>Van chai nitơ</span><b></b></button>
           <button type="button" class="tg" id="bGas"><span>Van chai gas</span><b></b></button>
-          <button type="button" class="btn" id="bBot">Bôi bọt xà phòng (rắc co, mối nối)</button>
         </div>
         <div class="cot"><span class="cot-h">Sự cố kết nối rắc co (ngẫu nhiên)</span>
           <button type="button" class="tg" id="bNN"><span>Sự cố ngẫu nhiên</span><b></b></button>
@@ -945,19 +944,11 @@ function moVanDau(k) {
 }
 function thuBot(k) {                      // bôi bọt xà phòng thử xì tại 1 rắc co
   const r = RC[k], st = S.ro[k], p = S.Plow; S.xp[k] = 60; S.xpW[k] = 0;
-  if (st === "kin") return ghiLog(`Thử bọt ${r.ten}: ${p > PATM + 0.1 ? "bọt xà phòng đứng yên, không sủi – rắc co kín." : p < PATM - 0.05 ? "bọt đứng yên, không bị hút vào – rắc co kín (nhưng thử bọt khi chân không không có giá trị, phải có áp suất dương)." : "trong ống không có áp suất dư – bọt không chỉ ra được chỗ xì."}`);
+  if (st === "kin") return ghiLog(`Bôi xà phòng ${r.ten}: ${p > PATM + 0.1 ? "bọt xà phòng đứng yên, không sủi – rắc co kín." : p < PATM - 0.05 ? "bọt đứng yên, không bị hút vào – rắc co kín (nhưng thử bọt khi chân không không có giá trị, phải có áp suất dương)." : "trong ống không có áp suất dư – bọt không chỉ ra được chỗ xì."}`);
   const muc = st === "mo" ? "rắc co đang mở" : st === "ho" ? "bọt nhiều – đai ốc siết chưa chặt" : "bọt ít, sủi chậm – đầu loe chưa đạt";
-  if (p > PATM + 0.1) { if (!Q.botXi.includes(k)) Q.botXi.push(k); ghiLog(`Thử bọt ${r.ten}: SỦI BỌT (${muc}) – ${honTen()} trong ống xì ra.`, true); }
-  else if (p < PATM - 0.05) ghiLog(`Thử bọt ${r.ten}: NƯỚC XÀ PHÒNG BỊ HÚT VÀO trong ống (áp suất trong ống ${fmtAp(p)} thấp hơn khí quyển) – chỗ xì${st === "kk" ? " nhỏ" : ""}, hệ thống nhiễm ẩm.`, true);
-  else ghiLog(`Thử bọt ${r.ten}: áp suất trong ống bằng khí quyển – bọt không sủi, không phát hiện được chỗ xì.`);
-}
-function boiBot() {
-  S.bot = 90; for (const k in S.xp) { S.xp[k] = 90; S.xpW[k] = 0; } const p = S.Plow, ks = dsXi().filter(k => XI_RC[S.ro[k]]);
-  if (dsXi().some(k => S.ro[k] === "mo")) ghiLog(`Đang mở: ${tenXi(dsXi().filter(k => S.ro[k] === "mo"))} – ống hở ra ngoài.`, true);
-  if (!ks.length) return ghiLog(`Bôi bọt xà phòng 4 rắc co, mối hàn${p > PATM + 0.3 ? ": không sủi bọt – kín." : " – áp suất trong hệ thống không dương nên bọt không chỉ được chỗ xì."}`);
-  if (p > PATM + 0.3) { Q.botXi = ks.slice(); ghiLog(`Bôi bọt xà phòng: SỦI BỌT ở ${ks.map(k => RC[k].ten + (S.ro[k] === "ho" ? " (bọt nhiều – đai ốc siết chưa chặt)" : " (bọt ít – đầu loe chưa đạt)")).join("; ")}.`, true); }
-  else if (p < PATM - 0.05) ghiLog(`Bôi bọt xà phòng khi ống chân không: NƯỚC XÀ PHÒNG BỊ HÚT VÀO ở ${tenXi(ks)} – hệ thống nhiễm ẩm; phải nạp nitơ có áp suất mới thử bọt.`, true);
-  else ghiLog("Bôi bọt xà phòng: không thấy bọt – áp suất trong ống không dương; phải nạp nitơ có áp suất mới tìm được chỗ xì.");
+  if (p > PATM + 0.1) { if (!Q.botXi.includes(k)) Q.botXi.push(k); ghiLog(`Bôi xà phòng ${r.ten}: SỦI BỌT (${muc}) – ${honTen()} trong ống xì ra.`, true); }
+  else if (p < PATM - 0.05) ghiLog(`Bôi xà phòng ${r.ten}: NƯỚC XÀ PHÒNG BỊ HÚT VÀO trong ống (áp suất trong ống ${fmtAp(p)} thấp hơn khí quyển) – chỗ xì${st === "kk" ? " nhỏ" : ""}, hệ thống nhiễm ẩm.`, true);
+  else ghiLog(`Bôi xà phòng ${r.ten}: áp suất trong ống bằng khí quyển – bọt không sủi, không phát hiện được chỗ xì.`);
 }
 function datRacCo(k, st) {                // thao tác rắc co: mở (tháo) / siết hở / siết kín
   if (S.ht > 0 && S.ht < 5) return;
@@ -1225,7 +1216,7 @@ function dungSoDo() {
     SV.rc[k].nhan = el("text", { x: r.dung ? r.x + 12 : r.x - 2, y: r.dung ? r.y + 4 : r.y + 20, class: "t-v", "text-anchor": r.dung ? "start" : "middle", style: "font-size:9.5px;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
     SV.rc[k].xiT = el("text", { x: r.dung ? r.x - 19 : r.x + 14, y: r.dung ? (r.y < 400 ? r.y - 13 : r.y + 18) : r.y + 4, class: "t-s", "text-anchor": r.dung ? "end" : "start", style: "font-size:9.5px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
     SV.rc[k].luong = luong(r.x + (r.dung ? -8 : 0), r.y + (r.dung ? 0 : -8), r.dung ? -1 : 0.2, r.dung ? 0.2 : -1);
-    el("title", {}, SV.rc[k].g, r.ten + " – bấm để mở / siết hở / siết kín");
+    el("title", {}, SV.rc[k].g, r.ten + " – bấm để mở / siết hở / siết kín / xà phòng");
     const g = SV.bub[k] = el("g", { opacity: 0 }), bx = r.dung ? r.x - 14 : r.x - 6, by = r.y - 9;
     for (let i = 0; i < 6; i++) el("circle", { cx: bx + (i % 3) * 6, cy: by - (i > 2 ? 6 : 0), r: 2.4 + (i % 2), fill: "none", stroke: "var(--s-am)", "stroke-width": 1.3, class: "bub", style: `animation-delay:${(i * 0.18).toFixed(2)}s` }, g);
     el("text", { x: r.dung ? r.x - 20 : r.x + 14, y: r.dung ? r.y + 4 : r.y - 14, class: "t-v", "text-anchor": r.dung ? "end" : "start", style: "fill:var(--bad);paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, g, "sủi bọt");
@@ -1245,7 +1236,7 @@ function dungSoDo() {
   RC_MENU.ten = el("text", { x: 8, y: 15, class: "t-s", style: "font-size:10px;font-weight:600" }, RC_MENU, "");
   RC_MENU.nut = ["mo", "ho", "kin", "bot"].map((v, i) => { const b = el("g", { class: "chon", style: "cursor:pointer" }, RC_MENU);
     el("rect", { x: 9 + i * 64, y: 22, width: 58, height: 22, rx: 4, fill: "var(--accent-soft)", stroke: "var(--accent)" }, b);
-    el("text", { x: 38 + i * 64, y: 37, "text-anchor": "middle", style: "font-size:10.5px;font-weight:700;fill:var(--accent)" }, b, v === "bot" ? "Thử bọt" : TT_RC[v]);
+    el("text", { x: 38 + i * 64, y: 37, "text-anchor": "middle", style: "font-size:10.5px;font-weight:700;fill:var(--accent)" }, b, v === "bot" ? "Xà phòng" : TT_RC[v]);
     b.addEventListener("click", ev => { ev.stopPropagation(); const k = RC_MENU.k; RC_MENU.style.display = "none"; thaoTac(() => v === "bot" ? thuBot(k) : datRacCo(k, v)); }); return b; });
   SV.bang = el("g", { opacity: 0 }); el("rect", { x: 728, y: 398, width: 18, height: 20, rx: 6, fill: "#e7f5ff", stroke: "#339af0", "stroke-width": 1.4 }, SV.bang);
   SV.bangT = el("text", { x: 724, y: 396, class: "t-v", "text-anchor": "end", style: "fill:#1971c2" }, SV.bang, "băng ẩm");
@@ -1770,7 +1761,7 @@ function duoiGio() {
 function buocN2(ten) {
   const g = psig(S.Plow), [a, b] = n2T();
   if (Q.n2 === "xi" && S.xi) {
-    if (!Q.botXi.length) return g > 20 ? "Áp suất nitơ giảm – có chỗ xì: bấm «Bôi bọt xà phòng» (khi còn áp suất) để tìm chỗ xì." : "Nạp lại nitơ có áp suất rồi bôi bọt tìm chỗ xì.";
+    if (!Q.botXi.length) return g > 20 ? "Áp suất nitơ giảm – có chỗ xì: bấm từng rắc co → «Xà phòng» (khi còn áp suất) để tìm chỗ xì." : "Nạp lại nitơ có áp suất rồi bôi bọt tìm chỗ xì.";
     if (g > 2) return S.vN2 ? "Khóa van chai nitơ." : (S.vangDH && S.vang !== "ho") ? `Đã thấy xì ở ${tenXi(Q.botXi)}: tháo đầu ống vàng khỏi chai nitơ để hở, mở van thấp áp xả hết nitơ.` : S.vL ? "Chờ nitơ xả hết." : "Mở van thấp áp xả hết nitơ.";
     return `${S.vL ? "Khóa van thấp áp. " : ""}Thao tác ${tenXi(Q.botXi)}: «Mở» rắc co, loe lại rồi «Siết kín» (bảng Rắc co ống nối hoặc bấm rắc co trên sơ đồ), sau đó thử kín lại.`;
   }
@@ -1992,7 +1983,7 @@ function bangQT() {
 /* ===================== Giao diện ===================== */
 const NUT = {
   bKN: ketNoi, bVL: vanThap, bVH: vanCao, bDH: dauDH, bBom: mayHut, bN2: vanN2, bGas: vanGas, bTare: truBi, bTD: napTuDong, bDT: vanDT,
-  bLat: latChai, bBot: boiBot, bV2: vanHai, bV3: vanBa, bDK: dieuKhien, bHT: hoanTat
+  bLat: latChai, bV2: vanHai, bV3: vanBa, bDK: dieuKhien, bHT: hoanTat
 };
 function thaoTac(fn) { fn(); buoc(0.01); ghiLichSu(true); veTat(); }
 function dungNut() {
@@ -2017,10 +2008,10 @@ function capNhatNut() {
   tg("bV3", S.v3, S.v3 ? "MỞ" : "KHÓA", kin && cfg.th !== "thuhoi" || S.ht >= 3);
   tg("bDK", S.dk, !S.dk ? "TẮT" : S.mn ? "MÁY CHẠY" : `CHỜ ${fmt(Math.max(0, S.tre), 0)} s`, false);
   tg("bHT", S.ht > 0, S.ht >= 5 ? "XONG" : S.ht > 0 ? "ĐANG LÀM…" : "", S.ht > 0);
-  $("bTare").disabled = kin; $("bBot").disabled = S.ht > 0;
+  $("bTare").disabled = kin;
   tg("bNN", cfg.nn, cfg.nn ? "BẬT" : "TẮT", S.ht > 0 && S.ht < 5); $("bNNmoi").disabled = !cfg.nn || (S.ht > 0 && S.ht < 5);
   $("nnNote").textContent = (cfg.nn ? "Đã tạo ngẫu nhiên sự cố 4 rắc co: mở / siết hở (thấy được – gas, nitơ xì ra khi áp suất trong ống cao hơn khí quyển, không khí bị hút vào khi thấp hơn) và đầu loe không đạt (giấu – tìm bằng thử kín nitơ, thử bọt). " : "Tắt: 4 rắc co ban đầu đều kín. ")
-    + "Bấm rắc co trên sơ đồ để mở / siết hở / siết kín / thử bọt xà phòng.";
+    + "Bấm rắc co trên sơ đồ để mở / siết hở / siết kín / xà phòng.";
   $("segNap").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cfg.napMode ? "true" : "false"));
   const td = cfg.napMode === "tudong"; $("bTD").style.display = td ? "" : "none"; $("bDT").style.display = td ? "" : "none";
   tg("bDT", S.tuDong || S.dtTay, S.tuDong ? "CÓ ĐIỆN" : S.dtTay ? "MỞ TAY" : "ĐÓNG", kin || S.tuDong);
