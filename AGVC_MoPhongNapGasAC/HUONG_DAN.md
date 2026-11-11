@@ -5,8 +5,8 @@
 Kế thừa cơ chế thao tác thực tế của `AGVC_MoPhongNapGasTuLanh` (bộ đồng hồ, ống xanh – vàng – đỏ, máy hút chân không, chai nitơ, chai gas trên cân, khí đi theo chênh lệch áp suất, không khí – hơi nước còn lại sinh sự cố) và mô hình máy điều hòa của `AGVC_MoPhongAC_Non_Inverter` (máy nén rôto tốc độ cố định 2880 v/ph, tiết lưu ống mao, quạt dàn nóng 1 tốc độ, quạt dàn lạnh, trễ bảo vệ 3 phút). Sơ đồ bố trí theo bản vẽ của tác giả.
 
 ## Sơ đồ hệ thống
-- **Dàn lạnh (trái):** dàn bay hơi 6 hàng ống – môi chất vào hàng dưới (ống lỏng đi lên rồi vòng xuống), ra hàng trên; gió hồi vào từ trên, quạt lồng sóc thổi gió lạnh xuống dưới; màn hình nhận remote.
-- **Ống nối:** ống lỏng (1/4″, 24 000 BTU/h: 3/8″) và ống hơi (3/8″ – 1/2″ – 5/8″), rắc co loe ở hai đầu, chiều dài 3 – 15 m.
+- **Dàn lạnh (trái):** dàn bay hơi 6 hàng ống – môi chất vào hàng dưới (ống lỏng đi lên rồi vòng xuống), ra hàng trên; gió hồi vào từ trên, quạt lồng sóc quay từ trên xuống thổi gió lạnh ra phía dưới; màn hình nhận remote.
+- **Ống nối:** ống lỏng (1/4″, 24 000 BTU/h: 3/8″) và ống hơi (3/8″ – 1/2″ – 5/8″), chiều dài 3 – 15 m; 4 rắc co loe: 2 ở dàn lạnh, 2 nối vào van 2 ngả – van 3 ngả ở dàn nóng.
 - **Van chặn ở dàn nóng:** **van 2 ngả** (ống lỏng) và **van 3 ngả** (ống hơi) có **cửa nạp** (van kim) – cửa nạp luôn thông với phía ống nối, dàn lạnh.
 - **Dàn nóng (phải):** ống hơi → bình tách lỏng → máy nén rôto → ống đẩy → dàn ngưng (quạt hướng trục thổi từ phải sang trái) → phin lọc → **ống mao** (đặt ở dàn nóng) → van 2 ngả.
 - Nhãn t – P các điểm 2 (đầu đẩy), 2' (vào dàn ngưng), 3 (ra dàn ngưng – vào ống mao), 3a (ra ống mao), 1a (ra dàn lạnh), 1 (vào máy nén); màu ống theo nhiệt độ; bọt gas lỏng/hơi, không khí ẩm (trắng viền đen), nitơ (xám), băng ẩm.
@@ -23,15 +23,21 @@ Kế thừa cơ chế thao tác thực tế của `AGVC_MoPhongNapGasTuLanh` (b�
 
 Lượng nạp sẵn đủ cho ống 5 m (tham khảo – thực tế theo nhãn máy). Áp suất thử kín nitơ: R32, R410A 400 – 550 psig; R22 200 – 350 psig.
 
-## Bốn tình huống
+## Hai tình huống
 | Tình huống | Trạng thái đầu | Quy trình |
 |---|---|---|
-| **Lắp đặt mới** | Dàn nóng chứa sẵn gas, hai van chặn khóa; ống nối, dàn lạnh chứa không khí ẩm | Lắp đồng hồ → thử kín nitơ (chỉ ống nối + dàn lạnh) → xả nitơ → hút chân không (nhanh, 10 – 20 phút) → giữ 10 phút → mở van 2 ngả rồi van 3 ngả → nạp bổ sung theo chiều dài ống → chạy thử → tháo đồng hồ |
-| **Nạp lại toàn bộ** | Sau sửa chữa: không còn gas, toàn hệ thống không khí ẩm, dầu máy nén ngấm ẩm, hai van mở | Thử kín toàn hệ thống (nitơ sang phía dàn ngưng qua ống mao – chờ ổn định) → xả → hút chân không lâu (30 – 45 phút, phía dàn ngưng qua ống mao) → nạp đủ định mức theo cân → chạy thử → tháo đồng hồ |
-| **Nạp bổ sung** | Máy thiếu gas (62 % lượng nạp), không có không khí | Lắp đồng hồ, đuổi gió ống xanh bằng gas trong máy → chạy máy ≥ 3 phút đo áp suất hút, dòng điện → nạp từng ít theo áp suất – dòng – cân → chạy thử → tháo đồng hồ |
-| **Thu hồi gas về dàn nóng** | Máy chạy bình thường, đủ gas | Lắp đồng hồ → chạy ≥ 3 phút → khóa van 2 ngả khi máy chạy → áp suất về 0 psig thì khóa van 3 ngả → tắt máy ngay → tháo đồng hồ, tháo rắc co, bịt đầu ống |
+| **Lắp đặt mới** | Dàn nóng chứa sẵn gas, hai van chặn khóa; ống nối, dàn lạnh chứa không khí ẩm | Lắp đồng hồ → thử kín nitơ (chỉ ống nối + dàn lạnh, kiểm tra 4 rắc co) → xả nitơ → hút chân không (nhanh, 10 – 20 phút) → giữ 10 phút → mở van 2 ngả rồi van 3 ngả → nạp bổ sung theo chiều dài ống → chạy thử → tháo đồng hồ |
+| **Lắp đặt sau khi sửa chữa** | Đã sửa chữa xong: không còn gas, toàn hệ thống không khí ẩm, dầu máy nén ngấm ẩm, hai van mở | Thử kín toàn hệ thống (nitơ sang phía dàn ngưng qua ống mao – chờ ổn định) → xả → hút chân không lâu (30 – 45 phút, phía dàn ngưng qua ống mao) → nạp đủ định mức theo cân → chạy thử → tháo đồng hồ |
 
-**Sự cố ẩn** (chọn: không / rắc co dàn lạnh xì / ngẫu nhiên): rắc co ống hơi ở dàn lạnh xì – giữ áp nitơ thấy kim tụt, giữ chân không tăng liên tục, máy thiếu gas dần. Tìm bằng **Bôi bọt xà phòng** (chỉ thấy bọt khi trong ống có áp suất dương), xử lý bằng **Xả áp – loe lại – siết rắc co** (phải xả hết áp trước), rồi thử kín, hút chân không lại.
+## 4 rắc co – giả lập sự cố
+Ống nối có **4 rắc co**: 2 ở dàn lạnh (ống hơi, ống lỏng) và 2 ở dàn nóng (ống hơi nối van 3 ngả, ống lỏng nối van 2 ngả). Chọn **Rắc co**:
+- Dàn lạnh kín · dàn nóng kín (bình thường);
+- Dàn lạnh không kín · dàn nóng kín;
+- Dàn lạnh kín · dàn nóng không kín;
+- Dàn lạnh và dàn nóng đều không kín;
+- Ngẫu nhiên (ẩn) – một trong bốn trường hợp trên.
+
+Ở phía không kín, máy chọn ngẫu nhiên rắc co ống hơi hoặc ống lỏng bị xì (học viên phải tự tìm). Biểu hiện: giữ áp nitơ kim tụt, giữ chân không tăng liên tục, máy thiếu gas dần; hai chỗ xì thì tụt nhanh hơn. Tìm bằng **Bôi bọt xà phòng** (chỉ thấy bọt khi trong ống có áp suất dương – bọt hiện đúng ở rắc co xì), xử lý bằng **Xả áp – loe lại – siết rắc co** (phải xả hết áp trước), rồi thử kín, hút chân không lại.
 
 ## Thao tác
 Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp trên sơ đồ), thêm:
@@ -39,13 +45,11 @@ Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp tr�
 - **Remote** (bấm màn hình dàn lạnh hoặc nút): COOL 16 °C, quạt cao; bo mạch trễ bảo vệ 3 phút khi khởi động lại.
 - **Chai gas lật ngược (nạp lỏng):** nạp nhanh gấp ~3 lần; R410A bắt buộc nạp lỏng; nạp lỏng khi máy chạy phải mở hé van.
 - **Ống xanh lắp vào cửa nạp khi máy có gas:** gas tràn vào ống, ép không khí về bộ đồng hồ – phải đuổi gió (mở hé van thấp áp cho gas đẩy ra ở đầu ống vàng) trước khi nạp.
-- **Hoàn tất – tháo đồng hồ:** khóa van thấp áp → tháo nhanh ống xanh (mất gas trong ống, nên tháo khi máy chạy) → lắp nắp cửa nạp, nắp van → thử bọt rắc co (thu hồi gas: tháo rắc co ống nối, bịt đầu ống).
-
-## Thu hồi gas (pump-down)
-Khóa van 2 ngả khi máy chạy: gas lỏng không qua ống lỏng, máy nén hút hơi trong dàn lạnh, ống nối dồn về dàn ngưng – áp suất cửa nạp giảm dần về 0 psig trong khoảng 1 – 2 phút (dàn lạnh lạnh buốt trong lúc lỏng sôi hết). Khóa van 3 ngả ở khoảng 0 psig rồi tắt máy ngay. Đánh giá: khóa quá sớm (> 10 psig) – gas còn trong ống nối sẽ mất khi tháo; để máy nén chạy khi đã vào chân không – không khí có thể lọt vào (R32: nguy cơ nổ máy nén); chạy máy khi cả hai van khóa; dừng máy khi chưa khóa van 3 ngả – gas rò ngược qua máy nén, kim tăng lại.
+- **Hoàn tất – tháo đồng hồ:** khóa van thấp áp → tháo nhanh ống xanh (mất gas trong ống, nên tháo khi máy chạy) → lắp nắp cửa nạp, nắp van → thử bọt 4 rắc co.
+- **Hoạt cảnh quạt:** lồng sóc dàn lạnh – cánh ở mặt trước chạy từ trên xuống, gió lạnh thổi ra phía dưới; quạt dàn nóng quay theo chiều kim đồng hồ.
 
 ## Đánh giá quy trình
-Mỗi tình huống có bảng tiêu chí riêng (thử kín, xả nitơ, ≤ 500 micron, giữ chân không, thứ tự mở van, lượng gas ± 5 %, sạch không khí – hơi nước, áp suất hút – dòng điện về chuẩn, chạy thử ≥ 15 phút, tháo đồng hồ khi máy chạy; thu hồi: thời điểm khóa van, gas giữ trong dàn nóng ≥ 95 %) và danh sách **Lỗi quy trình** tự ghi nhận từ thao tác (mở van chặn khi chưa hút chân không, chạy máy khi van 3 ngả khóa, nạp R410A dạng hơi, chưa đuổi gió ống xanh / ống vàng, xả gas ra môi trường, tháo rắc co khi còn áp…). **Chế độ kiểm tra** ẩn gợi ý.
+Mỗi tình huống có bảng tiêu chí riêng (thử kín, kiểm tra 4 rắc co, xả nitơ, ≤ 500 micron, giữ chân không, thứ tự mở van, lượng gas ± 5 %, sạch không khí – hơi nước, chạy thử ≥ 15 phút, tháo đồng hồ khi máy chạy) và danh sách **Lỗi quy trình** tự ghi nhận từ thao tác (mở van chặn khi chưa hút chân không, chạy máy khi van 3 ngả khóa, nạp R410A dạng hơi, chưa đuổi gió ống xanh / ống vàng, xả gas ra môi trường, tháo rắc co khi còn áp…). **Chế độ kiểm tra** ẩn gợi ý.
 
 ## Chạy
 - Mở thẳng `nap_gas_dieu_hoa.html` bằng trình duyệt, hoặc
