@@ -1264,11 +1264,15 @@ function dungSoDo() {
   // Bình nitơ + van giảm áp
   el("rect", { x: 877, y: 884, width: 46, height: 116, rx: 18, fill: "var(--n2)", stroke: "var(--fg)", "stroke-width": 1.4 });
   el("text", { x: 900, y: 944, class: "t-v", "text-anchor": "middle", style: "fill:#fff;font-size:13px", transform: "rotate(-90 900 944)" }, "NITƠ (N₂)");
-  el("rect", { x: 893, y: 868, width: 14, height: 16, fill: "var(--surface)", stroke: "var(--fg)" });
-  SV.vanN2 = el("ellipse", { cx: 900, cy: 878, rx: 12, ry: 4, fill: "var(--fg)" });
-  el("rect", { x: 885, y: 846, width: 30, height: 22, rx: 5, class: "eq" });
-  el("rect", { x: 895, y: 830, width: 10, height: 16, rx: 2, fill: "var(--brass)", stroke: "var(--fg)" });
-  SV.rg1 = miniDH(874, 856); SV.rg2 = miniDH(926, 856);
+  const ongDong = (d, w) => { el("path", { d, fill: "none", stroke: "var(--fg)", "stroke-width": w + 2.5, "stroke-linecap": "round" });
+    el("path", { d, fill: "none", stroke: "var(--brass)", "stroke-width": w, "stroke-linecap": "round" }); };
+  ongDong("M891,875 L868,875", 4.5); ongDong("M836,876 L822,876", 4.5);
+  el("rect", { x: 891, y: 866, width: 18, height: 18, rx: 3, fill: "var(--brass)", stroke: "var(--fg)" });
+  el("rect", { x: 897, y: 856, width: 6, height: 10, fill: "var(--surface)", stroke: "var(--fg)" });
+  SV.vanN2 = el("ellipse", { cx: 900, cy: 856, rx: 14, ry: 4.5, fill: "var(--fg)" });
+  el("rect", { x: 836, y: 866, width: 32, height: 20, rx: 5, class: "eq" });
+  el("rect", { x: 812, y: 871, width: 10, height: 10, rx: 2, fill: "var(--brass)", stroke: "var(--fg)" });
+  SV.rg1 = miniDH(842, 856); SV.rg2 = miniDH(862, 856);
   SV.n2Set = el("text", { x: 930, y: 880, class: "t-s" }, "");
   SV.n2Chai = el("text", { x: 866, y: 904, class: "t-s", "text-anchor": "end" }, ""); SV.n2Chai2 = el("text", { x: 866, y: 918, class: "t-s t-mu", "text-anchor": "end", style: "font-size:10px" }, "");
   el("text", { x: 930, y: 990, class: "t-v" }, "Bình nitơ");
@@ -1278,9 +1282,9 @@ function dungSoDo() {
   SV.binhGas = el("rect", { x: 1018, y: 866, width: 64, height: 100, rx: 20, fill: "var(--gas)", stroke: "var(--fg)", "stroke-width": 1.4 }, SV.chaiG);
   SV.longGas = el("rect", { x: 1022, y: 922, width: 56, height: 40, rx: 14, fill: "#ffffff", "fill-opacity": .22 }, SV.chaiG);
   // Van chai: tay van ở đầu chai, đầu ra (rắc co nối ống) ở bên phải – cách xa tay van để không bấm nhầm
-  el("path", { d: "M1058,856 L1086,856 Q1092,856 1092,862 L1092,872", fill: "none", stroke: "var(--fg)", "stroke-width": 7, "stroke-linecap": "round" }, SV.chaiG);
-  el("path", { d: "M1058,856 L1086,856 Q1092,856 1092,862 L1092,872", fill: "none", stroke: "var(--brass)", "stroke-width": 4.5, "stroke-linecap": "round" }, SV.chaiG);
-  el("rect", { x: 1085, y: 870, width: 14, height: 11, rx: 2, fill: "var(--brass)", stroke: "var(--fg)" }, SV.chaiG);
+  el("path", { d: "M1040,856 L1024,856", fill: "none", stroke: "var(--fg)", "stroke-width": 7, "stroke-linecap": "round" }, SV.chaiG);
+  el("path", { d: "M1040,856 L1024,856", fill: "none", stroke: "var(--brass)", "stroke-width": 4.5, "stroke-linecap": "round" }, SV.chaiG);
+  el("rect", { x: 1014, y: 851, width: 10, height: 10, rx: 2, fill: "var(--brass)", stroke: "var(--fg)" }, SV.chaiG);
   el("rect", { x: 1040, y: 846, width: 20, height: 20, rx: 3, fill: "var(--brass)", stroke: "var(--fg)" }, SV.chaiG);
   el("rect", { x: 1047, y: 836, width: 6, height: 10, fill: "var(--surface)", stroke: "var(--fg)" }, SV.chaiG);
   SV.vanGas = el("ellipse", { cx: 1050, cy: 836, rx: 16, ry: 5, fill: "var(--fg)" }, SV.chaiG);
@@ -1290,8 +1294,7 @@ function dungSoDo() {
   el("rect", { x: 990, y: 966, width: 120, height: 24, rx: 4, class: "eq" });
   el("rect", { x: 1010, y: 970, width: 80, height: 16, rx: 2, fill: "var(--glass)" });
   SV.can = el("text", { x: 1050, y: 982, class: "t-m", "text-anchor": "middle", style: "fill:var(--led);font-size:10.5px" }, "");
-  SV.rgGas = miniDH(1022, 846); SV.rgGasI = miniDH(1022, 951);
-  SV.gasP = el("text", { x: 1012, y: 944, class: "t-s", "text-anchor": "end" }, ""); SV.gasP2 = el("text", { x: 1012, y: 958, class: "t-s t-mu", "text-anchor": "end", style: "font-size:10px" }, "");
+  SV.gasP = el("text", { x: 1050, y: 934, class: "t-s", "text-anchor": "middle", style: "fill:#fff;font-size:9.5px;pointer-events:none" }, "");
   el("text", { x: 1050, y: 1002, class: "t-v", "text-anchor": "middle", style: "font-size:10.5px" }, "Chai gas trên cân");
   // Ống mềm: xanh (bộ đồng hồ → cửa nạp van 3 ngả), vàng (cổng giữa → dụng cụ), đỏ (treo)
   SV.hL = day("hL", "M560,816 L560,832 Q560,844 548,844 L438,844 Q426,844 426,832 L426,386 Q426,374 438,374 L446,374", "--h-lo");
@@ -1300,14 +1303,14 @@ function dungSoDo() {
   SV.xaXanh = el("text", { x: 470, y: 878, class: "t-s", style: "paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
   SV.hY = {
     bom: day("bom", "M640,816 L640,850 Q640,862 634,866 Q627,870 627,878", "--h-mid"),
-    n2: day("n2", "M640,816 L640,820 Q640,826 652,826 L888,826 Q900,826 900,830", "--h-mid"),
-    gas: day("gas", "M640,816 L640,820 Q640,826 652,826 L1104,826 Q1110,826 1110,834 L1110,890 Q1110,896 1104,896 L1098,896 Q1092,896 1092,890 L1092,882", "--h-mid"),
+    n2: day("n2", "M640,816 L640,820 Q640,826 652,826 L796,826 Q804,826 804,834 L804,868 Q804,876 810,876 L812,876", "--h-mid"),
+    gas: day("gas", "M640,816 L640,820 Q640,826 652,826 L996,826 Q1004,826 1004,834 L1004,848 Q1004,856 1010,856 L1014,856", "--h-mid"),
     kk: day("kk", "M640,816 L640,838 Q640,850 652,852 L688,856", "--h-mid"),
-    gasI: day("gasI", "M640,816 L640,820 Q640,826 652,826 L1080,826 Q1092,826 1092,838 L1092,911", "--h-mid"),
+    gasI: day("gasI", "M640,816 L640,820 Q640,826 652,826 L996,826 Q1004,826 1004,834 L1004,933 Q1004,941 1010,941 L1014,941", "--h-mid"),
     gasA: day("gasA", "M640,816 L640,820 Q640,826 652,826 L1114,826 Q1126,826 1126,834 L1126,846", "--h-mid")
   };
-  SV.dayRoi = day("dayRoi", "M1092,882 L1092,890 Q1092,896 1098,896 L1104,896 Q1110,896 1110,890 L1110,876 Q1110,870 1116,870", "--h-mid");
-  SV.dayRoiI = day("dayRoiI", "M1092,911 L1092,882 Q1092,870 1104,870 L1116,870", "--h-mid");
+  SV.dayRoi = day("dayRoi", "M1014,856 L1008,856 Q1002,856 1002,850 L1002,822 Q1002,814 1010,814 L1104,814 Q1110,814 1110,822 L1110,864 Q1110,870 1116,870", "--h-mid");
+  SV.dayRoiI = day("dayRoiI", "M1014,941 L1008,941 Q1002,941 1002,935 L1002,822 Q1002,814 1010,814 L1104,814 Q1110,814 1110,822 L1110,864 Q1110,870 1116,870", "--h-mid");
   SV.dtG = el("g", {});
   el("rect", { x: 1116, y: 846, width: 20, height: 38, rx: 3, class: "eq" }, SV.dtG);
   el("rect", { x: 1136, y: 850, width: 32, height: 30, rx: 4, fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.3 }, SV.dtG);
@@ -1321,30 +1324,31 @@ function dungSoDo() {
   SV.phun = luong(690, 856, 1, 0.12); SV.phunDo = luong(764, 850, 1, 0.2);
   SV.hYL = {
     bom: day("bomL", "M662,840 Q646,842 641,852 Q638,862 632,866 Q627,870 627,878", "--h-mid"),
-    n2: day("n2L", "M662,840 Q660,830 672,828 L888,828 Q900,828 900,830", "--h-mid"),
-    gas: day("gasL", "M662,840 Q660,830 672,828 L1104,828 Q1110,828 1110,836 L1110,890 Q1110,896 1104,896 L1098,896 Q1092,896 1092,890 L1092,882", "--h-mid"),
-    gasI: day("gasIL", "M662,840 Q660,830 672,828 L1080,828 Q1092,828 1092,840 L1092,911", "--h-mid"),
+    n2: day("n2L", "M662,840 Q660,830 672,828 L796,828 Q804,828 804,836 L804,868 Q804,876 810,876 L812,876", "--h-mid"),
+    gas: day("gasL", "M662,840 Q660,830 672,828 L996,828 Q1004,828 1004,836 L1004,848 Q1004,856 1010,856 L1014,856", "--h-mid"),
+    gasI: day("gasIL", "M662,840 Q660,830 672,828 L996,828 Q1004,828 1004,836 L1004,933 Q1004,941 1010,941 L1014,941", "--h-mid"),
     gasA: day("gasAL", "M662,840 Q660,830 672,828 L1114,828 Q1126,828 1126,834 L1126,846", "--h-mid")
   };
   SV.hYR = el("path", { d: "M652,868 q10,-9 20,0 q10,9 20,0 q10,-9 20,0 l8,0", class: "hose", stroke: "var(--h-mid)" });
   SV.phunCong = luong(640, 820, 0, 1); SV.phunL = luong(662, 840, 1, 0.15);
   const vung = (x, y, w, h, tt) => { const r = el("rect", { x, y, width: w, height: h, fill: "transparent" }); el("title", {}, r, tt); return r; };
   SV.bomKhoi = vung(650, 886, 90, 76, "Máy hút chân không: bật / tắt");
-  SV.n2Khoi = vung(870, 860, 60, 140, "Van chai nitơ: mở / khóa");
+  SV.n2Khoi = vung(884, 845, 32, 20, "Tay van chai nitơ: mở / khóa");
+  SV.n2Khoi2 = vung(877, 886, 46, 114, "Van chai nitơ: mở / khóa");
   SV.gasKhoi = vung(1028, 824, 44, 26, "Tay van chai gas: mở / khóa");
-  SV.gasKhoi2 = vung(1018, 866, 64, 64, "Van chai gas: mở / khóa");
+  SV.gasKhoi2 = vung(1028, 868, 54, 60, "Van chai gas: mở / khóa");
   SV.bomCong = vung(612, 866, 30, 36, "Đầu nối máy hút: nối / tháo ống vàng");
-  SV.n2Cong = vung(886, 818, 28, 26, "Đầu ra van giảm áp nitơ: nối / tháo ống vàng");
-  SV.gasCong = vung(1080, 870, 26, 26, "Rắc co đầu ra chai gas: nối / tháo ống vàng");
+  SV.n2Cong = vung(800, 864, 24, 24, "Rắc co đầu ra van giảm áp nitơ: nối / tháo ống vàng");
+  SV.gasCong = vung(1002, 844, 24, 24, "Rắc co đầu ra chai gas: nối / tháo ống vàng");
   SV.dtCong = vung(1114, 832, 24, 18, "Đầu ra van điện từ (rắc co): nối / tháo ống vàng");
   SV.dtKhoi = vung(1116, 850, 56, 36, "Van điện từ: mở tay / đóng (đuổi gió)");
   SV.dhCong = vung(626, 800, 28, 26, "Cổng giữa bộ đồng hồ: nối / tháo ống vàng");
   const moc = (cx, cy) => el("circle", { cx, cy, r: 9, fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-dasharray": "3 2.5", class: "moc" });
-  SV.moc = { dh: moc(640, 818), bom: moc(627, 880), n2: moc(900, 832), gas: moc(1092, 884), dt: moc(1126, 842), nap: moc(447, 374) };
+  SV.moc = { dh: moc(640, 818), bom: moc(627, 880), n2: moc(814, 876), gas: moc(1014, 856), dt: moc(1126, 842), nap: moc(447, 374) };
   const nhanTT = (cx, cy, txt, w) => { const g = el("g", { class: "the-tt" });
     el("rect", { x: cx - w / 2, y: cy - 7, width: w, height: 14, rx: 7, fill: "var(--surface)", stroke: "var(--accent)", "stroke-width": 1.3 }, g);
     el("text", { x: cx, y: cy + 3.5, "text-anchor": "middle", style: "font-size:9px;font-weight:700;fill:var(--accent)" }, g, txt); return g; };
-  SV.ttBom = nhanTT(702, 898, "⏻ BẬT/TẮT", 62); SV.ttN2 = nhanTT(944, 862, "VAN", 30); SV.ttGas = nhanTT(1050, 815, "VAN", 30); SV.ttLat = nhanTT(1050, 948, "⇅ HƠI / LỎNG", 72); SV.ttDT = nhanTT(1152, 912, "MỞ TAY", 46);
+  SV.ttBom = nhanTT(702, 898, "⏻ BẬT/TẮT", 62); SV.ttN2 = nhanTT(900, 841, "VAN", 30); SV.ttGas = nhanTT(1084, 838, "VAN", 30); SV.ttLat = nhanTT(1050, 948, "⇅ HƠI / LỎNG", 72); SV.ttDT = nhanTT(1152, 912, "MỞ TAY", 46);
   SV.ttDK = nhanTT(286, 386, "⏻ REMOTE", 58);
   el("text", { x: 440, y: 1001, class: "t-s t-mu", style: "font-size:10px" }, "◌ đầu nối ống: bấm để nối / tháo · nhãn viền xanh: bấm vận hành");
   SV.canMode = el("text", { x: 1150, y: 940, class: "t-s", "text-anchor": "middle", style: "font-size:10px" }, "");
@@ -1635,11 +1639,11 @@ function capNhatSoDo() {
   { const L = cfg.lat;                                   // chai lật ngược khi nạp lỏng: tay van, rắc co đổi vị trí
     SV.chaiG.setAttribute("transform", L ? "translate(0,1797) scale(1,-1)" : "");
     SV.binhTen.setAttribute("y", L ? 866 : 904); SV.latT.setAttribute("y", L ? 882 : 920);
-    SV.rgGas.g.style.display = L ? "none" : ""; SV.rgGasI.g.style.display = L ? "" : "none";
+    SV.gasP.setAttribute("y", L ? 896 : 934);
     const at = (e, x, y) => { e.setAttribute("x", x); e.setAttribute("y", y); };
-    at(SV.gasCong, 1080, L ? 902 : 870); at(SV.gasKhoi, 1028, L ? 950 : 824); at(SV.gasKhoi2, 1018, L ? 840 : 866);
-    SV.moc.gas.setAttribute("cy", L ? 911 : 884);
-    SV.ttGas.setAttribute("transform", L ? "translate(46,145)" : ""); SV.ttLat.setAttribute("transform", L ? "translate(0,-42)" : ""); }
+    at(SV.gasCong, 1002, L ? 929 : 844); at(SV.gasKhoi, 1028, L ? 950 : 824); at(SV.gasKhoi2, 1028, L ? 840 : 868);
+    SV.moc.gas.setAttribute("cy", L ? 941 : 856);
+    SV.ttGas.setAttribute("transform", L ? "translate(0,120)" : ""); SV.ttLat.setAttribute("transform", L ? "translate(0,-34)" : ""); }
   SV.gasCong.style.display = td ? "none" : ""; SV.dtCong.style.display = td ? "" : "none"; SV.dtKhoi.style.display = td ? "" : "none";
   SV.dtLed.setAttribute("fill", dtMo ? "var(--ok)" : "var(--idle)");
   SV.moc.gas.style.display = td ? "none" : ""; SV.moc.dt.style.display = td ? "" : "none"; SV.ttDT.style.display = td && !S.tuDong ? "" : "none";
@@ -1652,8 +1656,7 @@ function capNhatSoDo() {
   const pn = pN2chai(), pg = pGasChai();
   miniKim(SV.rg1, pn * PSI / 4000);
   SV.n2Chai.textContent = `chai N₂ ${fmt(pn * PSI, 0)} psig`; SV.n2Chai2.textContent = `${fmt(pn, 0)} bar ở ${fmt(S.tamb, 0)} °C`;
-  miniKim(SV.rgGas, pg * PSI / 500); miniKim(SV.rgGasI, pg * PSI / 500);
-  SV.gasP.textContent = `chai ${fmt(pg * PSI, 0)} psig`; SV.gasP2.textContent = `${fmt(pg, 1)} bar ở ${fmt(S.tamb, 0)} °C`;
+  SV.gasP.textContent = `${fmt(pg * PSI, 0)} psig`;
   SV.bomLed.setAttribute("fill", S.bom ? "var(--ok)" : "var(--idle)");
   miniKim(SV.rg2, S.vN2 ? cfg.n2 / 800 : 0);
   SV.n2Set.textContent = `đặt ${cfg.n2} psig`;
@@ -2008,7 +2011,7 @@ function lamLai() { tinhMay(); CHUAN = null; cfg.mNap = macDinhNap(); khoiDong()
 function ganSuKien() {
   seg("segTH", Object.keys(TH).map(k => [k, TH[k].ten, TH[k].nho]), v => { cfg.th = v; lamLai(); });
   seg("segBTU", BTU.map(b => [b, `${b / 1000}.000 BTU/h`]), v => { cfg.btu = +v; lamLai(); });
-  seg("segMC", ["R32", "R410A", "R22"].map(m => [m, m]), v => { datMC(v); cfg.lat = v === "R410A"; lamLai(); });
+  seg("segMC", ["R32", "R410A", "R22"].map(m => [m, m]), v => { datMC(v); cfg.lat = false; lamLai(); });
   $("bChay").onclick = () => { cfg.chay = !cfg.chay; dongBo(); };
   $("selToc").onchange = e => { cfg.speed = +e.target.value; cfg.chay = true; dongBo(); };
   $("bT1").onclick = () => chayNhanh(60); $("bT5").onclick = () => chayNhanh(300);
@@ -2022,7 +2025,7 @@ function ganSuKien() {
   $("iRH").addEventListener("input", e => { cfg.rh = +e.target.value; dongBo(); });
   $("iAn").onchange = e => { cfg.an = e.target.checked; dongBo(); veTat(); };
   SV.ttLat.style.pointerEvents = "auto"; SV.ttLat.style.cursor = "pointer"; SV.ttLat.addEventListener("click", () => thaoTac(latChai));
-  for (const [el_, fn] of [[SV.kL, vanThap], [SV.kH, vanCao], [SV.gasKhoi, vanGas], [SV.gasKhoi2, vanGas], [SV.n2Khoi, vanN2], [SV.bomKhoi, mayHut], [SV.gasCong, () => chonThietBi("gas")], [SV.dtCong, () => chonThietBi("gas")], [SV.dtKhoi, vanDT], [SV.n2Cong, () => chonThietBi("n2")], [SV.bomCong, () => chonThietBi("bom")], [SV.dhCong, dauDH], [SV.cuaNap, ketNoi], [SV.v2, vanHai], [SV.v3, vanBa], [SV.manHinh, dieuKhien]]) {
+  for (const [el_, fn] of [[SV.kL, vanThap], [SV.kH, vanCao], [SV.gasKhoi, vanGas], [SV.gasKhoi2, vanGas], [SV.n2Khoi, vanN2], [SV.n2Khoi2, vanN2], [SV.bomKhoi, mayHut], [SV.gasCong, () => chonThietBi("gas")], [SV.dtCong, () => chonThietBi("gas")], [SV.dtKhoi, vanDT], [SV.n2Cong, () => chonThietBi("n2")], [SV.bomCong, () => chonThietBi("bom")], [SV.dhCong, dauDH], [SV.cuaNap, ketNoi], [SV.v2, vanHai], [SV.v3, vanBa], [SV.manHinh, dieuKhien]]) {
     el_.style.cursor = "pointer"; el_.classList.add("chon"); el_.addEventListener("click", () => thaoTac(fn));
   }
   for (const k in RC) { const g = SV.rc[k].g; g.style.cursor = "pointer"; g.classList.add("chon");
@@ -2126,7 +2129,7 @@ function tick() {
   if (now - lastSlow > 1500) { lastSlow = now; veTrend(); }
 }
 function batDau() {
-  cfg.lat = MC === "R410A"; datMC(MC);
+  cfg.lat = false; datMC(MC);
   dungSoDo(); dungNut(); ganSuKien();
   lamLai();
   setInterval(tick, 120); requestAnimationFrame(hoatCanh);
