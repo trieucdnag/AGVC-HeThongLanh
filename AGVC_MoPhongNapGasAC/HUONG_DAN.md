@@ -47,7 +47,7 @@ Tắt nút: 4 rắc co ban đầu đều kín; bật lại hoặc bấm ↺ Làm
 Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp trên sơ đồ), thêm:
 - **Van 2 ngả, van 3 ngả:** bấm thân van trên sơ đồ hoặc nút – mở / khóa bằng lục giác. Khóa cả hai van: dàn nóng cách ly, đồng hồ chỉ áp suất ống nối + dàn lạnh. Mở van đầu tiên: gas từ dàn nóng tràn vào ống nối, dàn lạnh.
 - **Remote** (bấm màn hình dàn lạnh hoặc nút): COOL 16 °C, quạt cao; bo mạch trễ bảo vệ 3 phút khi khởi động lại.
-- **Chai gas lật ngược (nạp lỏng):** nạp nhanh gấp ~3 lần; R410A bắt buộc nạp lỏng; nạp lỏng khi máy chạy phải mở hé van.
+- **Chai gas – nạp hơi / nạp lỏng** (nút trên bảng hoặc nhãn ⇅ HƠI / LỎNG trên chai) cho cả R32, R410A, R22: dựng đứng lấy hơi, lật ngược lấy lỏng (nạp nhanh gấp ~3 lần, nạp lỏng khi máy chạy phải mở hé van); R410A bắt buộc nạp lỏng. Tay van chai ở đỉnh, rắc co đầu ra ở bên phải quay xuống – tách xa nhau để không bấm nhầm.
 - **Ống xanh lắp vào cửa nạp khi máy có gas:** gas tràn vào ống, ép không khí về bộ đồng hồ – phải đuổi gió (mở hé van thấp áp cho gas đẩy ra ở đầu ống vàng) trước khi nạp.
 - **Hoàn tất – tháo đồng hồ:** khóa van thấp áp → tháo nhanh ống xanh (mất gas trong ống, nên tháo khi máy chạy) → lắp nắp cửa nạp, nắp van → thử bọt 4 rắc co.
 - **Mũi tên gió động** (chạy theo chiều gió khi quạt chạy), **màu theo nhiệt độ**: thấp – xanh dương, xanh ngọc; cao – vàng, cam, đỏ.
@@ -73,6 +73,15 @@ Thông số mô hình ở hằng `P` (phần script trong `template.html`); th�
 ## Giả thiết
 - Thể tích (máy 12 000 BTU/h): dàn lạnh 0,55 L; ống nối theo chiều dài và cỡ ống; dàn ngưng + vỏ máy nén (phía cao áp) 2,1 L; bình tách lỏng 0,4 L; tỉ lệ theo công suất. Ống nạp + đồng hồ 0,15 L.
 - Máy hút chân không qua cửa nạp van 3 ngả; phía dàn ngưng nhận / trả khí qua ống mao (chậm dần khi chân không sâu).
-- Chu trình khi chạy: cân bằng lưu lượng máy nén – ống mao, dàn lạnh ε-NTU theo nhiệt độ phòng, dàn ngưng theo nhiệt độ ngoài trời; thiếu gas làm giảm lưu lượng qua ống mao (áp suất hút thấp, quá nhiệt lớn, dòng nhỏ, có thể đóng tuyết), thừa gas làm dàn ngưng ngập lỏng (áp suất, dòng tăng); khí không ngưng làm tăng áp suất ngưng.
+- Chu trình khi chạy (cùng cách tính với `AGVC_MoPhongAC_Non_Inverter`): cân bằng lưu lượng máy nén – ống mao; dàn lạnh ε-NTU với phần diện tích quá nhiệt; phân bố gas – dàn lạnh càng khô càng ít gas, phần còn lại quyết định độ quá lạnh ở dàn ngưng hoặc lẫn hơi ở đầu vào ống mao; khí không ngưng làm tăng áp suất ngưng.
+- Lượng gas so với định mức (máy 12 000 BTU/h R32, phòng 27 °C, ngoài trời 35 °C):
+
+| Gas | t0 | tk | SH | SC | P hút | P ngưng | Dòng | Q0 | t đẩy |
+|---|---|---|---|---|---|---|---|---|---|
+| 60 % | 1,5 °C | 44,4 °C | 18,6 K | lẫn hơi | 109 psig | 384 psig | 5,1 A | 2,6 kW | 109 °C |
+| 80 % | 6,2 °C | 46,0 °C | 10,8 K | 0,8 K | 128 psig | 401 psig | 5,4 A | 3,2 kW | 97 °C |
+| 100 % | 8,0 °C | 47,0 °C | 6,0 K | 5,0 K | 137 psig | 410 psig | 5,5 A | 3,5 kW | 90 °C |
+| 115 % | 9,2 °C | 48,7 °C | 0,9 K | 7,7 K | 142 psig | 427 psig | 5,7 A | 3,7 kW | 86 °C |
+| 140 % | 10,8 °C | 49,2 °C | 0 (hồi lỏng) | 11,0 K | 150 psig | 432 psig | 6,6 A | 3,4 kW | 60 °C |
 - Phòng: diện tích theo công suất (12 – 32 m²), tải nhiệt qua kết cấu và tải trong.
 - Giá trị là số liệu tham khảo cho giảng dạy: đúng xu hướng, định lượng gần đúng.
