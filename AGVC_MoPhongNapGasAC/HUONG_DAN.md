@@ -53,6 +53,7 @@ Như app nạp gas tủ lạnh (bấm nút trên bảng hoặc trực tiếp tr�
 - **Chai gas lật ngược (nạp lỏng):** nạp nhanh gấp ~3 lần; R410A bắt buộc nạp lỏng; nạp lỏng khi máy chạy phải mở hé van.
 - **Ống xanh lắp vào cửa nạp khi máy có gas:** gas tràn vào ống, ép không khí về bộ đồng hồ – phải đuổi gió (mở hé van thấp áp cho gas đẩy ra ở đầu ống vàng) trước khi nạp.
 - **Hoàn tất – tháo đồng hồ:** khóa van thấp áp → tháo nhanh ống xanh (mất gas trong ống, nên tháo khi máy chạy) → lắp nắp cửa nạp, nắp van → thử bọt 4 rắc co.
+- **Nhiệt độ gió:** dàn lạnh – nhiệt độ phòng ghi ở mũi tên gió hồi, nhiệt độ gió ra ở mũi tên dưới dàn lạnh; dàn nóng – gió vào bằng nhiệt độ môi trường (ngoài trời) ở mũi tên bên phải, gió ra (= gió vào + nhiệt thải dàn ngưng / lưu lượng gió) ở mũi tên bên trái.
 - **Hoạt cảnh quạt:** lồng sóc dàn lạnh – cánh ở mặt trước quay từ dưới lên; quạt dàn nóng hút gió từ phải sang trái, cánh quay trên hình elip (nhìn xiên), theo chiều kim đồng hồ.
 
 ## Đánh giá quy trình
