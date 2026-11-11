@@ -79,7 +79,11 @@ section{display:flex;flex-direction:column;gap:14px}
 .tso{display:grid;grid-template-columns:minmax(230px,1.2fr) repeat(3,minmax(160px,1fr)) minmax(190px,1fr);gap:10px 24px;align-items:center}
 .tso .mc{display:flex;flex-direction:column;gap:4px;min-width:0}
 .tso .note{font-size:12.5px}
-@media (max-width:1100px){.tso{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+@media (max-width:1100px){.rcb{display:flex;flex-direction:column;gap:6px}
+.rcb .r{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.rcb .r span b{font-weight:600;font-size:11.5px;margin-left:4px}
+.rcb .seg{gap:4px}.rcb .seg button{padding:3px 8px;font-size:12.5px}
+.tso{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 .ttac{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 16px}
 .cot{display:flex;flex-direction:column;gap:7px;min-width:0}
 .cot-h{font-size:12.5px;font-weight:600;color:var(--fg)}
@@ -249,7 +253,10 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
           <button type="button" class="tg" id="bN2"><span>Van chai nitơ</span><b></b></button>
           <button type="button" class="tg" id="bGas"><span>Van chai gas</span><b></b></button>
           <button type="button" class="btn" id="bBot">Bôi bọt xà phòng (rắc co, mối nối)</button>
-          <button type="button" class="btn" id="bSua">Xả áp – loe lại – siết rắc co</button>
+        </div>
+        <div class="cot"><span class="cot-h">Rắc co ống nối (4)</span>
+          <div id="rcBang" class="rcb"></div>
+          <span class="note" style="font-size:12px">Hoặc bấm trực tiếp rắc co trên sơ đồ.</span>
         </div>
         <div class="cot"><span class="cot-h">Máy điều hòa</span>
           <button type="button" class="tg" id="bV2"><span>Van 2 ngả (ống lỏng)</span><b></b></button>
@@ -363,7 +370,8 @@ const TH = {
 // 4 rắc co ống nối: dàn lạnh (ống hơi, ống lỏng), dàn nóng (nối van 3 ngả – ống hơi, van 2 ngả – ống lỏng)
 const RC = { lH: { ten: "rắc co ống hơi – dàn lạnh", x: 356, y: 101, dung: false }, lL: { ten: "rắc co ống lỏng – dàn lạnh", x: 356, y: 486, dung: false },
   nH: { ten: "rắc co ống hơi – van 3 ngả (dàn nóng)", x: 493, y: 350, dung: true }, nL: { ten: "rắc co ống lỏng – van 2 ngả (dàn nóng)", x: 493, y: 474, dung: true } };
-const dsXi = () => Object.keys(RC).filter(k => S.ro[k]);
+const dsXi = () => Object.keys(RC).filter(k => S.ro[k] !== "kin");
+const TT_RC = { mo: "Mở", ho: "Siết hở", kin: "Siết kín" };
 const tenXi = ks => ks.map(k => RC[k].ten).join("; ");
 const n2T = () => MC === "R22" ? [200, 350] : [400, 550];          // psig áp suất thử kín khuyến cáo
 function datMC(m) { MC = m; B = D.moi_chat[m]; LNP = B.sat.P.map(Math.log); tinhMay(); }
@@ -443,10 +451,10 @@ function khoiDong() {
   const kk = V => (PATM * 1e5 - psW(cfg.tamb)) * V / (R_ * T);    // mol không khí ẩm ở áp suất khí quyển
   let sc = cfg.sc;
   if (sc === "ngaunhien") sc = ["khong", "lanh", "nong", "ca"][Math.floor(Math.random() * 4)];
-  const mot = () => Math.random() < 0.5 ? "H" : "L", ro = { lH: false, lL: false, nH: false, nL: false };
-  if (sc === "lanh" || sc === "ca") ro["l" + mot()] = true;
-  if (sc === "nong" || sc === "ca") ro["n" + mot()] = true;
-  const xi = Object.values(ro).some(Boolean);
+  const mot = () => Math.random() < 0.5 ? "H" : "L", ro = { lH: "kin", lL: "kin", nH: "kin", nL: "kin" };
+  if (sc === "lanh" || sc === "ca") ro["l" + mot()] = "ho";
+  if (sc === "nong" || sc === "ca") ro["n" + mot()] = "ho";
+  const xi = Object.values(ro).some(v => v !== "kin");
   S = { t: 0, tamb: cfg.tamb, nNC: 0, nN2: 0, mR: 0, nHi: 0, mW: 0, mWd: 0, mWp: 0, hTB: 0, hHT: 0, kvHT: "", nOil: 0,
     v2: true, v3: true, out: null, pd: null,
     conn: false, vL: false, vH: false, vang: "ho", vangDH: true, ongKK: false, ongXanhKK: false, duoi: false, tDuoi: 0, baoPhi: false, bom: false, vN2: false, vGas: false,
@@ -454,7 +462,7 @@ function khoiDong() {
     binh: P.binhGas, tare: 0, Tp: cfg.tp, Ts: cfg.tp, Tc: cfg.tp, tk: cfg.tamb, tlo: Math.min(cfg.tamb, cfg.tp), SH: 6, SC: 5, fr: 0,
     ice: 0, tBlk: 0, blk: false, tan: false, P0f: PATM, lanh: 0, C: null, Plow: PATM, Phi: PATM, pHv: PATM, vLo: 0, vHi: 0, qLo: 0, khiVao: "", daXa: 0, I: 0,
     giu: null, n2Hold: null, baoGasNguoc: false, tuDong: false, napBD: 0, daNap: 0, huong: 0, dtTay: false,
-    xi, ro, daSua: [], bot: 0, ddMo: null };
+    xi, ro, rcDat: {}, daSua: [], bot: 0, ddMo: null };
   if (th === "lap") {                 // dàn nóng chứa sẵn gas (khóa 2 van); ống nối + dàn lạnh chứa không khí ẩm
     S.v2 = S.v3 = false; S.nNC = kk(P.Vi); S.mW = 0.15; S.mWd = 0.06;
     S.out = { mR: P.nap, nNC: 0, nN2: 0, mW: 0 };
@@ -671,7 +679,13 @@ function buoc(h) {
   if (S.tuDong && S.daNap >= cfg.mNap - 0.05) { S.tuDong = false; S.dtTay = false; ghiLog(`Cân ngắt điện van điện từ (van đóng): đã nạp ${fmt(S.daNap, 1)} g (đặt ${cfg.mNap} g). Khóa van thấp áp.`); }
   // Rắc co xì (sự cố ẩn): khí ra khi áp suất dương, không khí ẩm vào khi chân không
   if (S.xi) {
-    const Pp = S.Plow, V = ap.V, RT = ap.RT, nX = dsXi().length;
+    const Pp = S.Plow, V = ap.V, RT = ap.RT, nX = dsXi().filter(k => S.ro[k] === "ho").length, nM = dsXi().filter(k => S.ro[k] === "mo").length;
+    if (nM) {                                   // rắc co mở: ống thông thẳng ra ngoài
+      if (Pp > PATM + 0.002) { const f = Math.min(1, P.kXa * 8 * nM * h * (Pp - PATM) / Pp); botNC(f);
+        const dm = Math.min(S.mR * f, P.cXa * 8 * nM * (Pp - PATM) / Math.sqrt(Pp - PATM + 0.02) * h); S.mR = Math.max(0, S.mR - dm); raR += dm; S.rcRa = 1; }
+      else if (Pp < PATM - 0.002) { themKK(Math.min(1, P.kVao * 20 * nM * h) * (PATM - Pp) * 1e5 * V / RT); S.rcRa = -1; if (Q.hutT > 0 || S.mR > 1) baoLoi("kkvao", "Để không khí ẩm bên ngoài lọt vào hệ thống đang chân không."); }
+      else S.rcRa = 0;
+    } else S.rcRa = 0;
     if (Pp > PATM + 0.002) { const f = Math.min(1, nX * P.kLeak * (Pp - PATM) * h / Math.max(1e-9, Pp * 1e5 * V / RT));
       botNC(f); const dm = Math.min(S.mR, f * ap.pR * 1e5 * V / RT * B.mol * 1000 + (S.mn ? 0.0006 * nX * h : 0)); S.mR -= dm; raR += dm; }
     else if (Pp < PATM - 0.002) themKK(nX * P.kLeak * (PATM - Pp) * h);
@@ -904,23 +918,28 @@ function moVanDau(k) {
   if (cfg.th === "lap" && S.mn) baoLoi("movanchay", "Mở van chặn khi máy đang chạy.");
 }
 function boiBot() {
-  S.bot = 90; const p = S.Plow, ks = dsXi();
+  S.bot = 90; const p = S.Plow, ks = dsXi().filter(k => S.ro[k] === "ho");
+  if (dsXi().some(k => S.ro[k] === "mo")) ghiLog(`Đang mở: ${tenXi(dsXi().filter(k => S.ro[k] === "mo"))} – ống hở ra ngoài.`, true);
   if (!ks.length) return ghiLog(`Bôi bọt xà phòng 4 rắc co, mối hàn${p > PATM + 0.3 ? ": không sủi bọt – kín." : " – áp suất trong hệ thống không dương nên bọt không chỉ được chỗ xì."}`);
   if (p > PATM + 0.3) { Q.botXi = ks.slice(); ghiLog(`Bôi bọt xà phòng: SỦI BỌT ở ${tenXi(ks)} (đầu loe chưa đạt / siết chưa đủ lực).`, true); }
   else ghiLog("Bôi bọt xà phòng: không thấy bọt – áp suất trong ống không dương; phải nạp nitơ có áp suất mới tìm được chỗ xì.");
 }
-function suaRacCo() {
-  if (S.kin || S.ht > 0) return;
-  const ks = dsXi().filter(k => Q.botXi.includes(k));
-  if (!ks.length) return ghiLog(dsXi().length ? "Chưa xác định chỗ xì (bôi bọt khi có áp suất nitơ) – không tháo rắc co." : "Không có rắc co nào xì – không cần loe lại.", true);
-  const p = apSuat(false).P;
-  if (p > PATM + 0.3) { baoLoi("thaorac", "Tháo rắc co khi trong ống còn áp suất – phải xả hết nitơ (về 0 psig) trước."); return ghiLog("Còn áp suất – chưa tháo được rắc co.", true); }
-  if (S.mR > 2) return ghiLog("Ống còn gas – không tháo rắc co.", true);
-  if (p < PATM) themKK((PATM - p) * 1e5 * (vTong() - vCao()) / (R_ * (S.tamb + 273.15)));
-  ks.forEach(k => { S.ro[k] = false; S.daSua.push(k); }); S.xi = dsXi().length > 0;
-  Q.n2 = ""; Q.giu = ""; Q.giuRise = null; Q.hutMin = Infinity; Q.hutT = 0; Q.xaN2 = false; Q.n2Max = 0; Q.botXi = [];
-  ghiLog(`Tháo ${tenXi(ks)}, cắt bỏ đầu loe cũ, loe lại (bôi dầu lạnh mặt loe), siết rắc co đúng lực bằng cờ lê lực – phải thử kín, hút chân không lại.`);
+function datRacCo(k, st) {                // thao tác rắc co: mở (tháo) / siết hở / siết kín
+  if (S.ht > 0 && S.ht < 5) return;
+  const r = RC[k], cu = S.ro[k], p = apSuat(false).P;
+  if (cu === st && S.rcDat[k]) return;
+  if (st === "mo") {
+    if (p > PATM + 0.3) baoLoi("thaorac", `Mở ${r.ten} khi trong ống còn áp suất ${fmtAp(p)} – phải xả hết áp (về 0 psig) trước.`);
+    if (p < PATM - 0.1) baoLoi("movacuum", `Mở ${r.ten} khi ống đang chân không – không khí ẩm tràn vào, phải thử kín, hút chân không lại.`);
+    if (S.mR > 2 && p > PATM + 0.3) baoLoi("thaogas", `Mở ${r.ten} khi trong ống có gas – gas xả ra môi trường.`);
+    ghiLog(`Mở (tháo) ${r.ten} – đầu ống hở ra ngoài${p < PATM - 0.05 ? ", không khí ẩm tràn vào ống" : p > PATM + 0.05 ? ", khí trong ống phụt ra" : ""}.`, p > PATM + 0.3);
+    if (Q.hutT > 0 || Q.n2) { Q.n2 = ""; Q.giu = ""; Q.giuRise = null; Q.hutMin = Infinity; Q.hutT = 0; Q.xaN2 = false; Q.n2Max = 0; S.giu = null; S.n2Hold = null; }
+  } else if (st === "ho") ghiLog(`${cu === "mo" ? "Lắp lại, siết" : "Siết"} ${r.ten} chưa đủ lực / đầu loe chưa đạt – mối nối không kín (giả lập sự cố).`);
+  else { ghiLog(`${cu === "mo" ? "Loe lại đầu ống, bôi dầu lạnh mặt loe, lắp và siết" : "Siết lại"} ${r.ten} đúng lực bằng cờ lê lực – kín.`);
+    if (cu !== "kin" && !S.daSua.includes(k)) S.daSua.push(k); Q.botXi = Q.botXi.filter(x => x !== k); }
+  S.ro[k] = st; S.rcDat[k] = true; S.xi = dsXi().length > 0;
 }
+let RC_MENU = null;
 function hoanTat() {
   if (S.ht > 0) return;
   if (!S.conn) return ghiLog("Chưa lắp bộ đồng hồ.", true);
@@ -1045,11 +1064,15 @@ function tuyet(w) {
   const b = el("path", { d: "", fill: "none", stroke: "#f4fbff", "stroke-width": w || 13, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": "2 1.5" }, g);
   return { g, set(d, o) { a.setAttribute("d", d); b.setAttribute("d", d); g.setAttribute("opacity", o); } };
 }
-function racCo(x, y, dung) {           // đai ốc rắc co (loe)
+function racCo(x, y, dung) {           // đai ốc rắc co (loe): khe hở hiện khi mở / siết hở
   const g = el("g", {});
-  el("rect", dung ? { x: x - 6, y: y - 7, width: 12, height: 14, rx: 2 } : { x: x - 7, y: y - 6, width: 14, height: 12, rx: 2 }, g).setAttribute("class", "vk");
-  for (const d of dung ? [-2.5, 2.5] : [-2.5, 2.5]) el("line", dung ? { x1: x - 6, x2: x + 6, y1: y + d, y2: y + d } : { x1: x + d, x2: x + d, y1: y - 6, y2: y + 6 }, g).setAttribute("stroke", "#7a5c12");
-  return g;
+  const khe = el("rect", dung ? { x: x - 5, y: y - 2, width: 10, height: 4 } : { x: x - 2, y: y - 5, width: 4, height: 10 }, g);
+  khe.setAttribute("fill", "var(--surface)");
+  const dai = el("g", {}, g);
+  el("rect", dung ? { x: x - 7, y: y - 8, width: 14, height: 16, rx: 2 } : { x: x - 8, y: y - 7, width: 16, height: 14, rx: 2 }, dai).setAttribute("class", "vk");
+  for (const d of [-3, 3]) el("line", dung ? { x1: x - 7, x2: x + 7, y1: y + d, y2: y + d } : { x1: x + d, x2: x + d, y1: y - 7, y2: y + 7 }, dai).setAttribute("stroke", "#7a5c12");
+  const vong = el("circle", { cx: x, cy: y, r: 12, fill: "none", stroke: "var(--accent)", "stroke-width": 1.6, "stroke-dasharray": "3 2.5", class: "moc" }, g);
+  return { g, khe, dai, vong };
 }
 function muiTen(x1, y1, x2, y2, mau) {
   return el("path", { d: `M${x1},${y1} L${x2},${y2}`, class: "air", stroke: mau });
@@ -1061,6 +1084,7 @@ function dungSoDo() {
   el("path", { d: "M0,0 L10,5 L0,10 z", fill: "context-stroke" }, mk);
   const gv = el("linearGradient", { id: "agvsVo", x1: "0", x2: "1" }, defs);
   [["0", "#3b4a59"], [".45", "#5d6f80"], ["1", "#2c3946"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, gv));
+  el("rect", { x: 482, y: 50, width: 608, height: 420, rx: 12, fill: "var(--mc)", stroke: "var(--cab-edge)", "stroke-width": 2 });   // vỏ dàn nóng (vẽ trước để thấy ống nối tới van)
   // ---------- Dàn lạnh (trái) ----------
   el("rect", { x: 10, y: 84, width: 342, height: 428, rx: 12, fill: "var(--cab)", stroke: "var(--cab-edge)", "stroke-width": 2 });
   el("rect", { x: 40, y: 90, width: 258, height: 258, rx: 3, fill: "none", stroke: "var(--cab-edge)", "stroke-dasharray": "3 3" });
@@ -1072,12 +1096,12 @@ function dungSoDo() {
   SV.tGioRa = el("text", { x: 120, y: 612, class: "t-v", "text-anchor": "middle" }, "");
   // Quạt lồng sóc dàn lạnh
   el("rect", { x: 22, y: 392, width: 278, height: 108, rx: 6, fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.2 });
-  SV.qL = [];                                  // cánh lồng sóc (nhìn ngang): mặt trước chạy từ trên xuống
+  SV.qL = [];                                  // cánh lồng sóc (nhìn ngang): mặt trước chạy từ dưới lên
   for (let i = 0; i < 12; i++) SV.qL.push(el("line", { x1: 26, x2: 296, y1: 446, y2: 446, stroke: "var(--accent)", "stroke-linecap": "round" }));
   SV.qLa = 0; quayLongSoc(0);
   for (const x of [92, 162, 232]) el("line", { x1: x, x2: x, y1: 394, y2: 498, stroke: "var(--cab-edge)", "stroke-width": 1.4 });
   el("rect", { x: 304, y: 418, width: 20, height: 52, rx: 4, class: "eq" });
-  el("text", { x: 160, y: 386, class: "t-s t-mu", "text-anchor": "middle" }, "quạt lồng sóc ↓ gió ra phía dưới");
+  el("text", { x: 160, y: 386, class: "t-s t-mu", "text-anchor": "middle" }, "quạt lồng sóc – cánh quay từ dưới lên");
   el("text", { x: 22, y: 371, class: "t-l", style: "font-size:15px" }, "DÀN LẠNH");
   SV.TP = el("text", { x: 112, y: 371, class: "t-l", style: "font-size:15px" }, "");
   // Màn hình, mắt nhận remote
@@ -1098,7 +1122,6 @@ function dungSoDo() {
   SV.ongLab = el("text", { x: 506, y: 492, class: "t-s t-mu" }, "");
 
   // ---------- Dàn nóng (phải) ----------
-  el("rect", { x: 482, y: 50, width: 608, height: 420, rx: 12, fill: "var(--mc)", stroke: "var(--cab-edge)", "stroke-width": 2 });
   el("text", { x: 1080, y: 462, class: "t-l", "text-anchor": "end", style: "font-size:14px" }, "DÀN NÓNG · NGOÀI TRỜI");
   SV.TN = el("text", { x: 700, y: 462, class: "t-l", style: "font-size:15px" }, "");
   el("rect", { x: 896, y: 88, width: 178, height: 304, rx: 3, fill: "none", stroke: "var(--cab-edge)", "stroke-dasharray": "3 3" });
@@ -1107,15 +1130,16 @@ function dungSoDo() {
   SV.airN = [[1170, 130, 1104, 130], [1170, 230, 1104, 230], [1170, 330, 1104, 330], [748, 150, 702, 150], [748, 240, 702, 240], [748, 320, 702, 320]].map(a => muiTen(...a, "var(--s-ng)"));
   // Quạt dàn nóng (cánh hình số 8) + mô tơ – quay theo chiều kim đồng hồ
   SV.fanN = el("g", { transform: "translate(788,250)" });
-  el("circle", { r: 96, fill: "none", stroke: "var(--cab-edge)", "stroke-width": 1.2, "stroke-dasharray": "4 4" }, SV.fanN);
+  el("ellipse", { rx: 40, ry: 104, fill: "none", stroke: "var(--cab-edge)", "stroke-width": 1.4, "stroke-dasharray": "4 4" }, SV.fanN);
   SV.fanCanh = el("g", {}, SV.fanN);
   el("path", { d: "M0,0 C30,-30 28,-96 0,-100 C-28,-96 -30,-30 0,0 Z", fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.6 }, SV.fanCanh);
   el("path", { d: "M0,0 C30,30 28,96 0,100 C-28,96 -30,30 0,0 Z", fill: "var(--surface)", stroke: "var(--fg)", "stroke-width": 1.6 }, SV.fanCanh);
-  el("path", { d: "M62,-78 A100,100 0 0 1 98,-20", fill: "none", stroke: "var(--accent)", "stroke-width": 2, "marker-end": "url(#agvsArr)" }, SV.fanN);
+  el("path", { d: "M-20,-102 A42,108 0 0 1 30,-74", fill: "none", stroke: "var(--accent)", "stroke-width": 2, "marker-end": "url(#agvsArr)" }, SV.fanN);
+  SV.fanCanh.setAttribute("transform", "scale(0.38,1)");
   el("line", { x1: 0, y1: 0, x2: 40, y2: 0, stroke: "var(--fg)", "stroke-width": 3 }, SV.fanN);
   el("rect", { x: 40, y: -26, width: 36, height: 52, rx: 4, class: "eq" }, SV.fanN);
   el("text", { x: 58, y: 44, class: "t-s t-mu", "text-anchor": "middle" }, SV.fanN, "mô tơ quạt");
-  el("text", { x: 788, y: 372, class: "t-s", "text-anchor": "middle" }, "Quạt dàn nóng");
+  el("text", { x: 788, y: 372, class: "t-s", "text-anchor": "middle" }, "Quạt dàn nóng – hút gió phải → trái");
   ong("day", [[649, 196], [649, 80], [1066, 80], [1066, 101]], 6);
   ong("cK", SV.cond.pts, 6);
   el("text", { x: 985, y: 72, class: "t-s", "text-anchor": "middle" }, "Dàn ngưng tụ");
@@ -1159,11 +1183,23 @@ function dungSoDo() {
   SV.v3T = el("text", { x: 493, y: 405, class: "t-v", "text-anchor": "middle", style: "font-size:9.5px" }, "");
   SV.v2T = el("text", { x: 493, y: 429, class: "t-v", "text-anchor": "middle", style: "font-size:9.5px" }, "");
   // 4 rắc co và bọt xà phòng
-  for (const k in RC) { const r = RC[k]; racCo(r.x, r.y, r.dung);
+  SV.rc = {};
+  for (const k in RC) { const r = RC[k]; SV.rc[k] = racCo(r.x, r.y, r.dung);
+    SV.rc[k].nhan = el("text", { x: r.dung ? r.x + 12 : r.x - 2, y: r.dung ? r.y + 4 : r.y + 20, class: "t-v", "text-anchor": r.dung ? "start" : "middle", style: "font-size:9.5px;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
+    SV.rc[k].luong = luong(r.x + (r.dung ? -8 : 0), r.y + (r.dung ? 0 : -8), r.dung ? -1 : 0.2, r.dung ? 0.2 : -1);
+    el("title", {}, SV.rc[k].g, r.ten + " – bấm để mở / siết hở / siết kín");
     const g = SV.bub[k] = el("g", { opacity: 0 }), bx = r.dung ? r.x - 14 : r.x - 6, by = r.y - 9;
     for (let i = 0; i < 6; i++) el("circle", { cx: bx + (i % 3) * 6, cy: by - (i > 2 ? 6 : 0), r: 2.4 + (i % 2), fill: "none", stroke: "var(--s-am)", "stroke-width": 1.3, class: "bub", style: `animation-delay:${(i * 0.18).toFixed(2)}s` }, g);
     el("text", { x: r.dung ? r.x - 20 : r.x + 14, y: r.dung ? r.y + 4 : r.y - 14, class: "t-v", "text-anchor": r.dung ? "end" : "start", style: "fill:var(--bad);paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, g, "sủi bọt");
     el("title", {}, g, r.ten); }
+  // Menu thao tác rắc co trên sơ đồ
+  RC_MENU = el("g", { style: "display:none" });
+  el("rect", { x: 0, y: 0, width: 204, height: 50, rx: 6, fill: "var(--surface)", stroke: "var(--accent)", "stroke-width": 1.4 }, RC_MENU);
+  RC_MENU.ten = el("text", { x: 8, y: 15, class: "t-s", style: "font-size:10px;font-weight:600" }, RC_MENU, "");
+  RC_MENU.nut = ["mo", "ho", "kin"].map((v, i) => { const b = el("g", { class: "chon", style: "cursor:pointer" }, RC_MENU);
+    el("rect", { x: 9 + i * 64, y: 22, width: 58, height: 22, rx: 4, fill: "var(--accent-soft)", stroke: "var(--accent)" }, b);
+    el("text", { x: 38 + i * 64, y: 37, "text-anchor": "middle", style: "font-size:10.5px;font-weight:700;fill:var(--accent)" }, b, TT_RC[v]);
+    b.addEventListener("click", ev => { ev.stopPropagation(); const k = RC_MENU.k; RC_MENU.style.display = "none"; thaoTac(() => datRacCo(k, v)); }); return b; });
   SV.bang = el("g", { opacity: 0 }); el("rect", { x: 728, y: 398, width: 18, height: 20, rx: 6, fill: "#e7f5ff", stroke: "#339af0", "stroke-width": 1.4 }, SV.bang);
   SV.bangT = el("text", { x: 724, y: 396, class: "t-v", "text-anchor": "end", style: "fill:#1971c2" }, SV.bang, "băng ẩm");
   SV.tags = {}; SV.nodes = {};
@@ -1492,7 +1528,15 @@ function capNhatSoDo() {
   SV.v2T.style.fill = S.v2 ? "var(--ok)" : "var(--bad)"; SV.v3T.style.fill = S.v3 ? "var(--ok)" : "var(--bad)";
   SV.v2ty.setAttribute("fill", S.v2 ? "var(--ok)" : "#adb5bd"); SV.v3ty.setAttribute("fill", S.v3 ? "var(--ok)" : "#adb5bd");
   SV.nap.setAttribute("opacity", S.conn ? 0 : 1);
-  for (const k in RC) SV.bub[k].setAttribute("opacity", S.ro[k] && (S.bot > 0 || S.ht === 4) && S.Plow > PATM + 0.3 ? 1 : 0);
+  for (const k in RC) { const r = RC[k], q = SV.rc[k], st = S.rcDat[k] ? S.ro[k] : "kin";   // sự cố ẩn: nhìn bên ngoài như đang kín
+    SV.bub[k].setAttribute("opacity", S.ro[k] === "ho" && (S.bot > 0 || S.ht === 4) && S.Plow > PATM + 0.3 ? 1 : 0);
+    const dx = st === "mo" ? 12 : st === "ho" ? 4 : 0;
+    q.dai.setAttribute("transform", r.dung ? `translate(0,${-dx})` : `translate(${dx},0)`);
+    q.khe.setAttribute("fill", st === "mo" ? "var(--bad)" : st === "ho" ? "var(--warn)" : "var(--surface)");
+    q.nhan.textContent = S.rcDat[k] ? (st === "mo" ? "MỞ" : st === "ho" ? "hở" : "kín") : "";
+    q.nhan.style.fill = st === "mo" ? "var(--bad)" : st === "ho" ? "var(--warn)" : "var(--ok)";
+    q.vong.style.display = S.ht > 0 && S.ht < 5 ? "none" : "";
+    q.luong.chieu = S.ro[k] === "mo" ? (S.rcRa || 0) : 0; q.luong.hon = honHop(S.rcRa > 0); }
   SV.ongLab.textContent = `ống nối ${cfg.L} m · ${ONG[cfg.btu][2]}`;
   // Đồng hồ
   const conn = mo();
@@ -1589,11 +1633,12 @@ function trangThai() {
     const kk = S.nNC * R_ * (S.tamb + 273.15) / P.V / 1e5, loi = [];
     if (kk > 0.01) loi.push("còn không khí – áp suất ngưng cao"); if (S.mW + S.mWd > P.mWtd) loi.push("còn hơi nước – axit hóa dầu, có thể nghẹt ẩm");
     if (Math.abs(mTong() - P.napTong) / P.napTong > 0.05) loi.push(`lượng gas ${fmt(mTong(), 0)} g (đúng ${P.napTong} g)`);
-    if (S.xi) loi.push(`${tenXi(dsXi())} còn xì – máy sẽ thiếu gas dần`);
+    if (S.xi) loi.push(`${tenXi(dsXi())} không kín – máy sẽ thiếu gas dần`);
     if (!S.v2 || !S.v3) loi.push("van chặn chưa mở hết");
     return ["HOÀN THÀNH – ĐÃ THÁO ĐỒNG HỒ", "Máy tiếp tục chạy với đúng trạng thái môi chất lúc tháo đồng hồ" + (loi.length ? ": " + loi.join("; ") + "." : " – đủ gas, sạch, kín."), loi.length ? w : ok];
   }
   if (S.ht > 0) return [["", "KHÓA VAN ĐỒNG HỒ", "THÁO ỐNG XANH", "LẮP NẮP VAN, CỬA NẠP", th === "thuhoi" ? "THÁO RẮC CO – BỊT ỐNG" : "THỬ BỌT RẮC CO"][S.ht], th === "thuhoi" ? "Tháo bộ đồng hồ, lắp nắp cửa nạp và nắp van, tháo rắc co ống nối ở dàn nóng, bịt kín đầu ống." : "Khóa van đồng hồ, tháo nhanh ống xanh khỏi cửa nạp, lắp nắp cửa nạp và nắp van, bôi bọt kiểm tra rắc co.", a];
+  { const moRC = dsXi().filter(k => S.ro[k] === "mo"); if (moRC.length) return ["RẮC CO ĐANG MỞ", `${tenXi(moRC)} đang mở – ống thông ra ngoài (${fmtAp(S.Plow)}).`, b]; }
   if (S.mn && S.blk) return ["NGHẸT ẨM ỐNG MAO", `Băng chặn đầu ra ống mao: gas không lưu thông, áp suất hút giảm (${fmtAp(S.Plow)}), dàn lạnh hết lạnh.`, b];
   if (S.mn && (ISO || !S.v3)) return ["MÁY NÉN CHẠY KHI VAN 3 NGẢ KHÓA", th === "thuhoi" && Q.khoaV3 ? "Đã khóa van 3 ngả – tắt máy ngay (remote OFF / cắt CB)." : "Máy nén hút chân không trong dàn nóng, nóng máy – tắt máy ngay.", b];
   if (S.mn && S.pd) return ["ĐANG THU HỒI GAS VỀ DÀN NÓNG", `Van 2 ngả khóa: máy nén hút gas trong dàn lạnh, ống nối dồn về dàn nóng – áp suất cửa nạp ${fmtAp(S.Plow)}${g <= 2 ? " – khóa van 3 ngả ngay" : ""}.`, g < -2.5 ? b : g <= 5 ? w : a];
@@ -1627,7 +1672,7 @@ function buocN2(ten) {
   if (Q.n2 === "xi" && S.xi) {
     if (!Q.botXi.length) return g > 20 ? "Áp suất nitơ giảm – có chỗ xì: bấm «Bôi bọt xà phòng» (khi còn áp suất) để tìm chỗ xì." : "Nạp lại nitơ có áp suất rồi bôi bọt tìm chỗ xì.";
     if (g > 2) return S.vN2 ? "Khóa van chai nitơ." : (S.vangDH && S.vang !== "ho") ? `Đã thấy xì ở ${tenXi(Q.botXi)}: tháo đầu ống vàng khỏi chai nitơ để hở, mở van thấp áp xả hết nitơ.` : S.vL ? "Chờ nitơ xả hết." : "Mở van thấp áp xả hết nitơ.";
-    return S.vL ? "Khóa van thấp áp rồi bấm «Xả áp – loe lại – siết rắc co», sau đó thử kín lại." : "Bấm «Xả áp – loe lại – siết rắc co», sau đó thử kín lại.";
+    return `${S.vL ? "Khóa van thấp áp. " : ""}Thao tác ${tenXi(Q.botXi)}: «Mở» rắc co, loe lại rồi «Siết kín» (bảng Rắc co ống nối hoặc bấm rắc co trên sơ đồ), sau đó thử kín lại.`;
   }
   if (S.vang !== "n2") return S.vL ? "Khóa van thấp áp trước khi chuyển ống vàng." : `Thử kín ${ten}: chỉnh van giảm áp ${a} – ${b} psig (${MC}), bấm đầu ra van giảm áp chai nitơ trên sơ đồ để nối ống vàng.`;
   if (S.n2Hold) return `Giữ áp đủ 10 phút (đã ${fmt(Q.n2Dur / 60, 1)} phút) – dùng ⏩ +5 phút; bôi bọt kiểm tra các rắc co.${S.vN2 ? " Khóa van chai nitơ." : ""}`;
@@ -1680,6 +1725,7 @@ function goiY() {
   const g = psig(S.Plow), th = cfg.th, ISO = iso();
   if (S.ht >= 5) return "Đã hoàn thành. Bấm ↺ Làm lại hoặc chọn tình huống khác để thực hành.";
   if (S.ht > 0) return "Chờ hoàn tất các bước tháo đồng hồ.";
+  { const moRC = dsXi().filter(k => S.ro[k] === "mo"); if (moRC.length) return `${tenXi(moRC)} đang mở: loe lại, «Siết kín» rồi thử kín, hút chân không lại.`; }
   if (S.mn && (ISO || !S.v3)) return th === "thuhoi" && Q.khoaV3 ? "Tắt máy ngay (remote OFF)." : "Tắt máy ngay: van 3 ngả đang khóa.";
   if (S.mn && !S.C && !S.pd) return "Tắt máy ngay: hệ thống chưa có gas hoặc đang chứa nitơ.";
   if (S.duoi && S.vangDH && S.duoiQua === "xanh") return S.ongKK ? "Đang đuổi gió qua ống xanh: vài giây rồi khóa van thấp áp." : `Khóa van thấp áp: ${S.vang === "gas" ? "gas" : "nitơ"} đang thoát ra ngoài qua ống xanh chưa lắp.`;
@@ -1732,6 +1778,7 @@ function danhGia() {
       S.giu && !S.giu.xong ? `đang giữ ${fmt((S.giu.dur || 0) / 60, 1)} phút, tăng ${fmt(Q.giuRise || 0, 0)} micron` : Q.giuRise !== null ? `tăng ${fmt(Q.giuRise, 0)} micron` : "chưa thực hiện");
   };
   const itXi = () => { const con = dsXi();
+    if (con.some(k => S.ro[k] === "mo")) return add("x", "Kiểm tra 4 rắc co bằng bọt xà phòng; rắc co xì thì loe lại – siết", "đang mở: " + tenXi(con.filter(k => S.ro[k] === "mo")));
     add(!con.length ? (S.daSua.length || Q.n2 === "dat" ? "d" : "c") : Q.botXi.length ? "w" : Q.n2 === "xi" ? "x" : "c", "Kiểm tra 4 rắc co bằng bọt xà phòng; rắc co xì thì loe lại – siết",
       [S.daSua.length ? "đã xử lý: " + tenXi(S.daSua) : "", con.length && Q.botXi.length ? "đã thấy xì, chưa xử lý: " + tenXi(Q.botXi) : "", !con.length && !S.daSua.length && Q.n2 === "dat" ? "4 rắc co kín" : ""].filter(Boolean).join(" · ") || (con.length ? "chưa phát hiện chỗ xì" : "chưa kiểm tra")); };
   const itGas = ten => add(mT < 1 ? "c" : Math.abs(lech) <= 0.05 ? "d" : "x", ten, `trong máy ${fmt(mT, 0)} g / ${P.napTong} g (${lech >= 0 ? "+" : ""}${fmt(lech * 100, 1)} %)` + (S.daXa > 0.5 ? ` · đã xả ${fmt(S.daXa, 1)} g` : ""));
@@ -1845,11 +1892,13 @@ function bangQT() {
 /* ===================== Giao diện ===================== */
 const NUT = {
   bKN: ketNoi, bVL: vanThap, bVH: vanCao, bDH: dauDH, bBom: mayHut, bN2: vanN2, bGas: vanGas, bTare: truBi, bTD: napTuDong, bDT: vanDT,
-  bLat: latChai, bBot: boiBot, bSua: suaRacCo, bV2: vanHai, bV3: vanBa, bDK: dieuKhien, bHT: hoanTat
+  bLat: latChai, bBot: boiBot, bV2: vanHai, bV3: vanBa, bDK: dieuKhien, bHT: hoanTat
 };
 function thaoTac(fn) { fn(); buoc(0.01); ghiLichSu(true); veTat(); }
 function dungNut() {
   for (const id in NUT) $(id).onclick = () => thaoTac(NUT[id]);
+  $("rcBang").innerHTML = Object.keys(RC).map(k => `<div class="r" data-k="${k}"><span>${RC[k].ten.charAt(0).toUpperCase() + RC[k].ten.slice(1)}<b></b></span><div class="seg">${["mo", "ho", "kin"].map(v => `<button type="button" data-v="${v}">${TT_RC[v]}</button>`).join("")}</div></div>`).join("");
+  $("rcBang").querySelectorAll(".r").forEach(d => d.querySelectorAll("button").forEach(b => b.onclick = () => thaoTac(() => datRacCo(d.dataset.k, b.dataset.v))));
   seg("segNap", [["tay", "Nạp tay"], ["tudong", "Nạp tự động theo cân"]], v => { doiCheDo(v); capNhatNut(); });
   $("iMN").addEventListener("change", e => { cfg.mNap = clamp(Math.round(+e.target.value || 1), 1, 3000); dongBo(); });
 }
@@ -1867,7 +1916,10 @@ function capNhatNut() {
   tg("bV3", S.v3, S.v3 ? "MỞ" : "KHÓA", kin && cfg.th !== "thuhoi" || S.ht >= 3);
   tg("bDK", S.dk, !S.dk ? "TẮT" : S.mn ? "MÁY CHẠY" : `CHỜ ${fmt(Math.max(0, S.tre), 0)} s`, false);
   tg("bHT", S.ht > 0, S.ht >= 5 ? "XONG" : S.ht > 0 ? "ĐANG LÀM…" : "", S.ht > 0);
-  $("bTare").disabled = kin; $("bBot").disabled = S.ht > 0; $("bSua").disabled = kin;
+  $("bTare").disabled = kin; $("bBot").disabled = S.ht > 0;
+  for (const k in RC) $("rcBang").querySelectorAll(`[data-k="${k}"] button`).forEach(b => { b.setAttribute("aria-pressed", S.rcDat[k] && S.ro[k] === b.dataset.v ? "true" : "false"); b.disabled = S.ht > 0 && S.ht < 5; });
+  for (const k in RC) { const t = $("rcBang").querySelector(`[data-k="${k}"] b`); t.textContent = S.rcDat[k] ? (S.ro[k] === "kin" ? "· kín" : S.ro[k] === "ho" ? "· siết hở" : "· đang mở") : "· đã lắp";
+    t.style.color = !S.rcDat[k] ? "var(--muted)" : S.ro[k] === "kin" ? "var(--ok)" : S.ro[k] === "ho" ? "var(--warn)" : "var(--bad)"; }
   $("segNap").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cfg.napMode ? "true" : "false"));
   const td = cfg.napMode === "tudong"; $("bTD").style.display = td ? "" : "none"; $("bDT").style.display = td ? "" : "none";
   tg("bDT", S.tuDong || S.dtTay, S.tuDong ? "CÓ ĐIỆN" : S.dtTay ? "MỞ TAY" : "ĐÓNG", kin || S.tuDong);
@@ -1915,6 +1967,12 @@ function ganSuKien() {
   for (const [el_, fn] of [[SV.kL, vanThap], [SV.kH, vanCao], [SV.gasKhoi, vanGas], [SV.n2Khoi, vanN2], [SV.bomKhoi, mayHut], [SV.gasCong, () => chonThietBi("gas")], [SV.dtCong, () => chonThietBi("gas")], [SV.dtKhoi, vanDT], [SV.n2Cong, () => chonThietBi("n2")], [SV.bomCong, () => chonThietBi("bom")], [SV.dhCong, dauDH], [SV.cuaNap, ketNoi], [SV.v2, vanHai], [SV.v3, vanBa], [SV.manHinh, dieuKhien]]) {
     el_.style.cursor = "pointer"; el_.classList.add("chon"); el_.addEventListener("click", () => thaoTac(fn));
   }
+  for (const k in RC) { const g = SV.rc[k].g; g.style.cursor = "pointer"; g.classList.add("chon");
+    g.addEventListener("click", ev => { ev.stopPropagation(); if (S.ht > 0 && S.ht < 5) return; const r = RC[k];
+      RC_MENU.k = k; RC_MENU.ten.textContent = r.ten.charAt(0).toUpperCase() + r.ten.slice(1);
+      RC_MENU.setAttribute("transform", `translate(${r.dung ? r.x - 218 : r.x + 16},${r.dung ? r.y - 25 : r.y - (r.y > 300 ? 60 : -10)})`);
+      RC_MENU.style.display = ""; sd.appendChild(RC_MENU); }); }
+  sd.addEventListener("click", () => { RC_MENU.style.display = "none"; });
 }
 function chayNhanh(giay) { for (let t = 0; t < giay * 2; t++) { buoc(0.5); ghiLichSu(false); } ghiLog(`Chạy nhanh ${fmt(giay / 60, 0)} phút`); veTat(); }
 function hienTrangThai() {
@@ -1983,10 +2041,11 @@ function hoatCanh(now) {
   for (const k in PIPES) veBot(PIPES[k], dtc);
   const hs = [SV.hL, SV.hL0, SV.dayRoi, ...Object.values(SV.hY), ...Object.values(SV.hYL), SV.hD];
   for (const d of hs) { d.f.style.display = "none"; d.m.v = d.v; veMem(d.m, dtc); }
+  for (const k in RC) veLuong(SV.rc[k].luong, dtc);
   veLuong(SV.phun, dtc); veLuong(SV.phunDo, dtc); veLuong(SV.phunCong, dtc); veLuong(SV.phunL, dtc); veLuong(SV.phunXanh, dtc);
-  if (cfg.chay && S.dk) quayLongSoc(5 * dt);
+  if (cfg.chay && S.dk) quayLongSoc(-5 * dt);
   if (cfg.chay && S.mn) {
-    SV.fanA = ((SV.fanA || 0) + 400 * dt) % 360; SV.fanCanh.setAttribute("transform", `rotate(${SV.fanA.toFixed(1)})`);
+    SV.fanA = ((SV.fanA || 0) + 400 * dt) % 360; SV.fanCanh.setAttribute("transform", `scale(0.38,1) rotate(${SV.fanA.toFixed(1)})`);
     SV.rotA = ((SV.rotA || 0) + 430 * dt) % 360; SV.rot.setAttribute("transform", `translate(649,318) rotate(${SV.rotA.toFixed(1)})`);
   }
   if (cfg.chay && S.bom) { SV.bomA = ((SV.bomA || 0) + 720 * dt) % 360; SV.bomRot.setAttribute("transform", `translate(702,932) rotate(${SV.bomA.toFixed(1)})`); }
