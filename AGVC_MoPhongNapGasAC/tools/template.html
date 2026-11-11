@@ -1217,16 +1217,16 @@ function dungSoDo() {
     SV.rc[k].xiT = el("text", { x: r.dung ? r.x - 19 : r.x + 14, y: r.dung ? (r.y < 400 ? r.y - 13 : r.y + 18) : r.y + 4, class: "t-s", "text-anchor": r.dung ? "end" : "start", style: "font-size:9.5px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, "");
     SV.rc[k].luong = luong(r.x + (r.dung ? -8 : 0), r.y + (r.dung ? 0 : -8), r.dung ? -1 : 0.2, r.dung ? 0.2 : -1);
     el("title", {}, SV.rc[k].g, r.ten + " – bấm để mở / siết hở / siết kín / xà phòng");
-    const g = SV.bub[k] = el("g", { opacity: 0 }), bx = r.dung ? r.x - 14 : r.x - 6, by = r.y - 9;
+    const g = SV.bub[k] = el("g", { opacity: 0, style: "pointer-events:none" }), bx = r.dung ? r.x - 14 : r.x - 6, by = r.y - 9;
     for (let i = 0; i < 6; i++) el("circle", { cx: bx + (i % 3) * 6, cy: by - (i > 2 ? 6 : 0), r: 2.4 + (i % 2), fill: "none", stroke: "var(--s-am)", "stroke-width": 1.3, class: "bub", style: `animation-delay:${(i * 0.18).toFixed(2)}s` }, g);
     el("text", { x: r.dung ? r.x - 20 : r.x + 14, y: r.dung ? r.y + 4 : r.y - 14, class: "t-v", "text-anchor": r.dung ? "end" : "start", style: "fill:var(--bad);paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, g, "sủi bọt");
     el("title", {}, g, r.ten);
     // màng xà phòng (bôi lên rắc co) và giọt nước xà phòng bị hút vào khi chân không
     SV.xpF = SV.xpF || {}; SV.nuoc = SV.nuoc || {};
-    const fm = SV.xpF[k] = el("g", { opacity: 0 });
+    const fm = SV.xpF[k] = el("g", { opacity: 0, style: "pointer-events:none" });
     el("ellipse", { cx: r.x, cy: r.y, rx: r.dung ? 9 : 13, ry: r.dung ? 13 : 9, fill: "rgba(231,245,255,.55)", stroke: "#74c0fc", "stroke-width": 1, "stroke-dasharray": "2 2" }, fm);
     fm.tx = el("text", { x: r.dung ? r.x + 12 : r.x + 14, y: r.dung ? r.y - 16 : r.y + 20, class: "t-v", style: "font-size:9.5px;fill:#1971c2;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, fm, "");
-    const gn = SV.nuoc[k] = el("g", { opacity: 0 });
+    const gn = SV.nuoc[k] = el("g", { opacity: 0, style: "pointer-events:none" });
     for (let i = 0; i < 5; i++) { const dx = r.dung ? -22 - (i % 2) * 6 : (i - 2) * 5, dy = r.dung ? (i - 2) * 5 : -20 - (i % 2) * 6;
       el("circle", { cx: r.x + (r.dung ? -3 : 0), cy: r.y + (r.dung ? 0 : -3), r: 2.2, fill: "#339af0", class: "giot", style: `--dx:${dx}px;--dy:${dy}px;animation-delay:${(i * 0.26).toFixed(2)}s` }, gn); }
     el("text", { x: r.dung ? r.x - 20 : r.x + 14, y: r.dung ? r.y + 22 : r.y - 22, class: "t-v", "text-anchor": r.dung ? "end" : "start", style: "font-size:9.5px;fill:#1971c2;paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, gn, "nước xà phòng bị hút vào"); }
