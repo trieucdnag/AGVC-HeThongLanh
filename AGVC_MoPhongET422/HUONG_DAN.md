@@ -105,7 +105,7 @@ Danh mục sự cố lấy theo tài liệu ET 422; **cách giả lập (kẹt �
 - Giá trị giả định: hệ số truyền nhiệt các dàn, nhiệt dung và tổn thất nhiệt của hai buồng, ngưỡng PSH / PSL, quá nhiệt đặt của TXV 7 K, hiệu suất hồi nhiệt 0,5, đặc tính các van điều chỉnh, tốc độ bám tuyết, mức độ của từng sự cố; điều kiện thử máy nén giả định hơi hút 20 °C, lỏng không quá lạnh.
 - Máy nén: ṁ = ρ1·V·λ với λ = 0,92 − 0,04·π; công suất điện gồm 120 W không tải cộng công nén đoạn nhiệt chia hiệu suất (hiệu chỉnh theo catalogue).
 - Dàn ngưng, dàn bay hơi: phương pháp hiệu suất – NTU phía không khí. Van KVR làm lỏng dâng trong dàn ngưng khi áp suất ngưng tụ thấp hơn giá trị đặt.
-- Xả đá gas nóng: dàn buồng đông làm việc như dàn ngưng ở áp suất gần áp suất đẩy; xả đá kết thúc khi dàn đạt +10 °C và hết tuyết hoặc sau 30 phút.
+- Xả đá gas nóng: dàn buồng đông làm việc như dàn ngưng ở áp suất gần áp suất đẩy; xả đá kết thúc khi dàn đạt +10 °C và hết tuyết hoặc sau 45 phút.
 - R449A được tính như hỗn hợp R32 / R125 / R1234yf / R134a (24,3 / 24,7 / 25,3 / 25,7 % khối lượng) bằng CoolProp, bảng −50 … 62 °C; gốc entanpi h′ = 200 kJ/kg ở 0 °C.
 
 Số liệu của mô phỏng chỉ minh họa xu hướng, không thay cho số đo trên mô hình thật.

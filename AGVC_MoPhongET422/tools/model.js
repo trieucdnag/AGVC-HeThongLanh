@@ -147,7 +147,7 @@ function step(dt){
     const net = Qh + (hgd ? 0 : -c[1].ev*c[1].hfg) - 3*(S.Tc2 - S.Tb[1]);
     if(S.Tc2 >= 0 && S.Mf > 0 && net > 0){ S.Mf = Math.max(0, S.Mf - net*dt/334e3); S.Tc2 = 0; } else S.Tc2 += net*dt/CC;
     if(S.Tc2 >= 10 && S.Mf <= 0){ S.def = false; log('Kết thúc xả đá sau ' + clock(S.deft).slice(3) + ' (dàn đạt +10 °C, hết tuyết): cấp lỏng lại cho buồng đông.'); }
-    else if(S.deft > 1800){ S.def = false; log('Kết thúc xả đá theo thời gian (30 phút), dàn còn ' + fm(S.Mf/MFMAX*100,0) + ' % tuyết.', 'w'); }
+    else if(S.deft > 2700){ S.def = false; log('Kết thúc xả đá theo thời gian (45 phút), dàn còn ' + fm(S.Mf/MFMAX*100,0) + ' % tuyết.', 'w'); }
   } else {
     const tg = S.Tb[1] - Math.max(c[1].dTe, 0)*Math.pow(c[1].w, 0.8); S.Tc2 += (tg - S.Tc2)*Math.min(1, dt/20);
     if(c[1].Qe > 0 && tg < -2) S.Mf = Math.min(MFMAX, S.Mf + FROSTK*c[1].Qe*dt);

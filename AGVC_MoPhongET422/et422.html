@@ -548,7 +548,7 @@ function step(dt){
     const net = Qh + (hgd ? 0 : -c[1].ev*c[1].hfg) - 3*(S.Tc2 - S.Tb[1]);
     if(S.Tc2 >= 0 && S.Mf > 0 && net > 0){ S.Mf = Math.max(0, S.Mf - net*dt/334e3); S.Tc2 = 0; } else S.Tc2 += net*dt/CC;
     if(S.Tc2 >= 10 && S.Mf <= 0){ S.def = false; log('Kết thúc xả đá sau ' + clock(S.deft).slice(3) + ' (dàn đạt +10 °C, hết tuyết): cấp lỏng lại cho buồng đông.'); }
-    else if(S.deft > 1800){ S.def = false; log('Kết thúc xả đá theo thời gian (30 phút), dàn còn ' + fm(S.Mf/MFMAX*100,0) + ' % tuyết.', 'w'); }
+    else if(S.deft > 2700){ S.def = false; log('Kết thúc xả đá theo thời gian (45 phút), dàn còn ' + fm(S.Mf/MFMAX*100,0) + ' % tuyết.', 'w'); }
   } else {
     const tg = S.Tb[1] - Math.max(c[1].dTe, 0)*Math.pow(c[1].w, 0.8); S.Tc2 += (tg - S.Tc2)*Math.min(1, dt/20);
     if(c[1].Qe > 0 && tg < -2) S.Mf = Math.min(MFMAX, S.Mf + FROSTK*c[1].Qe*dt);
@@ -785,7 +785,7 @@ function render(){
   }
   const zsc = S.phiK*90; $('tCd').textContent = 'Ngưng ' + fm(100 - zsc,0) + ' % · lỏng dâng ' + fm(zsc,0) + ' %';
   $('tRec').textContent = 'Mức ' + fm(R.mrec/MRECMAX*100,0) + ' %';
-  $('hDef').innerHTML = 'Tuyết bám trên dàn: <b>' + fm(S.Mf/MFMAX*100,0) + ' %</b> · nhiệt độ bề mặt dàn <b>' + fm(S.Tc2,1) + ' °C</b>' + (S.def ? ' · đang xả đá ' + clock(S.deft).slice(3) : '') + '. Xả đá kết thúc khi dàn đạt +10 °C và hết tuyết, hoặc sau 30 phút.';
+  $('hDef').innerHTML = 'Tuyết bám trên dàn: <b>' + fm(S.Mf/MFMAX*100,0) + ' %</b> · nhiệt độ bề mặt dàn <b>' + fm(S.Tc2,1) + ' °C</b>' + (S.def ? ' · đang xả đá ' + clock(S.deft).slice(3) : '') + '. Xả đá kết thúc khi dàn đạt +10 °C và hết tuyết, hoặc sau 45 phút.';
   const dg = diagnose(M), fl = fltList(); let extra = '';
   if(fl.length) extra = S.hide ? '<i>Có sự cố ẩn đang được giả lập: hãy chẩn đoán theo số đo.</i>' : '<i>Sự cố đang giả lập: ' + fl.map(n => n + ' – ' + FLT[n][0]).join('; ') + '.</i>';
   $('diag').className = 'diag ' + dg[0]; $('diag').innerHTML = '<b>' + dg[1] + '</b>' + dg[2] + extra;

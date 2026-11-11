@@ -607,7 +607,7 @@ function render(){
   }
   const zsc = S.phiK*90; $('tCd').textContent = 'Ngưng ' + fm(100 - zsc,0) + ' % · lỏng dâng ' + fm(zsc,0) + ' %';
   $('tRec').textContent = 'Mức ' + fm(R.mrec/MRECMAX*100,0) + ' %';
-  $('hDef').innerHTML = 'Tuyết bám trên dàn: <b>' + fm(S.Mf/MFMAX*100,0) + ' %</b> · nhiệt độ bề mặt dàn <b>' + fm(S.Tc2,1) + ' °C</b>' + (S.def ? ' · đang xả đá ' + clock(S.deft).slice(3) : '') + '. Xả đá kết thúc khi dàn đạt +10 °C và hết tuyết, hoặc sau 30 phút.';
+  $('hDef').innerHTML = 'Tuyết bám trên dàn: <b>' + fm(S.Mf/MFMAX*100,0) + ' %</b> · nhiệt độ bề mặt dàn <b>' + fm(S.Tc2,1) + ' °C</b>' + (S.def ? ' · đang xả đá ' + clock(S.deft).slice(3) : '') + '. Xả đá kết thúc khi dàn đạt +10 °C và hết tuyết, hoặc sau 45 phút.';
   const dg = diagnose(M), fl = fltList(); let extra = '';
   if(fl.length) extra = S.hide ? '<i>Có sự cố ẩn đang được giả lập: hãy chẩn đoán theo số đo.</i>' : '<i>Sự cố đang giả lập: ' + fl.map(n => n + ' – ' + FLT[n][0]).join('; ') + '.</i>';
   $('diag').className = 'diag ' + dg[0]; $('diag').innerHTML = '<b>' + dg[1] + '</b>' + dg[2] + extra;
