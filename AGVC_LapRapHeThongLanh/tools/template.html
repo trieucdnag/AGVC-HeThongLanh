@@ -62,6 +62,21 @@ table.sum th{background:#eef4fb}
 #cvWrap.running #runbadge{display:block}
 #cvWrap.running #help{display:none}
 #help{position:absolute;left:10px;bottom:8px;font-size:11.5px;color:#7a8794;pointer-events:none}
+#tip{position:absolute;display:none;z-index:5;max-width:330px;background:rgba(255,255,255,.97);border:1px solid #b8c6d6;border-left:4px solid var(--pri);border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.45;box-shadow:0 4px 14px rgba(20,40,70,.18);pointer-events:none}
+#tip small{color:var(--mut)}
+.sw{display:inline-block;width:20px;height:8px;border-radius:4px;margin-right:5px;vertical-align:middle}
+.tb.gas select{border:1px solid var(--line);border-radius:5px;padding:2px 4px;font-weight:700;color:var(--pri);margin-left:3px}
+.badge{cursor:help}
+.badge text{font-size:12px;font-weight:700;fill:#1d2733;pointer-events:none}
+#params{margin-top:8px}
+#params h3{margin:0 0 6px;font-size:14.5px;color:var(--pri)}
+#params .kpi{display:flex;flex-direction:column;gap:3px;margin-bottom:6px;font-size:12.5px;background:#f4f8fc;border-radius:7px;padding:6px 9px}
+table.pt{border-collapse:collapse;width:100%;font-size:12.5px}
+table.pt th,table.pt td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:middle}
+table.pt th{background:#eef4fb}
+table.pt td:nth-child(3),table.pt td:nth-child(4),table.pt td:nth-child(5){white-space:nowrap}
+.bn{display:inline-flex;width:20px;height:20px;border:3px solid;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+#params .k{color:var(--mut);font-size:11.5px;margin:5px 0 0}
 #result{margin-top:8px}
 #result .ok{color:var(--ok);font-weight:700}
 #result .err{color:var(--err)}
@@ -161,6 +176,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 14px}
         <button class="tb" id="btnHint" title="Gợi ý một mối nối">💡 Gợi ý</button>
         <button class="tb go" id="btnRun" title="Vận hành hệ thống">▶ Vận hành</button>
         <div class="modes" id="modes" hidden></div>
+        <label class="tb gas" title="Chọn gas lạnh sử dụng trong hệ thống">❄ Gas <select id="gasSel"></select></label>
         <label class="tb" title="Tốc độ dòng môi chất">Tốc độ <input type="range" id="spd" min="0.3" max="3" step="0.1" value="1" style="width:70px;vertical-align:middle"></label>
         <span class="tsep"></span>
         <button class="tb" id="btnRot" title="Xoay thiết bị đang chọn 90° (phím R)">⟳ Xoay</button>
@@ -172,10 +188,11 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 14px}
         <span class="tsep"></span>
         <button class="tb" id="zIn" title="Phóng to">＋</button><button class="tb" id="zOut" title="Thu nhỏ">－</button><button class="tb" id="zFit" title="Vừa khung">⤢</button>
       </div>
-      <div id="cvWrap"><svg id="cv" viewBox="0 0 1500 880"></svg><div id="toast"></div><div id="runbadge">● ĐANG VẬN HÀNH</div>
+      <div id="cvWrap"><svg id="cv" viewBox="0 0 1500 880"></svg><div id="toast"></div><div id="runbadge">● ĐANG VẬN HÀNH</div><div id="tip"></div>
         <div id="help">Kéo thiết bị để sắp xếp · R: xoay · F: lật · kéo từ cửa (○) đến cửa để nối ống · kéo đoạn giữa ống để chỉnh · nhấp đúp ống để xóa · Ctrl + lăn chuột: thu phóng · kéo nền: di chuyển</div></div>
       <div id="result"></div>
       <div id="legend"></div>
+      <div class="card" id="params" hidden></div>
       <div id="bottom">
         <div class="card" id="principle"></div>
         <div class="card" id="steps"></div>

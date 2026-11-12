@@ -500,13 +500,13 @@ const SYSTEMS = [
   eq: [['BGN', 'CHWP']],
   pipes: [
     ['HTG:vo', 'LTG:hi', 'av/AHH'], ['LTG:ho', 'BNG:li', 'al/AH'], ['LTG:vo', 'BNG:vi', 'av/AH'],
-    ['BNG:lo', 'TLN:i', 'al/AH'], ['TLN:o', 'BBH:li', 'am/AL'],
+    ['BNG:lo', 'TLN:i', 'al/AH', {s: 'b'}], ['TLN:o', 'BBH:li', 'am/AL'],
     ['BBH:lo', 'BMC:i', 'al/AL'], ['BMC:o', 'BBH:sp', 'al/AL'], ['BBH:vo', 'BHT:vi', 'avl/AL'],
-    ['BHT:dlo', 'BDD:i', 'dl/AL'], ['BDD:o', 'LTHX:li', 'dl/AH'], ['LTHX:lo', 'HTHX:li', 'dl/AH', {m: 425}],
+    ['BHT:dlo', 'BDD:i', 'dl/AL'], ['BDD:o', 'LTHX:li', 'dl/AH'], ['LTHX:lo', 'HTHX:li', 'dl/AH', {m: 425, s: 'b'}],
     ['HTHX:lo', 'HTG:dli', 'dl/AHH'], ['HTG:dto', 'HTHX:ti', 'dm/AHH'], ['HTHX:to', 'LTG:dti', 'dm/AH'],
     ['LTG:ddo', 'LTHX:di', 'dd/AH'], ['LTHX:do', 'BHT:ddi', 'dd/AL'],
     ['TGN:o', 'BGN:i', 'cw1/W'], ['BGN:o', 'BHT:wi', 'cw1/W'],
-    ['BHT:wo', 'BNG:wi', 'cw2/W', {pts: [[850, 550], [850, 130], [410, 130]]}], ['BNG:wo', 'TGN:i', 'cw2/W'],
+    ['BHT:wo', 'BNG:wi', 'cw2/W', {pts: [[850, 550], [850, 130], [410, 130]]}], ['BNG:wo', 'TGN:i', 'cw2/W', {s: 'b'}],
     ['BBH:wo', 'TN:i', 'chw1/W'], ['TN:o', 'CHWP:i', 'chw2/W'], ['CHWP:o', 'BBH:wi', 'chw2/W'],
   ],
   steps: [

@@ -52,7 +52,36 @@ Cũng có thể mở thẳng `lap_rap.html` bằng trình duyệt, không cần 
 
 Máy nén của hệ một cấp và kho ET 422 vẽ kiểu máy nén piston nửa kín như cụm 3 máy nén song song.
 
-Áp suất, nhiệt độ bão hòa ghi ở khung thông tin khi nhấp vào đoạn ống lúc vận hành, tính bằng **CoolProp** (`tools/gen.py`).
+## Gas lạnh và thông số môi chất khi vận hành
+
+Chọn gas ở ô **❄ Gas** trên thanh công cụ (lưu riêng cho từng hệ thống; gas đầu tiên là gas của ứng dụng gốc).
+Nhiệt độ bay hơi t0, nhiệt độ ngưng tụ tk của hệ thống giữ nguyên – đổi gas thì áp suất, nhiệt độ đầu đẩy, độ khô sau tiết lưu thay đổi.
+
+| Hệ thống | Gas lựa chọn |
+|---|---|
+| Một cấp nén | R404A, R507A, R134a, R22, R290 |
+| Máy điều hòa Non-Inverter | R32, R410A, R22, R290 |
+| Máy điều hòa Inverter | R32, R410A, R290 |
+| Kho lạnh cụm 3 máy nén; máy đá viên | R404A, R507A, R22, R134a |
+| Kho lạnh ET 422 | R404A, R507A, R134a, R22 |
+| Hai cấp nén | R717 (NH3), R404A, R507A, R22 |
+| Ghép tầng (tầng cao / tầng thấp) | R404A/R23, R507A/R23, R134a/R23, R290/R170 |
+| Tủ lạnh mono | R600a, R134a, R290 |
+| Tủ lạnh Side-by-Side | R600a, R134a |
+| Water Chiller | R134a, R1234ze(E) |
+| Chiller hấp thụ | Nước – LiBr (cố định) |
+
+Khi **▶ Vận hành**:
+- Trên các ống có **số thứ tự điểm trạng thái** (điểm 1 là hơi hút về máy nén, như đồ thị lgP-h); rà chuột lên số hoặc lên ống
+  để xem nhanh trạng thái môi chất, áp suất, nhiệt độ.
+- Bảng **Thông số môi chất khi vận hành** dưới sơ đồ: từng điểm – trạng thái (màu như ống), áp suất (bar dư; bar tuyệt đối
+  khi chân không; kPa tuyệt đối với máy hấp thụ), nhiệt độ, nhiệt độ bão hòa, độ quá nhiệt / độ quá lạnh / độ khô x;
+  đầu bảng là P0, t0, Pk, tk và tỉ số nén của từng cấp nén (theo chế độ đang chạy).
+- Số liệu tính trước bằng **CoolProp** (`tools/gen.py`): độ quá nhiệt hơi hút 5 – 8 K, nén đoạn nhiệt hiệu suất 0,7,
+  tiết lưu đẳng entanpi, độ quá lạnh 3 K sau dàn ngưng (10 – 12 K sau hồi nhiệt). Máy hấp thụ dùng số liệu tham khảo của
+  chiller hấp thụ hai cấp.
+
+Rà chuột lên **thiết bị** để xem chức năng thiết bị; lên **cửa nối** để xem tên cửa (cả khi chưa vận hành).
 
 ## Thao tác
 
@@ -61,7 +90,7 @@ Máy nén của hệ một cấp và kho ET 422 vẽ kiểu máy nén piston n�
 | Thiết bị | Có sẵn trên sơ đồ khi chọn hệ thống. Danh sách bên phải: nhấp tên để tìm thiết bị; dấu ✓ là thiết bị đã nối đủ các cửa |
 | Di chuyển | Kéo thân thiết bị (bắt lưới 10) |
 | Xoay 90° / lật ngang | Chọn thiết bị → **⟳ Xoay** (phím **R**, hoặc nhấp đúp) / **⇋ Lật** (phím **F**) |
-| Nối ống | Kéo từ cửa ○ của thiết bị này thả vào cửa ○ của thiết bị kia. Rê chuột lên cửa để xem tên cửa. Một cửa nối được nhiều ống (chia nhánh, gom dòng) |
+| Nối ống | Kéo từ cửa ○ của thiết bị này thả vào cửa ○ của thiết bị kia. Rà chuột lên cửa để xem tên cửa. Một cửa nối được nhiều ống (chia nhánh, gom dòng) |
 | Chỉnh đường ống | Kéo đoạn giữa của ống |
 | Xóa ống | Chọn ống rồi nhấn **Delete** / **🗑 Xóa ống**; nhấp đúp vào ống. **⟲ Lắp lại**: xóa hết ống, bày lại thiết bị như ban đầu |
 | Hoàn tác | **↶ Hoàn tác** hoặc **Ctrl + Z** |
@@ -70,6 +99,8 @@ Máy nén của hệ một cấp và kho ET 422 vẽ kiểu máy nén piston n�
 | Gợi ý | **💡 Gợi ý**: chỉ ra lỗi đầu tiên hoặc mối nối tiếp theo cần nối (hai cửa nhấp nháy cam) |
 | Lắp mẫu | **📐 Lắp mẫu**: hiện sơ đồ đáp án (giống sơ đồ của ứng dụng gốc) |
 | Vận hành | **▶ Vận hành** (chỉ khi lắp đúng). Đổi chế độ nếu hệ thống có nhiều chế độ; chỉnh tốc độ dòng |
+| Gas lạnh | Ô **❄ Gas**: chọn môi chất; khi đang vận hành, bảng thông số và số liệu trên ống cập nhật ngay |
+| Chức năng thiết bị | Rà chuột lên thiết bị (hoặc tên trong danh sách bên phải); nhấp chọn để xem thêm các cửa đã nối |
 | Nguyên lý từng bước | Khi vận hành: **Bước tiếp ▶** tô sáng từng thiết bị và các ống nối, kèm giải thích quá trình |
 | Chế độ kiểm tra | Ô **Chế độ kiểm tra**: ẩn Gợi ý và Lắp mẫu, chấm điểm 10 khi bấm Kiểm tra |
 

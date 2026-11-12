@@ -112,7 +112,7 @@ let S = null;                 // hệ thống đang mở
 let A = {placed: {}, pipes: [], seq: 1};   // bài lắp của sinh viên
 let sel = null;               // {k:'c'|'p', id}
 let res = null;               // kết quả kiểm tra
-let run = false, mode = '_', speed = 1, stepIdx = -1;
+let run = false, mode = '_', speed = 1, stepIdx = -1, gas = null;
 let undo = [];
 let vb = {x: 0, y: 0, w: W, h: H};
 const KEY = 'agvc_lr3_';
@@ -305,7 +305,7 @@ const L = {};
 function initSvg() {
   cv.innerHTML = `<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20,0H0V20" fill="none" stroke="#edf1f6" stroke-width="1"/></pattern></defs>`;
   cv.appendChild(svgEl('rect', {x: -3000, y: -3000, width: 7500, height: 7000, fill: 'url(#grid)', id: 'bg'}));
-  for (const k of ['zones', 'pipes', 'comps', 'ports', 'temp']) L[k] = cv.appendChild(svgEl('g', {id: 'L_' + k}));
+  for (const k of ['zones', 'pipes', 'comps', 'ports', 'badges', 'temp']) L[k] = cv.appendChild(svgEl('g', {id: 'L_' + k}));
 }
 function wrap(s, n) {
   if (s.length <= n) return [s];
@@ -334,7 +334,7 @@ function render() {
     if (run && !(c.off || []).includes(mode)) cls.push('on');
     if (foc.comps.has(id)) cls.push('focus');
     const dimA = foc.comps.size && !foc.comps.has(id) ? ' opacity="0.3"' : '';
-    hc += `<g class="${cls.join(' ')}" data-c="${id}"${dimA}><title>${esc(c.name)}</title>` +
+    hc += `<g class="${cls.join(' ')}" data-c="${id}"${dimA}>` +
       `<rect class="frame" x="${pc.x - w / 2 - 6}" y="${pc.y - h / 2 - 6}" width="${w + 12}" height="${h + 12}" rx="8"/>` +
       `<rect x="${pc.x - w / 2}" y="${pc.y - h / 2}" width="${w}" height="${h}" fill="transparent"/>` +
       `<g transform="translate(${pc.x},${pc.y}) rotate(${pc.r * 90}) scale(${pc.f ? -1 : 1},1)">${unrot(sym(c.t, c.k), pc.r, pc.f)}</g></g>`;
@@ -363,8 +363,8 @@ function render() {
       const u = used.has(ref) ? ' used' : '';
       if (pi.span) {
         const hz = pi.d === 'N' || pi.d === 'S';
-        hp += `<rect class="portw${hint}" data-c="${id}" data-p="${pn}" x="${hz ? pi.x - pi.span / 2 : pi.x - 4}" y="${hz ? pi.y - 4 : pi.y - pi.span / 2}" width="${hz ? pi.span : 8}" height="${hz ? 8 : pi.span}" rx="4"><title>${esc(c.name + ' – ' + pi.lab)}</title></rect>`;
-      } else hp += `<circle class="port${u}${hint}" data-c="${id}" data-p="${pn}" cx="${pi.x}" cy="${pi.y}" r="6.5"><title>${esc(c.name + ' – ' + pi.lab)}</title></circle>`;
+        hp += `<rect class="portw${hint}" data-c="${id}" data-p="${pn}" x="${hz ? pi.x - pi.span / 2 : pi.x - 4}" y="${hz ? pi.y - 4 : pi.y - pi.span / 2}" width="${hz ? pi.span : 8}" height="${hz ? 8 : pi.span}" rx="4"/>`;
+      } else hp += `<circle class="port${u}${hint}" data-c="${id}" data-p="${pn}" cx="${pi.x}" cy="${pi.y}" r="6.5"/>`;
     }
   }
   L.comps.innerHTML = hc; L.ports.innerHTML = hp;
@@ -392,6 +392,15 @@ function render() {
     hpipe += `<g class="${cls.join(' ')}${wide}" data-p="${p.id}"${foc.comps.size && !foc.pipes.has(p.id) ? ' opacity="0.3"' : ''}><path class="hit" d="${d}"/><path class="ol" d="${d}"/><path class="bd" d="${d}" style="stroke:${col}"/>${extra}</g>`;
   }
   L.pipes.innerHTML = hpipe;
+  // điểm trạng thái (số thứ tự) khi vận hành
+  let hb = '';
+  for (const pt of statePoints(fl)) {
+    const p = A.pipes.find(q => q.id === pt.pid), g = p && p._g; if (!g) continue;
+    const [x, y] = midLong(g.pts);
+    hb += `<g class="badge" data-n="${pt.n}" transform="translate(${x},${y})"${foc.comps.size && !foc.pipes.has(pt.pid) ? ' opacity="0.3"' : ''}><circle r="10.5" fill="#fff" stroke="${ST[pt.code][1]}" stroke-width="3"/><text dominant-baseline="central" text-anchor="middle">${pt.n}</text></g>`;
+  }
+  L.badges.innerHTML = hb;
+  renderParams(fl);
   flowEls = [...L.pipes.querySelectorAll('.flow')].map(e => ({e, v: +e.dataset.v}));
   $('#cvWrap').classList.toggle('running', run);
   renderPalette();
@@ -408,7 +417,7 @@ function renderPalette() {
     h += `<div class="pg">${grp[g]} (${items.length})</div>`;
     for (const c of items) {
       const t = T[c.t], sc = Math.min(44 / (t.w + 20), 32 / (t.h + 40), 0.6);
-      h += `<div class="pi${full(c.id) ? ' used' : ''}${sel && sel.k === 'c' && sel.id === c.id ? ' on' : ''}" data-c="${c.id}"><svg viewBox="-23 -17 46 34"><g transform="scale(${sc.toFixed(3)})">${sym(c.t, c.k)}</g></svg><span class="nm">${esc(c.name)}</span></div>`;
+      h += `<div class="pi${full(c.id) ? ' used' : ''}${sel && sel.k === 'c' && sel.id === c.id ? ' on' : ''}" data-c="${c.id}" title="${esc(FUNC[c.t] || c.name)}"><svg viewBox="-23 -17 46 34"><g transform="scale(${sc.toFixed(3)})">${sym(c.t, c.k)}</g></svg><span class="nm">${esc(c.name)}</span></div>`;
     }
   }
   $('#palette').innerHTML = h;
@@ -419,7 +428,8 @@ function showInfo() {
   let h = '<h3>Thông tin</h3>';
   if (!sel) {
     h += `<p class="k">Chọn một thiết bị hoặc một đoạn ống để xem chức năng, các cửa nối và trạng thái môi chất.</p>`;
-    if (run) h += `<p>Hệ thống đang vận hành – nhấp vào đoạn ống để xem trạng thái môi chất, áp suất và nhiệt độ bão hòa.</p>`;
+    if (run) h += `<p>Hệ thống đang vận hành – rà chuột hoặc nhấp vào đoạn ống, số thứ tự điểm để xem trạng thái môi chất, áp suất, nhiệt độ. Bảng thông số ở dưới sơ đồ.</p>`;
+    else h += `<p class="k">Rà chuột lên thiết bị để xem chức năng; lên cửa nối để xem tên cửa.</p>`;
   } else if (sel.k === 'c') {
     const c = cdef(sel.id), t = T[c.t];
     h += `<p><b>${esc(c.name)}</b></p><p>${esc(FUNC[c.t] || '')}</p><table>`;
@@ -433,8 +443,8 @@ function showInfo() {
       const f = flows()[p.id];
       if (f && !f.off) {
         const v = lvVal(f.lv);
-        h += `<p><span style="display:inline-block;width:22px;height:8px;border-radius:4px;background:${ST[f.code][1]}"></span> <b>${esc(ST[f.code][0])}</b>${f.stat ? ' – <i>không lưu động</i>' : ''}</p>`;
-        if (v) h += `<p class="k">${v}</p>`;
+        h += `<p>${stateHtml(f, f.stat ? null : stVal(f))}${f.stat ? ' – <i>không lưu động</i>' : ''}</p>`;
+        if (v) h += `<p class="k">Mức áp suất – ${v}</p>`;
       } else if (f && f.off) h += `<p class="k">Ở chế độ này không có môi chất lưu động.</p>`;
       h += `<p class="k">Nhấp đúp vào ống hoặc nhấn Delete để xóa; kéo đoạn giữa để chỉnh đường ống.</p>`;
     }
@@ -442,12 +452,121 @@ function showInfo() {
   $('#info').innerHTML = h;
 }
 function portName(ref) { const [c, p] = ref.split(':'); const cd = cdef(c); return cd ? cd.name + ' – ' + T[cd.t].p[p][3] : ref; }
+function gd() { return DATA[S.id].d[gas]; }
+function gname(g) { const x = DATA[S.id].gases.find(q => q[0] === g); return x ? x[1] : g; }
+const bar = p => (p - 1.01325).toFixed(2).replace('-0.00', '0.00');
+const num = (v, n = 1) => (+v).toFixed(n).replace('.', ',');
+function pText(d) {
+  if (d.kpa != null) return `${num(d.kpa, 2)} kPa tđ`;
+  if (d.pg != null) return `${num(d.pg)} bar dư`;
+  const pg = d.p - 1.01325;
+  return pg < 0 ? `${num(d.p, 2)} bar tđ (chân không ${num(-pg * 100, 0)} kPa)` : `${num(pg, 2)} bar dư`;
+}
 function lvVal(lv) {
-  const d = DATA.lv[S.id]?.[lv]; if (!d) return null;
-  if (d.u === 'r') { const pg = d.p - 1.01325; return `${d.f}: P = ${pg.toFixed(2)} bar dư (${(pg * 14.5038).toFixed(0)} psig) – nhiệt độ bão hòa ${d.t} °C`; }
-  if (d.u === 'w') return `Áp suất nước ≈ ${d.pg} bar dư`;
-  if (d.u === 'vac') return `Nước: P = ${d.kpa.toFixed(2)} kPa tuyệt đối – nhiệt độ bão hòa ${d.t} °C`;
+  const d = gd().lv[lv]; if (!d) return null;
+  if (d.u === 'r') { const pg = d.p - 1.01325; return `${d.f}: P = ${pText(d)} (${(pg * 14.5038).toFixed(0)} psig) – nhiệt độ bão hòa ${num(d.t)} °C`; }
+  if (d.u === 'w') return `Áp suất nước ≈ ${num(d.pg)} bar dư`;
+  if (d.u === 'vac') return `Nước: P = ${num(d.kpa, 2)} kPa tuyệt đối – nhiệt độ bão hòa ${num(d.t)} °C`;
   return null;
+}
+function stKey(f) { return f.code + '/' + f.lv + (f.s ? '.' + f.s : ''); }
+function stVal(f) { const st = gd().st, k = stKey(f); return st[mode + '|' + k] || st[k] || st[f.code + '/' + f.lv] || null; }
+// các điểm trạng thái: mỗi trạng thái một số, đặt trên đoạn ống đầu tiên (theo thứ tự sơ đồ) mang trạng thái đó
+function statePoints(fl) {
+  if (!run) return [];
+  const seen = new Map();
+  const arr = Object.entries(fl).filter(([, f]) => !f.off && !f.stat).sort((a, b) => a[1].si - b[1].si);
+  for (const [pid, f] of arr) { const k = stKey(f); if (!seen.has(k)) seen.set(k, {pid, code: f.code, f, k}); }
+  let o = [...seen.values()];
+  // đánh số như đồ thị lgP-h: điểm 1 là hơi hút về máy nén
+  let li = -1; o.forEach((x, i) => { if (x.code === 'lv') li = i; });
+  if (li > 0) o = o.slice(li).concat(o.slice(0, li));
+  o.forEach((x, i) => x.n = i + 1);
+  return o;
+}
+function midLong(pts) {
+  let best = 0, m = pts[0];
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > best) { best = l; m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; } }
+  return m;
+}
+function stateHtml(f, v) {
+  let h = `<span class="sw" style="background:${ST[f.code][1]}"></span><b>${esc(ST[f.code][0])}</b>`;
+  if (!v) return h;
+  h += `<br>P = ${pText(v)}${v.ts != null && v.p != null ? ` · t<sub>bh</sub> = ${num(v.ts)} °C` : ''}<br>t = ${num(v.t)} °C${v.x != null ? ` · x = ${num(v.x, 2)}` : ''}`;
+  if (v.n) h += `<br><i>${esc(v.n)}</i>`;
+  return h;
+}
+function renderParams(fl) {
+  const el = $('#params'); if (!el) return;
+  if (!run) { el.hidden = true; el.innerHTML = ''; return; }
+  const pts = statePoints(fl), d = gd();
+  let h = `<h3>Thông số môi chất khi vận hành – ${esc(gname(gas))}${S.modes ? ' – ' + esc(S.modes.find(m => m[0] === mode)[1]) : ''}</h3>`;
+  const stg = (d.stg || []).filter(x => !x.m || x.m === mode);
+  if (stg.length) {
+    h += '<div class="kpi">';
+    for (const x of stg) {
+      const lo = d.lv[x.lo], hi = d.lv[x.hi];
+      h += `<div><b>${esc(x.n)}</b> (${esc(lo.f)}): P<sub>0</sub> = ${pText(lo)}, t<sub>0</sub> = ${num(lo.t)} °C · P<sub>k</sub> = ${pText(hi)}, t<sub>k</sub> = ${num(hi.t)} °C · tỉ số nén π = P<sub>k</sub>/P<sub>0</sub> = ${num(x.pi, 2)}</div>`;
+    }
+    h += '</div>';
+  }
+  h += '<table class="pt"><tr><th>Điểm</th><th>Trạng thái môi chất</th><th>Áp suất P</th><th>Nhiệt độ t (°C)</th><th>t bão hòa (°C)</th><th>Ghi chú</th></tr>';
+  for (const pt of pts) {
+    const v = stVal(pt.f);
+    h += `<tr data-n="${pt.n}"><td><span class="bn" style="border-color:${ST[pt.code][1]}">${pt.n}</span></td><td><span class="sw" style="background:${ST[pt.code][1]}"></span>${esc(ST[pt.code][0])}</td>` +
+      (v ? `<td>${pText(v)}</td><td><b>${num(v.t)}</b></td><td>${v.ts != null ? num(v.ts) : '–'}</td><td>${esc(v.n || '')}</td>` : '<td colspan="4">–</td>') + '</tr>';
+  }
+  h += '</table><p class="k">Số liệu tính bằng CoolProp với t<sub>0</sub>, t<sub>k</sub> của hệ thống, độ quá nhiệt hơi hút ' + (S.id === 'hap_thu' ? '– (máy hấp thụ: số liệu tham khảo của chiller hấp thụ hai cấp)' : '5 – 8 K, nén đoạn nhiệt hiệu suất 0,7, tiết lưu đẳng entanpi') + '. Áp suất dư = áp suất tuyệt đối − 1,013 bar. Rà chuột lên ống hoặc số thứ tự để xem nhanh.</p>';
+  el.innerHTML = h; el.hidden = false;
+}
+// ---------------- Chú thích nhanh khi rà chuột ----------------
+function tipFor(t) {
+  if (!S || !t || !t.closest) return null;
+  const bd = t.closest('.badge');
+  if (bd) { const pt = statePoints(flows()).find(q => q.n === +bd.dataset.n); if (pt) return `<b>Điểm ${pt.n}</b><br>` + stateHtml(pt.f, stVal(pt.f)); }
+  const port = t.closest('.port,.portw');
+  if (port) { const c = cdef(port.dataset.c); return `<b>${esc(c.name)}</b><br>${esc(T[c.t].p[port.dataset.p][3])}`; }
+  const comp = t.closest('.comp');
+  if (comp) { const c = cdef(comp.dataset.c); return `<b>${esc(c.name)}</b><br>${esc(FUNC[c.t] || '')}`; }
+  const pipe = t.closest('.pipe');
+  if (pipe) {
+    const p = A.pipes.find(q => q.id === pipe.dataset.p); if (!p) return null;
+    const f = flows()[p.id];
+    let h = `<b>Đoạn ống</b><br><small>${esc(portName(p.a))} ↔ ${esc(portName(p.b))}</small>`;
+    if (f && f.off) h += '<br><i>Ở chế độ này không có môi chất lưu động</i>';
+    else if (f) h += '<br>' + stateHtml(f, stVal(f)) + (f.stat ? '<br><i>Môi chất đứng yên (nhánh không hoạt động)</i>' : '');
+    return h;
+  }
+  return null;
+}
+function showTip(e) {
+  const tip = $('#tip'); if (!tip) return;
+  const h = drag || e.pointerType !== 'mouse' ? null : tipFor(e.target);
+  if (!h) { tip.style.display = 'none'; return; }
+  tip.innerHTML = h; tip.style.display = 'block';
+  const wr = $('#cvWrap').getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = e.clientX - wr.left + 16, y = e.clientY - wr.top + 16;
+  if (x + tw > wr.width - 4) x = e.clientX - wr.left - tw - 12;
+  if (y + th > wr.height - 4) y = Math.max(4, e.clientY - wr.top - th - 12);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+// ---------------- Gas lạnh ----------------
+function subText() {
+  const def = DATA[S.id].gases[0][0];
+  let s = S.sub;
+  if (gas === def) return s;
+  const [dh, dl] = def.split('/'), [nh, nl] = gas.split('/');
+  if (dl) return s.split(dl).join('\u0001').split(dh).join(gname(nh)).split('\u0001').join(nl);
+  s = s.split(dh).join(gname(gas));
+  if (dh === 'R717') s = s.replace(' (NH3)', '');
+  return s;
+}
+function setGas(g, quiet) {
+  gas = DATA[S.id].d[g] ? g : DATA[S.id].gases[0][0];
+  lsSet(KEY + 'gas_' + S.id, gas);
+  $('#gasSel').value = gas;
+  $('#sysSub').textContent = subText();
+  if (!quiet) { render(); showInfo(); toast('Môi chất: ' + gname(gas) + (run ? ' – thông số vận hành đã cập nhật' : '')); }
 }
 
 // ---------------- Kiểm tra lắp ráp ----------------
@@ -535,7 +654,7 @@ function flows() {
     const f = parseSt(S, sp, mode);
     if (f.off) { o[pid] = {off: true}; continue; }
     const sameDir = mp(res.map, p.a) === sp.a;   // ống sinh viên có thể vẽ ngược chiều đặc tả
-    o[pid] = {...f, fwd: sameDir !== f.rev};
+    o[pid] = {...f, fwd: sameDir !== f.rev, s: sp.opt.s || '', si: sp.i};
   }
   return o;
 }
@@ -667,7 +786,10 @@ function openSys(id) {
     return S.cmap[ca] && S.cmap[cb] && T[S.cmap[ca].t].p[pa] && T[S.cmap[cb].t].p[pb];
   });
   $('#home').hidden = true; $('#work').hidden = false;
-  $('#sysName').textContent = S.name; $('#sysSub').textContent = S.sub; $('#sysSrc').textContent = 'Sơ đồ theo: ' + S.src;
+  $('#gasSel').innerHTML = DATA[S.id].gases.map(g => `<option value="${esc(g[0])}">${esc(g[1])}</option>`).join('');
+  $('#gasSel').disabled = DATA[S.id].gases.length < 2;
+  setGas(lsGet(KEY + 'gas_' + id) || DATA[S.id].gases[0][0], true);
+  $('#sysName').textContent = S.name; $('#sysSrc').textContent = 'Sơ đồ theo: ' + S.src;
   $('#principle').innerHTML = `<h3>Nguyên lý – ${esc(S.name)}</h3><p>${esc(S.desc)}</p>`;
   $('#modes').innerHTML = S.modes ? '<b style="font-size:12px">Chế độ:</b>' + S.modes.map(m => `<button data-m="${m[0]}" class="${m[0] === mode ? 'on' : ''}">${esc(m[1])}</button>`).join('') : '';
   $('#modes').hidden = !S.modes;
@@ -820,6 +942,10 @@ $('#btnClear').onclick = clearAll;
 $('#btnSol').onclick = solve;
 $('#zIn').onclick = () => zoom(1 / 1.2); $('#zOut').onclick = () => zoom(1.2); $('#zFit').onclick = fit;
 $('#spd').oninput = e => speed = +e.target.value;
+$('#gasSel').onchange = e => setGas(e.target.value);
+cv.addEventListener('pointermove', showTip);
+cv.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; });
+cv.addEventListener('pointerdown', () => { $('#tip').style.display = 'none'; }, true);
 $('#btnHome').onclick = showHome;
 $('#exam').onchange = () => { applyExam(); if (res) doCheck(true); };
 
