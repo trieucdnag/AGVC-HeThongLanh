@@ -1,0 +1,25 @@
+AGVC – MÔ PHỎNG HÚT CHÂN KHÔNG – THỬ XÌ – NẠP GAS TỦ LẠNH MONO
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Mô phỏng thao tác bảo dưỡng – nạp gas tủ lạnh 2 cửa / tủ mát (R600a, R134a, R290): bộ đồng hồ nạp gas, ống
+xanh – vàng – đỏ, máy hút chân không, chai nitơ, chai gas trên cân; khí đi theo chênh lệch áp suất, không khí và
+hơi nước còn lại sinh sự cố; cắm điện máy nén, bấm ống – hàn kín. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng nạp gas tủ lạnh" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong nap gas tu lanh" → file "AGVC - Mo phong nap gas tu lanh.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8517).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
+- Windows: Start Menu → "AGVC - Mô phỏng nạp gas tủ lạnh (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong nap gas tu lanh/AGVC" MoPhongNapGasTuLanh --lan
+- Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8517
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

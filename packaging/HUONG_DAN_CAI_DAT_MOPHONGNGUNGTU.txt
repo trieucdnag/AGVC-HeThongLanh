@@ -1,0 +1,26 @@
+AGVC – MÔ PHỎNG MÔ HÌNH THÍ NGHIỆM QUÁ TRÌNH NGƯNG TỤ (GUNT WL 230)
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Mô phỏng theo thời gian mô hình GUNT WL 230: bình thủy tinh đun sôi nước cất bằng điện trở 3 kW, ống ngưng đồng
+mờ (ngưng tụ màng) và ống mạ vàng (ngưng tụ giọt), van chỉnh lưu lượng nước giải nhiệt, bơm tia nước hút chân
+không, khí không ngưng; đồng hồ số T1…T7, F1, F2, P1; tính hệ số tỏa nhiệt khi ngưng α, so với Nusselt;
+bảng ghi số liệu, xuất CSV. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng quá trình ngưng tụ WL 230" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong ngung tu WL 230" → file "AGVC - Mo phong ngung tu WL 230.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8519).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
+- Windows: Start Menu → "AGVC - Mô phỏng quá trình ngưng tụ WL 230 (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong ngung tu WL 230/AGVC" MoPhongNgungTu --lan
+- Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8519
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

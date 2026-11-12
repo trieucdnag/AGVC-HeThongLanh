@@ -1,0 +1,25 @@
+AGVC – MÔ PHỎNG MÔ HÌNH HỆ THỐNG LẠNH NÉN HƠI (GUNT ET 411C)
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Mô phỏng theo thời gian mô hình GUNT ET 411C (R513A): máy nén kín, dàn ngưng tụ và dàn bay hơi trong suốt,
+so sánh van tiết lưu nhiệt với ống mao 1,5 m – 3 m – 6 m, nạp thiếu / nạp thừa qua bình chứa dự trữ, rơ-le áp
+suất; đồng hồ số như bảng máy; chu trình trên đồ thị lgP-h, tính Q0, COP. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng hệ thống lạnh ET 411C" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong ET 411C" → file "AGVC - Mo phong ET 411C.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8520).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
+- Windows: Start Menu → "AGVC - Mô phỏng hệ thống lạnh ET 411C (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong ET 411C/AGVC" MoPhongET411C --lan
+- Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8520
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
