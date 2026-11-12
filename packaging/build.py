@@ -9,7 +9,7 @@ Mỗi ứng dụng một bộ cài riêng, chọn bằng --goi: mot-cap | kho-la
 mo-phong-kho-lanh | mo-phong-hap-thu | mo-phong-vrv | mo-phong-ac-non-inverter | dieu-khien-su-co-kho-lanh |
 mo-phong-water-chiller | mo-phong-may-da-vien | mo-phong-tu-lanh-sbs |
 mo-phong-tu-lanh-mono | mo-phong-tu-lanh-inverter | mo-phong-mo-hinh-kho-lanh |
-mo-phong-nap-gas-tu-lanh | mo-phong-nap-gas-ac | mo-phong-ngung-tu | mo-phong-et411c | mo-phong-et422 |
+mo-phong-nap-gas-tu-lanh | mo-phong-nap-gas-ac | mo-phong-ngung-tu-wl230 | mo-phong-et411c | mo-phong-et422 |
 mo-phong-wl102 | mo-phong-wl210 | mo-phong-et431.
 Trên Windows có thể chạy DONG_GOI_WINDOWS.bat (menu chọn ứng dụng, tự tạo môi trường Python riêng).
 Kết quả nằm trong packaging/output/.
@@ -44,7 +44,7 @@ APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiC
         "AGVC_MoPhongMoHinhKhoLanh": "MoPhongMoHinhKhoLanh",
         "AGVC_MoPhongNapGasTuLanh": "MoPhongNapGasTuLanh",
         "AGVC_MoPhongNapGasAC": "MoPhongNapGasAC",
-        "AGVC_MoPhongNgungTu": "MoPhongNgungTu",
+        "AGVC_MoPhongNgungTuWL230": "MoPhongNgungTuWL230",
         "AGVC_MoPhongET411C": "MoPhongET411C",
         "AGVC_MoPhongET422": "MoPhongET422",
         "AGVC_MoPhongWL102": "MoPhongWL102",
@@ -61,7 +61,7 @@ TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai 
        "MoPhongMoHinhKhoLanh": "Mo phong mo hinh kho lanh",
        "MoPhongNapGasTuLanh": "Mo phong nap gas tu lanh",
        "MoPhongNapGasAC": "Mo phong nap gas dieu hoa",
-       "MoPhongNgungTu": "Mo phong ngung tu WL 230",
+       "MoPhongNgungTuWL230": "Mo phong ngung tu WL 230",
        "MoPhongET411C": "Mo phong ET 411C",
        "MoPhongET422": "Mo phong ET 422",
        "MoPhongWL102": "Mo phong WL 102",
@@ -95,7 +95,7 @@ GOI = {
     "mo-phong-mo-hinh-kho-lanh": _goi("AGVC_MoPhongMoHinhKhoLanh", "AGVC Mo phong mo hinh kho lanh"),
     "mo-phong-nap-gas-tu-lanh": _goi("AGVC_MoPhongNapGasTuLanh", "AGVC Mo phong nap gas tu lanh"),
     "mo-phong-nap-gas-ac": _goi("AGVC_MoPhongNapGasAC", "AGVC Mo phong nap gas dieu hoa"),
-    "mo-phong-ngung-tu": _goi("AGVC_MoPhongNgungTu", "AGVC Mo phong ngung tu WL 230"),
+    "mo-phong-ngung-tu-wl230": _goi("AGVC_MoPhongNgungTuWL230", "AGVC Mo phong ngung tu WL 230"),
     "mo-phong-et411c": _goi("AGVC_MoPhongET411C", "AGVC Mo phong ET 411C"),
     "mo-phong-et422": _goi("AGVC_MoPhongET422", "AGVC Mo phong ET 422"),
     "mo-phong-wl102": _goi("AGVC_MoPhongWL102", "AGVC Mo phong WL 102"),

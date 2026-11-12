@@ -15,7 +15,7 @@ CÁCH DÙNG
 
 WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
 - Windows: Start Menu → "AGVC - Mô phỏng quá trình ngưng tụ WL 230 (phòng lab, mạng LAN)".
-- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong ngung tu WL 230/AGVC" MoPhongNgungTu --lan
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong ngung tu WL 230/AGVC" MoPhongNgungTuWL230 --lan
 - Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8519
 - Lần đầu, Windows hỏi tường lửa: chọn Allow.
 

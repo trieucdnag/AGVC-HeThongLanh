@@ -1,4 +1,4 @@
-# AGVC_MoPhongNgungTu – Mô phỏng mô hình thí nghiệm quá trình ngưng tụ (GUNT WL 230)
+# AGVC_MoPhongNgungTuWL230 – Mô phỏng mô hình thí nghiệm quá trình ngưng tụ (GUNT WL 230)
 
 **Tác giả:** ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
@@ -9,7 +9,7 @@ Mô phỏng theo thời gian mô hình thí nghiệm **quá trình ngưng tụ G
 ## Chạy trên máy
 
 ```bash
-cd AGVC_MoPhongNgungTu
+cd AGVC_MoPhongNgungTuWL230
 python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS: source .venv/bin/activate
 pip install -r requirements.txt
@@ -24,8 +24,8 @@ Cũng có thể mở thẳng `ngung_tu.html` bằng trình duyệt, không cần
 |---|---|
 | Repository | `trieucdnag/AGVC-HeThongLanh` |
 | Branch | `main` |
-| Main file path | `AGVC_MoPhongNgungTu/app.py` |
-| App URL (gợi ý) | `agvc-ngungtu` |
+| Main file path | `AGVC_MoPhongNgungTuWL230/app.py` |
+| App URL (gợi ý) | `agvc-ngungtu-wl230` |
 | Python version | 3.12 |
 
 ## Nội dung sơ đồ
