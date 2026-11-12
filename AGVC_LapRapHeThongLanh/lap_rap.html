@@ -861,7 +861,7 @@ const T = {
   ogr: {w: 380, h: 20, p: {o: [190, 0, 'E', 'Nước lạnh hồi ra'], c: [0, -10, 'N', 'Nối các FCU, AHU', 360]}},
   bng: {w: 360, h: 80, p: {ri: [40, -40, 'N', 'Môi chất vào (hơi nén)'], ro: [-90, 40, 'S', 'Môi chất ra (lỏng)'], wi: [-180, 20, 'W', 'Nước giải nhiệt vào (CWS)'], wo: [-180, -20, 'W', 'Nước giải nhiệt ra (CWR)']}},
   bbh: {w: 360, h: 80, p: {ri: [-80, -40, 'N', 'Môi chất vào'], ro: [140, -40, 'N', 'Hơi môi chất ra'], wo: [180, -16, 'E', 'Nước lạnh cấp ra (CHWS)'], wi: [180, 16, 'E', 'Nước lạnh hồi vào (CHWR)']}},
-  tgn: {w: 180, h: 150, p: {i: [90, -50, 'E', 'Nước nóng vào (CWR)'], o: [-50, 75, 'S', 'Nước mát ra (CWS)']}},
+  tgn: {w: 160, h: 150, p: {i: [80, -30, 'E', 'Nước nóng vào (CWR) – giàn phun'], o: [-40, 55, 'S', 'Nước mát ra từ bể (CWS)']}},
   ahu: {w: 120, h: 90, p: {i: [-20, -45, 'N', 'Nước lạnh vào'], o: [20, 45, 'S', 'Nước lạnh ra']}},
   fcu: {w: 100, h: 44, p: {i: [-20, -22, 'N', 'Nước lạnh vào'], o: [20, 22, 'S', 'Nước lạnh ra']}},
   htg: {w: 220, h: 100, p: {vo: [-60, -50, 'N', 'Hơi môi chất ra'], dli: [-50, 50, 'S', 'Dung dịch loãng vào'], dto: [50, 50, 'S', 'Dung dịch trung gian ra']},
@@ -984,11 +984,20 @@ function fan(cx, cy, r, cls = 'fan') {
   return `<g transform="translate(${cx},${cy})"><circle r="${r}" fill="#f5f7f9" stroke="${SK}" stroke-width="2"/><g class="${cls}">${b}</g><circle r="${Math.max(3, r * .14)}" fill="#37474f"/></g>`;
 }
 function blades(r) { return `<g class="rot">${[0, 120, 240].map(a => `<path d="M0,0Q${r * .45},${-r * .1} ${r * .9},${-r * .35}" stroke="#37474f" stroke-width="${Math.max(3, r * .16)}" stroke-linecap="round" fill="none" transform="rotate(${a})"/>`).join('')}<circle r="${r * .22}" fill="#546e7a"/></g>`; }
-function serp(x0, x1, y0, n, dy, col, w = 4) { let d = `M${x1},${y0}`; for (let i = 0; i < n; i++) { const y = y0 + i * dy, x = i % 2 ? x0 : x1, xn = i % 2 ? x1 : x0; d += `H${xn}`; if (i < n - 1) d += `a${dy / 2},${dy / 2} 0 0 ${i % 2 ? 1 : 0} 0,${dy}`; } return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`; }
 const arrowsUp = (xs, y) => `<g class="heat">${xs.map(x => `<path d="M${x},${y}v-16m-5,5l5,-5l5,5" stroke="#90a4ae" stroke-width="2" fill="none"/>`).join('')}</g>`;
 const arrowsDown = (xs, y, col = '#42a5f5') => `<g class="cold">${xs.map(x => `<path d="M${x},${y}v16m-5,-5l5,5l5,-5" stroke="${col}" stroke-width="2" fill="none"/>`).join('')}</g>`;
 const bowtie = (fill = '#fff') => `<path d="M-18,-11L0,0L-18,11Z M18,-11L0,0L18,11Z" fill="${fill}" stroke="${SK}" stroke-width="2" stroke-linejoin="round"/>`;
 const stubs = w => `<path d="M${-w / 2},0H-18M18,0H${w / 2}" stroke="${SK}" stroke-width="2.5"/>`;
+// ống xoắn đi liền một đường: bắt đầu tại (xs, y0) – chạy về xb rồi uốn qua lại giữa xa và xb, n hàng cách nhau dy; hàng cuối dừng ở xe
+function coil(xs, xa, xb, y0, n, dy, col, w = 4, xe) {
+  let d = `M${xs},${y0}`, dir = Math.sign(xb - xs) || 1;
+  for (let i = 0; i < n; i++) {
+    const tgt = i === n - 1 && xe !== undefined ? xe : (dir > 0 ? Math.max(xa, xb) : Math.min(xa, xb));
+    d += `H${tgt}`;
+    if (i < n - 1) { d += `a${Math.abs(dy) / 2},${Math.abs(dy) / 2} 0 0 ${(dir > 0) === (dy > 0) ? 1 : 0} 0,${dy}`; dir = -dir; }
+  }
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
 function shell(w, h, fill, rx = 40) { return `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${SK}" stroke-width="2.5"/>`; }
 function tubes(x0, x1, y0, rows, cols, col) { let s = ''; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) s += `<circle cx="${x0 + (x1 - x0) * c / (cols - 1)}" cy="${y0 + r * 11}" r="4" fill="none" stroke="${col}" stroke-width="1.8"/>`; return s; }
 
@@ -1018,24 +1027,26 @@ function sym(t, k) {
     case 'dn': {
       const body = k === 'nat' ? '' : `<rect x="-150" y="-30" width="300" height="60" rx="6" fill="#fff6f0" stroke="#90a4ae" stroke-width="2"/>` + [...Array(28)].map((_, i) => `<path d="M${-142 + i * 10.5},-26v52" stroke="#e0e5ea" stroke-width="1.5"/>`).join('');
       const fans = k === 'nat' ? '' : k === 'ac' ? fan(80, -62, 26) : k === 'tl' ? fan(-60, -58, 22) : fan(-70, -64, 26) + fan(70, -64, 26);
-      return body + `<path d="M-150,-16H-140" stroke="#e53935" stroke-width="4"/>` + serp(-138, 138, -16, 4, 10.7, '#f0892c') + `<path d="M138,16H150" stroke="#f2b01e" stroke-width="4"/>` + fans + (k === 'nat' ? '' : arrowsUp([-110, -30, 30, 110], 46));
+      return body + `<path d="M-150,-16H-140" stroke="#e53935" stroke-width="4"/>` + coil(-140, -138, 138, -16, 3, 16, '#f0892c') + `<path d="M138,16H150" stroke="#f2b01e" stroke-width="4"/>` + fans + (k === 'nat' ? '' : arrowsUp([-110, -30, 30, 110], 46));
     }
     case 'dnv':
       return `<rect x="-120" y="-125" width="240" height="250" rx="6" fill="#eef6fb" stroke="#90a4ae" stroke-width="2"/>${fan(0, 0, 90, 'fan')}` +
-        `<g opacity=".9">${serp(-95, 95, -100, 8, 26, '#f0892c', 9)}</g><path d="M80,-125V-100" stroke="#e53935" stroke-width="5"/><path d="M0,95V125" stroke="#f2b01e" stroke-width="5"/>`;
+        `<path d="M80,-125V-100" stroke="#e53935" stroke-width="9"/><g opacity=".9">${coil(80, 95, -95, -100, 8, 26, '#f0892c', 9, 0)}</g><path d="M0,82V125" stroke="#f2b01e" stroke-width="9"/>`;
     case 'dbh': {
-      if (k === 'indoor') return `<rect x="-140" y="-30" width="280" height="60" rx="8" fill="#f2f8fd" stroke="#90a4ae" stroke-width="2"/>` + serp(-130, 130, -16, 4, 10.7, '#1e88e5') +
+      const DBHST = `<path d="M-140,-14H-130" stroke="#16a06a" stroke-width="4"/>`;
+      if (k === 'indoor') return `<rect x="-140" y="-30" width="280" height="60" rx="8" fill="#f2f8fd" stroke="#90a4ae" stroke-width="2"/>` + coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST +
         `<path d="M-120,40H120" stroke="#90a4ae" stroke-width="3"/>` + [-90, -45, 0, 45, 90].map(x => `<path d="M${x - 8},52l16,14" stroke="#78909c" stroke-width="5" stroke-linecap="round"/>`).join('') + arrowsDown([-110, -55, 0, 55, 110], 70);
       if (k === 'khay') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="#e3f2fd" stroke="#90a4ae" stroke-width="2"/>` +
         [...Array(9)].map((_, i) => `<path d="M${-120 + i * 30},-26v52" stroke="#1e88e5" stroke-width="4"/>`).join('') +
+        `<path d="M140,14H-120" stroke="#1e88e5" stroke-width="4"/><path d="M-140,-14H120" stroke="#16a06a" stroke-width="4"/>` +
         `<g class="ice">${[...Array(16)].map((_, i) => `<rect x="${-133 + (i % 8) * 33}" y="${-24 + Math.floor(i / 8) * 26}" width="20" height="18" rx="3" fill="#e1f5fe" stroke="#81d4fa"/>`).join('')}</g>`;
-      if (k === 'tu') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="none" stroke="#90a4ae" stroke-width="1.5" stroke-dasharray="4 4"/>` + serp(-130, 130, -16, 4, 10.7, '#1e88e5') + fan(-108, -52, 16);
+      if (k === 'tu') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="none" stroke="#90a4ae" stroke-width="1.5" stroke-dasharray="4 4"/>` + coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST + fan(-108, -52, 16);
       const fans = k === 'kho' ? fan(-60, 62, 22) + fan(60, 62, 22) : '';
       return `<rect x="-140" y="-30" width="280" height="60" rx="6" fill="#eaf3fb" stroke="#90a4ae" stroke-width="2"/>` + [...Array(26)].map((_, i) => `<path d="M${-132 + i * 10.5},-26v52" stroke="#d9e4ee" stroke-width="1.5"/>`).join('') +
-        serp(-130, 130, -14, 3, 14, '#1e88e5') + `<path d="M130,14H140" stroke="#1e88e5" stroke-width="4"/><path d="M-140,-14H-130" stroke="#16a06a" stroke-width="4"/>` + fans + (k === 'kho' ? '' : arrowsDown([-100, -35, 35, 100], 36));
+        coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST + fans + (k === 'kho' ? '' : arrowsDown([-100, -35, 35, 100], 36));
     }
     case 'dbk':
-      return `<rect x="-140" y="-35" width="280" height="70" rx="6" fill="#eaf3fb" stroke="#90a4ae" stroke-width="2"/>` + serp(-132, 50, -16, 4, 10.7, '#1e88e5') +
+      return `<rect x="-140" y="-35" width="280" height="70" rx="6" fill="#eaf3fb" stroke="#90a4ae" stroke-width="2"/>` + coil(-140, -132, 50, -16, 4, 32 / 3, '#1e88e5') + `<path d="M-140,16H-132" stroke="#16a06a" stroke-width="4"/>` +
         `<rect x="66" y="-31" width="70" height="62" rx="4" fill="#fff" stroke="#90a4ae"/>${fan(101, -13, 13)}${fan(101, 15, 13)}`;
     case 'dbe': {  // dàn bay hơi trong buồng – ống xoắn đi từ dưới lên, ra ở trên rồi xuống cửa ra (như sơ đồ ET 422)
       const R = 'a15,15 0 0 0 0,-30', Lb = 'a15,15 0 0 1 0,-30';
@@ -1071,7 +1082,7 @@ function sym(t, k) {
       [-56, -46, -36, -26, -16].map(x => `<path d="M${x},-76V76" stroke="#e57373" stroke-width="2"/>`).join('') + [20, 30, 40, 50, 60].map(x => `<path d="M${x},-76V76" stroke="#64b5f6" stroke-width="2"/>`).join('') +
       `<path d="M-6,-20h12m-4,-4l4,4l-4,4M-6,20h12m-4,-4l4,4l-4,4" stroke="#fb8c00" stroke-width="2" fill="none"/>`;
     case 'btg': return `<rect x="-50" y="-100" width="100" height="200" rx="40" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><path d="M-48,-10H48V60A48,40 0 0 1 -48,60Z" fill="#f2c46d" opacity=".85"/>` +
-      `<path d="M50,20H-30L30,28L-30,36L30,44L-30,52H50" stroke="#f0892c" stroke-width="3" fill="none"/><path d="M-50,50H-20V70" stroke="#d6336c" stroke-width="3" fill="none"/>`;
+      `<path d="M50,20H-30L30,30L-30,40L30,50L-30,60H50" stroke="#f0892c" stroke-width="3" fill="none"/><path d="M-50,50H-20V70" stroke="#d6336c" stroke-width="3" fill="none"/>`;
     case 'ogh': case 'ogd': case 'ogc': case 'ogr': {
       const w = T[t].w, lab = {ogh: 'ỐNG GÓP HÚT', ogd: 'ỐNG GÓP ĐẨY', ogc: 'ỐNG GÓP NƯỚC CẤP', ogr: 'ỐNG GÓP NƯỚC HỒI'}[t];
       return `<rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="9" fill="#cfd8dc" stroke="${SK}" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#37474f">${lab}</text>`;
