@@ -1,0 +1,25 @@
+AGVC – MÔ PHỎNG CÁC THIẾT BỊ TRAO ĐỔI NHIỆT TRONG HỆ THỐNG LẠNH (GUNT ET 431)
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Mô phỏng theo thời gian mô hình GUNT ET 431 (R513A): dàn bay hơi ống cánh, dàn bay hơi tấm, bộ quá nhiệt
+ống lồng có bypass, dàn ngưng ống lồng xoắn giải nhiệt nước, bồn nước – bơm – bộ làm mát; nối nước ngược chiều
+/ cùng chiều; đồng hồ số như bảng máy; dòng nhiệt từng thiết bị, chu trình lgP-h. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng hệ thống lạnh ET 431" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong ET 431" → file "AGVC - Mo phong ET 431.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8524).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
+- Windows: Start Menu → "AGVC - Mô phỏng hệ thống lạnh ET 431 (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong ET 431/AGVC" MoPhongET431 --lan
+- Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8524
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
