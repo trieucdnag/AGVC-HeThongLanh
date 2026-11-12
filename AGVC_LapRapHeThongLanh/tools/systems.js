@@ -99,43 +99,6 @@ const SYSTEMS = [
 },
 // ------------------------------------------------------------------------------- 4
 {
-  id: 'kho_2nd', grp: 'Kho lạnh – thương nghiệp', name: 'Kho đông – kho mát một máy nén',
-  sub: 'Hai nhiệt độ bay hơi, van EPR, van một chiều – R404A',
-  src: 'AGVC_KhoLanh',
-  desc: 'Một máy nén phục vụ hai buồng có nhiệt độ khác nhau (sơ đồ của ứng dụng AGVC_KhoLanh). Lỏng từ bình chứa chia hai nhánh, mỗi nhánh một van tiết lưu nhiệt. Kho đông sôi ở áp suất hút của máy nén (t0 ≈ −28 °C). Kho mát có van điều chỉnh áp suất bay hơi EPR sau dàn, giữ áp suất dàn mát cao hơn (t0 ≈ −8 °C), tránh đóng băng hàng và dàn. Van một chiều sau dàn đông ngăn hơi áp cao hơn của nhánh mát chảy ngược vào dàn đông. Hai dòng hơi hòa trộn ở điểm 8 rồi về máy nén.',
-  zones: [[380, 520, 360, 250, 'KHO ĐÔNG'], [760, 520, 370, 250, 'KHO MÁT']],
-  comps: [
-    ['MN', 'mn', 'Máy nén', 'chinh', 175, 390, 0, {k: 'nk'}],
-    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 680, 140, 0],
-    ['TLD', 'txv', 'Van tiết lưu kho đông', 'chinh', 705, 500, 1],
-    ['TLM', 'txv', 'Van tiết lưu kho mát', 'chinh', 1095, 500, 1],
-    ['DBHD', 'dbh', 'Dàn bay hơi kho đông', 'chinh', 545, 600, 0, {k: 'kho'}],
-    ['DBHM', 'dbh', 'Dàn bay hơi kho mát', 'chinh', 935, 600, 0, {k: 'kho'}],
-    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 1140, 320, 0],
-    ['EPR', 'kv', 'Van EPR', 'phu', 775, 690, 1, {k: 'EPR'}],
-    ['VMC', 'vmc', 'Van một chiều', 'phu', 370, 690, 1],
-  ],
-  eq: [['TLD', 'TLM']],
-  pipes: [
-    ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'BC:i', 'hl/H'],
-    ['BC:o', 'TLM:i', 'hl/H', {m: 425}], ['BC:o', 'TLD:i', 'hl/H', {m: 425}],
-    ['TLM:o', 'DBHM:i', 'lm/L2'], ['DBHM:o', 'EPR:i', 'lv/L2'], ['EPR:o', 'MN:s', 'lv/L'],
-    ['TLD:o', 'DBHD:i', 'lm/L'], ['DBHD:o', 'VMC:i', 'lv/L'], ['VMC:o', 'MN:s', 'lv/L'],
-  ],
-  steps: [
-    ['MN', '1→2 Máy nén hút hơi hòa trộn ở áp suất của kho đông (thấp nhất trong hệ thống), nén lên Pk.'],
-    ['DN', '2→3 Dàn ngưng: hơi nén ngưng tụ thành lỏng.'],
-    ['BC', 'Bình chứa cao áp; lỏng ra chia hai nhánh cho kho đông và kho mát.'],
-    ['TLD', '3→5 Van tiết lưu kho đông hạ áp xuống P0 đông.'],
-    ['DBHD', '5→1\' Dàn kho đông sôi ở t0 ≈ −28 °C.'],
-    ['VMC', 'Van một chiều sau dàn đông: ngăn hơi áp suất cao hơn từ nhánh mát chảy ngược vào dàn đông.'],
-    ['TLM', '3→4 Van tiết lưu kho mát.'],
-    ['DBHM', '4→4\' Dàn kho mát sôi ở t0 ≈ −8 °C (áp suất cao hơn áp suất hút).'],
-    ['EPR', '4\'→6 Van EPR tiết lưu hơi ra khỏi dàn mát, giữ áp suất bay hơi kho mát không thấp hơn giá trị đặt.'],
-  ],
-},
-// ------------------------------------------------------------------------------- 5
-{
   id: 'kho_3mn', grp: 'Kho lạnh – thương nghiệp', name: 'Kho lạnh cụm 3 máy nén song song',
   sub: 'Kho mát – kho đông, ống góp hút/đẩy, tách dầu, 2 chạy – 1 dự phòng – R404A',
   src: 'AGVC_MoPhongKhoLanh',
@@ -192,7 +155,7 @@ const SYSTEMS = [
     ['VMC', 'Van một chiều sau dàn kho đông.'],
   ],
 },
-// ------------------------------------------------------------------------------- 6
+// ------------------------------------------------------------------------------- 5
 {
   id: 'kho_dc', grp: 'Kho lạnh – thương nghiệp', name: 'Kho lạnh có điều chỉnh năng suất (ET 422)',
   sub: 'Van KVP, KVL, KVC, KVR – NRD, hồi nhiệt, xả đá gas nóng – R404A',
@@ -263,7 +226,7 @@ const SYSTEMS = [
     ['KVC', 'KVC (van chặn đang đóng) – khi mở sẽ xả hơi nóng sang phía hút lúc tải nhỏ.'],
   ],
 },
-// ------------------------------------------------------------------------------- 7
+// ------------------------------------------------------------------------------- 6
 {
   id: 'hai_cap', grp: 'Hệ thống lạnh công nghiệp', name: 'Hệ thống lạnh hai cấp nén',
   sub: 'Bình trung gian có ống xoắn, làm mát trung gian hoàn toàn – R717 (NH3)',
@@ -298,7 +261,7 @@ const SYSTEMS = [
     ['DBH', '8→1 Bay hơi trong dàn, thu nhiệt buồng lạnh.'],
   ],
 },
-// ------------------------------------------------------------------------------- 8
+// ------------------------------------------------------------------------------- 7
 {
   id: 'ghep_tang', grp: 'Hệ thống lạnh công nghiệp', name: 'Hệ thống lạnh ghép tầng',
   sub: 'Tầng thấp R23 – tầng cao R404A, t0 = −80 °C',
@@ -331,7 +294,7 @@ const SYSTEMS = [
     ['TLC', '7→8 Van tiết lưu tầng cao cấp R404A vào thiết bị ngưng tụ – bay hơi.'],
   ],
 },
-// ------------------------------------------------------------------------------- 9
+// ------------------------------------------------------------------------------- 8
 {
   id: 'tu_lanh_mono', grp: 'Tủ lạnh – máy đá', name: 'Tủ lạnh mono 2 cửa',
   sub: 'Ống sưởi khung tủ, ống mao hàn ống hút, bình tích lỏng – R600a',
@@ -362,7 +325,7 @@ const SYSTEMS = [
     ['BTL', 'Bình tích lỏng ở cuối dàn giữ lỏng chưa bay hơi hết; hơi theo ống hút về máy nén.'],
   ],
 },
-// ------------------------------------------------------------------------------- 10
+// ------------------------------------------------------------------------------- 9
 {
   id: 'tu_lanh_sbs', grp: 'Tủ lạnh – máy đá', name: 'Tủ lạnh Side-by-Side Inverter',
   sub: 'Van EEV 3 ngả cấp 2 dàn lạnh, van một chiều, hồi nhiệt lỏng – hơi – R600a',
@@ -413,7 +376,7 @@ const SYSTEMS = [
     ],
   },
 },
-// ------------------------------------------------------------------------------- 11
+// ------------------------------------------------------------------------------- 10
 {
   id: 'may_da', grp: 'Tủ lạnh – máy đá', name: 'Máy sản xuất nước đá viên',
   sub: 'Dàn bay hơi khay làm đá, van điện từ gas nóng ra đá – R404A',
@@ -461,7 +424,7 @@ const SYSTEMS = [
     ],
   },
 },
-// ------------------------------------------------------------------------------- 12
+// ------------------------------------------------------------------------------- 11
 {
   id: 'water_chiller', grp: 'Điều hòa không khí trung tâm', name: 'Water Chiller giải nhiệt nước',
   sub: 'Máy nén ly tâm, bình ngưng – bình bay hơi ống chùm, tháp giải nhiệt, AHU, FCU – R134a',
@@ -512,7 +475,7 @@ const SYSTEMS = [
     ['CHWP1', 'Bơm nước lạnh CHWP-1 đưa nước hồi về bình bay hơi; bình giãn nở bù giãn nở nhiệt của nước.'],
   ],
 },
-// ------------------------------------------------------------------------------- 13
+// ------------------------------------------------------------------------------- 12
 {
   id: 'hap_thu', grp: 'Điều hòa không khí trung tâm', name: 'Chiller hấp thụ LiBr – nước hai cấp',
   sub: 'Bình sinh hơi cao áp (hơi 8 bar) – thấp áp, HTHX – LTHX – môi chất nước, chất hấp thụ LiBr',

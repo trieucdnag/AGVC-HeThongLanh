@@ -33,14 +33,13 @@ Cũng có thể mở thẳng `lap_rap.html` bằng trình duyệt, không cần 
 | App URL (gợi ý) | `agvc-lap-rap` |
 | Python version | 3.12 |
 
-## 13 hệ thống lạnh – thiết bị theo sơ đồ của ứng dụng gốc
+## 12 hệ thống lạnh – thiết bị theo sơ đồ của ứng dụng gốc
 
 | Hệ thống | Thiết bị chính | Thiết bị phụ | Chế độ | Ứng dụng gốc |
 |---|---|---|---|---|
 | Một cấp nén – R404A | Máy nén, dàn ngưng tụ, van tiết lưu nhiệt, dàn bay hơi | Bình chứa cao áp, phin lọc, mắt ga | – | AGVC_Motcap |
 | Máy điều hòa Non-Inverter – R32 | Máy nén rôto liền bình tách lỏng, dàn ngưng, ống mao (xoắn), dàn bay hơi | Phin lọc, van 2 ngả, van 3 ngả | – | AGVC_MoPhongAC_Non_Inverter |
 | Máy điều hòa Inverter – R32 | Máy nén biến tần liền bình tách lỏng, dàn ngưng, van EEV, dàn bay hơi | Phin lọc, van 2 ngả, van 3 ngả | – | AGVC_MoPhongAC_Inverter |
-| Kho đông – kho mát một máy nén – R404A | Máy nén, dàn ngưng tụ, 2 van tiết lưu, 2 dàn bay hơi | Bình chứa, van EPR, van một chiều | – | AGVC_KhoLanh |
 | Kho lạnh cụm 3 máy nén song song – R404A | 3 máy nén nửa kín, dàn ngưng, 2 TXV, 2 dàn lạnh | Ống góp đẩy – hút, bình tách dầu, bình chứa, phin lọc, mắt ga, 2 SV, EPR, van một chiều | Luân phiên máy dự phòng | AGVC_MoPhongKhoLanh |
 | Kho lạnh có điều chỉnh năng suất (ET 422) – R404A | Máy nén, dàn ngưng tụ, 2 TXV, 2 dàn bay hơi | Tách dầu, KVR, NRD, bình chứa, phin lọc – sấy, kính xem lỏng, 2 lưu lượng kế, 2 hồi nhiệt, SV1 – SV4, NRV, NRV xả đá, KVP, KVL, KVC | – | AGVC_MoPhongET422 |
 | Hai cấp nén – NH3 | Máy nén hạ áp, cao áp, dàn ngưng, van tiết lưu chính, dàn bay hơi, bình trung gian | Van tiết lưu phụ | – | AGVC_HaiCap |
@@ -51,7 +50,7 @@ Cũng có thể mở thẳng `lap_rap.html` bằng trình duyệt, không cần 
 | Water Chiller giải nhiệt nước – R134a | Máy nén ly tâm, bình ngưng, EXV, bình bay hơi | Tháp giải nhiệt, CWP-1/2, CHWP-1/2, ống góp nước cấp – hồi, 3 FCU, AHU, van bypass, bình giãn nở | – | AGVC_MoPhongWaterChiller |
 | Chiller hấp thụ LiBr – nước hai cấp | HTG, LTG, bình ngưng, bình bay hơi, bình hấp thụ, bơm dung dịch | HTHX, LTHX, ống chữ U, bơm môi chất, tháp giải nhiệt, bơm nước giải nhiệt, tòa nhà, bơm nước lạnh | – | AGVC_MoPhongHapThu |
 
-Máy nén của hệ một cấp, kho đông – kho mát một máy nén và kho ET 422 vẽ kiểu máy nén piston nửa kín như cụm 3 máy nén song song.
+Máy nén của hệ một cấp và kho ET 422 vẽ kiểu máy nén piston nửa kín như cụm 3 máy nén song song.
 
 Áp suất, nhiệt độ bão hòa ghi ở khung thông tin khi nhấp vào đoạn ống lúc vận hành, tính bằng **CoolProp** (`tools/gen.py`).
 
@@ -101,7 +100,7 @@ Quy tắc chấm: mỗi mối nối so theo **cửa – cửa**, không phụ th
 |---|---|
 | `app.py` | Ứng dụng Streamlit hiển thị `lap_rap.html` |
 | `lap_rap.html` | Trang hoàn chỉnh (dựng bằng `tools/build.py`) |
-| `tools/systems.js` | Đặc tả 13 hệ thống: thiết bị, mối nối đúng, trạng thái môi chất từng đoạn ống theo chế độ, nguyên lý từng bước, sơ đồ lắp mẫu |
+| `tools/systems.js` | Đặc tả 12 hệ thống: thiết bị, mối nối đúng, trạng thái môi chất từng đoạn ống theo chế độ, nguyên lý từng bước, sơ đồ lắp mẫu |
 | `tools/engine.js` | Hình thiết bị, kéo thả, nối ống, kiểm tra, vận hành |
 | `tools/template.html` | Giao diện, kiểu trình bày |
 | `tools/gen.py` | Tính áp suất các mức bằng CoolProp → `data.json` |

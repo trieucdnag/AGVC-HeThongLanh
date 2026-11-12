@@ -2,7 +2,7 @@ AGVC – LẮP RÁP HỆ THỐNG LẠNH
 Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
 Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
 
-Thực hành lắp ráp sơ đồ 13 hệ thống lạnh bằng kéo thả – thiết bị và sơ đồ lấy theo các ứng dụng mô phỏng AGVC:
+Thực hành lắp ráp sơ đồ 12 hệ thống lạnh bằng kéo thả – thiết bị và sơ đồ lấy theo các ứng dụng mô phỏng AGVC:
 chọn hệ thống, thiết bị chính – thiết bị phụ có sẵn trên sơ đồ, kéo sắp xếp, nối ống, kiểm tra theo nguyên lý, vận hành
 để xem môi chất tuần hoàn và nguyên lý từng bước. Không cần Internet hay MQTT.
 
