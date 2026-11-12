@@ -38,6 +38,7 @@ const inl = (w, h, a = 'Cửa vào', b = 'Cửa ra') => ({w, h, p: {i: [-w / 2, 
 const T = {
   mn: {w: 96, h: 96, p: {s: [-48, 8, 'W', 'Cửa hút'], d: [0, -48, 'N', 'Cửa đẩy']}},
   mnd: {w: 96, h: 96, p: {s: [-48, 0, 'W', 'Cửa hút'], d: [48, 0, 'E', 'Cửa đẩy'], o: [0, 48, 'S', 'Cửa hồi dầu']}},
+  mnr: {w: 130, h: 100, p: {s: [-40, -50, 'N', 'Cửa hút (vào bình tách lỏng)'], d: [25, -50, 'N', 'Cửa đẩy']}},
   mnk: {w: 90, h: 100, p: {s: [0, 50, 'S', 'Cửa hút'], d: [0, -50, 'N', 'Cửa đẩy']}},
   mnlt: {w: 150, h: 90, p: {s: [30, -45, 'N', 'Cửa hút'], d: [30, 45, 'S', 'Cửa đẩy']}},
   dn: {w: 300, h: 60, p: {i: [-150, -16, 'W', 'Cửa vào (hơi nén)'], o: [150, 16, 'E', 'Cửa ra (lỏng)']}},
@@ -196,11 +197,19 @@ function tubes(x0, x1, y0, rows, cols, col) { let s = ''; for (let r = 0; r < ro
 function sym(t, k) {
   switch (t) {
     case 'mn': case 'mnd':
+      if (k === 'nk') return sym('mnk') + `<path d="M-48,${t === 'mnd' ? 0 : 8}H-42" stroke="${SK}" stroke-width="3"/>` + (t === 'mnd' ? `<path d="M44,0H48M0,44V48" stroke="${SK}" stroke-width="3"/>` : '');
       if (k === 'roto' || k === 'inv') return `<rect x="-32" y="-44" width="64" height="88" rx="26" fill="#37474f" stroke="#263238" stroke-width="2"/><rect x="-22" y="-36" width="44" height="26" rx="6" fill="#b07d3a"/>` +
         [-16, -8, 0, 8, 16].map(x => `<path d="M${x},-34v22" stroke="#7a5426" stroke-width="2"/>`).join('') +
         `<g transform="translate(0,16)"><circle r="20" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/>${blades(16)}</g>${k === 'inv' ? '<text y="-40" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">INV</text>' : ''}`;
       if (k === 'tl') return `<path d="M-42,46V4A42,42 0 0 1 42,4V46Z" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><g transform="translate(0,12)">${blades(22)}</g>`;
       return `<circle r="44" fill="#e8edf2" stroke="${SK}" stroke-width="2.5"/>${blades(34)}<circle cx="34" cy="-34" r="6" fill="#2e7d32"/>`;
+    case 'mnr':
+      return `<rect x="-55" y="-42" width="30" height="80" rx="14" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><path d="M-53,22H-27V24A13,12 0 0 1 -53,24Z" fill="#a5d6a7" opacity=".7"/>` +
+        `<path d="M-40,-50V-42M-40,38V44H-12V30H-7" stroke="${SK}" stroke-width="3" fill="none"/>` +
+        `<rect x="-7" y="-44" width="64" height="88" rx="26" fill="#37474f" stroke="#263238" stroke-width="2"/><rect x="3" y="-36" width="44" height="26" rx="6" fill="#b07d3a"/>` +
+        [9, 17, 25, 33, 41].map(x => `<path d="M${x},-34v22" stroke="#7a5426" stroke-width="2"/>`).join('') +
+        `<path d="M25,-50V-44" stroke="${SK}" stroke-width="3"/><g transform="translate(25,16)"><circle r="20" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/>${blades(16)}</g>` +
+        (k === 'inv' ? '<text x="25" y="-40" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">INV</text>' : '');
     case 'mnk':
       return `<rect x="-42" y="-46" width="58" height="80" rx="8" fill="#cfd8dc" stroke="${SK}" stroke-width="2.5"/>` + [-34, -24, -14, -4, 6].map(x => `<path d="M${x},-40v68" stroke="#90a4ae" stroke-width="2"/>`).join('') +
         `<rect x="10" y="-30" width="34" height="58" rx="6" fill="#eceff1" stroke="${SK}" stroke-width="2.5"/><g transform="translate(27,-2)"><circle r="13" fill="#fff" stroke="${SK}" stroke-width="1.5"/>${blades(11)}</g>` +
@@ -255,7 +264,7 @@ function sym(t, k) {
     case 'bom': return `<path d="M-26,0H-20M20,0H26" stroke="${SK}" stroke-width="2.5"/><circle r="20" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/>${blades(15)}<path d="M-10,20H10" stroke="#90a4ae" stroke-width="4"/>`;
     case 'hn': return `<rect x="-95" y="-13" width="190" height="26" rx="13" fill="#b39ddb" stroke="${SK}" stroke-width="2"/><path d="M-80,0H80" stroke="#7e57c2" stroke-width="2"/>`;
     case 'hnv': return `<rect x="-20" y="-80" width="40" height="160" rx="6" fill="none" stroke="#78909c" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M-10,-80V80" stroke="#f2b01e" stroke-width="3"/><path d="M10,-80V80" stroke="#16a06a" stroke-width="3"/>`;
-    case 'omh': return `<path d="M-10,-100V100" stroke="#f2b01e" stroke-width="2"/><path d="M10,-100V100" stroke="#16a06a" stroke-width="5"/><path d="M-10,-100V100" stroke="#e0a100" stroke-width="2" stroke-dasharray="6 6"/>`;
+    case 'omh': return `<path d="M10,-100V100" stroke="#16a06a" stroke-width="5"/><path d="M-10,100V72${[...Array(16)].map(() => 'a14,5 0 1 1 0,-9').join('')}V-100" stroke="#e0a100" stroke-width="3" fill="none"/>`;
     case 'tbnb': return `<rect x="-80" y="-100" width="160" height="200" rx="12" fill="#eef2f7" stroke="${SK}" stroke-width="2.5"/><rect x="-66" y="-80" width="56" height="160" rx="6" fill="#fbe9e7" stroke="#90a4ae"/><rect x="10" y="-80" width="56" height="160" rx="6" fill="#e3f2fd" stroke="#90a4ae"/>` +
       [-56, -46, -36, -26, -16].map(x => `<path d="M${x},-76V76" stroke="#e57373" stroke-width="2"/>`).join('') + [20, 30, 40, 50, 60].map(x => `<path d="M${x},-76V76" stroke="#64b5f6" stroke-width="2"/>`).join('') +
       `<path d="M-6,-20h12m-4,-4l4,4l-4,4M-6,20h12m-4,-4l4,4l-4,4" stroke="#fb8c00" stroke-width="2" fill="none"/>`;
