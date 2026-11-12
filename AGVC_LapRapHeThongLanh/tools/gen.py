@@ -42,8 +42,6 @@ LEVELS = {
                'Hr': ('R404A', 28, 'bub'), 'Lr': ('R404A', 10, 'dew')},
     'water_chiller': {'H': ('R134a', 38, 'bub'), 'L': ('R134a', 3, 'dew'),
                       'W1': ('fixed', 2.8), 'W2': ('fixed', 3.6)},
-    'vrv': {'H': ('R410A', 46, 'bub'), 'L': ('R410A', 6, 'dew'),
-            'Hs': ('R410A', 45, 'bub'), 'Ls': ('R410A', -2, 'dew')},
     'hap_thu': {'AH': ('vac', 40), 'AL': ('vac', 5)},
 }
 # Áp suất cân bằng khi máy dừng (môi chất ở nhiệt độ phòng); R23 lấy 20 °C (dưới điểm tới hạn 26 °C)

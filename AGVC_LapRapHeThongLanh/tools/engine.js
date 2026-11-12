@@ -402,18 +402,19 @@ function usedPorts() { const s = new Set(); for (const p of A.pipes) { s.add(p.a
 // ---------------- Bảng thiết bị ----------------
 function renderPalette() {
   const grp = {chinh: 'Thiết bị chính', phu: 'Thiết bị phụ', dh: 'Đồng hồ đo áp suất'};
-  let h = `<h3>Bảng thiết bị – ${esc(S.name)}</h3><div class="k" style="font-size:12px;color:#5f6f81">Kéo thả vào sơ đồ (hoặc nhấp để đặt). Kéo thiết bị ra ngoài sơ đồ để cất lại.</div>`;
+  let h = `<h3>Thiết bị – ${esc(S.name)}</h3><div class="k" style="font-size:12px;color:#5f6f81">Các thiết bị đã có sẵn trên sơ đồ: kéo để sắp xếp, xoay, rồi nối ống. Nhấp tên để tìm thiết bị. Dấu ✓: thiết bị đã nối đủ các cửa.</div>`;
   for (const g in grp) {
     const items = S.clist.filter(c => c.cat === g);
     if (!items.length) continue;
     h += `<div class="pg">${grp[g]} (${items.length})</div>`;
     for (const c of items) {
       const t = T[c.t], sc = Math.min(40 / t.w, 30 / t.h, 0.6);
-      h += `<div class="pi${A.placed[c.id] ? ' used' : ''}" data-c="${c.id}"><svg viewBox="-23 -17 46 34"><g transform="scale(${sc.toFixed(3)})">${c.t === 'dh' ? miniGauge(c) : sym(c.t, c.k, c.id).replace(/id="g[vun]_[^"]*"/g, '')}</g></svg><span class="nm">${esc(c.name)}</span></div>`;
+      h += `<div class="pi${full(c.id) ? ' used' : ''}${sel && sel.k === 'c' && sel.id === c.id ? ' on' : ''}" data-c="${c.id}"><svg viewBox="-23 -17 46 34"><g transform="scale(${sc.toFixed(3)})">${c.t === 'dh' ? miniGauge(c) : sym(c.t, c.k, c.id).replace(/id="g[vun]_[^"]*"/g, '')}</g></svg><span class="nm">${esc(c.name)}</span></div>`;
     }
   }
   $('#palette').innerHTML = h;
 }
+function full(id) { const u = usedPorts(); return A.placed[id] && Object.keys(T[cdef(id).t].p).every(pn => u.has(id + ':' + pn)); }
 function miniGauge(c) { const col = GK[c.kind][0]; return `<circle r="37" fill="${col}"/><circle r="31" fill="#fff"/><text y="5" text-anchor="middle" font-size="16" font-weight="700" fill="${col}">${GK[c.kind][1].split('/')[0]}</text><path d="M0,0L-18,-18" stroke="#d32f2f" stroke-width="3"/>`; }
 
 // ---------------- Khung thông tin ----------------
@@ -730,7 +731,7 @@ function stripG(p) { const {_g, ...o} = p; return o; }
 function changed() {
   res = null; if (run) stopRun(true);
   stepIdx = -1;
-  lsSet('agvc_lr_' + S.id, JSON.stringify({placed: A.placed, pipes: A.pipes.map(stripG), seq: A.seq}));
+  lsSet('agvc_lr2_' + S.id, JSON.stringify({placed: A.placed, pipes: A.pipes.map(stripG), seq: A.seq}));
   $('#result').innerHTML = '';
   render(); showInfo(); renderSteps();
 }
@@ -738,6 +739,30 @@ function place(id, x, y) {
   snapshot();
   A.placed[id] = {x: Math.round(x / 10) * 10, y: Math.round(y / 10) * 10, r: 0};
   sel = {k: 'c', id}; changed();
+}
+// bày sẵn các thiết bị trên sơ đồ (thứ tự xáo trộn, không theo đáp án)
+function arrange() {
+  let seed = [...S.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  const rnd = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+  const eqp = S.clist.filter(c => c.t !== 'dh'), gs = S.clist.filter(c => c.t === 'dh');
+  for (let i = eqp.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [eqp[i], eqp[j]] = [eqp[j], eqp[i]]; }
+  // xếp thành hàng theo bề rộng, rồi giãn đều các hàng và các thiết bị trong hàng trên toàn khung
+  const rows = [[]]; let wsum = 0;
+  for (const c of eqp) {
+    const w = T[c.t].w + 70;
+    if (wsum + w > W - 120 && rows[rows.length - 1].length) { rows.push([]); wsum = 0; }
+    rows[rows.length - 1].push(c); wsum += w;
+  }
+  if (rows.length < 3 && eqp.length > 6) { const all = rows.flat(), k = Math.ceil(all.length / 3); rows.length = 0; for (let i = 0; i < all.length; i += k) rows.push(all.slice(i, i + k)); }
+  rows.push(gs);
+  const placed = {}, n = rows.length, top = 60, bot = H - 40;
+  rows.forEach((row, ri) => {
+    const yc = top + (ri + 0.5) * (bot - top) / n;
+    const tw = row.reduce((a, c) => a + T[c.t].w, 0), gap = (W - 100 - tw) / (row.length + 1);
+    let x = 50 + gap;
+    for (const c of row) { const w = T[c.t].w; placed[c.id] = {x: Math.round((x + w / 2) / 10) * 10, y: Math.round(yc / 10) * 10, r: 0}; x += w + gap; }
+  });
+  return placed;
 }
 function removeComp(id) {
   snapshot(); delete A.placed[id];
@@ -756,7 +781,7 @@ function addPipe(a, b) {
   changed();
 }
 function rotateSel() { if (sel && sel.k === 'c' && !isGauge(sel.id)) { snapshot(); const pc = A.placed[sel.id]; pc.r = (pc.r + 1) % 4; for (const p of A.pipes) if (p.a.startsWith(sel.id + ':') || p.b.startsWith(sel.id + ':')) { delete p.m; delete p.pts; } changed(); } }
-function deleteSel() { if (!sel) return; sel.k === 'c' ? removeComp(sel.id) : removePipe(sel.id); }
+function deleteSel() { if (!sel) return; if (sel.k === 'c') { toast('Thiết bị có sẵn trong bài lắp – chỉ xóa được ống nối'); return; } removePipe(sel.id); }
 function solve() {
   snapshot();
   A.placed = {}; A.pipes = []; A.seq = 1;
@@ -765,7 +790,7 @@ function solve() {
   for (const g of S.clist.filter(c => c.t === 'dh')) A.pipes.push({id: 'p' + (A.seq++), a: g.id + ':g', b: g.sol});
   sel = null; changed(); doCheck(true); fit();
 }
-function clearAll() { snapshot(); A = {placed: {}, pipes: [], seq: 1}; sel = null; changed(); }
+function clearAll() { snapshot(); A = {placed: arrange(), pipes: [], seq: 1}; sel = null; changed(); fit(); }
 function startRun() {
   if (!res || !res.ok) doCheck(true);
   if (!res.ok) { toast('Hệ thống chưa lắp đúng – không thể vận hành. Xem danh sách lỗi.', 3500); return; }
@@ -785,7 +810,8 @@ function openSys(id) {
   if (run) stopRun(true);
   S = SYS[id]; mode = S.modeIds[0]; res = null; sel = null; stepIdx = -1; undo = [];
   for (const k in gstate) delete gstate[k];
-  try { A = JSON.parse(lsGet('agvc_lr_' + id) || 'null') || {placed: {}, pipes: [], seq: 1}; } catch (e) { A = {placed: {}, pipes: [], seq: 1}; }
+  try { A = JSON.parse(lsGet('agvc_lr2_' + id) || 'null') || {placed: {}, pipes: [], seq: 1}; } catch (e) { A = {placed: {}, pipes: [], seq: 1}; }
+  if (S.clist.some(c => !A.placed[c.id])) { const fresh = arrange(); for (const c of S.clist) if (!A.placed[c.id]) A.placed[c.id] = fresh[c.id]; }
   for (const k in A.placed) if (!S.cmap[k]) delete A.placed[k];
   A.pipes = A.pipes.filter(p => S.cmap[p.a.split(':')[0]] && S.cmap[p.b.split(':')[0]] && A.placed[p.a.split(':')[0]] && A.placed[p.b.split(':')[0]]);
   $('#home').hidden = true; $('#work').hidden = false; $('#side').style.display = '';
@@ -811,7 +837,7 @@ function showHome() {
   if (run) stopRun(true);
   S = null; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* trang nhúng */ }
   $('#work').hidden = true; $('#home').hidden = false;
-  let h = `<h2>Tổng hợp các hệ thống lạnh trong bộ phần mềm AGVC</h2><p>Chọn một hệ thống ở menu bên trái hoặc nhấp vào thẻ. Bảng thiết bị của hệ thống sẽ hiện ra; kéo thả để sắp xếp, nối các cửa bằng ống đồng, lắp đồng hồ áp suất, bấm <b>Kiểm tra</b> rồi <b>Vận hành</b> để xem môi chất tuần hoàn và nguyên lý từng bước.</p><div class="cards">`;
+  let h = `<h2>Tổng hợp các hệ thống lạnh trong bộ phần mềm AGVC</h2><p>Chọn một hệ thống ở menu bên trái hoặc nhấp vào thẻ. Các thiết bị của hệ thống có sẵn trên sơ đồ; kéo để sắp xếp, nối các cửa bằng ống đồng, lắp đồng hồ áp suất, bấm <b>Kiểm tra</b> rồi <b>Vận hành</b> để xem môi chất tuần hoàn và nguyên lý từng bước.</p><div class="cards">`;
   for (const s of SYSTEMS) {
     const n = c => s.clist.filter(x => x.cat === c).length;
     h += `<div class="sc" data-s="${s.id}"><h3>${done[s.id] ? '✔ ' : ''}${esc(s.name)}</h3><div class="s">${esc(s.sub)}</div><div class="n">🔧 ${n('chinh')} thiết bị chính · ${n('phu')} thiết bị phụ · ${n('dh')} đồng hồ · ${s.pl.length} mối nối${s.modes ? ' · ' + s.modes.length + ' chế độ' : ''}</div><div class="src">${esc(s.src)}</div></div>`;
@@ -824,8 +850,8 @@ function showHome() {
   h += '</table>';
   $('#home').innerHTML = h;
   document.querySelectorAll('#home .sc').forEach(c => c.onclick = () => openSys(c.dataset.s));
-  $('#palette').innerHTML = '<h3>Bảng thiết bị</h3><p style="color:#5f6f81">Chọn một hệ thống để hiện các thiết bị chính, thiết bị phụ và đồng hồ đo áp suất.</p>';
-  $('#info').innerHTML = '<h3>Cách dùng</h3><p>1. Chọn hệ thống.<br>2. Kéo thiết bị vào sơ đồ, xoay (R) cho phù hợp.<br>3. Kéo từ cửa ○ đến cửa ○ để nối ống; đồng hồ nối bằng ống mềm vào cửa đo.<br>4. ✔ Kiểm tra → sửa lỗi → ▶ Vận hành.<br>5. Xem nguyên lý từng bước, đổi chế độ (nếu có).</p>';
+  $('#palette').innerHTML = '<h3>Thiết bị</h3><p style="color:#5f6f81">Chọn một hệ thống – các thiết bị chính, thiết bị phụ và đồng hồ đo áp suất có sẵn trên sơ đồ.</p>';
+  $('#info').innerHTML = '<h3>Cách dùng</h3><p>1. Chọn hệ thống – thiết bị có sẵn trên sơ đồ.<br>2. Kéo thiết bị sắp xếp đúng vị trí, xoay (R) cho phù hợp.<br>3. Kéo từ cửa ○ đến cửa ○ để nối ống; đồng hồ nối bằng ống mềm vào cửa đo.<br>4. ✔ Kiểm tra → sửa lỗi → ▶ Vận hành.<br>5. Xem nguyên lý từng bước, đổi chế độ (nếu có).</p>';
   renderMenu();
 }
 function applyExam() {
@@ -883,7 +909,7 @@ cv.addEventListener('pointermove', e => {
   if (drag.k === 'move') {
     if (!drag.moved) { snapshot(); drag.moved = true; }
     const pc = A.placed[drag.id];
-    pc.x = Math.round((pt.x - drag.dx) / 10) * 10; pc.y = Math.round((pt.y - drag.dy) / 10) * 10;
+    pc.x = Math.max(20, Math.min(W - 20, Math.round((pt.x - drag.dx) / 10) * 10)); pc.y = Math.max(20, Math.min(H - 20, Math.round((pt.y - drag.dy) / 10) * 10));
     for (const p of A.pipes) if (p.pts && (p.a.startsWith(drag.id + ':') || p.b.startsWith(drag.id + ':'))) delete p.pts;
     render();
   } else if (drag.k === 'wire') {
@@ -911,8 +937,7 @@ cv.addEventListener('pointerup', e => {
     if (tp) addPipe(drag.from, tp.dataset.c + ':' + tp.dataset.p);
   } else if (drag.k === 'move' && drag.moved) {
     const r = cv.getBoundingClientRect();
-    if (e.clientX < r.left - 4 || e.clientX > r.right + 4 || e.clientY < r.top - 4 || e.clientY > r.bottom + 4) { undo.pop(); removeComp(drag.id); }
-    else changed();
+    changed();
   } else if (drag.k === 'pipe' && drag.moved) changed();
   drag = null;
 });
@@ -921,7 +946,6 @@ cv.addEventListener('dblclick', e => {
   const comp = e.target.closest('.comp'); if (comp) { sel = {k: 'c', id: comp.dataset.c}; rotateSel(); }
 });
 cv.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const p = svgPt(e); zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12, p.x, p.y); }, {passive: false});
-cv.addEventListener('contextmenu', e => { const comp = e.target.closest('.comp'); if (comp) { e.preventDefault(); removeComp(comp.dataset.c); } });
 document.addEventListener('keydown', e => {
   if (!S || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSel(); }
@@ -929,33 +953,12 @@ document.addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
   else if (e.key === 'Escape') { sel = null; render(); showInfo(); }
 });
-function doUndo() { const s = undo.pop(); if (!s) { toast('Không còn thao tác để hoàn tác'); return; } A = JSON.parse(s); sel = null; res = null; if (run) stopRun(true); lsSet('agvc_lr_' + S.id, s); $('#result').innerHTML = ''; render(); showInfo(); renderSteps(); }
+function doUndo() { const s = undo.pop(); if (!s) { toast('Không còn thao tác để hoàn tác'); return; } A = JSON.parse(s); sel = null; res = null; if (run) stopRun(true); lsSet('agvc_lr2_' + S.id, s); $('#result').innerHTML = ''; render(); showInfo(); renderSteps(); }
 
-// kéo từ bảng thiết bị
-let pdrag = null;
-$('#palette').addEventListener('pointerdown', e => {
-  const it = e.target.closest('.pi'); if (!it || it.classList.contains('used') || !S) return;
-  e.preventDefault();
-  pdrag = {id: it.dataset.c, x0: e.clientX, y0: e.clientY, moved: false};
-  const gh = $('#ghost'); gh.innerHTML = it.querySelector('svg').outerHTML; gh.querySelector('svg').style.cssText = 'width:90px;height:66px';
-});
-document.addEventListener('pointermove', e => {
-  if (!pdrag) return;
-  if (!pdrag.moved && Math.hypot(e.clientX - pdrag.x0, e.clientY - pdrag.y0) > 5) pdrag.moved = true;
-  if (pdrag.moved) { const gh = $('#ghost'); gh.style.display = 'block'; gh.style.left = (e.clientX - 45) + 'px'; gh.style.top = (e.clientY - 33) + 'px'; }
-});
-document.addEventListener('pointerup', e => {
-  if (!pdrag) return;
-  const gh = $('#ghost'); gh.style.display = 'none';
-  const r = cv.getBoundingClientRect();
-  if (pdrag.moved) {
-    if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { const p = svgPt(e); place(pdrag.id, p.x, p.y); }
-  } else {
-    // nhấp: đặt vào vùng trống gần giữa khung nhìn
-    const n = Object.keys(A.placed).length;
-    place(pdrag.id, vb.x + vb.w * 0.5 + ((n % 5) - 2) * 90, vb.y + vb.h * 0.5 + (Math.floor(n / 5) % 3 - 1) * 90);
-  }
-  pdrag = null;
+// danh sách thiết bị: nhấp để chọn và làm nổi thiết bị trên sơ đồ
+$('#palette').addEventListener('click', e => {
+  const it = e.target.closest('.pi'); if (!it || !S || !A.placed[it.dataset.c]) return;
+  sel = {k: 'c', id: it.dataset.c}; render(); showInfo();
 });
 
 // ---------------- Nút lệnh ----------------
@@ -965,7 +968,7 @@ $('#btnRun').onclick = () => run ? stopRun() : startRun();
 $('#btnRot').onclick = rotateSel;
 $('#btnDel').onclick = deleteSel;
 $('#btnUndo').onclick = doUndo;
-$('#btnClear').onclick = () => { if (Object.keys(A.placed).length) clearAll(); };
+$('#btnClear').onclick = clearAll;
 $('#btnSol').onclick = solve;
 $('#zIn').onclick = () => zoom(1 / 1.2); $('#zOut').onclick = () => zoom(1.2); $('#zFit').onclick = fit;
 $('#spd').oninput = e => speed = +e.target.value;

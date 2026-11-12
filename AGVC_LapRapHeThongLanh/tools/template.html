@@ -82,11 +82,12 @@ table.sum th{background:#eef4fb}
 #steps ol li.on{color:#e65100;font-weight:700}
 aside#side{display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
 .pg{font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;margin:8px 0 4px}
-.pi{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 6px;margin-bottom:4px;cursor:grab;touch-action:none;user-select:none}
+.pi{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 6px;margin-bottom:4px;cursor:pointer;user-select:none}
+.pi.on{border-color:#1e88e5;background:#e3f2fd}
 .pi:hover{border-color:var(--pri2);background:#f5f9ff}
 .pi svg{width:46px;height:34px;flex:none}
 .pi .nm{font-size:12.5px;line-height:1.2}
-.pi.used{opacity:.4;cursor:default;background:#f4f4f4}
+.pi.used{background:#f1f8e9}
 .pi.used .nm:after{content:" ✓";color:var(--ok);font-weight:700}
 #ghost{position:fixed;pointer-events:none;z-index:99;opacity:.85;display:none}
 #info .k{color:var(--mut);font-size:12px}
@@ -166,15 +167,15 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 14px}
         <label class="tb" title="Tốc độ dòng môi chất">Tốc độ <input type="range" id="spd" min="0.3" max="3" step="0.1" value="1" style="width:70px;vertical-align:middle"></label>
         <span class="tsep"></span>
         <button class="tb" id="btnRot" title="Xoay thiết bị đang chọn 90° (phím R)">⟳ Xoay</button>
-        <button class="tb" id="btnDel" title="Xóa thiết bị / ống đang chọn (phím Delete)">🗑 Xóa</button>
+        <button class="tb" id="btnDel" title="Xóa ống đang chọn (phím Delete)">🗑 Xóa ống</button>
         <button class="tb" id="btnUndo" title="Hoàn tác (Ctrl+Z)">↶ Hoàn tác</button>
-        <button class="tb" id="btnClear" title="Xóa toàn bộ, lắp lại từ đầu">⟲ Lắp lại</button>
+        <button class="tb" id="btnClear" title="Xóa hết ống, bày lại thiết bị như ban đầu">⟲ Lắp lại</button>
         <button class="tb" id="btnSol" title="Lắp mẫu – đáp án">📐 Lắp mẫu</button>
         <span class="tsep"></span>
         <button class="tb" id="zIn" title="Phóng to">＋</button><button class="tb" id="zOut" title="Thu nhỏ">－</button><button class="tb" id="zFit" title="Vừa khung">⤢</button>
       </div>
       <div id="cvWrap"><svg id="cv" viewBox="0 0 1500 880"></svg><div id="toast"></div><div id="runbadge">● ĐANG VẬN HÀNH</div>
-        <div id="help">Kéo thiết bị từ bảng bên phải vào sơ đồ · kéo từ cửa (○) đến cửa để nối ống · kéo đoạn giữa ống để chỉnh · nhấp đúp ống để xóa · Ctrl + lăn chuột: thu phóng · kéo nền: di chuyển</div></div>
+        <div id="help">Kéo thiết bị để sắp xếp · kéo từ cửa (○) đến cửa để nối ống · kéo đoạn giữa ống để chỉnh · nhấp đúp ống để xóa · Ctrl + lăn chuột: thu phóng · kéo nền: di chuyển</div></div>
       <div id="result"></div>
       <div id="legend"></div>
       <div id="bottom">
