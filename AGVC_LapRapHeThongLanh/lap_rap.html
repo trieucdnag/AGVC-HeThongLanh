@@ -225,13 +225,13 @@ const SYSTEMS = [
   src: 'AGVC_Motcap',
   desc: 'Chu trình lạnh nén hơi một cấp (sơ đồ của ứng dụng AGVC_Motcap) gồm bốn quá trình: nén đoạn nhiệt trong máy nén (1→2), ngưng tụ đẳng áp trong dàn ngưng tụ (2→3), tiết lưu đẳng entanpi qua van tiết lưu nhiệt (3→4) và bay hơi đẳng áp trong dàn bay hơi (4→1). Bình chứa cao áp trữ lỏng sau dàn ngưng, phin lọc giữ cặn và ẩm, mắt ga để kiểm tra dòng lỏng trước van tiết lưu.',
   comps: [
-    ['MN', 'mn', 'Máy nén', 'chinh', 190, 430, 0, {k: 'nk'}],
-    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 720, 150, 0],
-    ['TXV', 'txv', 'Van tiết lưu nhiệt', 'chinh', 1050, 684, 2],
-    ['DBH', 'dbh', 'Dàn bay hơi', 'chinh', 720, 670, 0],
-    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 1210, 330, 0],
-    ['PL', 'pl', 'Phin lọc', 'phu', 1210, 470, 1],
-    ['KXL', 'kxl', 'Mắt ga', 'phu', 1210, 545, 1],
+    ['MN', 'mn', 'Máy nén', 'chinh', 200, 440, 0, {k: 'nk', z: 1.6}],
+    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 720, 190, 0, {z: 1.6}],
+    ['TXV', 'txv', 'Van tiết lưu nhiệt', 'chinh', 1080, 680, 2, {z: 1.3}],
+    ['DBH', 'dbh', 'Dàn bay hơi', 'chinh', 720, 660, 0, {z: 1.6}],
+    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 1230, 330, 0, {z: 1.35}],
+    ['PL', 'pl', 'Phin lọc', 'phu', 1230, 480, 1, {z: 1.3}],
+    ['KXL', 'kxl', 'Mắt ga', 'phu', 1230, 560, 1, {z: 1.3}],
   ],
   pipes: [
     ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'BC:i', 'hl/H'], ['BC:o', 'PL:i', 'hl/H'], ['PL:o', 'KXL:i', 'hl/H'],
@@ -253,15 +253,15 @@ const SYSTEMS = [
   sub: 'Máy nén rôto tốc độ cố định, tiết lưu ống mao – R32',
   src: 'AGVC_MoPhongAC_Non_Inverter',
   desc: 'Máy điều hòa kiểu tách (split) một chiều lạnh (sơ đồ của ứng dụng AGVC_MoPhongAC_Non_Inverter). Dàn nóng gồm máy nén rôto có bình tách lỏng gắn liền (một khối), dàn ngưng và quạt dàn nóng, phin lọc, ống mao, hai van chặn: van 2 ngả trên ống nhỏ (sau ống mao – hạ áp, lạnh) và van 3 ngả trên ống lớn (hơi hút về). Dàn lạnh (dàn bay hơi) nối với dàn nóng bằng hai ống đồng.',
-  zones: [[30, 50, 960, 410, 'DÀN NÓNG (CỤC NÓNG) – NGOÀI TRỜI'], [30, 520, 960, 330, 'DÀN LẠNH (CỤC LẠNH) – TRONG PHÒNG']],
+  zones: [[30, 40, 1440, 420, 'DÀN NÓNG (CỤC NÓNG) – NGOÀI TRỜI'], [30, 520, 1440, 340, 'DÀN LẠNH (CỤC LẠNH) – TRONG PHÒNG']],
   comps: [
-    ['MN', 'mnr', 'Máy nén rôto + bình tách lỏng', 'chinh', 870, 340, 0, {k: 'roto'}],
-    ['DN', 'dn', 'Dàn ngưng', 'chinh', 440, 170, 0, {f: 1, k: 'ac'}],
-    ['OM', 'om', 'Ống mao', 'chinh', 80, 400, 1],
-    ['DL', 'dbh', 'Dàn bay hơi (dàn lạnh)', 'chinh', 440, 650, 0, {f: 1, k: 'indoor'}],
-    ['PL', 'pl', 'Phin lọc', 'phu', 80, 300, 1],
-    ['V2', 'v2', 'Van 2 ngả', 'phu', 80, 480, 1],
-    ['V3', 'v3', 'Van 3 ngả', 'phu', 700, 470, 3],
+    ['MN', 'mnr', 'Máy nén rôto + bình tách lỏng', 'chinh', 1180, 300, 0, {k: 'roto', z: 1.6}],
+    ['DN', 'dn', 'Dàn ngưng', 'chinh', 620, 215, 0, {f: 1, k: 'ac', z: 1.8}],
+    ['OM', 'om', 'Ống mao', 'chinh', 80, 400, 1, {z: 1.4}],
+    ['DL', 'dbh', 'Dàn bay hơi (dàn lạnh)', 'chinh', 650, 640, 0, {f: 1, k: 'indoor', z: 1.8}],
+    ['PL', 'pl', 'Phin lọc', 'phu', 80, 290, 1, {z: 1.3}],
+    ['V2', 'v2', 'Van 2 ngả', 'phu', 80, 500, 1, {z: 1.3}],
+    ['V3', 'v3', 'Van 3 ngả', 'phu', 1000, 470, 3, {z: 1.3}],
   ],
   pipes: [
     ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'PL:i', 'hl/H'], ['PL:o', 'OM:i', 'hl/H'], ['OM:o', 'V2:i', 'lm/L'],
@@ -283,15 +283,15 @@ const SYSTEMS = [
   sub: 'Máy nén BLDC biến tần, van tiết lưu điện tử EEV – R32',
   src: 'AGVC_MoPhongAC_Inverter',
   desc: 'Máy điều hòa Inverter (sơ đồ của ứng dụng AGVC_MoPhongAC_Inverter): máy nén BLDC biến tần chạy theo tần số do bo mạch tính từ chênh lệch nhiệt độ phòng; van tiết lưu điện tử EEV (0 – 450 xung) đặt ở dàn nóng thay cho ống mao, bo mạch chỉnh số xung theo độ quá nhiệt và nhiệt độ đầu đẩy. Máy nén có bình tách lỏng gắn liền. Các thiết bị còn lại như máy Non-Inverter: dàn ngưng, quạt dàn nóng, phin lọc, van 2 ngả, van 3 ngả, dàn bay hơi.',
-  zones: [[30, 50, 960, 410, 'DÀN NÓNG (CỤC NÓNG) – NGOÀI TRỜI'], [30, 520, 960, 330, 'DÀN LẠNH (CỤC LẠNH) – TRONG PHÒNG']],
+  zones: [[30, 40, 1440, 420, 'DÀN NÓNG (CỤC NÓNG) – NGOÀI TRỜI'], [30, 520, 1440, 340, 'DÀN LẠNH (CỤC LẠNH) – TRONG PHÒNG']],
   comps: [
-    ['MN', 'mnr', 'Máy nén biến tần + bình tách lỏng', 'chinh', 870, 340, 0, {k: 'inv'}],
-    ['DN', 'dn', 'Dàn ngưng', 'chinh', 440, 170, 0, {f: 1, k: 'ac'}],
-    ['EEV', 'eev', 'Van EEV', 'chinh', 80, 400, 1],
-    ['DL', 'dbh', 'Dàn bay hơi (dàn lạnh)', 'chinh', 440, 650, 0, {f: 1, k: 'indoor'}],
-    ['PL', 'pl', 'Phin lọc', 'phu', 80, 300, 1],
-    ['V2', 'v2', 'Van 2 ngả', 'phu', 80, 480, 1],
-    ['V3', 'v3', 'Van 3 ngả', 'phu', 700, 470, 3],
+    ['MN', 'mnr', 'Máy nén biến tần + bình tách lỏng', 'chinh', 1180, 300, 0, {k: 'inv', z: 1.6}],
+    ['DN', 'dn', 'Dàn ngưng', 'chinh', 620, 215, 0, {f: 1, k: 'ac', z: 1.8}],
+    ['EEV', 'eev', 'Van EEV', 'chinh', 80, 400, 1, {z: 1.3}],
+    ['DL', 'dbh', 'Dàn bay hơi (dàn lạnh)', 'chinh', 650, 640, 0, {f: 1, k: 'indoor', z: 1.8}],
+    ['PL', 'pl', 'Phin lọc', 'phu', 80, 290, 1, {z: 1.3}],
+    ['V2', 'v2', 'Van 2 ngả', 'phu', 80, 500, 1, {z: 1.3}],
+    ['V3', 'v3', 'Van 3 ngả', 'phu', 1000, 470, 3, {z: 1.3}],
   ],
   pipes: [
     ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'PL:i', 'hl/H'], ['PL:o', 'EEV:i', 'hl/H'], ['EEV:o', 'V2:i', 'lm/L'],
@@ -313,28 +313,28 @@ const SYSTEMS = [
   sub: 'Kho mát – kho đông, ống góp hút/đẩy, tách dầu, 2 chạy – 1 dự phòng – R404A',
   src: 'AGVC_MoPhongKhoLanh',
   desc: 'Cụm ba máy nén piston nửa kín ghép song song qua ống góp đẩy và ống góp hút (sơ đồ của ứng dụng AGVC_MoPhongKhoLanh). Hơi nén qua bình tách dầu lên dàn ngưng tụ giải nhiệt gió (2 quạt), lỏng về bình chứa cao áp, qua phin lọc, mắt ga rồi chia cho hai kho. Mỗi kho có van điện từ (SV) và van tiết lưu nhiệt (TXV); kho mát có van EPR giữ to ≥ −8 °C, kho đông có van một chiều. Bộ điều khiển cụm chạy số máy theo áp suất hút, luân phiên máy dự phòng; máy đang dừng thì môi chất trong ống đứng yên.',
-  zones: [[1080, 110, 400, 330, 'KHO MÁT'], [1080, 490, 400, 330, 'KHO ĐÔNG'], [180, 520, 620, 330, 'CỤM 3 MÁY NÉN NỬA KÍN']],
+  zones: [[1025, 90, 460, 330, 'KHO MÁT'], [1025, 470, 460, 330, 'KHO ĐÔNG'], [170, 500, 680, 360, 'CỤM 3 MÁY NÉN NỬA KÍN']],
   modes: [['m12', 'MN1 + MN2 chạy'], ['m23', 'MN2 + MN3 chạy'], ['m13', 'MN1 + MN3 chạy']],
   eq: [['SV1', 'SV2'], ['TXV1', 'TXV2']],
   comps: [
-    ['MN1', 'mnk', 'Máy nén MN1', 'chinh', 240, 650, 0, {off: ['m23']}],
-    ['MN2', 'mnk', 'Máy nén MN2', 'chinh', 360, 650, 0, {off: ['m13']}],
-    ['MN3', 'mnk', 'Máy nén MN3', 'chinh', 480, 650, 0, {off: ['m12']}],
-    ['DN', 'dn', 'Dàn ngưng giải nhiệt gió', 'chinh', 330, 230, 0],
-    ['TXV1', 'txv', 'TXV kho mát', 'chinh', 1050, 200, 0],
-    ['TXV2', 'txv', 'TXV kho đông', 'chinh', 1050, 600, 0],
-    ['DBH1', 'dbk', 'Dàn lạnh kho mát', 'chinh', 1230, 216, 0],
-    ['DBH2', 'dbk', 'Dàn lạnh kho đông', 'chinh', 1230, 616, 0],
-    ['OGD', 'ogd', 'Ống góp đẩy', 'phu', 360, 560, 0],
-    ['OGH', 'ogh', 'Ống góp hút', 'phu', 500, 790, 0],
-    ['TD', 'td', 'Bình tách dầu', 'phu', 90, 430, 0],
-    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 620, 400, 3],
-    ['PL', 'pl', 'Phin lọc', 'phu', 740, 400, 0],
-    ['KXL', 'kxl', 'Mắt ga', 'phu', 820, 400, 0],
-    ['SV1', 'sv', 'SV kho mát', 'phu', 960, 200, 0],
-    ['SV2', 'sv', 'SV kho đông', 'phu', 960, 600, 0],
-    ['EPR', 'kv', 'Van EPR', 'phu', 1030, 290, 2, {k: 'EPR'}],
-    ['VMC', 'vmc', 'Van một chiều', 'phu', 1030, 680, 2],
+    ['MN1', 'mnk', 'Máy nén MN1', 'chinh', 270, 665, 0, {off: ['m23'], z: 1.3}],
+    ['MN2', 'mnk', 'Máy nén MN2', 'chinh', 420, 665, 0, {off: ['m13'], z: 1.3}],
+    ['MN3', 'mnk', 'Máy nén MN3', 'chinh', 570, 665, 0, {off: ['m12'], z: 1.3}],
+    ['DN', 'dn', 'Dàn ngưng giải nhiệt gió', 'chinh', 380, 200, 0, {z: 1.6}],
+    ['TXV1', 'txv', 'TXV kho mát', 'chinh', 985, 191, 0, {z: 1.2}],
+    ['TXV2', 'txv', 'TXV kho đông', 'chinh', 985, 571, 0, {z: 1.2}],
+    ['DBH1', 'dbk', 'Dàn lạnh kho mát', 'chinh', 1265, 215, 0, {z: 1.5}],
+    ['DBH2', 'dbk', 'Dàn lạnh kho đông', 'chinh', 1265, 595, 0, {z: 1.5}],
+    ['OGD', 'ogd', 'Ống góp đẩy', 'phu', 420, 555, 0, {z: 1.25}],
+    ['OGH', 'ogh', 'Ống góp hút', 'phu', 520, 805, 0],
+    ['TD', 'td', 'Bình tách dầu', 'phu', 90, 440, 0, {z: 1.2}],
+    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 600, 400, 3, {z: 1.2}],
+    ['PL', 'pl', 'Phin lọc', 'phu', 720, 400, 0, {z: 1.2}],
+    ['KXL', 'kxl', 'Mắt ga', 'phu', 790, 400, 0, {z: 1.2}],
+    ['SV1', 'sv', 'SV kho mát', 'phu', 900, 191, 0, {z: 1.2}],
+    ['SV2', 'sv', 'SV kho đông', 'phu', 900, 571, 0, {z: 1.2}],
+    ['EPR', 'kv', 'Van EPR', 'phu', 975, 300, 2, {k: 'EPR', z: 1.2}],
+    ['VMC', 'vmc', 'Van một chiều', 'phu', 975, 660, 2, {z: 1.2}],
   ],
   pipes: [
     ['OGH:c', 'MN1:s', {m12: 'lv/L', m23: 'lv/L!', m13: 'lv/L'}],
@@ -345,7 +345,7 @@ const SYSTEMS = [
     ['MN3:d', 'OGD:c', {m12: 'hg/H!', m23: 'hg/H', m13: 'hg/H'}],
     ['OGD:o', 'TD:i', 'hg/H'], ['TD:o', 'DN:i', 'hg/H'],
     ['DN:o', 'BC:i', 'hl/H'], ['BC:o', 'PL:i', 'hl/H'], ['PL:o', 'KXL:i', 'hl/H'],
-    ['KXL:o', 'SV1:i', 'hl/H', {m: 870}], ['KXL:o', 'SV2:i', 'hl/H', {m: 870}],
+    ['KXL:o', 'SV1:i', 'hl/H', {m: 840}], ['KXL:o', 'SV2:i', 'hl/H', {m: 840}],
     ['SV1:o', 'TXV1:i', 'hl/H'], ['TXV1:o', 'DBH1:i', 'lm/L2'], ['DBH1:o', 'EPR:i', 'lv/L2'], ['EPR:o', 'OGH:i', 'lv/L', {m: 905}],
     ['SV2:o', 'TXV2:i', 'hl/H'], ['TXV2:o', 'DBH2:i', 'lm/L'], ['DBH2:o', 'VMC:i', 'lv/L'], ['VMC:o', 'OGH:i', 'lv/L', {m: 905}],
   ],
@@ -371,15 +371,15 @@ const SYSTEMS = [
   sub: 'Van KVP, KVL, KVC, KVR – NRD, hồi nhiệt, xả đá gas nóng – R404A',
   src: 'AGVC_MoPhongET422',
   desc: 'Sơ đồ mô hình GUNT ET 422 (ứng dụng AGVC_MoPhongET422): một máy nén có bình tách dầu (hồi dầu về máy nén), dàn ngưng tụ, cặp van KVR – NRD giữ áp suất ngưng tụ và áp suất bình chứa, bình chứa, phin lọc – sấy, kính xem lỏng; hai buồng (lạnh, đông) mỗi buồng có lưu lượng kế, thiết bị hồi nhiệt, van điện từ, van tiết lưu nhiệt. Buồng lạnh có van KVP; buồng đông có SV4, van một chiều NRV, đường gas nóng xả đá SV3 và van một chiều xả đá. KVL hạn chế áp suất cácte; KVC xả hơi nóng sang phía hút khi tải nhỏ. Các nhánh xả đá, KVC, NRD không có dòng khi làm lạnh bình thường.',
-  zones: [[140, 70, 330, 210, 'BUỒNG LẠNH', 'tl'], [560, 70, 340, 210, 'BUỒNG ĐÔNG', 'tl']],
+  zones: [[122, 16, 376, 270, 'BUỒNG LẠNH', 'tl'], [547, 16, 376, 270, 'BUỒNG ĐÔNG', 'tl']],
   eq: [['SV1', 'SV2', 'SV4'], ['TXV1', 'TXV2'], ['HN1', 'HN2'], ['F1', 'F2'], ['NRV', 'NRVX']],
   comps: [
     ['MN', 'mnd', 'Máy nén', 'chinh', 784, 712, 0, {k: 'nk'}],
-    ['DN', 'dnv', 'Dàn ngưng tụ', 'chinh', 1170, 190, 0],
+    ['DN', 'dnv', 'Dàn ngưng tụ', 'chinh', 1170, 168, 0, {lp: 'r'}],
     ['TXV1', 'txv', 'TXV buồng lạnh', 'chinh', 170, 345, 3],
-    ['DBH1', 'dbe', 'Dàn bay hơi buồng lạnh', 'chinh', 300, 169, 0],
+    ['DBH1', 'dbe', 'Dàn bay hơi buồng lạnh', 'chinh', 310, 150, 0],
     ['TXV2', 'txv', 'TXV buồng đông', 'chinh', 595, 345, 3],
-    ['DBH2', 'dbe', 'Dàn bay hơi buồng đông', 'chinh', 725, 169, 0, {k: 'heat'}],
+    ['DBH2', 'dbe', 'Dàn bay hơi buồng đông', 'chinh', 735, 150, 0, {k: 'heat'}],
     ['TD', 'tdr', 'Tách dầu', 'phu', 890, 712, 0],
     ['KVR', 'kv', 'KVR', 'phu', 1170, 355, 1, {k: 'KVR'}],
     ['NRD', 'kv', 'NRD', 'phu', 1400, 300, 1, {k: 'NRD'}],
@@ -394,20 +394,20 @@ const SYSTEMS = [
     ['SV2', 'sv', 'SV2', 'phu', 640, 395, 2],
     ['SV4', 'sv', 'SV4', 'phu', 595, 490, 1],
     ['SV3', 'sv', 'SV3 xả đá', 'phu', 1040, 480, 3, {k: 'gas'}],
-    ['NRVX', 'vmc', 'NRV xả đá', 'phu', 690, 300, 0],
+    ['NRVX', 'vmc', 'NRV xả đá', 'phu', 690, 300, 0, {lp: 'r'}],
     ['NRV', 'vmc', 'NRV', 'phu', 595, 560, 1],
     ['KVP', 'kv', 'KVP', 'phu', 138, 520, 1, {k: 'KVP'}],
     ['KVL', 'kv', 'KVL', 'phu', 660, 616, 0, {k: 'KVL'}],
-    ['KVC', 'kv', 'KVC', 'phu', 760, 815, 2, {k: 'KVC'}],
+    ['KVC', 'kv', 'KVC', 'phu', 760, 840, 2, {k: 'KVC'}],
   ],
   pipes: [
     ['MN:d', 'TD:i', 'hg/H'], ['TD:r', 'MN:o', 'oil/H'],
-    ['TD:o', 'DN:i', 'hg/H', {pts: [[890, 640], [1000, 640], [1000, 40], [1250, 40]]}],
-    ['TD:o', 'NRD:i', 'hg/H!', {pts: [[890, 640], [1000, 640], [1000, 40], [1400, 40]]}],
+    ['TD:o', 'DN:i', 'hg/H', {pts: [[890, 640], [1000, 640], [1000, 20], [1250, 20]]}],
+    ['TD:o', 'NRD:i', 'hg/H!', {pts: [[890, 640], [1000, 640], [1000, 20], [1400, 20]]}],
     ['NRD:o', 'BC:i', 'off', {pts: [[1400, 385], [1170, 385]]}],
     ['TD:o', 'SV3:i', 'hg/H!', {pts: [[890, 640], [1040, 640]]}],
-    ['SV3:o', 'DBH2:o', 'off', {pts: [[1040, 410], [869, 410], [869, 270]]}],
-    ['TD:o', 'KVC:i', 'hg/H!', {pts: [[890, 640], [1000, 640], [1000, 815]]}],
+    ['SV3:o', 'DBH2:o', 'off', {pts: [[1040, 410], [900, 410], [900, 350], [825, 350]]}],
+    ['TD:o', 'KVC:i', 'hg/H!', {pts: [[890, 640], [1000, 640], [1000, 840]]}],
     ['KVC:o', 'KVL:i', 'off'],
     ['DN:o', 'KVR:i', 'hl/H'], ['KVR:o', 'BC:i', 'hl/H'], ['BC:o', 'PL:i', 'hl/H'], ['PL:o', 'KXL:i', 'hl/H'],
     ['KXL:o', 'F1:i', 'hl/H'], ['KXL:o', 'F2:i', 'hl/H'],
@@ -415,7 +415,7 @@ const SYSTEMS = [
     ['DBH1:o', 'HN1:vi', 'lv/L2'], ['HN1:vo', 'KVP:i', 'lv/L2'], ['KVP:o', 'KVL:i', 'lv/L'],
     ['F2:o', 'HN2:li', 'hl/H'], ['HN2:lo', 'SV2:i', 'sc/H'], ['SV2:o', 'TXV2:i', 'sc/H'], ['TXV2:o', 'DBH2:i', 'lm/L'],
     ['TXV2:o', 'NRVX:i', 'lm/L!'], ['NRVX:o', 'SV2:i', 'off'],
-    ['DBH2:o', 'HN2:vi', 'lv/L'], ['HN2:vo', 'SV4:i', 'lv/L'], ['SV4:o', 'NRV:i', 'lv/L'], ['NRV:o', 'KVL:i', 'lv/L'],
+    ['DBH2:o', 'HN2:vi', 'lv/L', {pts: [[825, 385], [869, 385]]}], ['HN2:vo', 'SV4:i', 'lv/L'], ['SV4:o', 'NRV:i', 'lv/L'], ['NRV:o', 'KVL:i', 'lv/L'],
     ['KVL:o', 'MN:s', 'lv/L'],
   ],
   steps: [
@@ -443,21 +443,21 @@ const SYSTEMS = [
   src: 'AGVC_HaiCap',
   desc: 'Dùng khi tỉ số nén lớn (sơ đồ của ứng dụng AGVC_HaiCap). Máy nén hạ áp nén hơi từ P0 lên áp suất trung gian Ptg; hơi nóng sục vào lỏng trong bình trung gian, được làm mát đến hơi bão hòa rồi vào máy nén cao áp. Lỏng sau dàn ngưng chia hai dòng: dòng phụ tiết lưu qua van tiết lưu phụ vào bình trung gian; dòng chính đi trong ống xoắn ngập lỏng, được quá lạnh rồi qua van tiết lưu chính vào dàn bay hơi.',
   comps: [
-    ['MNHA', 'mn', 'Máy nén hạ áp', 'chinh', 175, 610, 0],
-    ['MNCA', 'mn', 'Máy nén cao áp', 'chinh', 175, 300, 0, {f: 1}],
-    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 690, 150, 0],
-    ['TLC', 'txv', 'Van tiết lưu chính', 'chinh', 1040, 726, 2],
-    ['DBH', 'dbh', 'Dàn bay hơi', 'chinh', 690, 726, 0],
-    ['BTG', 'btg', 'Bình trung gian', 'chinh', 765, 440, 0],
-    ['TLP', 'txv', 'Van tiết lưu phụ', 'phu', 1100, 350, 2],
+    ['MNHA', 'mn', 'Máy nén hạ áp', 'chinh', 175, 620, 0, {z: 1.4}],
+    ['MNCA', 'mn', 'Máy nén cao áp', 'chinh', 175, 290, 0, {f: 1, z: 1.4}],
+    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 700, 170, 0, {z: 1.5}],
+    ['TLC', 'txv', 'Van tiết lưu chính', 'chinh', 1040, 761, 2, {z: 1.2}],
+    ['DBH', 'dbh', 'Dàn bay hơi', 'chinh', 690, 740, 0, {z: 1.5}],
+    ['BTG', 'btg', 'Bình trung gian', 'chinh', 765, 440, 0, {z: 1.2}],
+    ['TLP', 'txv', 'Van tiết lưu phụ', 'phu', 1100, 380, 2, {z: 1.2}],
   ],
   eq: [['TLP', 'TLC']],
   pipes: [
     ['MNHA:d', 'BTG:hi', 'mv/M'], ['BTG:ho', 'MNCA:s', 'ms/M'], ['MNCA:d', 'DN:i', 'hg/H'],
-    ['DN:o', 'TLP:i', 'hl/H', {pts: [[1220, 166], [1220, 350]]}],
-    ['DN:o', 'BTG:ci', 'hl/H', {pts: [[1220, 166], [1220, 460]]}],
+    ['DN:o', 'TLP:i', 'hl/H', {pts: [[1220, 194], [1220, 380]]}],
+    ['DN:o', 'BTG:ci', 'hl/H', {pts: [[1220, 194], [1220, 464]]}],
     ['TLP:o', 'BTG:li', 'mm/M'],
-    ['BTG:co', 'TLC:i', 'sc/H', {pts: [[1180, 500], [1180, 726]]}],
+    ['BTG:co', 'TLC:i', 'sc/H', {pts: [[1180, 512], [1180, 761]]}],
     ['TLC:o', 'DBH:i', 'lm/L'], ['DBH:o', 'MNHA:s', 'lv/L'],
   ],
   steps: [
@@ -478,14 +478,14 @@ const SYSTEMS = [
   src: 'AGVC_GhepTang',
   desc: 'Hai vòng tuần hoàn độc lập, hai môi chất, nối với nhau qua thiết bị ngưng tụ – bay hơi (sơ đồ của ứng dụng AGVC_GhepTang). Tầng thấp (R23) bay hơi ở −80 °C trong dàn bay hơi tầng thấp, ngưng tụ ở −30 °C trong thiết bị ngưng tụ – bay hơi bằng cách nhả nhiệt cho tầng cao. Tầng cao (R404A) bay hơi ở −35 °C trong thiết bị đó và ngưng tụ ở 40 °C ra môi trường. Bình giãn nở nối đường hút tầng thấp giới hạn áp suất R23 khi máy dừng.',
   comps: [
-    ['MNT', 'mn', 'Máy nén tầng thấp', 'chinh', 175, 390, 0],
-    ['MNC', 'mn', 'Máy nén tầng cao', 'chinh', 940, 390, 0],
-    ['TBNB', 'tbnb', 'Thiết bị ngưng tụ – bay hơi', 'chinh', 705, 440, 0],
-    ['DNC', 'dn', 'Dàn ngưng tụ tầng cao', 'chinh', 1180, 150, 0],
-    ['DBHT', 'dbh', 'Dàn bay hơi tầng thấp', 'chinh', 440, 730, 0],
-    ['TLT', 'txv', 'Van tiết lưu tầng thấp', 'chinh', 665, 650, 1],
-    ['TLC', 'txv', 'Van tiết lưu tầng cao', 'chinh', 1050, 640, 2],
-    ['BGN', 'bgn', 'Bình giãn nở', 'phu', 220, 560, 0],
+    ['MNT', 'mn', 'Máy nén tầng thấp', 'chinh', 175, 390, 0, {z: 1.4}],
+    ['MNC', 'mn', 'Máy nén tầng cao', 'chinh', 950, 390, 0, {z: 1.4}],
+    ['TBNB', 'tbnb', 'Thiết bị ngưng tụ – bay hơi', 'chinh', 715, 410, 0, {z: 1.25, lp: 'l'}],
+    ['DNC', 'dn', 'Dàn ngưng tụ tầng cao', 'chinh', 1180, 170, 0, {z: 1.5}],
+    ['DBHT', 'dbh', 'Dàn bay hơi tầng thấp', 'chinh', 440, 740, 0, {z: 1.5}],
+    ['TLT', 'txv', 'Van tiết lưu tầng thấp', 'chinh', 665, 660, 1, {z: 1.2}],
+    ['TLC', 'txv', 'Van tiết lưu tầng cao', 'chinh', 1050, 600, 2, {z: 1.2}],
+    ['BGN', 'bgn', 'Bình giãn nở', 'phu', 230, 590, 2, {z: 1.2}],
   ],
   eq: [['TLT', 'TLC']],
   pipes: [
@@ -510,18 +510,18 @@ const SYSTEMS = [
   sub: 'Ống sưởi khung tủ, ống mao hàn ống hút, bình tích lỏng – R600a',
   src: 'AGVC_MoPhongTuLanhMono',
   desc: 'Tủ lạnh gia dụng một dàn lạnh đặt ở ngăn đông (sơ đồ của ứng dụng AGVC_MoPhongTuLanhMono). Máy nén tốc độ cố định đẩy hơi nóng qua ống sưởi chống đọng sương chạy quanh khung tủ, rồi qua dàn ngưng đối lưu tự nhiên sau lưng tủ; lỏng qua phin lọc vào ống mao. Ống mao hàn dọc ống hút (hồi nhiệt) cấp môi chất vào dàn lạnh; hơi ra khỏi dàn qua bình tích lỏng, theo ống hút về máy nén.',
-  zones: [[120, 60, 720, 200, 'NGĂN ĐÔNG'], [120, 280, 720, 300, 'NGĂN MÁT'], [120, 620, 800, 230, 'KHOANG MÁY · DÀN NGƯNG SAU LƯNG TỦ']],
+  zones: [[120, 45, 790, 215, 'NGĂN ĐÔNG'], [120, 280, 790, 290, 'NGĂN MÁT'], [120, 615, 790, 245, 'KHOANG MÁY · DÀN NGƯNG SAU LƯNG TỦ']],
   comps: [
-    ['MN', 'mn', 'Máy nén', 'chinh', 230, 760, 0, {f: 1, k: 'tl'}],
-    ['DN', 'dn', 'Dàn ngưng tụ (đối lưu tự nhiên)', 'chinh', 560, 690, 0, {k: 'nat'}],
-    ['OMH', 'omh', 'Ống mao hàn ống hút', 'chinh', 840, 420, 0],
-    ['DL', 'dbh', 'Dàn lạnh', 'chinh', 560, 140, 0, {f: 1, k: 'tu'}],
-    ['OS', 'os', 'Ống sưởi chống đọng sương', 'phu', 30, 400, 3],
-    ['PL', 'pl', 'Phin lọc', 'phu', 770, 706, 0],
-    ['BTL', 'btl', 'Bình tích lỏng', 'phu', 760, 126, 3],
+    ['MN', 'mn', 'Máy nén', 'chinh', 210, 770, 0, {f: 1, k: 'tl', z: 1.4}],
+    ['DN', 'dn', 'Dàn ngưng tụ (đối lưu tự nhiên)', 'chinh', 530, 690, 0, {k: 'nat', z: 1.5}],
+    ['OMH', 'omh', 'Ống mao hàn ống hút', 'chinh', 840, 420, 0, {z: 1.2, lp: 'l'}],
+    ['DL', 'dbh', 'Dàn lạnh', 'chinh', 520, 150, 0, {f: 1, k: 'tu', z: 1.5}],
+    ['OS', 'os', 'Ống sưởi chống đọng sương', 'phu', 30, 400, 3, {z: 1.2}],
+    ['PL', 'pl', 'Phin lọc', 'phu', 828, 640, 3, {z: 1.2}],
+    ['BTL', 'btl', 'Bình tích lỏng', 'phu', 830, 129, 3, {z: 1.2}],
   ],
   pipes: [
-    ['MN:d', 'OS:i', 'hg/H'], ['OS:o', 'DN:i', 'hg/H', {pts: [[30, 30], [900, 30], [900, 600], [380, 600], [380, 674]]}],
+    ['MN:d', 'OS:i', 'hg/H'], ['OS:o', 'DN:i', 'hg/H', {pts: [[30, 30], [940, 30], [940, 590], [270, 590], [270, 666]]}],
     ['DN:o', 'PL:i', 'hl/H'], ['PL:o', 'OMH:ci', 'hl/H'], ['OMH:co', 'DL:i', 'lm/L'],
     ['DL:o', 'BTL:i', 'lv/L'], ['BTL:o', 'OMH:si', 'lv/L'], ['OMH:so', 'MN:s', 'lv/L'],
   ],
@@ -541,25 +541,25 @@ const SYSTEMS = [
   sub: 'Van EEV 3 ngả cấp 2 dàn lạnh, van một chiều, hồi nhiệt lỏng – hơi – R600a',
   src: 'AGVC_MoPhongTuLanhSBS',
   desc: 'Tủ lạnh hai dàn lạnh riêng cho ngăn đông (F) và ngăn mát (R) (sơ đồ của ứng dụng AGVC_MoPhongTuLanhSBS). Hơi nén qua ống đẩy làm bay hơi nước xả trong khay, ống sưởi khung tủ, dàn ngưng có quạt, phin lọc, thiết bị hồi nhiệt lỏng – hơi, rồi vào van tiết lưu điện tử 3 ngả (1 cửa vào – 2 cửa ra) cấp luân phiên cho dàn F hoặc dàn R. Van một chiều trên ống hút dàn F ngăn hơi áp suất cao hơn của dàn R chảy ngược vào dàn F.',
-  zones: [[60, 70, 340, 480, 'NGĂN ĐÔNG (F)'], [420, 70, 480, 450, 'NGĂN MÁT (R)'], [60, 620, 860, 230, 'KHOANG MÁY']],
+  zones: [[40, 60, 525, 480, 'NGĂN ĐÔNG (F)'], [605, 60, 525, 450, 'NGĂN MÁT (R)'], [40, 585, 1170, 262, 'KHOANG MÁY']],
   modes: [['F', 'Lạnh ngăn đông'], ['R', 'Lạnh ngăn mát']],
   comps: [
-    ['MN', 'mn', 'Máy nén biến tần', 'chinh', 230, 800, 0, {f: 1, k: 'tl'}],
-    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 560, 700, 0, {k: 'tl'}],
-    ['EEV3', 'eev3', 'Van EEV 3 ngả', 'chinh', 460, 480, 0],
-    ['DLF', 'dbh', 'Dàn lạnh F', 'chinh', 250, 330, 0, {k: 'tu', off: ['R']}],
-    ['DLR', 'dbh', 'Dàn lạnh R', 'chinh', 640, 170, 0, {f: 1, k: 'tu', off: ['F']}],
-    ['KX', 'kx', 'Khay nước xả (ống đẩy làm bay hơi)', 'phu', 230, 670, 3],
-    ['OS', 'os', 'Ống sưởi chống đọng sương', 'phu', 30, 380, 3],
-    ['PL', 'pl', 'Phin lọc', 'phu', 770, 716, 0],
-    ['HN', 'hnv', 'Hồi nhiệt lỏng – hơi', 'phu', 850, 680, 0],
-    ['VMC', 'vmc', 'Van một chiều', 'phu', 200, 60, 0],
+    ['MN', 'mn', 'Máy nén biến tần', 'chinh', 200, 805, 0, {f: 1, k: 'tl', z: 1.3, lp: 'l'}],
+    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 600, 690, 0, {k: 'tl', z: 1.5}],
+    ['EEV3', 'eev3', 'Van EEV 3 ngả', 'chinh', 580, 480, 0, {z: 1.3}],
+    ['DLF', 'dbh', 'Dàn lạnh F', 'chinh', 300, 320, 0, {k: 'tu', off: ['R'], z: 1.5}],
+    ['DLR', 'dbh', 'Dàn lạnh R', 'chinh', 860, 190, 0, {f: 1, k: 'tu', off: ['F'], z: 1.5}],
+    ['KX', 'kx', 'Khay nước xả (ống đẩy làm bay hơi)', 'phu', 200, 640, 3, {z: 1.2}],
+    ['OS', 'os', 'Ống sưởi chống đọng sương', 'phu', 30, 380, 3, {z: 1.2}],
+    ['PL', 'pl', 'Phin lọc', 'phu', 930, 734, 0, {z: 1.2}],
+    ['HN', 'hnv', 'Hồi nhiệt lỏng – hơi', 'phu', 1150, 680, 0, {z: 1.2}],
+    ['VMC', 'vmc', 'Van một chiều', 'phu', 200, 40, 0, {z: 1.2}],
   ],
   pipes: [
     ['MN:d', 'KX:i', 'hg/H'], ['KX:o', 'OS:i', 'hg/H'],
-    ['OS:o', 'DN:i', 'hg/H', {pts: [[30, 25], [930, 25], [930, 590], [380, 590], [380, 684]]}],
+    ['OS:o', 'DN:i', 'hg/H', {pts: [[30, 22], [1240, 22], [1240, 862], [359, 862]]}],
     ['DN:o', 'PL:i', 'hl/H'], ['PL:o', 'HN:li', 'hl/H'],
-    ['HN:lo', 'EEV3:i', 'sc/H', {pts: [[840, 530], [460, 530]]}],
+    ['HN:lo', 'EEV3:i', 'sc/H', {pts: [[1140, 530], [580, 530]]}],
     ['EEV3:f', 'DLF:i', {F: 'lm/LF', R: 'off'}],
     ['EEV3:r', 'DLR:i', {F: 'off', R: 'lm/LR'}],
     ['DLF:o', 'VMC:i', {F: 'lv/LF', R: 'lv/LF!'}],
@@ -592,19 +592,19 @@ const SYSTEMS = [
   sub: 'Dàn bay hơi khay làm đá, van điện từ gas nóng ra đá – R404A',
   src: 'AGVC_MoPhongMayDaVien',
   desc: 'Máy đá viên R404A một cấp nén (sơ đồ của ứng dụng AGVC_MoPhongMayDaVien): máy nén nửa kín, bình tách lỏng, dàn ngưng tụ giải nhiệt gió, bình chứa cao áp, phin lọc sấy, van điện từ đường lỏng, mắt ga, van tiết lưu nhiệt, dàn bay hơi dạng khay làm đá. LÀM ĐÁ: van đường lỏng mở, van gas nóng đóng. RA ĐÁ: van gas nóng mở, van đường lỏng đóng, quạt dàn ngưng dừng; hơi nóng từ đầu đẩy vào thẳng khay đá làm tan mặt tiếp xúc, viên đá rơi xuống kho.',
-  zones: [[520, 650, 420, 190, 'KHAY LÀM ĐÁ']],
+  zones: [[505, 655, 510, 205, 'KHAY LÀM ĐÁ']],
   modes: [['lam', 'Làm đá'], ['ra', 'Ra đá (gas nóng)']],
   comps: [
-    ['MN', 'mnk', 'Máy nén nửa kín', 'chinh', 230, 690, 0],
-    ['DN', 'dn', 'Dàn ngưng tụ giải nhiệt gió', 'chinh', 760, 170, 0, {off: ['ra']}],
-    ['TXV', 'txv', 'Van tiết lưu nhiệt', 'chinh', 1180, 680, 1],
-    ['DBH', 'dbh', 'Dàn bay hơi – khay làm đá', 'chinh', 720, 740, 0, {k: 'khay'}],
-    ['SVG', 'sv', 'Van điện từ gas nóng', 'chinh', 640, 450, 0, {k: 'gas'}],
-    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 420, 726, 1],
-    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 1060, 330, 0],
-    ['PL', 'pl', 'Phin lọc sấy', 'phu', 1180, 470, 1],
-    ['SV', 'sv', 'Van điện từ đường lỏng', 'phu', 1180, 540, 1],
-    ['KXL', 'kxl', 'Mắt ga', 'phu', 1180, 605, 1],
+    ['MN', 'mnk', 'Máy nén nửa kín', 'chinh', 230, 680, 0, {z: 1.4}],
+    ['DN', 'dn', 'Dàn ngưng tụ giải nhiệt gió', 'chinh', 760, 190, 0, {off: ['ra'], z: 1.6}],
+    ['TXV', 'txv', 'Van tiết lưu nhiệt', 'chinh', 1180, 700, 1, {z: 1.2}],
+    ['DBH', 'dbh', 'Dàn bay hơi – khay làm đá', 'chinh', 760, 740, 0, {k: 'khay', z: 1.6}],
+    ['SVG', 'sv', 'Van điện từ gas nóng', 'chinh', 640, 450, 0, {k: 'gas', z: 1.2}],
+    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 400, 718, 1, {z: 1.3}],
+    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 1080, 340, 0, {z: 1.3}],
+    ['PL', 'pl', 'Phin lọc sấy', 'phu', 1180, 480, 1, {z: 1.2}],
+    ['SV', 'sv', 'Van điện từ đường lỏng', 'phu', 1180, 555, 1, {z: 1.2}],
+    ['KXL', 'kxl', 'Mắt ga', 'phu', 1180, 625, 1, {z: 1.2}],
   ],
   pipes: [
     ['MN:d', 'DN:i', {lam: 'hg/H', ra: 'hg/Hr!'}],
@@ -640,30 +640,30 @@ const SYSTEMS = [
   sub: 'Máy nén ly tâm, bình ngưng – bình bay hơi ống chùm, tháp giải nhiệt, AHU, FCU – R134a',
   src: 'AGVC_MoPhongWaterChiller',
   desc: 'Hệ thống điều hòa trung tâm ba vòng tuần hoàn (sơ đồ của ứng dụng AGVC_MoPhongWaterChiller): (1) vòng môi chất trong chiller – máy nén ly tâm, bình ngưng tụ, van tiết lưu điện tử EXV, bình bay hơi; (2) vòng nước giải nhiệt – tháp giải nhiệt, bơm CWP-1/CWP-2 (1 chạy – 1 dự phòng), bình ngưng; (3) vòng nước lạnh – bình bay hơi, ống góp nước cấp, 3 dàn FCU và AHU đấu song song, ống góp nước hồi, bơm CHWP-1/CHWP-2, van bypass chênh áp, bình giãn nở.',
-  zones: [[1010, 20, 480, 290, 'KHÔNG GIAN ĐIỀU HÒA']],
+  zones: [[960, 15, 530, 335, 'KHÔNG GIAN ĐIỀU HÒA']],
   eq: [['CWP1', 'CWP2'], ['CHWP1', 'CHWP2'], ['FCU1', 'FCU2', 'FCU3']],
   comps: [
-    ['MN', 'mnlt', 'Máy nén ly tâm', 'chinh', 640, 170, 0],
-    ['BNG', 'bng', 'Bình ngưng tụ', 'chinh', 630, 330, 0],
-    ['EXV', 'eev', 'Van EXV', 'chinh', 540, 440, 1],
-    ['BBH', 'bbh', 'Bình bay hơi', 'chinh', 620, 560, 0],
-    ['TGN', 'tgn', 'Tháp giải nhiệt', 'phu', 150, 200, 0],
-    ['CWP1', 'bom', 'Bơm CWP-1', 'phu', 330, 360, 0],
-    ['CWP2', 'bom', 'Bơm CWP-2 (dự phòng)', 'phu', 330, 430, 0],
-    ['CHWP1', 'bom', 'Bơm CHWP-1', 'phu', 1180, 700, 2],
-    ['CHWP2', 'bom', 'Bơm CHWP-2 (dự phòng)', 'phu', 1180, 780, 2],
-    ['OGC', 'ogc', 'Ống góp nước cấp', 'phu', 1215, 70, 0],
-    ['OGR', 'ogr', 'Ống góp nước hồi', 'phu', 1215, 280, 0],
-    ['FCU1', 'fcu', 'FCU phòng 201', 'phu', 1080, 160, 0],
-    ['FCU2', 'fcu', 'FCU phòng 202', 'phu', 1190, 160, 0],
-    ['FCU3', 'fcu', 'FCU phòng 203', 'phu', 1300, 160, 0],
-    ['AHU', 'ahu', 'AHU-1 hội trường', 'phu', 1410, 170, 0],
-    ['VBP', 'kv', 'Van bypass chênh áp', 'phu', 1080, 620, 1, {k: 'ΔP'}],
-    ['BGNW', 'bgn', 'Bình giãn nở', 'phu', 1300, 620, 0],
+    ['MN', 'mnlt', 'Máy nén ly tâm', 'chinh', 653, 170, 0, {z: 1.3}],
+    ['BNG', 'bng', 'Bình ngưng tụ', 'chinh', 640, 360, 0, {z: 1.3}],
+    ['EXV', 'eev', 'Van EXV', 'chinh', 523, 470, 1, {z: 1.2}],
+    ['BBH', 'bbh', 'Bình bay hơi', 'chinh', 627, 590, 0, {z: 1.3}],
+    ['TGN', 'tgn', 'Tháp giải nhiệt', 'phu', 160, 220, 0, {z: 1.4}],
+    ['CWP1', 'bom', 'Bơm CWP-1', 'phu', 330, 386, 0, {z: 1.2}],
+    ['CWP2', 'bom', 'Bơm CWP-2 (dự phòng)', 'phu', 330, 470, 0, {z: 1.2}],
+    ['CHWP1', 'bom', 'Bơm CHWP-1', 'phu', 1180, 720, 2, {z: 1.2}],
+    ['CHWP2', 'bom', 'Bơm CHWP-2 (dự phòng)', 'phu', 1180, 800, 2, {z: 1.2}],
+    ['OGC', 'ogc', 'Ống góp nước cấp', 'phu', 1210, 70, 0, {z: 1.2}],
+    ['OGR', 'ogr', 'Ống góp nước hồi', 'phu', 1210, 300, 0, {z: 1.2}],
+    ['FCU1', 'fcu', 'FCU phòng 201', 'phu', 1035, 175, 0, {z: 1.1}],
+    ['FCU2', 'fcu', 'FCU phòng 202', 'phu', 1150, 175, 0, {z: 1.1}],
+    ['FCU3', 'fcu', 'FCU phòng 203', 'phu', 1265, 175, 0, {z: 1.1}],
+    ['AHU', 'ahu', 'AHU-1 hội trường', 'phu', 1400, 180, 0, {z: 1.2}],
+    ['VBP', 'kv', 'Van bypass chênh áp', 'phu', 1080, 640, 1, {k: 'ΔP', z: 1.2}],
+    ['BGNW', 'bgn', 'Bình giãn nở', 'phu', 1320, 630, 0, {z: 1.2}],
   ],
   pipes: [
     ['MN:d', 'BNG:ri', 'hg/H'], ['BNG:ro', 'EXV:i', 'hl/H'], ['EXV:o', 'BBH:ri', 'lm/L'],
-    ['BBH:ro', 'MN:s', 'lv/L', {pts: [[760, 470], [860, 470], [860, 100], [670, 100]]}],
+    ['BBH:ro', 'MN:s', 'lv/L', {pts: [[809, 500], [900, 500], [900, 80], [692, 80]]}],
     ['TGN:o', 'CWP1:i', 'cw1/W1'], ['TGN:o', 'CWP2:i', 'cw1/W1!'],
     ['CWP1:o', 'BNG:wi', 'cw1/W1'], ['CWP2:o', 'BNG:wi', 'cw1/W1!'], ['BNG:wo', 'TGN:i', 'cw2/W1'],
     ['BBH:wo', 'OGC:i', 'chw1/W2'], ['BBH:wo', 'VBP:i', 'chw1/W2'],
@@ -692,31 +692,31 @@ const SYSTEMS = [
   src: 'AGVC_MoPhongHapThu',
   desc: 'Chiller hấp thụ hai cấp (sơ đồ của ứng dụng AGVC_MoPhongHapThu). Nước (môi chất) sôi ở ≈ 0,84 kPa trong bình bay hơi, làm lạnh nước lạnh cho tòa nhà; bơm môi chất tuần hoàn nước phun lên chùm ống. Hơi nước bị dung dịch LiBr đặc hấp thụ trong bình hấp thụ. Bơm dung dịch đưa dung dịch loãng qua LTHX, HTHX lên bình sinh hơi cao áp (HTG, đun bằng hơi 8 bar); hơi môi chất từ HTG đi trong ống của bình sinh hơi thấp áp (LTG) đun dung dịch trung gian, rồi ngưng tụ vào bình ngưng. Hơi từ LTG ngưng tụ trong bình ngưng; nước ngưng qua ống chữ U về bình bay hơi. Dung dịch đặc từ LTG qua LTHX về bình hấp thụ. Nước giải nhiệt: tháp → bơm → bình hấp thụ → bình ngưng → tháp.',
   comps: [
-    ['HTG', 'htg', 'Bình sinh hơi cao áp (HTG)', 'chinh', 1150, 170, 0],
-    ['LTG', 'ltg', 'Bình sinh hơi thấp áp (LTG)', 'chinh', 720, 260, 0],
-    ['BNG', 'bng2', 'Bình ngưng', 'chinh', 480, 260, 0],
-    ['BBH', 'bbh2', 'Bình bay hơi', 'chinh', 480, 580, 0],
-    ['BHT', 'bht', 'Bình hấp thụ', 'chinh', 720, 580, 0],
-    ['BDD', 'bom', 'Bơm dung dịch', 'chinh', 740, 720, 0],
-    ['HTHX', 'hthx', 'HTHX – trao đổi nhiệt nhiệt độ cao', 'phu', 1000, 370, 0],
-    ['LTHX', 'lthx', 'LTHX – trao đổi nhiệt nhiệt độ thấp', 'phu', 1000, 470, 0],
-    ['TLN', 'tln', 'Ống chữ U', 'phu', 420, 420, 1],
-    ['BMC', 'bom', 'Bơm môi chất', 'phu', 470, 720, 0],
-    ['TGN', 'tgn', 'Tháp giải nhiệt', 'phu', 150, 200, 0],
-    ['BGN', 'bom', 'Bơm nước giải nhiệt', 'phu', 160, 800, 0],
-    ['TN', 'tn', 'Tòa nhà – AHU / FCU', 'phu', 220, 560, 0],
-    ['CHWP', 'bom', 'Bơm nước lạnh', 'phu', 320, 720, 0],
+    ['HTG', 'htg', 'Bình sinh hơi cao áp (HTG)', 'chinh', 1200, 170, 0],
+    ['LTG', 'ltg', 'Bình sinh hơi thấp áp (LTG)', 'chinh', 790, 250, 0],
+    ['BNG', 'bng2', 'Bình ngưng', 'chinh', 470, 250, 0],
+    ['BBH', 'bbh2', 'Bình bay hơi', 'chinh', 470, 570, 0],
+    ['BHT', 'bht', 'Bình hấp thụ', 'chinh', 790, 570, 0],
+    ['BDD', 'bom', 'Bơm dung dịch', 'chinh', 790, 730, 0, {z: 1.2}],
+    ['HTHX', 'hthx', 'HTHX – trao đổi nhiệt nhiệt độ cao', 'phu', 1060, 380, 0],
+    ['LTHX', 'lthx', 'LTHX – trao đổi nhiệt nhiệt độ thấp', 'phu', 1060, 480, 0],
+    ['TLN', 'tln', 'Ống chữ U', 'phu', 398, 410, 1, {z: 1.2}],
+    ['BMC', 'bom', 'Bơm môi chất', 'phu', 470, 730, 0, {z: 1.2}],
+    ['TGN', 'tgn', 'Tháp giải nhiệt', 'phu', 150, 200, 0, {z: 1.35}],
+    ['BGN', 'bom', 'Bơm nước giải nhiệt', 'phu', 160, 820, 0, {z: 1.2}],
+    ['TN', 'tn', 'Tòa nhà – AHU / FCU', 'phu', 200, 560, 0],
+    ['CHWP', 'bom', 'Bơm nước lạnh', 'phu', 320, 730, 0, {z: 1.2}],
   ],
   eq: [['BGN', 'CHWP']],
   pipes: [
     ['HTG:vo', 'LTG:hi', 'av/AHH'], ['LTG:ho', 'BNG:li', 'al/AH'], ['LTG:vo', 'BNG:vi', 'av/AH'],
     ['BNG:lo', 'TLN:i', 'al/AH', {s: 'b'}], ['TLN:o', 'BBH:li', 'am/AL'],
     ['BBH:lo', 'BMC:i', 'al/AL'], ['BMC:o', 'BBH:sp', 'al/AL'], ['BBH:vo', 'BHT:vi', 'avl/AL'],
-    ['BHT:dlo', 'BDD:i', 'dl/AL'], ['BDD:o', 'LTHX:li', 'dl/AH'], ['LTHX:lo', 'HTHX:li', 'dl/AH', {m: 425, s: 'b'}],
+    ['BHT:dlo', 'BDD:i', 'dl/AL'], ['BDD:o', 'LTHX:li', 'dl/AH', {m: 955}], ['LTHX:lo', 'HTHX:li', 'dl/AH', {m: 425, s: 'b'}],
     ['HTHX:lo', 'HTG:dli', 'dl/AHH'], ['HTG:dto', 'HTHX:ti', 'dm/AHH'], ['HTHX:to', 'LTG:dti', 'dm/AH'],
     ['LTG:ddo', 'LTHX:di', 'dd/AH'], ['LTHX:do', 'BHT:ddi', 'dd/AL'],
     ['TGN:o', 'BGN:i', 'cw1/W'], ['BGN:o', 'BHT:wi', 'cw1/W'],
-    ['BHT:wo', 'BNG:wi', 'cw2/W', {pts: [[850, 550], [850, 130], [410, 130]]}], ['BNG:wo', 'TGN:i', 'cw2/W', {s: 'b'}],
+    ['BHT:wo', 'BNG:wi', 'cw2/W', {pts: [[930, 534], [930, 130], [386, 130]]}], ['BNG:wo', 'TGN:i', 'cw2/W', {s: 'b'}],
     ['BBH:wo', 'TN:i', 'chw1/W'], ['TN:o', 'CHWP:i', 'chw2/W'], ['CHWP:o', 'BBH:wi', 'chw2/W'],
   ],
   steps: [
@@ -840,7 +840,7 @@ const T = {
   dnv: {w: 240, h: 250, p: {i: [80, -125, 'N', 'Cửa vào (hơi nén)'], o: [0, 125, 'S', 'Cửa ra (lỏng)']}},
   dbh: {w: 280, h: 60, p: {i: [140, 14, 'E', 'Cửa vào (sau tiết lưu)'], o: [-140, -14, 'W', 'Cửa ra (hơi)']}},
   dbk: {w: 280, h: 70, p: {i: [-140, -16, 'W', 'Cửa vào (sau tiết lưu)'], o: [-140, 16, 'W', 'Cửa ra (hơi)']}},
-  dbe: {w: 300, h: 170, p: {i: [-130, 85, 'S', 'Cửa vào (sau tiết lưu)'], o: [130, 85, 'S', 'Cửa ra (hơi)']}},
+  dbe: {w: 340, h: 220, p: {i: [-140, 110, 'S', 'Cửa vào (sau van tiết lưu)'], o: [90, 110, 'S', 'Cửa ra (hơi)']}},
   bc: {w: 54, h: 110, p: {i: [0, -55, 'N', 'Cửa vào lỏng'], o: [0, 55, 'S', 'Cửa ra lỏng']}},
   btl: {w: 44, h: 84, p: {i: [0, -42, 'N', 'Cửa vào'], o: [0, 42, 'S', 'Cửa ra (về máy nén)']}},
   td: {w: 50, h: 100, p: {i: [0, 50, 'S', 'Hơi nén vào'], o: [0, -50, 'N', 'Hơi ra']}},
@@ -874,6 +874,9 @@ const T = {
   lthx: {w: 160, h: 40, p: {li: [-80, -10, 'W', 'Dung dịch loãng vào'], lo: [80, -10, 'E', 'Dung dịch loãng ra'], di: [80, 10, 'E', 'Dung dịch đặc vào'], do: [-80, 10, 'W', 'Dung dịch đặc ra']}},
   tn: {w: 140, h: 150, p: {i: [70, -20, 'E', 'Nước lạnh cấp vào'], o: [30, 75, 'S', 'Nước lạnh hồi ra']}},
 };
+// Hệ số phóng to mặc định của thiết bị chính (đặt riêng từng thiết bị bằng {z: …} trong systems.js)
+const TZ = {dn: 1.2, dbh: 1.2, dbk: 1.2, bng: 1.15, bbh: 1.15, tgn: 1.35, bng2: 1.2, bbh2: 1.2, bht: 1.2, htg: 1.2, ltg: 1.2,
+  tbnb: 1.15, btg: 1.15, ahu: 1.2, tn: 1.15, mn: 1.15, mnd: 1.15, mnk: 1.15, mnr: 1.1, mnlt: 1.15};
 const DIRS = ['N', 'E', 'S', 'W'], DV = {N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0]};
 const SWAP = {i: 'o', o: 'i', s: 'd', d: 's', ci: 'co', co: 'ci', si: 'so', so: 'si', li: 'lo', lo: 'li', vi: 'vo', vo: 'vi',
   ri: 'ro', ro: 'ri', wi: 'wo', wo: 'wi', di: 'do', do: 'di', hi: 'ho', ho: 'hi', dli: 'dto', ti: 'to', to: 'ti'};
@@ -884,7 +887,7 @@ for (const s of SYSTEMS) {
   s.cmap = {};
   s.clist = [];
   for (const c of s.comps) {
-    const o = {id: c[0], t: c[1], name: c[2], cat: c[3], x: c[4], y: c[5], r: c[6] || 0, f: 0, ...(c[7] || {})};
+    const o = {id: c[0], t: c[1], name: c[2], cat: c[3], x: c[4], y: c[5], r: c[6] || 0, f: 0, z: TZ[c[1]] || 1, ...(c[7] || {})};
     s.cmap[o.id] = o; s.clist.push(o);
   }
   s.modeIds = s.modes ? s.modes.map(m => m[0]) : ['_'];
@@ -922,14 +925,14 @@ function loadDone() { try { return JSON.parse(lsGet('agvc_lr3_done') || '{}'); }
 function rot(x, y, r) { r = ((r % 4) + 4) % 4; return r === 0 ? [x, y] : r === 1 ? [-y, x] : r === 2 ? [-x, -y] : [y, -x]; }
 function rdir(d, r) { return DIRS[(DIRS.indexOf(d) + r) % 4]; }
 function fdir(d, f) { return f ? (d === 'E' ? 'W' : d === 'W' ? 'E' : d) : d; }
-function local(q, pc) { const [x, y] = rot(pc.f ? -q[0] : q[0], q[1], pc.r); return [x, y, rdir(fdir(q[2], pc.f), pc.r)]; }
+function local(q, pc, z = 1) { const [x, y] = rot((pc.f ? -q[0] : q[0]) * z, q[1] * z, pc.r); return [x, y, rdir(fdir(q[2], pc.f), pc.r)]; }
 function cdef(id) { return S.cmap[id]; }
 function tdef(id) { return T[cdef(id).t]; }
-function size(id) { const t = tdef(id), r = A.placed[id].r; return r % 2 ? [t.h, t.w] : [t.w, t.h]; }
+function size(id) { const t = tdef(id), r = A.placed[id].r, z = cdef(id).z; return r % 2 ? [t.h * z, t.w * z] : [t.w * z, t.h * z]; }
 function portInfo(cid, pn) {
   const q = tdef(cid).p[pn], pc = A.placed[cid];
-  const [x, y, d] = local(q, pc);
-  return {x: pc.x + x, y: pc.y + y, d, lab: q[3], span: q[4] || 0};
+  const z = cdef(cid).z, [x, y, d] = local(q, pc, z);
+  return {x: pc.x + x, y: pc.y + y, d, lab: q[3], span: (q[4] || 0) * z};
 }
 function attach(pi, other) {
   if (!pi.span) return [pi.x, pi.y];
@@ -1034,10 +1037,14 @@ function sym(t, k) {
     case 'dbk':
       return `<rect x="-140" y="-35" width="280" height="70" rx="6" fill="#eaf3fb" stroke="#90a4ae" stroke-width="2"/>` + serp(-132, 50, -16, 4, 10.7, '#1e88e5') +
         `<rect x="66" y="-31" width="70" height="62" rx="4" fill="#fff" stroke="#90a4ae"/>${fan(101, -13, 13)}${fan(101, 15, 13)}`;
-    case 'dbe':
-      return `<rect x="-150" y="-85" width="300" height="170" rx="8" fill="#e8f2fb" stroke="${SK}" stroke-width="2"/>` + serp(-115, 50, -60, 6, 22, '#1e88e5', 7) +
-        `<path d="M-130,85V-27H-115" stroke="#1e88e5" stroke-width="5" fill="none"/><path d="M50,50H130V85" stroke="#16a06a" stroke-width="5" fill="none"/>${fan(100, -20, 32)}` +
-        (k === 'heat' ? `<path d="M-100,70l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10" stroke="#78909c" stroke-width="2" fill="none"/>` : '');
+    case 'dbe': {  // dàn bay hơi trong buồng – ống xoắn đi từ dưới lên, ra ở trên rồi xuống cửa ra (như sơ đồ ET 422)
+      const R = 'a15,15 0 0 0 0,-30', Lb = 'a15,15 0 0 1 0,-30';
+      const d = `M-140,110V60H50${R}H-110${Lb}H50${R}H-110${Lb}H90V110`;
+      return `<rect x="-170" y="-110" width="340" height="220" rx="8" fill="#e8f2fb" stroke="${SK}" stroke-width="2"/>` +
+        `<path d="${d}" stroke="#90a4ae" stroke-width="11" fill="none" opacity=".55"/><path d="${d}" stroke="#1e88e5" stroke-width="7" fill="none"/>` +
+        `<path d="M90,-60V110" stroke="#16a06a" stroke-width="7" fill="none"/>${fan(132, -10, 30)}` +
+        (k === 'heat' ? `<path d="M-110,88l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10" stroke="#e57373" stroke-width="2.5" fill="none"/><text x="10" y="92" font-size="9" fill="#c62828">điện trở xả đá</text>` : '');
+    }
     case 'bc': return `<rect x="-27" y="-55" width="54" height="110" rx="27" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><path d="M-25,0H25V28A25,25 0 0 1 -25,28Z" fill="#f2c46d" opacity=".9"/>`;
     case 'btl': return `<rect x="-22" y="-42" width="44" height="84" rx="20" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><path d="M-20,24H20V22A20,18 0 0 1 -20,22Z" fill="#a5d6a7" opacity=".7"/><path d="M-8,-30V24M8,-30V24" stroke="#90a4ae" stroke-width="1.5"/>`;
     case 'td': case 'tdr': return `<rect x="-25" y="-50" width="50" height="100" rx="22" fill="#eceff1" stroke="${SK}" stroke-width="2.5"/><path d="M-23,22H23V28A22,20 0 0 1 -23,28Z" fill="#a1887f"/>`;
@@ -1092,7 +1099,7 @@ function sym(t, k) {
 }
 
 // khoảng lùi nhãn khi biểu tượng có quạt / mũi tên gió phía dưới
-const LBLX = {'dbh:': 26, 'dbh:kho': 52, 'dbh:indoor': 44, 'fcu:': 18};
+const LBLX = {'dbh:': 26, 'dbh:kho': 52, 'dbh:indoor': 62, 'fcu:': 18, 'dn:': 24, 'dn:ac': 30, 'dn:tl': 30};
 
 // ---------------- Kết xuất ----------------
 function svgEl(tag, attrs, html) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; }
@@ -1132,18 +1139,18 @@ function render() {
     hc += `<g class="${cls.join(' ')}" data-c="${id}"${dimA}>` +
       `<rect class="frame" x="${pc.x - w / 2 - 6}" y="${pc.y - h / 2 - 6}" width="${w + 12}" height="${h + 12}" rx="8"/>` +
       `<rect x="${pc.x - w / 2}" y="${pc.y - h / 2}" width="${w}" height="${h}" fill="transparent"/>` +
-      `<g transform="translate(${pc.x},${pc.y}) rotate(${pc.r * 90}) scale(${pc.f ? -1 : 1},1)">${unrot(sym(c.t, c.k), pc.r, pc.f)}</g></g>`;
+      `<g transform="translate(${pc.x},${pc.y}) rotate(${pc.r * 90}) scale(${(pc.f ? -1 : 1) * c.z},${c.z})">${unrot(sym(c.t, c.k), pc.r, pc.f)}</g></g>`;
     // nhãn
-    const side = pc.r % 2 === 1 && w <= 80;
+    const side = (pc.r % 2 === 1 && w <= 80) || c.lp;
     const lines = wrap(c.name, side ? 26 : 24);
-    if (side) {
-      const lw = Math.max(...lines.map(l => l.length)) * 6.6, left = pc.x + w / 2 + 10 + lw > W;
+    if (/^og/.test(c.t)) { /* ống góp: tên đã ghi trên thân */ } else if (side) {
+      const lw = Math.max(...lines.map(l => l.length)) * 6.6, left = c.lp === 'l' || (c.lp !== 'r' && pc.x + w / 2 + 10 + lw > W);
       const lx = left ? pc.x - w / 2 - 10 : pc.x + w / 2 + 10;
       hc += `<text class="lbl" x="${lx}" y="${pc.y + 4 - (lines.length - 1) * 7}" text-anchor="${left ? 'end' : 'start'}"${dimA}>${lines.map((l, i) => `<tspan x="${lx}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
-    } else hc += `<text class="lbl" x="${pc.x}" y="${pc.y + h / 2 + 15 + (pc.r === 0 ? (LBLX[c.t + ':' + (c.k || '')] || 0) : 0)}" text-anchor="middle"${dimA}>${lines.map((l, i) => `<tspan x="${pc.x}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
+    } else hc += `<text class="lbl" x="${pc.x}" y="${pc.y + h / 2 + 15 + (pc.r === 0 ? (LBLX[c.t + ':' + (c.k || '')] || 0) * c.z : 0)}" text-anchor="middle"${dimA}>${lines.map((l, i) => `<tspan x="${pc.x}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
     // cửa ngoài (đầu ống nối ra ngoài hệ thống)
     for (const en in (t.ext || {})) {
-      const q = t.ext[en], [ex, ey, d] = local(q, pc), v = DV[d];
+      const q = t.ext[en], [ex, ey, d] = local(q, pc, c.z), v = DV[d];
       const x0 = pc.x + ex, y0 = pc.y + ey, x1 = x0 + v[0] * 34, y1 = y0 + v[1] * 34;
       const [ax, ay] = q[4] > 0 ? [x0 + v[0] * 6, y0 + v[1] * 6] : [x1, y1];
       const ang = Math.atan2(v[1], v[0]) * 180 / Math.PI + (q[4] > 0 ? 180 : 0);
@@ -1520,7 +1527,7 @@ function arrange() {
   for (let i = eqp.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [eqp[i], eqp[j]] = [eqp[j], eqp[i]]; }
   const rows = [[]]; let wsum = 0;
   for (const c of eqp) {
-    const w = T[c.t].w + 70;
+    const w = T[c.t].w * c.z + 70;
     if (wsum + w > W - 120 && rows[rows.length - 1].length) { rows.push([]); wsum = 0; }
     rows[rows.length - 1].push(c); wsum += w;
   }
@@ -1528,9 +1535,9 @@ function arrange() {
   const placed = {}, n = rows.length, top = 60, bot = H - 30;
   rows.forEach((row, ri) => {
     const yc = top + (ri + 0.5) * (bot - top) / n;
-    const tw = row.reduce((a, c) => a + T[c.t].w, 0), gap = (W - 100 - tw) / (row.length + 1);
+    const tw = row.reduce((a, c) => a + T[c.t].w * c.z, 0), gap = (W - 100 - tw) / (row.length + 1);
     let x = 50 + gap;
-    for (const c of row) { const w = T[c.t].w; placed[c.id] = {x: Math.round((x + w / 2) / 10) * 10, y: Math.round(yc / 10) * 10, r: 0, f: 0}; x += w + gap; }
+    for (const c of row) { const w = T[c.t].w * c.z; placed[c.id] = {x: Math.round((x + w / 2) / 10) * 10, y: Math.round(yc / 10) * 10, r: 0, f: 0}; x += w + gap; }
   });
   return placed;
 }

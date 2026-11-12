@@ -45,7 +45,7 @@ const T = {
   dnv: {w: 240, h: 250, p: {i: [80, -125, 'N', 'Cửa vào (hơi nén)'], o: [0, 125, 'S', 'Cửa ra (lỏng)']}},
   dbh: {w: 280, h: 60, p: {i: [140, 14, 'E', 'Cửa vào (sau tiết lưu)'], o: [-140, -14, 'W', 'Cửa ra (hơi)']}},
   dbk: {w: 280, h: 70, p: {i: [-140, -16, 'W', 'Cửa vào (sau tiết lưu)'], o: [-140, 16, 'W', 'Cửa ra (hơi)']}},
-  dbe: {w: 300, h: 170, p: {i: [-130, 85, 'S', 'Cửa vào (sau tiết lưu)'], o: [130, 85, 'S', 'Cửa ra (hơi)']}},
+  dbe: {w: 340, h: 220, p: {i: [-140, 110, 'S', 'Cửa vào (sau van tiết lưu)'], o: [90, 110, 'S', 'Cửa ra (hơi)']}},
   bc: {w: 54, h: 110, p: {i: [0, -55, 'N', 'Cửa vào lỏng'], o: [0, 55, 'S', 'Cửa ra lỏng']}},
   btl: {w: 44, h: 84, p: {i: [0, -42, 'N', 'Cửa vào'], o: [0, 42, 'S', 'Cửa ra (về máy nén)']}},
   td: {w: 50, h: 100, p: {i: [0, 50, 'S', 'Hơi nén vào'], o: [0, -50, 'N', 'Hơi ra']}},
@@ -79,6 +79,9 @@ const T = {
   lthx: {w: 160, h: 40, p: {li: [-80, -10, 'W', 'Dung dịch loãng vào'], lo: [80, -10, 'E', 'Dung dịch loãng ra'], di: [80, 10, 'E', 'Dung dịch đặc vào'], do: [-80, 10, 'W', 'Dung dịch đặc ra']}},
   tn: {w: 140, h: 150, p: {i: [70, -20, 'E', 'Nước lạnh cấp vào'], o: [30, 75, 'S', 'Nước lạnh hồi ra']}},
 };
+// Hệ số phóng to mặc định của thiết bị chính (đặt riêng từng thiết bị bằng {z: …} trong systems.js)
+const TZ = {dn: 1.2, dbh: 1.2, dbk: 1.2, bng: 1.15, bbh: 1.15, tgn: 1.35, bng2: 1.2, bbh2: 1.2, bht: 1.2, htg: 1.2, ltg: 1.2,
+  tbnb: 1.15, btg: 1.15, ahu: 1.2, tn: 1.15, mn: 1.15, mnd: 1.15, mnk: 1.15, mnr: 1.1, mnlt: 1.15};
 const DIRS = ['N', 'E', 'S', 'W'], DV = {N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0]};
 const SWAP = {i: 'o', o: 'i', s: 'd', d: 's', ci: 'co', co: 'ci', si: 'so', so: 'si', li: 'lo', lo: 'li', vi: 'vo', vo: 'vi',
   ri: 'ro', ro: 'ri', wi: 'wo', wo: 'wi', di: 'do', do: 'di', hi: 'ho', ho: 'hi', dli: 'dto', ti: 'to', to: 'ti'};
@@ -89,7 +92,7 @@ for (const s of SYSTEMS) {
   s.cmap = {};
   s.clist = [];
   for (const c of s.comps) {
-    const o = {id: c[0], t: c[1], name: c[2], cat: c[3], x: c[4], y: c[5], r: c[6] || 0, f: 0, ...(c[7] || {})};
+    const o = {id: c[0], t: c[1], name: c[2], cat: c[3], x: c[4], y: c[5], r: c[6] || 0, f: 0, z: TZ[c[1]] || 1, ...(c[7] || {})};
     s.cmap[o.id] = o; s.clist.push(o);
   }
   s.modeIds = s.modes ? s.modes.map(m => m[0]) : ['_'];
@@ -127,14 +130,14 @@ function loadDone() { try { return JSON.parse(lsGet('agvc_lr3_done') || '{}'); }
 function rot(x, y, r) { r = ((r % 4) + 4) % 4; return r === 0 ? [x, y] : r === 1 ? [-y, x] : r === 2 ? [-x, -y] : [y, -x]; }
 function rdir(d, r) { return DIRS[(DIRS.indexOf(d) + r) % 4]; }
 function fdir(d, f) { return f ? (d === 'E' ? 'W' : d === 'W' ? 'E' : d) : d; }
-function local(q, pc) { const [x, y] = rot(pc.f ? -q[0] : q[0], q[1], pc.r); return [x, y, rdir(fdir(q[2], pc.f), pc.r)]; }
+function local(q, pc, z = 1) { const [x, y] = rot((pc.f ? -q[0] : q[0]) * z, q[1] * z, pc.r); return [x, y, rdir(fdir(q[2], pc.f), pc.r)]; }
 function cdef(id) { return S.cmap[id]; }
 function tdef(id) { return T[cdef(id).t]; }
-function size(id) { const t = tdef(id), r = A.placed[id].r; return r % 2 ? [t.h, t.w] : [t.w, t.h]; }
+function size(id) { const t = tdef(id), r = A.placed[id].r, z = cdef(id).z; return r % 2 ? [t.h * z, t.w * z] : [t.w * z, t.h * z]; }
 function portInfo(cid, pn) {
   const q = tdef(cid).p[pn], pc = A.placed[cid];
-  const [x, y, d] = local(q, pc);
-  return {x: pc.x + x, y: pc.y + y, d, lab: q[3], span: q[4] || 0};
+  const z = cdef(cid).z, [x, y, d] = local(q, pc, z);
+  return {x: pc.x + x, y: pc.y + y, d, lab: q[3], span: (q[4] || 0) * z};
 }
 function attach(pi, other) {
   if (!pi.span) return [pi.x, pi.y];
@@ -239,10 +242,14 @@ function sym(t, k) {
     case 'dbk':
       return `<rect x="-140" y="-35" width="280" height="70" rx="6" fill="#eaf3fb" stroke="#90a4ae" stroke-width="2"/>` + serp(-132, 50, -16, 4, 10.7, '#1e88e5') +
         `<rect x="66" y="-31" width="70" height="62" rx="4" fill="#fff" stroke="#90a4ae"/>${fan(101, -13, 13)}${fan(101, 15, 13)}`;
-    case 'dbe':
-      return `<rect x="-150" y="-85" width="300" height="170" rx="8" fill="#e8f2fb" stroke="${SK}" stroke-width="2"/>` + serp(-115, 50, -60, 6, 22, '#1e88e5', 7) +
-        `<path d="M-130,85V-27H-115" stroke="#1e88e5" stroke-width="5" fill="none"/><path d="M50,50H130V85" stroke="#16a06a" stroke-width="5" fill="none"/>${fan(100, -20, 32)}` +
-        (k === 'heat' ? `<path d="M-100,70l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10" stroke="#78909c" stroke-width="2" fill="none"/>` : '');
+    case 'dbe': {  // dàn bay hơi trong buồng – ống xoắn đi từ dưới lên, ra ở trên rồi xuống cửa ra (như sơ đồ ET 422)
+      const R = 'a15,15 0 0 0 0,-30', Lb = 'a15,15 0 0 1 0,-30';
+      const d = `M-140,110V60H50${R}H-110${Lb}H50${R}H-110${Lb}H90V110`;
+      return `<rect x="-170" y="-110" width="340" height="220" rx="8" fill="#e8f2fb" stroke="${SK}" stroke-width="2"/>` +
+        `<path d="${d}" stroke="#90a4ae" stroke-width="11" fill="none" opacity=".55"/><path d="${d}" stroke="#1e88e5" stroke-width="7" fill="none"/>` +
+        `<path d="M90,-60V110" stroke="#16a06a" stroke-width="7" fill="none"/>${fan(132, -10, 30)}` +
+        (k === 'heat' ? `<path d="M-110,88l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10" stroke="#e57373" stroke-width="2.5" fill="none"/><text x="10" y="92" font-size="9" fill="#c62828">điện trở xả đá</text>` : '');
+    }
     case 'bc': return `<rect x="-27" y="-55" width="54" height="110" rx="27" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><path d="M-25,0H25V28A25,25 0 0 1 -25,28Z" fill="#f2c46d" opacity=".9"/>`;
     case 'btl': return `<rect x="-22" y="-42" width="44" height="84" rx="20" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><path d="M-20,24H20V22A20,18 0 0 1 -20,22Z" fill="#a5d6a7" opacity=".7"/><path d="M-8,-30V24M8,-30V24" stroke="#90a4ae" stroke-width="1.5"/>`;
     case 'td': case 'tdr': return `<rect x="-25" y="-50" width="50" height="100" rx="22" fill="#eceff1" stroke="${SK}" stroke-width="2.5"/><path d="M-23,22H23V28A22,20 0 0 1 -23,28Z" fill="#a1887f"/>`;
@@ -297,7 +304,7 @@ function sym(t, k) {
 }
 
 // khoảng lùi nhãn khi biểu tượng có quạt / mũi tên gió phía dưới
-const LBLX = {'dbh:': 26, 'dbh:kho': 52, 'dbh:indoor': 44, 'fcu:': 18};
+const LBLX = {'dbh:': 26, 'dbh:kho': 52, 'dbh:indoor': 62, 'fcu:': 18, 'dn:': 24, 'dn:ac': 30, 'dn:tl': 30};
 
 // ---------------- Kết xuất ----------------
 function svgEl(tag, attrs, html) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; }
@@ -337,18 +344,18 @@ function render() {
     hc += `<g class="${cls.join(' ')}" data-c="${id}"${dimA}>` +
       `<rect class="frame" x="${pc.x - w / 2 - 6}" y="${pc.y - h / 2 - 6}" width="${w + 12}" height="${h + 12}" rx="8"/>` +
       `<rect x="${pc.x - w / 2}" y="${pc.y - h / 2}" width="${w}" height="${h}" fill="transparent"/>` +
-      `<g transform="translate(${pc.x},${pc.y}) rotate(${pc.r * 90}) scale(${pc.f ? -1 : 1},1)">${unrot(sym(c.t, c.k), pc.r, pc.f)}</g></g>`;
+      `<g transform="translate(${pc.x},${pc.y}) rotate(${pc.r * 90}) scale(${(pc.f ? -1 : 1) * c.z},${c.z})">${unrot(sym(c.t, c.k), pc.r, pc.f)}</g></g>`;
     // nhãn
-    const side = pc.r % 2 === 1 && w <= 80;
+    const side = (pc.r % 2 === 1 && w <= 80) || c.lp;
     const lines = wrap(c.name, side ? 26 : 24);
-    if (side) {
-      const lw = Math.max(...lines.map(l => l.length)) * 6.6, left = pc.x + w / 2 + 10 + lw > W;
+    if (/^og/.test(c.t)) { /* ống góp: tên đã ghi trên thân */ } else if (side) {
+      const lw = Math.max(...lines.map(l => l.length)) * 6.6, left = c.lp === 'l' || (c.lp !== 'r' && pc.x + w / 2 + 10 + lw > W);
       const lx = left ? pc.x - w / 2 - 10 : pc.x + w / 2 + 10;
       hc += `<text class="lbl" x="${lx}" y="${pc.y + 4 - (lines.length - 1) * 7}" text-anchor="${left ? 'end' : 'start'}"${dimA}>${lines.map((l, i) => `<tspan x="${lx}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
-    } else hc += `<text class="lbl" x="${pc.x}" y="${pc.y + h / 2 + 15 + (pc.r === 0 ? (LBLX[c.t + ':' + (c.k || '')] || 0) : 0)}" text-anchor="middle"${dimA}>${lines.map((l, i) => `<tspan x="${pc.x}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
+    } else hc += `<text class="lbl" x="${pc.x}" y="${pc.y + h / 2 + 15 + (pc.r === 0 ? (LBLX[c.t + ':' + (c.k || '')] || 0) * c.z : 0)}" text-anchor="middle"${dimA}>${lines.map((l, i) => `<tspan x="${pc.x}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
     // cửa ngoài (đầu ống nối ra ngoài hệ thống)
     for (const en in (t.ext || {})) {
-      const q = t.ext[en], [ex, ey, d] = local(q, pc), v = DV[d];
+      const q = t.ext[en], [ex, ey, d] = local(q, pc, c.z), v = DV[d];
       const x0 = pc.x + ex, y0 = pc.y + ey, x1 = x0 + v[0] * 34, y1 = y0 + v[1] * 34;
       const [ax, ay] = q[4] > 0 ? [x0 + v[0] * 6, y0 + v[1] * 6] : [x1, y1];
       const ang = Math.atan2(v[1], v[0]) * 180 / Math.PI + (q[4] > 0 ? 180 : 0);
@@ -725,7 +732,7 @@ function arrange() {
   for (let i = eqp.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [eqp[i], eqp[j]] = [eqp[j], eqp[i]]; }
   const rows = [[]]; let wsum = 0;
   for (const c of eqp) {
-    const w = T[c.t].w + 70;
+    const w = T[c.t].w * c.z + 70;
     if (wsum + w > W - 120 && rows[rows.length - 1].length) { rows.push([]); wsum = 0; }
     rows[rows.length - 1].push(c); wsum += w;
   }
@@ -733,9 +740,9 @@ function arrange() {
   const placed = {}, n = rows.length, top = 60, bot = H - 30;
   rows.forEach((row, ri) => {
     const yc = top + (ri + 0.5) * (bot - top) / n;
-    const tw = row.reduce((a, c) => a + T[c.t].w, 0), gap = (W - 100 - tw) / (row.length + 1);
+    const tw = row.reduce((a, c) => a + T[c.t].w * c.z, 0), gap = (W - 100 - tw) / (row.length + 1);
     let x = 50 + gap;
-    for (const c of row) { const w = T[c.t].w; placed[c.id] = {x: Math.round((x + w / 2) / 10) * 10, y: Math.round(yc / 10) * 10, r: 0, f: 0}; x += w + gap; }
+    for (const c of row) { const w = T[c.t].w * c.z; placed[c.id] = {x: Math.round((x + w / 2) / 10) * 10, y: Math.round(yc / 10) * 10, r: 0, f: 0}; x += w + gap; }
   });
   return placed;
 }
