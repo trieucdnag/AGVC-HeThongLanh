@@ -9,13 +9,13 @@ bảng ghi số liệu, xuất CSV. Không cần Internet hay MQTT.
 
 CÁCH DÙNG
 - Windows: mở biểu tượng "AGVC - Mô phỏng quá trình ngưng tụ WL 230" trên Desktop hoặc Start Menu.
-- macOS: mở Applications → "AGVC Mo phong ngung tu WL 230" → file "AGVC - Mo phong ngung tu WL 230.command".
+- macOS: mở Applications → "AGVC Mo phong WL 230" → file "AGVC - Mo phong WL 230.command".
 - Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8519).
 - ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
 
 WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
 - Windows: Start Menu → "AGVC - Mô phỏng quá trình ngưng tụ WL 230 (phòng lab, mạng LAN)".
-- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong ngung tu WL 230/AGVC" MoPhongNgungTuWL230 --lan
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong WL 230/AGVC" MoPhongWL230 --lan
 - Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8519
 - Lần đầu, Windows hỏi tường lửa: chọn Allow.
 

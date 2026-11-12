@@ -44,7 +44,7 @@ MO_TA = {
     "mo-phong-mo-hinh-kho-lanh": "Mô phỏng mô hình kho lạnh – đường đi môi chất trên bản vẽ",
     "mo-phong-nap-gas-tu-lanh": "Mô phỏng hút chân không – thử xì – nạp gas tủ lạnh mono",
     "mo-phong-nap-gas-ac": "Mô phỏng hút chân không – thử xì – nạp gas máy điều hòa mono",
-    "mo-phong-ngung-tu-wl230": "Mô phỏng mô hình thí nghiệm quá trình ngưng tụ GUNT WL 230",
+    "mo-phong-wl230": "Mô phỏng mô hình thí nghiệm quá trình ngưng tụ GUNT WL 230",
     "mo-phong-et411c": "Mô phỏng mô hình hệ thống lạnh nén hơi GUNT ET 411C",
     "mo-phong-et422": "Mô phỏng mô hình điều chỉnh năng suất lạnh và sự cố GUNT ET 422",
     "mo-phong-wl102": "Mô phỏng mô hình thí nghiệm thay đổi trạng thái chất khí GUNT WL 102",
