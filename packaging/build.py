@@ -10,7 +10,7 @@ mo-phong-kho-lanh | mo-phong-hap-thu | mo-phong-vrv | mo-phong-ac-non-inverter |
 mo-phong-water-chiller | mo-phong-may-da-vien | mo-phong-tu-lanh-sbs |
 mo-phong-tu-lanh-mono | mo-phong-tu-lanh-inverter | mo-phong-mo-hinh-kho-lanh |
 mo-phong-nap-gas-tu-lanh | mo-phong-nap-gas-ac | mo-phong-wl230 | mo-phong-et411c | mo-phong-et422 |
-mo-phong-wl102 | mo-phong-wl210 | mo-phong-et431.
+mo-phong-wl102 | mo-phong-wl210 | mo-phong-et431 | lap-rap-he-thong-lanh.
 Trên Windows có thể chạy DONG_GOI_WINDOWS.bat (menu chọn ứng dụng, tự tạo môi trường Python riêng).
 Kết quả nằm trong packaging/output/.
 """
@@ -49,7 +49,8 @@ APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiC
         "AGVC_MoPhongET422": "MoPhongET422",
         "AGVC_MoPhongWL102": "MoPhongWL102",
         "AGVC_MoPhongWL210": "MoPhongWL210",
-        "AGVC_MoPhongET431": "MoPhongET431"}
+        "AGVC_MoPhongET431": "MoPhongET431",
+        "AGVC_LapRapHeThongLanh": "LapRapHeThongLanh"}
 TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang",
        "MoPhongAC_Inverter": "Mo phong AC Inverter", "MoPhongKhoLanh": "Mo phong kho lanh",
        "MoPhongHapThu": "Mo phong chiller hap thu", "MoPhongVRV": "Mo phong VRV",
@@ -66,7 +67,8 @@ TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai 
        "MoPhongET422": "Mo phong ET 422",
        "MoPhongWL102": "Mo phong WL 102",
        "MoPhongWL210": "Mo phong WL 210",
-       "MoPhongET431": "Mo phong ET 431"}
+       "MoPhongET431": "Mo phong ET 431",
+       "LapRapHeThongLanh": "Lap rap he thong lanh"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
 # Mỗi ứng dụng một bộ cài riêng: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
@@ -101,6 +103,7 @@ GOI = {
     "mo-phong-wl102": _goi("AGVC_MoPhongWL102", "AGVC Mo phong WL 102"),
     "mo-phong-wl210": _goi("AGVC_MoPhongWL210", "AGVC Mo phong WL 210"),
     "mo-phong-et431": _goi("AGVC_MoPhongET431", "AGVC Mo phong ET 431"),
+    "lap-rap-he-thong-lanh": _goi("AGVC_LapRapHeThongLanh", "AGVC Lap rap he thong lanh"),
 }
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.

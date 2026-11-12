@@ -1,0 +1,25 @@
+AGVC – LẮP RÁP HỆ THỐNG LẠNH
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Thực hành lắp ráp sơ đồ 14 hệ thống lạnh bằng kéo thả: chọn hệ thống, kéo thiết bị chính – thiết bị phụ – đồng hồ
+áp suất vào sơ đồ, nối ống, kiểm tra theo nguyên lý, vận hành để xem môi chất tuần hoàn, đồng hồ áp suất và nguyên lý
+từng bước. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Lắp ráp hệ thống lạnh" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Lap rap he thong lanh" → file "AGVC - Lap rap he thong lanh.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8525).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
+- Windows: Start Menu → "AGVC - Lắp ráp hệ thống lạnh (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Lap rap he thong lanh/AGVC" LapRapHeThongLanh --lan
+- Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8525 (dùng được trên máy tính bảng, điện thoại).
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

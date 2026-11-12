@@ -5,7 +5,7 @@ AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC Motcap       -> chạy ứng dụng Một cấp nén (cổng 8501)
     AGVC KhoLanh | HaiCap | GhepTang | MoPhongAC_Inverter | MoPhongKhoLanh | MoPhongHapThu | MoPhongVRV |
                          MoPhongAC_Non_Inverter | DieuKhienSuCoKhoLanh | MoPhongWaterChiller | MoPhongMayDaVien | MoPhongTuLanhSBS | MoPhongTuLanhMono | MoPhongTuLanhInverter | MoPhongMoHinhKhoLanh |
-                         MoPhongNapGasTuLanh | MoPhongNapGasAC | MoPhongWL230 | MoPhongET411C | MoPhongET422 | MoPhongWL102 | MoPhongWL210 | MoPhongET431
+                         MoPhongNapGasTuLanh | MoPhongNapGasAC | MoPhongWL230 | MoPhongET411C | MoPhongET422 | MoPhongWL102 | MoPhongWL210 | MoPhongET431 | LapRapHeThongLanh
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
 Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đó, không hiện menu. Tài khoản HiveMQ do người dùng tự nhập
 ở thanh bên và lưu vào config.json.
@@ -56,6 +56,7 @@ APPS = {
     "MoPhongWL102": ("AGVC_MoPhongWL102", 8522, "Mô phỏng mô hình thí nghiệm thay đổi trạng thái chất khí GUNT WL 102"),
     "MoPhongWL210": ("AGVC_MoPhongWL210", 8523, "Mô phỏng mô hình thí nghiệm quá trình bay hơi GUNT WL 210"),
     "MoPhongET431": ("AGVC_MoPhongET431", 8524, "Mô phỏng các thiết bị trao đổi nhiệt trong hệ thống lạnh GUNT ET 431"),
+    "LapRapHeThongLanh": ("AGVC_LapRapHeThongLanh", 8525, "Lắp ráp hệ thống lạnh – kéo thả thiết bị, nối ống, vận hành"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 
