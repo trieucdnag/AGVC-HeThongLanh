@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AGVC – Mô phỏng mô hình thí nghiệm quá trình bay hơi (GUNT WL 210)</title>
+<!-- Nguồn: tools/template.html + tools/phys.js → python tools/gen.py → python tools/build.py → wl210.html (nhúng logo, bảng tính chất R1233zd(E)) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Bố cục: thanh mô phỏng → [sơ đồ động | bảng máy] → biên dạng dọc ống → tính toán → đồ thị theo thời gian → bảng ghi số liệu → nhật ký */
+:root{
+  --bg:#e9edf0; --surface:#ffffff; --ink:#18212a; --muted:#5a6873; --line:#c8d0d6; --accent:#245b8f; --accent-ink:#ffffff;
+  --svgbg:#f6f8f9; --panel:#dfe3e6; --eq:#e1e7ec; --eqs:#5f6e79; --pipeo:#4b5862; --tagb:#ffffff;
+  --plate:#22282d; --plate-ink:#f1f3f4; --lcd:#0e2a1d; --lcd-ink:#86f0b0;
+  --hot:#e03131; --hotr:#f08c00; --ref:#2f9e44; --cwin:#1c7ed6; --cwout:#4dabf7; --vac:#7048e8; --cu:#b87333;
+  --liq:#9fd3f5; --liqd:#4dabf7; --vap:#f3f7fa; --sup:#fff1e0; --bub:#ffffff; --glass:#d7e6ee;
+  --ok:#2f9e44; --warn:#e8900c; --crit:#e03131; --off:#a3adb5;
+  --c1:#e03131; --c2:#f08c00; --c3:#1c7ed6; --c4:#7048e8; --c5:#2f9e44; --c6:#868e96;
+  --f-disp:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161a; --surface:#192026; --ink:#e4eaee; --muted:#97a6b0; --line:#2b353d; --accent:#6ea8e0; --accent-ink:#0d1418;
+  --svgbg:#151b20; --panel:#1f272e; --eq:#26303a; --eqs:#8f9eaa; --pipeo:#0a0e11; --tagb:#1d252c;
+  --plate:#0c1013; --plate-ink:#e8ecee; --lcd:#081a12; --lcd-ink:#7cf0a8;
+  --hot:#ff6b6b; --hotr:#ffa94d; --ref:#51cf66; --cwin:#58b8ff; --cwout:#8fd0ff; --vac:#b197fc; --cu:#c98549;
+  --liq:#2f6f99; --liqd:#58b8ff; --vap:#2a333b; --sup:#3d3226; --bub:#d8ecf8; --glass:#33434d;
+  --ok:#51cf66; --warn:#ffa94d; --crit:#ff6b6b; --off:#56616a;
+  --c1:#ff6b6b; --c2:#ffa94d; --c3:#58b8ff; --c4:#b197fc; --c5:#51cf66; --c6:#adb5bd; color-scheme:dark}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+.wrap{max-width:1640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-disp);font-weight:700;margin:0;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+header.top h1{font-size:clamp(26px,3.2vw,38px);line-height:1.05;text-transform:uppercase}
+header.top .brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+header.top .brand img{width:56px;height:56px;object-fit:contain;flex:none}
+header.top .school{font-family:var(--f-disp);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase}
+header.top .eyebrow{font-size:12.5px;color:var(--muted)}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:90ch}
+.credit{font-size:12.5px;color:var(--muted);text-align:right}
+.credit b{color:var(--ink);font-weight:600}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.pill{font-family:var(--f-disp);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:999px;border:2px solid currentColor;display:inline-flex;align-items:center;gap:8px}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill.s-run{color:var(--ok)} .pill.s-trans{color:var(--accent)} .pill.s-idle{color:var(--muted)} .pill.s-warn{color:var(--warn)} .pill.s-flt{color:var(--crit)}
+.pill.s-flt::before,.pill.s-warn::before{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.clock{font-family:var(--f-mono);font-size:15px;font-variant-numeric:tabular-nums}
+.clock small{font-family:var(--f-body);color:var(--muted);font-size:12px;margin-right:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 13px/1 var(--f-body);padding:7px 10px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.btn{font:600 13px/1 var(--f-body);padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.sp{flex:1}
+
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(350px,1fr);gap:14px;align-items:start}
+@media (max-width:1100px){.main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.dg{background:var(--svgbg);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+#dg{display:block;width:100%;min-width:720px;height:auto}
+#dg text{font-family:var(--f-disp);fill:var(--ink)}
+#dg .lbl{font-size:15px;font-weight:600}
+#dg .sm{font-size:13px;fill:var(--muted);font-weight:500}
+#dg .zl{font-size:16px;font-weight:700}
+#dg .tag rect{fill:var(--tagb);stroke:var(--line);rx:3}
+#dg .tag text{font-family:var(--f-mono);font-size:12.5px;font-weight:700}
+#dg .tag .k{font-family:var(--f-disp);font-size:13px;fill:var(--muted);font-weight:600}
+.po{fill:none;stroke:var(--pipeo);stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+.pi{fill:none;stroke-width:5.5;stroke-linejoin:round;stroke-linecap:round}
+.pf{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:5 13;stroke-linecap:round;opacity:.85}
+.eq{fill:var(--eq);stroke:var(--eqs);stroke-width:1.5}
+.vk{cursor:pointer}
+.vk:hover .eq{stroke:var(--accent);stroke-width:2.5}
+
+/* Bảng máy */
+.unit{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.plate{background:var(--plate);color:var(--plate-ink);border-radius:5px;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.plate span{font-family:var(--f-disp);font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+.plate small{font-size:11.5px;opacity:.8}
+.lcds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px}
+.col h3{font-size:15px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.col h3 i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.lcd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
+.lcd label{font-size:11.5px;color:var(--muted);line-height:1.25}
+.lcd label b{color:var(--ink);font-family:var(--f-disp);font-size:14px}
+.lcd output{font-family:var(--f-mono);font-weight:700;font-size:17px;background:var(--lcd);color:var(--lcd-ink);padding:3px 8px;border-radius:4px;min-width:100px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lcd output small{font-size:11px;font-weight:500;opacity:.85;margin-left:3px}
+.ctl{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px;display:grid;gap:9px}
+.ctl h3{font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.row{display:grid;grid-template-columns:150px 1fr 86px;align-items:center;gap:8px}
+.row label{font-size:12.5px}
+.row output{font-family:var(--f-mono);font-size:13px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lampr{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}
+.lampr span{display:inline-flex;align-items:center;gap:6px}
+.lamp{width:12px;height:12px;border-radius:50%;background:var(--off);border:1px solid rgba(0,0,0,.35);display:inline-block}
+.lamp.on{background:var(--lc,var(--ok));box-shadow:0 0 8px var(--lc,var(--ok))}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.hint b{color:var(--ink)}
+.probe{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 10px;font-size:12px}
+.probe div{display:flex;flex-direction:column}
+.probe span{color:var(--muted);font-size:11px}
+.probe b{font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:1000px){.two{grid-template-columns:1fr}}
+.calc{display:grid;gap:5px;font-size:13.5px;margin-top:8px}
+.calc div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.calc .f{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);flex:1 1 300px}
+.calc .v{font-family:var(--f-mono);font-weight:700;white-space:nowrap}
+.calc .n{flex:0 0 200px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .zt{font-family:var(--f-disp);font-size:13px;font-weight:700;fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;display:inline-block;border-radius:2px}
+.legend i.box{height:12px;width:12px;border:1px solid var(--line)}
+.tblw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:4px 7px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{background:var(--panel);font-family:var(--f-disp);font-size:13.5px;letter-spacing:.03em;text-align:center}
+td.l{text-align:left}
+#log{font-family:var(--f-mono);font-size:12px;max-height:210px;overflow:auto;margin:8px 0 0;padding:0;list-style:none}
+#log li{padding:2px 0;border-bottom:1px dashed var(--line)}
+#log li.w{color:var(--warn)} #log li.c{color:var(--crit)}
+ol.steps,ul.steps{margin:6px 0 0;padding-left:20px;font-size:13px}
+ol.steps li,ul.steps li{margin-bottom:3px}
+.zt-tbl td:first-child{text-align:center;font-family:var(--f-disp);font-weight:700;font-size:14px}
+.zt-tbl td:nth-child(2){text-align:left;white-space:normal}
+.sw-i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang" width="56" height="56"><div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh</div></div></div>
+    <h1>Mô phỏng mô hình thí nghiệm quá trình bay hơi</h1>
+    <p>Mô hình GUNT WL 210: môi chất R1233zd(E) (sôi ở khoảng 18 °C, 1 atm) đi từ dưới lên trong ống bay hơi thủy tinh hai lớp, nước nóng chảy ngược chiều trong vỏ bọc. Quan sát các dạng dòng chảy khi bay hơi – từ lỏng chưa sôi, sôi quá lạnh, dòng bọt, dòng nút, dòng hình khuyên, dòng phân tán đến hơi quá nhiệt – và khủng hoảng sôi; khảo sát ảnh hưởng của lưu lượng, nhiệt độ và áp suất.</p>
+  </div>
+  <div class="credit">Tác giả: <b>ThS. Lê Vĩnh Triều</b><br>Trưởng bộ môn Điện lạnh</div>
+</header>
+
+<div class="bar" role="toolbar" aria-label="Điều khiển mô phỏng">
+  <span class="pill s-idle" id="pill">Nguội</span>
+  <span class="clock"><small>Thời gian mô phỏng</small><span id="clk">00:00:00</span></span>
+  <div class="grp"><span>Tốc độ</span>
+    <div class="seg" id="spd">
+      <button data-s="0" aria-pressed="false">Tạm dừng</button><button data-s="1" aria-pressed="true">×1</button><button data-s="5" aria-pressed="false">×5</button><button data-s="20" aria-pressed="false">×20</button><button data-s="60" aria-pressed="false">×60</button>
+    </div></div>
+  <span class="sp"></span>
+  <div class="grp"><span>Trạng thái đầu</span>
+    <button class="btn" data-p="std">Vận hành chuẩn</button>
+    <button class="btn" data-p="all">Đủ các dạng dòng</button>
+    <button class="btn" data-p="sh">Hơi quá nhiệt</button>
+    <button class="btn" data-p="wet">Hơi ẩm ra</button>
+    <button class="btn" data-p="crisis">Khủng hoảng sôi</button>
+    <button class="btn" data-p="air">Có khí không ngưng</button>
+    <button class="btn" data-p="cold">Khởi đầu nguội</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="dg"><svg id="dg" viewBox="0 0 980 770" role="img" aria-label="Sơ đồ mô hình bay hơi WL 210: bình nước nóng có điện trở, bơm, ống bay hơi thủy tinh hai lớp, bình góp có ống xoắn ngưng tụ, van điều chỉnh lưu lượng môi chất, bơm tia nước hút chân không">
+    <defs>
+      <linearGradient id="gGlass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".2" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>
+      <linearGradient id="gJ" x1="0" x2="0" y1="0" y2="1"><stop offset="0" id="gJt" stop-color="#e03131"/><stop offset="1" id="gJb" stop-color="#f08c00"/></linearGradient>
+      <!-- Hoa văn dạng dòng chảy trong ống (đơn vị tọa độ sơ đồ, ống trong x = 430…466) -->
+      <pattern id="pA" patternUnits="userSpaceOnUse" x="430" y="0" width="36" height="40"><rect width="36" height="40" fill="var(--liq)"/><path d="M8 4v8M26 22v8" stroke="var(--liqd)" stroke-width="1" opacity=".45"/></pattern>
+      <pattern id="pB" patternUnits="userSpaceOnUse" x="430" y="0" width="36" height="40"><rect width="36" height="40" fill="var(--liq)"/>
+        <g fill="var(--bub)" stroke="var(--liqd)" stroke-width=".6"><circle cx="2.4" cy="6" r="1.8"/><circle cx="33.6" cy="15" r="1.6"/><circle cx="2.6" cy="24" r="1.4"/><circle cx="33.4" cy="31" r="2"/><circle cx="2.2" cy="36" r="1.2"/><circle cx="33.8" cy="3" r="1.1"/></g></pattern>
+      <pattern id="pC" patternUnits="userSpaceOnUse" x="430" y="0" width="36" height="44"><rect width="36" height="44" fill="var(--liq)"/>
+        <g fill="var(--bub)" stroke="var(--liqd)" stroke-width=".7"><circle cx="7" cy="5" r="2.6"/><circle cx="20" cy="9" r="3.2"/><circle cx="30" cy="4" r="2.2"/><circle cx="12" cy="18" r="2.4"/><circle cx="27" cy="20" r="3.4"/><circle cx="5" cy="29" r="2.8"/><circle cx="18" cy="32" r="2.2"/><circle cx="31" cy="35" r="2.6"/><circle cx="11" cy="40" r="3"/><circle cx="24" cy="42" r="1.8"/></g></pattern>
+      <pattern id="pD" patternUnits="userSpaceOnUse" x="430" y="0" width="36" height="76"><rect width="36" height="76" fill="var(--liq)"/>
+        <path d="M5 54V18Q5 4 18 4Q31 4 31 18V54Q27 58 24 55Q20 59 16 55Q12 58 9 55Q7 57 5 54Z" fill="var(--vap)" stroke="var(--liqd)" stroke-width=".9"/>
+        <g fill="var(--bub)" stroke="var(--liqd)" stroke-width=".6"><circle cx="10" cy="62" r="1.8"/><circle cx="22" cy="65" r="2.2"/><circle cx="16" cy="70" r="1.4"/><circle cx="28" cy="71" r="1.6"/></g></pattern>
+      <pattern id="pE" patternUnits="userSpaceOnUse" x="430" y="0" width="36" height="36"><rect width="36" height="36" fill="var(--vap)"/>
+        <path d="M0 0H4Q8 9 4.5 18Q8 27 4 36H0Z" fill="var(--liq)"/><path d="M36 0H32Q28 9 31.5 18Q28 27 32 36H36Z" fill="var(--liq)"/>
+        <g fill="var(--liqd)"><circle cx="15" cy="8" r=".9"/><circle cx="22" cy="25" r="1"/><circle cx="18" cy="31" r=".7"/></g></pattern>
+      <pattern id="pF" patternUnits="userSpaceOnUse" x="430" y="0" width="36" height="30"><rect width="36" height="30" fill="var(--vap)"/>
+        <g fill="var(--liqd)"><circle cx="6" cy="4" r="1.2"/><circle cx="17" cy="9" r="1"/><circle cx="29" cy="3" r="1.3"/><circle cx="11" cy="17" r="1.1"/><circle cx="24" cy="15" r=".9"/><circle cx="31" cy="24" r="1.2"/><circle cx="4" cy="26" r=".9"/><circle cx="19" cy="25" r="1.3"/></g></pattern>
+      <pattern id="pG" patternUnits="userSpaceOnUse" x="430" y="0" width="36" height="50"><rect width="36" height="50" fill="var(--sup)"/>
+        <path d="M10 2q4 6 0 12t0 12M24 22q4 6 0 12t0 12" fill="none" stroke="var(--hotr)" stroke-width=".8" opacity=".35"/></pattern>
+      <pattern id="pK" patternUnits="userSpaceOnUse" x="430" y="0" width="36" height="32"><rect width="36" height="32" fill="var(--vap)"/>
+        <path d="M7 0Q4 8 7 16Q4 24 7 32H29Q32 24 29 16Q32 8 29 0Z" fill="var(--liq)"/>
+        <g fill="var(--bub)" stroke="var(--liqd)" stroke-width=".5"><circle cx="2.8" cy="6" r="1.6"/><circle cx="33" cy="20" r="1.7"/><circle cx="3" cy="27" r="1.2"/></g></pattern>
+      <clipPath id="cpT"><rect x="430" y="58" width="36" height="644"/></clipPath>
+      <clipPath id="cpC"><rect x="668" y="70" width="120" height="180" rx="10"/></clipPath>
+    </defs>
+    <g id="pipes"></g>
+
+    <!-- Bình nước nóng (1), điện trở (6), nhiệt kế (2), bình giãn nở -->
+    <rect x="60" y="330" width="110" height="190" rx="12" fill="var(--hot)" opacity=".18" id="tankw"/>
+    <g id="htr" fill="none" stroke="#777" stroke-width="5"><path d="M74 492h82M74 500h82M74 508h82"/></g>
+    <rect x="60" y="330" width="110" height="190" rx="12" fill="url(#gGlass)" stroke="var(--eqs)" stroke-width="2"/>
+    <rect x="150" y="324" width="8" height="64" rx="4" fill="var(--tagb)" stroke="var(--eqs)"/><rect x="152" y="348" width="4" height="38" rx="2" fill="var(--crit)" id="thm"/>
+    <text x="108" y="318" text-anchor="middle" class="lbl">Bình nước nóng</text>
+    <text x="182" y="498" class="sm">Điện trở 2 kW</text><text x="182" y="514" class="sm">bộ điều nhiệt</text>
+    <rect x="16" y="276" width="28" height="44" rx="10" class="eq"/><text x="8" y="266" class="sm">Bình giãn nở</text>
+    <!-- Bơm (5) -->
+    <g class="vk" id="kPump" role="button" tabindex="0" aria-label="Bơm nước nóng 3 cấp"><circle cx="115" cy="600" r="22" class="eq" id="pmpb"/><path id="pmpr" d="M115 584l12 24h-24z" fill="var(--eqs)"/></g>
+    <text x="115" y="642" text-anchor="middle" class="lbl">Bơm 3 cấp</text>
+    <text x="115" y="658" text-anchor="middle" class="sm" id="pmps">Tắt</text>
+
+    <!-- Ống bay hơi thủy tinh hai lớp (3) -->
+    <rect x="398" y="82" width="100" height="596" rx="4" fill="url(#gJ)" opacity=".5" id="jkt"/>
+    <rect x="422" y="58" width="52" height="644" rx="3" fill="var(--glass)"/>
+    <g id="wall"></g>
+    <g clip-path="url(#cpT)"><g id="zones"></g></g>
+    <rect x="398" y="82" width="100" height="596" rx="4" fill="url(#gGlass)" stroke="var(--eqs)" stroke-width="2"/>
+    <rect x="422" y="58" width="52" height="644" fill="none" stroke="var(--eqs)" stroke-width="1.2"/>
+    <rect x="392" y="76" width="112" height="8" rx="2" class="eq"/><rect x="392" y="676" width="112" height="8" rx="2" class="eq"/>
+    <g id="probe"><line x1="384" x2="512" y1="0" y2="0" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/><path d="M380 -6l8 6-8 6z" fill="var(--accent)"/></g>
+    <text x="448" y="748" text-anchor="middle" class="lbl">Ống bay hơi thủy tinh</text>
+    <text x="448" y="764" text-anchor="middle" class="sm">Ø16/24 mm · dài 1050 mm (vẽ phóng to bề ngang)</text>
+    <g id="brk"></g>
+
+    <!-- Bình góp (11) có ống xoắn đồng ngưng tụ (10) -->
+    <rect x="668" y="70" width="120" height="180" rx="10" fill="var(--vap)" id="colv"/>
+    <g clip-path="url(#cpC)"><rect x="668" y="230" width="120" height="20" fill="var(--liq)" id="pool"/><g id="cdrops"></g><g id="cdropsW"></g></g>
+    <path id="coil" d="M778 192H702a6 6 0 0 1 0-12h72a6 6 0 0 0 0-12H702a6 6 0 0 1 0-12h72a6 6 0 0 0 0-12H702a6 6 0 0 1 0-12h72a6 6 0 0 0 0-12H702a6 6 0 0 1 0-12h76" fill="none" stroke="var(--cu)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="668" y="70" width="120" height="180" rx="10" fill="url(#gGlass)" stroke="var(--eqs)" stroke-width="2"/>
+    <text x="718" y="272" text-anchor="end" class="lbl">Bình góp – ngưng tụ</text>
+    <text x="718" y="288" text-anchor="end" class="sm">ống xoắn đồng</text>
+    <!-- Áp kế, van an toàn -->
+    <path d="M760 70V58" class="po"/><circle cx="760" cy="42" r="16" fill="var(--tagb)" stroke="var(--eqs)" stroke-width="2"/><line id="gauge" x1="760" y1="42" x2="760" y2="30" stroke="var(--crit)" stroke-width="2.5" stroke-linecap="round"/><circle cx="760" cy="42" r="2.5" fill="var(--eqs)"/>
+    <path d="M690 70V54" class="po"/><path d="M680 54h20l-10-18z" class="eq" id="sv"/><text x="690" y="14" text-anchor="middle" class="sm">Van an toàn</text>
+    <!-- Rơ-le áp suất (9) -->
+    <rect x="598" y="186" width="34" height="30" rx="4" class="eq" id="psw"/><text x="615" y="206" text-anchor="middle" class="sm">PS</text><text x="615" y="232" text-anchor="middle" class="sm">Rơ-le áp suất</text>
+    <!-- Van V1 (8) điều chỉnh lưu lượng môi chất -->
+    <g class="vk" id="kV1" role="button" tabindex="0" aria-label="Van V1 điều chỉnh lưu lượng môi chất"><rect x="704" y="452" width="48" height="40" fill="transparent" pointer-events="all"/><path d="M716 456l12 16 12-16zM716 488l12-16 12 16z" class="eq" id="v1b"/><circle cx="748" cy="472" r="6.5" fill="#339af0" stroke="var(--eqs)"/></g>
+    <text x="760" y="468" class="lbl">V1</text><text x="760" y="484" class="sm" id="v1s">35 %</text>
+    <!-- Van V2 nước giải nhiệt, lưu lượng kế F2 -->
+    <path d="M890 630l12 16 12-16zM890 662l12-16 12 16z" class="eq"/><circle cx="902" cy="624" r="6" fill="#339af0" stroke="var(--eqs)"/><text x="884" y="670" text-anchor="end" class="sm">V2</text>
+    <rect x="838" y="380" width="24" height="70" rx="4" fill="var(--tagb)" stroke="var(--eqs)"/><rect x="844" y="440" width="12" height="5" rx="1" fill="var(--cwin)" id="rot2"/>
+    <!-- Bơm tia nước, van V3 -->
+    <g class="vk" id="kJP" role="button" tabindex="0" aria-label="Bơm tia nước hút chân không và van V3"><rect x="790" y="8" width="140" height="62" fill="transparent" pointer-events="all"/>
+      <path d="M800 13l14 12-14 12zM828 13l-14 12 14 12z" class="eq" id="v3b"/><path d="M860 48h56l-10 14h-36z" class="eq" id="jpb"/></g>
+    <text x="814" y="52" text-anchor="middle" class="sm">V3</text>
+    <text x="962" y="122" text-anchor="end" class="lbl">Bơm tia nước</text>
+    <text x="962" y="138" text-anchor="end" class="sm" id="jps">Tắt</text>
+    <text x="958" y="49" text-anchor="end" class="sm">cấp</text>
+    <!-- Nhãn đường ống -->
+    <text x="965" y="690" text-anchor="end" class="lbl" fill="var(--cwin)">Nước giải nhiệt vào</text>
+    <text x="958" y="168" text-anchor="end" class="sm">xả</text>
+    <text x="958" y="72" text-anchor="end" class="sm">xả</text>
+    <text x="290" y="90" text-anchor="end" class="sm">Nước nóng vào vỏ bọc</text>
+    <text x="196" y="724" class="sm">Nước nóng ra, về bình</text>
+    <text x="560" y="22" class="sm">Hơi môi chất</text>
+    <text x="566" y="745" class="sm">Lỏng hồi về đáy ống</text>
+    <g id="fit"></g>
+    <g id="tags"></g>
+  </svg></div>
+
+  <div class="unit">
+    <div class="plate"><span>WL 210 · Quá trình bay hơi</span><small>Đồng hồ số trên bảng máy</small></div>
+    <div class="lcds">
+      <div class="col"><h3><i style="background:var(--hot)"></i>Mạch nước nóng</h3>
+        <div class="lcd"><label><b>T1</b><br>Nước vào vỏ bọc</label><output id="oT1"></output></div>
+        <div class="lcd"><label><b>T2</b><br>Nước ra vỏ bọc</label><output id="oT2"></output></div>
+        <div class="lcd"><label><b>F1</b><br>Lưu lượng nước</label><output id="oF1"></output></div>
+      </div>
+      <div class="col"><h3><i style="background:var(--ref)"></i>Mạch môi chất</h3>
+        <div class="lcd"><label><b>T3</b><br>Lỏng vào ống</label><output id="oT3"></output></div>
+        <div class="lcd"><label><b>T4</b><br>Hơi ra ống</label><output id="oT4"></output></div>
+        <div class="lcd"><label><b>T7</b><br>Trong bình góp</label><output id="oT7"></output></div>
+      </div>
+    </div>
+    <div class="lcds">
+      <div class="col"><h3><i style="background:var(--cwin)"></i>Nước giải nhiệt</h3>
+        <div class="lcd"><label><b>T5</b><br>Nước vào</label><output id="oT5"></output></div>
+        <div class="lcd"><label><b>T6</b><br>Nước ra</label><output id="oT6"></output></div>
+        <div class="lcd"><label><b>F2</b><br>Lưu lượng</label><output id="oF2"></output></div>
+      </div>
+      <div class="col"><h3><i style="background:var(--vac)"></i>Áp suất</h3>
+        <div class="lcd"><label><b>P1</b><br>Áp kế bình góp</label><output id="oP"></output></div>
+        <p class="hint" style="margin-top:8px">Áp suất dư (bar g), thang −1 … 1,5 bar. Áp suất tuyệt đối p = P1 + 1,013 bar.</p>
+        <p class="hint" id="pinfo"></p>
+      </div>
+    </div>
+
+    <div class="ctl">
+      <h3>Nguồn và mạch nước nóng</h3>
+      <div class="sw">
+        <button class="btn" id="bMain" aria-pressed="false">Công tắc nguồn</button>
+        <span class="grp"><span>Bơm</span><span class="seg" id="stg"><button data-v="0">Tắt</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></span></span>
+      </div>
+      <div class="row"><label for="rSet">Bộ điều nhiệt nước nóng</label><input type="range" id="rSet" min="5" max="80" step="1"><output id="oSet"></output></div>
+      <div class="lampr">
+        <span><i class="lamp" id="lPow"></i>Nguồn</span>
+        <span><i class="lamp" id="lHtr" style="--lc:#ff922b"></i>Điện trở</span>
+        <span><i class="lamp" id="lPmp"></i>Bơm</span>
+        <span><i class="lamp" id="lPS" style="--lc:#e03131"></i>Rơ-le áp suất</span>
+        <span><i class="lamp" id="lSV" style="--lc:#e03131"></i>Van an toàn</span>
+        <span><i class="lamp" id="lCHF" style="--lc:#e8900c"></i>Khủng hoảng sôi</span>
+      </div>
+    </div>
+    <div class="ctl">
+      <h3>Mạch môi chất R1233zd(E)</h3>
+      <div class="row"><label for="rV1">Van V1 · lưu lượng</label><input type="range" id="rV1" min="2" max="100" step="1"><output id="oV1"></output></div>
+      <p class="hint" id="mrinfo"></p>
+    </div>
+    <div class="ctl">
+      <h3>Nước giải nhiệt (điều chỉnh áp suất)</h3>
+      <div class="row"><label for="rVc">Van V2 · lưu lượng</label><input type="range" id="rVc" min="0" max="400" step="10"><output id="oVc"></output></div>
+      <div class="row"><label for="rTc">Nhiệt độ nước vào</label><input type="range" id="rTc" min="8" max="30" step="0.5"><output id="oTc"></output></div>
+    </div>
+    <div class="ctl">
+      <h3>Chân không và khí không ngưng</h3>
+      <div class="sw">
+        <button class="btn" id="bJet" aria-pressed="false">Bơm tia nước + V3</button>
+        <button class="btn" id="bAir">Lọt khí +20 mbar</button>
+      </div>
+      <p class="hint" id="airinfo"></p>
+    </div>
+    <div class="ctl">
+      <h3>Đầu dò di động dọc ống</h3>
+      <div class="row"><label for="rZ">Chiều cao từ đáy</label><input type="range" id="rZ" min="0" max="1050" step="5"><output id="oZ"></output></div>
+      <div class="probe" id="probev"></div>
+    </div>
+  </div>
+</div>
+
+<div class="two">
+  <section class="card"><h2>Biên dạng nhiệt độ dọc ống bay hơi</h2>
+    <div class="legend"><span><i style="background:var(--c3)"></i>Môi chất</span><span><i style="background:var(--c6)"></i>Mặt trong vách ống (bề mặt trao nhiệt)</span><span><i style="background:var(--c1)"></i>Nước nóng</span><span><i style="background:var(--c5)"></i>t<sub>s</sub>(p) tại chỗ</span></div>
+    <svg class="chart" id="chP" viewBox="0 0 640 420"></svg>
+    <p class="hint">Trục đứng là chiều cao ống tính từ đầu vào môi chất (đáy). Chữ A … G, K bên phải là dạng dòng chảy của từng đoạn; H là vùng sôi. So sánh với hình vẽ trong catalogue: nhiệt độ môi chất (xanh) đi ngang trong vùng sôi, nhiệt độ vách (xám) vọt lên khi vách khô (F, G) hoặc khi sôi màng (K).</p>
+  </section>
+  <section class="card"><h2>Mật độ dòng nhiệt và hệ số tỏa nhiệt dọc ống</h2>
+    <div class="legend"><span><i style="background:var(--c2)"></i>q, kW/m²</span><span><i style="background:var(--crit)"></i>q<sub>th</sub> mật độ dòng nhiệt tới hạn, kW/m²</span><span><i style="background:var(--c4)"></i>α phía môi chất, W/(m²·K) (trục phải)</span></div>
+    <svg class="chart" id="chQ" viewBox="0 0 640 300"></svg>
+    <div class="tblw"><table class="zt-tbl"><thead><tr><th>Ký hiệu</th><th>Dạng dòng chảy</th><th>Chiều dài, mm</th><th>Độ khô x</th><th>t vách max, °C</th></tr></thead><tbody id="ztb"></tbody></table></div>
+  </section>
+</div>
+
+<div class="two">
+  <section class="card"><h2>Tính toán từ số đo (thế số)</h2><div class="calc" id="calc"></div></section>
+  <section class="card"><h2>Đánh giá khủng hoảng sôi</h2><div class="calc" id="calc2"></div>
+    <p class="hint" style="margin-top:8px">Khủng hoảng sôi kiểu 1 (DNB – sôi màng): mật độ dòng nhiệt vượt q<sub>th</sub> ở vùng độ khô thấp, lớp hơi phủ kín vách, hệ số tỏa nhiệt giảm mạnh. Kiểu 2 (khô vách – dryout): màng lỏng ở vùng dòng hình khuyên bay hơi hết. Khi đã sôi màng, phải giảm nhiệt độ nước nóng xuống thấp hơn hẳn ngưỡng ban đầu thì vách mới ướt lại (trễ của đường cong sôi).</p>
+  </section>
+</div>
+
+<div class="two">
+  <section class="card"><h2>Nhiệt độ theo thời gian</h2>
+    <div class="legend"><span><i style="background:var(--c1)"></i>T1 nước nóng vào</span><span><i style="background:var(--c2)"></i>T2 nước nóng ra</span><span><i style="background:var(--c5)"></i>t<sub>s</sub>(p)</span><span><i style="background:var(--c4)"></i>T4 hơi ra</span><span><i style="background:var(--c6)"></i>t vách max</span></div>
+    <svg class="chart" id="ch1" viewBox="0 0 640 260"></svg></section>
+  <section class="card"><h2>Công suất nhiệt và áp suất</h2>
+    <div class="legend"><span><i style="background:var(--crit)"></i>Điện trở, W</span><span><i style="background:var(--c2)"></i>Q bay hơi, W</span><span><i style="background:var(--c3)"></i>Q ngưng tụ, W</span><span><i style="background:var(--c4)"></i>P1, bar g (trục phải)</span></div>
+    <svg class="chart" id="ch2" viewBox="0 0 640 260"></svg></section>
+</div>
+
+<section class="card">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h2>Bảng ghi số liệu thí nghiệm</h2><span class="sp"></span>
+    <button class="btn pri" id="bRec">Ghi điểm đo</button><button class="btn" id="bCsv">Xuất CSV</button><button class="btn" id="bClr">Xóa bảng</button></div>
+  <p class="hint">Chờ số đo ổn định rồi bấm <b>Ghi điểm đo</b>. Bảng ghi số đo trên bảng máy và chiều dài từng dạng dòng chảy quan sát được trên ống (mm). Đồ thị bên dưới xếp chồng chiều dài các vùng của từng điểm đo – dùng để so sánh ảnh hưởng của lưu lượng, nhiệt độ, áp suất.</p>
+  <div class="tblw"><table><thead><tr><th>#</th><th>Giờ</th><th>P1, bar g</th><th>t<sub>s</sub>, °C</th><th>T1</th><th>T2</th><th>F1, l/h</th><th>V1, %</th><th>T3</th><th>T4</th><th>Q, W</th><th>q̄, kW/m²</th><th>Hơi ra</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>K</th><th>t<sub>vách,max</sub></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="legend" id="zleg"></div>
+  <svg class="chart" id="ch3" viewBox="0 0 900 230" style="max-height:300px"></svg>
+</section>
+
+<div class="two">
+  <section class="card"><h2>Trình tự thí nghiệm gợi ý</h2>
+    <ol class="steps">
+      <li>Mở nước giải nhiệt (V2 khoảng 250 – 320 l/h, nước ≤ 16 °C). Kiểm tra áp kế P1: nếu cao hơn áp suất bão hòa ứng với nhiệt độ bình góp T7, trong mạch có khí không ngưng – chạy bơm tia nước (mở V3) một thời gian ngắn khi hệ thống còn nguội.</li>
+      <li>Bật công tắc nguồn, chọn cấp bơm, đặt bộ điều nhiệt nước nóng (bắt đầu 40 – 45 °C), mở van V1 khoảng 30 %.</li>
+      <li>Khi T1 ổn định, quan sát ống bay hơi từ dưới lên: lỏng chưa sôi, sôi quá lạnh trên vách, dòng bọt, dòng nút, dòng hình khuyên… Dùng đầu dò di động đọc nhiệt độ và độ khô tại chỗ. Ghi điểm đo.</li>
+      <li><b>Ảnh hưởng của lưu lượng:</b> giảm dần V1 (30 → 15 → 8 → 4 %): vùng sôi ngắn lại, xuất hiện vách khô (F) và hơi quá nhiệt (G), T4 &gt; t<sub>s</sub>. Mở lớn V1: hơi ra là hơi ẩm.</li>
+      <li><b>Ảnh hưởng của nhiệt độ:</b> tăng nhiệt độ nước nóng từng 5 K đến 80 °C; theo dõi q và t vách. Khi xảy ra khủng hoảng sôi, hạ dần nhiệt độ và ghi lại nhiệt độ vách ướt lại.</li>
+      <li><b>Ảnh hưởng của áp suất:</b> thay đổi lưu lượng, nhiệt độ nước giải nhiệt; ghi P1, t<sub>s</sub> và chiều dài các vùng.</li>
+      <li>Kết thúc: tắt nguồn (dừng điện trở và bơm), giữ nước giải nhiệt chạy đến khi P1 về gần áp suất khí quyển.</li>
+    </ol></section>
+  <section class="card"><h2>Nhật ký vận hành</h2><ul id="log"></ul></section>
+</div>
+
+<div class="two">
+  <section class="card"><h2>Liên hệ với dàn bay hơi hệ thống lạnh</h2>
+    <ul class="steps">
+      <li>Trong dàn bay hơi có van tiết lưu nhiệt, môi chất vào ở dạng hơi ẩm (sau tiết lưu), đi qua các dạng dòng D – E và kết thúc bằng một đoạn hơi quá nhiệt G ở cuối dàn. Độ quá nhiệt T4 − t<sub>s</sub> trên mô hình chính là đại lượng mà bầu cảm biến van tiết lưu nhiệt điều chỉnh.</li>
+      <li>Giảm lưu lượng môi chất (van V1 khép nhỏ) giống van tiết lưu cấp thiếu gas: đoạn quá nhiệt dài ra, phần dàn làm việc kém (α hơi rất nhỏ), áp suất bay hơi giảm.</li>
+      <li>Mở lớn V1 giống cấp thừa: hơi ra còn lẫn lỏng – trong hệ thống lạnh đây là nguy cơ ngập lỏng máy nén.</li>
+      <li>Khí không ngưng làm áp suất ngưng tụ tăng mà nhiệt độ ngưng không tăng tương ứng – dấu hiệu nhận biết giống trên bình ngưng của hệ thống lạnh.</li>
+    </ul></section>
+  <section class="card"><h2>Giả định của mô phỏng</h2>
+    <ul class="steps" id="assump"></ul></section>
+</div>
+</div>
+
+<script>
+'use strict';
+const W = __R1233__;
+__PHYS__
+
+/* ---------- Tiện ích ---------- */
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+function fm(x, n){ if(!isFinite(x)) return '–'; return (Math.abs(x) < 0.5*Math.pow(10, -n) ? 0 : x).toFixed(n).replace('.', ','); }
+function fs(x, n){ return (x > 0 ? '+' : '') + fm(x, n); }
+function el(tag, at, parent){ const e = document.createElementNS(NS, tag); for(const k in at) e.setAttribute(k, at[k]); if(parent) parent.appendChild(e); return e; }
+function clock(t){ const s = Math.floor(t), p = x => String(x).padStart(2,'0'); return p(Math.floor(s/3600)) + ':' + p(Math.floor(s/60)%60) + ':' + p(s%60); }
+function log(msg, cls){ const li = document.createElement('li'); if(cls) li.className = cls; li.textContent = clock(S.t) + '  ' + msg; const Lg = $('log'); Lg.insertBefore(li, Lg.firstChild); while(Lg.children.length > 80) Lg.removeChild(Lg.lastChild); }
+const REG = {
+  A:{n:'Lỏng chưa sôi (một pha, quá lạnh)', c:'#74c0fc'}, B:{n:'Sôi quá lạnh – bọt sinh ra trên vách rồi tan', c:'#a5d8ff'},
+  C:{n:'Dòng bọt', c:'#d0ebff'}, D:{n:'Dòng nút (bọt lớn hình viên đạn)', c:'#99e9f2'}, E:{n:'Dòng hình khuyên (màng lỏng trên vách, lõi hơi)', c:'#c3fae8'},
+  F:{n:'Dòng phân tán (vách khô, giọt lỏng trong hơi)', c:'#fff3bf'}, G:{n:'Hơi quá nhiệt (một pha)', c:'#ffd8a8'}, K:{n:'Sôi màng – khủng hoảng sôi (lớp hơi phủ vách)', c:'#ffc9c9'} };
+const ZORD = ['A','B','C','D','E','F','G','K'];
+const Y0 = 670, YH = 580, zY = z => Y0 - z/L*YH;   // tọa độ sơ đồ theo chiều cao ống (m)
+
+/* ---------- Số đo hiển thị (cảm biến có trễ) ---------- */
+const D = { T1:45, T2:44, T3:15, T4:17, T5:14, T6:15, T7:17, P:0, tw:20 };
+function sense(dt){ const a = Math.min(1, dt/3), g = R.g;
+  const tg = { T1:S.Tt, T2:R.Vw > 0 ? R.T2 : S.Tt - 0.3*(S.Tt - S.Ts), T3:S.Tin, T4:R.T4, T5:S.Tcw, T6:R.T6, T7:S.Ts, P:g.p - PATM };
+  for(const k in tg) D[k] += (tg[k] - D[k])*(k === 'P' ? Math.min(1, dt/0.8) : a);
+}
+
+/* ---------- Sơ đồ: ống, phụ kiện, thẻ số đo ---------- */
+const PIPES = {
+  hs:  {d:'M115 520V578', c:'var(--hot)'},
+  hp:  {d:'M137 600H300V100H398', c:'var(--hot)'},
+  hr:  {d:'M398 660H340V700H30V380H60', c:'var(--hotr)'},
+  hx:  {d:'M30 330V320', c:'var(--hotr)'},
+  vap: {d:'M448 58V30H640V100H668', c:'var(--ref)'},
+  liq: {d:'M728 250V730H448V702', c:'var(--ref)'},
+  ps:  {d:'M668 200H632', c:'var(--ref)'},
+  cwi: {d:'M960 646H850V190H788', c:'var(--cwin)'},
+  cwo: {d:'M788 110H820V150H960', c:'var(--cwout)'},
+  suc: {d:'M728 70V25H860V48', c:'var(--vac)'},
+  jw:  {d:'M960 55H916', c:'var(--cwin)'},
+  jd:  {d:'M888 62V78H960', c:'var(--cwout)'},
+};
+const flow = {}, WALL = [];
+(function(){ const gp = $('pipes');
+  for(const k in PIPES){ const p = PIPES[k]; el('path', {d:p.d, class:'po'}, gp); el('path', {d:p.d, class:'pi', stroke:p.c}, gp); flow[k] = el('path', {d:p.d, class:'pf'}, gp); flow[k].off = 0; }
+  const gt = $('tags');
+  function tag(id, k, x, y, w){ const g = el('g', {class:'tag'}, gt); el('rect', {x, y, width:w||94, height:22}, g);
+    const a = el('text', {x:x+6, y:y+16, class:'k'}, g); a.textContent = k; el('text', {x:x+(w||94)-6, y:y+16, 'text-anchor':'end', id}, g); }
+  tag('gT1','T1',304,104); tag('gT2','T2',304,630); tag('gF1','F1',306,330,100);
+  tag('gT3','T3',462,706); tag('gT4','T4',454,36); tag('gT7','T7',676,212,90);
+  tag('gT5','T5',852,606); tag('gT6','T6',830,158,94); tag('gP','P1',774,80,110); tag('gF2','F2',866,404,100);
+  const gf = $('fit');
+  for(const [x,y] of [[392,100],[392,660],[448,712],[448,46],[850,646],[822,150],[700,236]]) el('circle', {cx:x, cy:y, r:4.5, fill:'var(--crit)', stroke:'var(--pipeo)'}, gf);
+  // vách ống: các dải màu theo nhiệt độ mặt trong vách
+  const gw = $('wall');
+  for(let i = 0; i < N; i++){ const y1 = zY((i+1)*DZ), h = zY(i*DZ) - y1 + 0.6;
+    WALL.push([el('rect', {x:423, y:y1, width:7, height:h, fill:'transparent'}, gw), el('rect', {x:466, y:y1, width:7, height:h, fill:'transparent'}, gw)]); }
+})();
+
+/* màu theo nhiệt độ: nước nóng (xanh lạnh → đỏ), vách (trong suốt → cam đỏ khi nóng) */
+function tcol(T){ const f = Math.max(0, Math.min(1, (T - 10)/70)); const r = Math.round(60 + 190*f), g = Math.round(140 - 90*f + 40*Math.sin(f*Math.PI)), b = Math.round(230 - 200*f); return `rgb(${r},${g},${b})`; }
+
+/* ---------- Vùng dạng dòng trong ống ---------- */
+let ZONES = [];
+const POFF = {A:0,B:0,C:0,D:0,E:0,F:0,G:0,K:0}, PH_ = {A:40,B:40,C:44,D:76,E:36,F:30,G:50,K:32};
+function zonesOf(){ const z = []; let cur = null;
+  for(let i = 0; i < N; i++){ const k = P.reg[i]; if(!cur || cur.k !== k){ cur = {k, i0:i, i1:i}; z.push(cur); } else cur.i1 = i; }
+  return z; }
+function drawZones(){
+  const gz = $('zones'), gb = $('brk'); gz.innerHTML = ''; gb.innerHTML = '';
+  ZONES = zonesOf();
+  for(const z of ZONES){ const y1 = zY((z.i1+1)*DZ), y0 = zY(z.i0*DZ);
+    el('rect', {x:430, y:y1, width:36, height:y0 - y1 + 0.5, fill:`url(#p${z.k})`}, gz); }
+  // phần ống trên vỏ bọc (dẫn hơi ra) và dưới vỏ bọc (lỏng vào)
+  const kt = P.reg[N-1], kb = P.reg[0];
+  el('rect', {x:430, y:58, width:36, height:zY(L) - 58, fill:`url(#p${kt === 'K' ? 'F' : kt})`}, gz);
+  el('rect', {x:430, y:Y0, width:36, height:702 - Y0, fill:`url(#p${kb === 'B' || kb === 'K' ? 'A' : kb})`}, gz);
+  // ngoặc chú thích bên phải
+  for(const z of ZONES){ const y1 = zY((z.i1+1)*DZ) + 1.5, y0 = zY(z.i0*DZ) - 1.5;
+    el('path', {d:`M512 ${y1}h6V${y0}h-6`, fill:'none', stroke:'var(--eqs)', 'stroke-width':1.4}, gb);
+    if(y0 - y1 > 11){ const t = el('text', {x:524, y:(y0 + y1)/2 + 5.5, class:'zl', fill: z.k === 'K' ? 'var(--crit)' : 'var(--ink)'}, gb); t.textContent = z.k; } }
+  // vùng sôi H: từ khi bắt đầu sôi đến khi hết lỏng
+  let h0 = -1, h1 = -1; for(let i = 0; i < N; i++){ const k = P.reg[i]; if(k !== 'A' && k !== 'G'){ if(h0 < 0) h0 = i; h1 = i; } }
+  if(h0 >= 0){ const y1 = zY((h1+1)*DZ) + 1.5, y0 = zY(h0*DZ) - 1.5;
+    el('path', {d:`M548 ${y1}h6V${y0}h-6`, fill:'none', stroke:'var(--accent)', 'stroke-width':1.6}, gb);
+    const t = el('text', {x:560, y:(y0+y1)/2 + 5.5, class:'zl', fill:'var(--accent)'}, gb); t.textContent = 'H'; }
+}
+
+/* ---------- Hoạt cảnh ---------- */
+const drops = [];
+(function(){ const g = $('cdrops'); for(let i = 0; i < 16; i++) drops.push({e: el('path', {fill:'var(--liqd)', opacity:0}, g), on:false, x:0, y:0, v:0}); })();
+let accD = 0;
+function animate(dtReal){
+  // cuộn hoa văn theo vận tốc dòng (phóng đại để nhìn rõ, có giới hạn)
+  const G = S.mr/AX, c = C[(N/2)|0] || props(S.Ts, psat(S.Ts)), sp = {};
+  const ul = G/c.rl, uv = G/Math.max(c.rv, 0.5);
+  sp.A = ul*4; sp.B = ul*4 + 0.01; sp.C = ul*6 + 0.03; sp.D = ul*8 + 0.04; sp.E = uv*0.25; sp.F = uv*0.35; sp.G = uv*0.4; sp.K = ul*5 + 0.03;
+  const run = S.speed > 0 ? 1 : 0;
+  for(const k of ZORD){ const pxs = Math.max(6, Math.min(240, sp[k]*552)); POFF[k] = (POFF[k] + pxs*dtReal*run) % PH_[k];
+    $('p'+k).setAttribute('patternTransform', `translate(0 ${(-POFF[k]).toFixed(2)})`); }
+  // giọt ngưng từ ống xoắn
+  accD += Math.max(0, R.Qc)/400*6*dtReal*run;
+  while(accD >= 1){ accD -= 1; const d = drops.find(q => !q.on); if(d){ d.on = true; d.x = 706 + Math.random()*66; d.y = 196; d.v = 40; } }
+  const poolY = 250 - 18*Math.min(1.4, S.mR/MR0);
+  for(const d of drops){ if(!d.on) continue; d.v += 500*dtReal; d.y += d.v*dtReal;
+    if(d.y > poolY){ d.on = false; d.e.setAttribute('opacity', 0); continue; }
+    d.e.setAttribute('d', `M${d.x.toFixed(1)} ${(d.y-4).toFixed(1)}q3 4.5 0 6.5q-3-2 0-6.5z`); d.e.setAttribute('opacity', .9); }
+  $('pool').setAttribute('y', poolY); $('pool').setAttribute('height', 250 - poolY);
+  // dòng chảy trong ống dẫn
+  const vw = R.Vw/150, vm = S.mr*1000/3, vc = S.Vc/200, vj = S.jet ? 1 : 0;
+  const v = {hs:vw, hp:vw, hr:vw, hx:0, vap:vm*2.5, liq:vm, ps:0, cwi:vc, cwo:vc, suc:vj*(R.g.p > 0.05 ? 2 : 0), jw:vj*3, jd:vj*3};
+  for(const k in flow){ const f = flow[k], s = v[k] || 0; f.style.display = Math.abs(s) > .01 ? '' : 'none'; f.off -= Math.min(s, 6)*26*dtReal*run; f.setAttribute('stroke-dashoffset', f.off.toFixed(1)); }
+  $('pmpr').setAttribute('transform', `rotate(${((S.t*R.Vw*3) % 360).toFixed(0)} 115 600)`);
+}
+
+/* ---------- Hiển thị ---------- */
+function lcd(id, v, n, u){ $(id).innerHTML = fm(v, n) + '<small>' + u + '</small>'; }
+function render(){
+  const g = R.g, ts = tsat(g.p);
+  lcd('oT1', D.T1, 1, '°C'); lcd('oT2', D.T2, 1, '°C'); lcd('oF1', R.Vw, 0, 'l/h');
+  lcd('oT3', D.T3, 1, '°C'); lcd('oT4', D.T4, 1, '°C'); lcd('oT7', D.T7, 1, '°C');
+  lcd('oT5', D.T5, 1, '°C'); lcd('oT6', D.T6, 1, '°C'); lcd('oF2', S.Vc, 0, 'l/h');
+  $('oP').innerHTML = fs(D.P, 3) + '<small>bar g</small>';
+  const T = {gT1:fm(D.T1,1)+' °C', gT2:fm(D.T2,1)+' °C', gT3:fm(D.T3,1)+' °C', gT4:fm(D.T4,1)+' °C', gT5:fm(D.T5,1)+' °C', gT6:fm(D.T6,1)+' °C',
+    gT7:fm(D.T7,1)+' °C', gP:fs(D.P,3)+' bar', gF1:fm(R.Vw,0)+' l/h', gF2:fm(S.Vc,0)+' l/h'};
+  for(const k in T) $(k).textContent = T[k];
+  $('pinfo').innerHTML = 'p = <b>' + fm(D.P + PATM, 3) + ' bar</b> → t<sub>s</sub>(p) = <b>' + fm(tsat(D.P + PATM), 1) + ' °C</b>';
+  $('oSet').textContent = fm(S.set, 0) + ' °C'; $('oV1').textContent = fm(S.valve, 0) + ' %'; $('oVc').textContent = fm(S.Vc, 0) + ' l/h'; $('oTc').textContent = fm(S.Tcw, 1) + ' °C';
+  $('v1s').textContent = fm(S.valve, 0) + ' %';
+  $('mrinfo').innerHTML = 'Tuần hoàn tự nhiên (cột lỏng đường hồi – cột hỗn hợp trong ống). Lưu lượng môi chất của mô hình: <b>' + fm(S.mr*1000, 2) + ' g/s</b>, G = ' + fm(S.mr/AX, 0) + ' kg/(m²·s); độ khô hơi ra x = <b>' + (R.xo >= 1 ? '1 (quá nhiệt ' + fm(R.T4 - P.ts[N-1], 1) + ' K)' : fm(Math.max(0, R.xo), 2)) + '</b>.';
+  $('airinfo').innerHTML = 'Khí không ngưng p<sub>kk</sub> = <b>' + fm(g.pa*1000, 0) + ' mbar</b> (' + fm(g.y*100, 1) + ' %); hơi môi chất p<sub>s</sub>(T7) = ' + fm(g.pv, 3) + ' bar. Lượng môi chất còn trong mạch: <b>' + fm(S.mR, 3) + ' kg</b> (nạp 1,2 kg).' +
+    (g.y > 0.02 ? ' T7 thấp hơn t<sub>s</sub>(p) ' + fm(ts - S.Ts, 1) + ' K – có khí không ngưng.' : '');
+  // đèn
+  $('lPow').classList.toggle('on', S.main); $('lHtr').classList.toggle('on', R.Ph > 0); $('lPmp').classList.toggle('on', R.Vw > 0);
+  $('lPS').classList.toggle('on', S.ps); $('lSV').classList.toggle('on', !!R.svOpen); $('lCHF').classList.toggle('on', P.reg.includes('K'));
+  $('bMain').setAttribute('aria-pressed', S.main); $('bJet').setAttribute('aria-pressed', S.jet);
+  for(const b of $('stg').children) b.setAttribute('aria-pressed', +b.dataset.v === S.stage);
+  $('pmps').textContent = R.Vw > 0 ? 'Cấp ' + S.stage + ' · ' + fm(R.Vw, 0) + ' l/h' : (S.stage > 0 && !S.main ? 'Chưa có nguồn' : 'Tắt');
+  $('jps').textContent = S.jet ? 'Đang hút' : 'Tắt';
+  $('v3b').style.fill = S.jet ? 'var(--ok)' : ''; $('jpb').style.fill = S.jet ? 'var(--ok)' : ''; $('sv').style.fill = R.svOpen ? 'var(--crit)' : '';
+  $('psw').style.fill = S.ps ? 'var(--crit)' : ''; $('pmpb').style.fill = R.Vw > 0 ? 'var(--ok)' : '';
+  $('htr').setAttribute('stroke', R.Ph > 0 ? '#ff6b1a' : '#777');
+  $('tankw').setAttribute('fill', tcol(S.Tt)); $('tankw').setAttribute('opacity', .35);
+  $('thm').setAttribute('y', 386 - 36*Math.min(1, S.Tt/90)); $('thm').setAttribute('height', 36*Math.min(1, S.Tt/90));
+  $('gJt').setAttribute('stop-color', tcol(D.T1)); $('gJb').setAttribute('stop-color', tcol(D.T2));
+  $('jkt').setAttribute('opacity', R.Vw > 0 ? .62 : .32);
+  $('gauge').setAttribute('transform', `rotate(${(-120 + 240*(D.P + 1)/2.5).toFixed(1)} 760 42)`);
+  $('rot2').setAttribute('y', 440 - 52*S.Vc/400);
+  $('colv').setAttribute('fill', R.g.y > 0.05 ? '#e9ecef' : 'var(--vap)');
+  for(let i = 0; i < N; i++){ const dT = P.Twi[i] - P.ts[i], f = Math.max(0, Math.min(1, (dT - 8)/30));
+    const col = f > 0 ? `rgba(255,${Math.round(225 - 95*f)},${Math.round(60 - 50*f)},${(0.25 + 0.75*f).toFixed(2)})` : 'transparent';
+    WALL[i][0].setAttribute('fill', col); WALL[i][1].setAttribute('fill', col); }
+  drawZones(); probe(); zoneTable(); calc();
+  // trạng thái
+  const pill = $('pill'); let txt, cls; const boil = P.reg.some(k => k !== 'A' && k !== 'G');
+  if(S.ps || R.svOpen){ txt = R.svOpen ? 'Van an toàn xả' : 'Bảo vệ áp suất cao'; cls = 's-flt'; }
+  else if(P.reg.includes('K')){ txt = 'Khủng hoảng sôi'; cls = 's-warn'; }
+  else if(boil && R.Vw > 0){ txt = 'Đang bay hơi'; cls = 's-run'; }
+  else if(R.Ph > 0 || R.Vw > 0){ txt = 'Đang gia nhiệt'; cls = 's-trans'; }
+  else { txt = 'Dừng'; cls = 's-idle'; }
+  pill.textContent = txt; pill.className = 'pill ' + cls;
+  $('clk').textContent = clock(S.t);
+}
+function probe(){
+  const z = S.z/1000, i = Math.max(0, Math.min(N-1, Math.floor(z/DZ))), k = P.reg[i];
+  $('probe').setAttribute('transform', `translate(0 ${zY(z).toFixed(1)})`);
+  $('oZ').textContent = fm(S.z, 0) + ' mm';
+  const x = P.x[i];
+  const it = [['Dạng dòng', k + ' – ' + REG[k].n.split(' (')[0].split(' –')[0]], ['t môi chất', fm(P.Tr[i],1) + ' °C'], ['t vách trong', fm(P.Twi[i],1) + ' °C'], ['t nước nóng', fm((P.Tw[i]+P.Tw[i+1])/2,1) + ' °C'],
+    ['t_s tại chỗ', fm(P.ts[i],1) + ' °C'], ['Độ khô x', x < 0 ? fm(x,3) + ' (quá lạnh)' : (x >= 1 ? '1 (quá nhiệt)' : fm(x,3))], ['Độ rỗng φ', fm(P.vf[i]*100,0) + ' %'], ['q', fm(P.q[i]/1000,2) + ' kW/m²'],
+    ['α môi chất', fm(P.al[i],0) + ' W/(m²·K)'], ['q_th', fm(P.qc[i]/1000,1) + ' kW/m²'], ['p tại chỗ', fm(P.p[i],3) + ' bar'], ['t vách − t_s', fm(P.Twi[i] - P.ts[i],1) + ' K']];
+  $('probev').innerHTML = it.map(([a,b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+}
+function zoneStats(){ const st = {}; for(const k of ZORD) st[k] = {len:0, x0:null, x1:null, tw:-1e9};
+  for(let i = 0; i < N; i++){ const s = st[P.reg[i]]; s.len += DZ*1000; if(s.x0 === null) s.x0 = P.x[i]; s.x1 = P.x[i]; s.tw = Math.max(s.tw, P.Twi[i]); }
+  return st; }
+function zoneTable(){ const st = zoneStats();
+  $('ztb').innerHTML = ZORD.filter(k => st[k].len > 0).map(k => { const s = st[k];
+    const xs = s.x1 < 0 ? fm(s.x0,3) + ' … ' + fm(s.x1,3) : (s.x0 >= 1 ? '1' : fm(Math.max(s.x0,-1),2) + ' … ' + fm(Math.min(s.x1,1),2));
+    return `<tr><td><span class="sw-i" style="background:${REG[k].c}"></span>${k}</td><td>${REG[k].n}</td><td>${fm(s.len,0)}</td><td>${xs}</td><td>${fm(s.tw,1)}</td></tr>`; }).join(''); }
+
+/* ---------- Tính toán thế số ---------- */
+function meas(){ const p = D.P + PATM, ts = tsat(p), mw = R.Vw/3.6e6*RHOW, Q = mw*CPW*(D.T1 - D.T2);
+  const mc = S.Vc/3.6e6*999, Qc = mc*CPW*(D.T6 - D.T5), sub = ts - D.T3, sh = D.T4 - ts;
+  const hin = hl(D.T3), hout = sh > 0.5 ? hv(ts) + ip(W.cv, ts)*sh : NaN, mR = sh > 0.5 ? Q/(hout - hin) : NaN;
+  const d1 = D.T1 - ts, d2 = D.T2 - ts, dlm = d1 > 0 && d2 > 0 && Math.abs(d1 - d2) > 0.01 ? (d1 - d2)/Math.log(d1/d2) : (d1 + d2)/2;
+  return {p, ts, mw, Q, mc, Qc, sub, sh, hin, hout, mR, dlm, k: dlm > 0.1 ? Q/(AI*dlm) : 0, q: Q/AI}; }
+function calc(){
+  const m = meas(), r = (n, f, v) => `<div><span class="n">${n}</span><span class="f">${f}</span><span class="v">${v}</span></div>`;
+  let h = r('Áp suất tuyệt đối', `p = P1 + 1,013 = ${fs(D.P,3)} + 1,013`, fm(m.p,3) + ' bar');
+  h += r('Nhiệt độ sôi', 't<sub>s</sub> = f(p) – bảng hơi bão hòa R1233zd(E)', fm(m.ts,2) + ' °C');
+  h += r('Lưu lượng khối lượng nước nóng', `ṁ<sub>n</sub> = F1·ρ = ${fm(R.Vw,0)} l/h × ${RHOW} kg/m³`, fm(m.mw*1000,2) + ' g/s');
+  h += r('Nhiệt lượng cấp cho ống bay hơi', `Q = ṁ<sub>n</sub>·c<sub>p</sub>·(T1 − T2) = ${fm(m.mw,4)} × ${CPW} × (${fm(D.T1,2)} − ${fm(D.T2,2)})`, fm(m.Q,0) + ' W');
+  h += r('Mật độ dòng nhiệt trung bình', `q̄ = Q / A, A = π·d·L = π × 0,016 × 1,05 = ${fm(AI,4)} m²`, fm(m.q/1000,2) + ' kW/m²');
+  h += r('Độ chênh nhiệt độ trung bình', `Δt<sub>tb</sub> = (Δt<sub>1</sub> − Δt<sub>2</sub>)/ln(Δt<sub>1</sub>/Δt<sub>2</sub>), Δt<sub>1</sub> = T1 − t<sub>s</sub> = ${fm(D.T1 - m.ts,1)}, Δt<sub>2</sub> = T2 − t<sub>s</sub> = ${fm(D.T2 - m.ts,1)}`, fm(m.dlm,2) + ' K');
+  h += r('Hệ số truyền nhiệt (quy về mặt trong)', `k = Q / (A·Δt<sub>tb</sub>) = ${fm(m.Q,0)} / (${fm(AI,4)} × ${fm(m.dlm,2)})`, m.k ? fm(m.k,0) + ' W/(m²·K)' : '–');
+  h += r('Độ quá lạnh lỏng vào', `Δt<sub>ql</sub> = t<sub>s</sub> − T3 = ${fm(m.ts,2)} − ${fm(D.T3,2)}`, fm(m.sub,1) + ' K');
+  h += r('Độ quá nhiệt hơi ra', `Δt<sub>qn</sub> = T4 − t<sub>s</sub> = ${fm(D.T4,2)} − ${fm(m.ts,2)}`, m.sh > 0.5 ? fm(m.sh,1) + ' K' : '≈ 0 – hơi bão hòa ẩm');
+  if(m.sh > 0.5) h += r('Lưu lượng môi chất', `ṁ<sub>R</sub> = Q / (h<sub>ra</sub> − h<sub>vào</sub>) = ${fm(m.Q,0)} / (${fm(m.hout/1000,1)} − ${fm(m.hin/1000,1)}) kJ/kg`, fm(m.mR*1000,2) + ' g/s');
+  else h += r('Lưu lượng môi chất', 'Hơi ra là hơi ẩm: T4 = t<sub>s</sub>, không tính được ṁ<sub>R</sub> từ cân bằng nhiệt. Giá trị của mô hình:', fm(S.mr*1000,2) + ' g/s (x<sub>ra</sub> = ' + fm(Math.max(0,R.xo),2) + ')');
+  h += r('Nhiệt lượng ngưng tụ', `Q<sub>k</sub> = ṁ<sub>gn</sub>·c<sub>p</sub>·(T6 − T5) = ${fm(m.mc,4)} × ${CPW} × (${fm(D.T6,2)} − ${fm(D.T5,2)})`, fm(m.Qc,0) + ' W');
+  $('calc').innerHTML = h;
+  // khủng hoảng sôi
+  const c = C[0] || props(m.ts, m.p), qk = 0.131*c.hfg*Math.sqrt(c.rv)*Math.pow(c.sg*G0*(c.rl - c.rv), .25);
+  let qmx = 0, im = 0, twm = -1e9; for(let i = 0; i < N; i++){ if(P.q[i] > qmx){ qmx = P.q[i]; im = i; } twm = Math.max(twm, P.Twi[i]); }
+  const st = zoneStats();
+  let h2 = r('Mật độ dòng nhiệt tới hạn khi sôi trong thể tích (Kutateladze)', `q<sub>K</sub> = 0,131·r·√ρ″·[σ·g·(ρ′ − ρ″)]<sup>1/4</sup>, r = ${fm(c.hfg/1000,1)} kJ/kg, ρ″ = ${fm(c.rv,2)}, σ = ${fm(c.sg*1000,2)} mN/m`, fm(qk/1000,0) + ' kW/m²');
+  h2 += r('Mật độ dòng nhiệt tới hạn trong ống mô hình', `q<sub>th</sub> = ${KCHF.toString().replace('.',',')}·q<sub>K</sub>·(1 − x) (hệ số hiệu chỉnh giả định cho ống nhỏ, đứng, lưu lượng thấp)`, fm(KCHF*qk/1000,1) + ' kW/m² (x = 0)');
+  h2 += r('Mật độ dòng nhiệt cực đại trên ống', `q<sub>max</sub> tại z = ${fm((im+.5)*DZ*1000,0)} mm, vùng ${P.reg[im]}`, fm(qmx/1000,2) + ' kW/m²');
+  h2 += r('Nhiệt độ vách cao nhất', 't<sub>vách,max</sub> − t<sub>s</sub>', fm(twm,1) + ' °C (' + fm(twm - P.ts[N-1],1) + ' K)');
+  h2 += r('Vùng sôi màng K', 'chiều dài vùng có lớp hơi phủ vách (DNB)', st.K.len ? fm(st.K.len,0) + ' mm' : 'không có');
+  h2 += r('Vùng vách khô F + G', 'dòng phân tán và hơi quá nhiệt (α nhỏ)', fm(st.F.len + st.G.len,0) + ' mm');
+  h2 += r('Độ khô bắt đầu khô vách', 'x<sub>kv</sub> giảm khi mật độ dòng nhiệt tăng (giả định)', fm(R.xdo,2));
+  $('calc2').innerHTML = h2;
+}
+
+/* ---------- Đồ thị ---------- */
+function chart(svg, series, o){
+  o = o || {}; const Wd = +svg.getAttribute('viewBox').split(' ')[2], Hd = +svg.getAttribute('viewBox').split(' ')[3], Lm = 46, Rr = o.right ? 54 : 12, Tp = 10, B = 26; svg.innerHTML = '';
+  const xs = series.flatMap(s => s.pts.map(p => p[0])); if(!xs.length){ const t = el('text', {x:Wd/2, y:Hd/2, 'text-anchor':'middle'}, svg); t.textContent = o.empty || 'Chưa có số liệu'; return; }
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if(x1 - x0 < 1e-9){ x0 -= 1; x1 += 1; } if(o.x0 !== undefined) x0 = o.x0; if(o.x1 !== undefined) x1 = o.x1;
+  const rng = side => { const ys = series.filter(s => (s.right||false) === side).flatMap(s => s.pts.map(p => p[1])).filter(isFinite); if(!ys.length) return null; let a = Math.min(...ys), b = Math.max(...ys);
+    if(o.zero && !side) a = Math.min(a, 0); if(side && o.rzero) a = Math.min(a, 0); const d = (b - a) || 1; return [a - d*.06, b + d*.08]; };
+  const yl = rng(false), yr = rng(true);
+  const X = x => Lm + (x - x0)/(x1 - x0)*(Wd - Lm - Rr);
+  const Y = (y, r) => { const q = r ? yr : yl; return Hd - B - (y - q[0])/(q[1] - q[0])*(Hd - B - Tp); };
+  for(let i=0;i<=4;i++){ const yy = Tp + i*(Hd - B - Tp)/4; el('line', {x1:Lm, x2:Wd-Rr, y1:yy, y2:yy, class:'ax'}, svg);
+    if(yl){ const v = yl[1] - i*(yl[1]-yl[0])/4; const t = el('text', {x:Lm-5, y:yy+4, 'text-anchor':'end'}, svg); t.textContent = fm(v, Math.abs(v) < 10 ? 1 : 0); }
+    if(yr){ const v = yr[1] - i*(yr[1]-yr[0])/4; const t = el('text', {x:Wd-Rr+5, y:yy+4}, svg); t.textContent = fm(v, o.rdec !== undefined ? o.rdec : 0); } }
+  for(let i=0;i<=4;i++){ const xv = x0 + i*(x1-x0)/4; const t = el('text', {x:X(xv), y:Hd-8, 'text-anchor': i===0 ? 'start' : (i===4 ? 'end' : 'middle')}, svg); t.textContent = o.xfmt ? o.xfmt(xv) : fm(xv,0); }
+  for(const s of series){ const pts = s.pts.filter(p => isFinite(p[1])); if(!pts.length) continue;
+    el('polyline', {points: pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1], s.right).toFixed(1)).join(' '), fill:'none', stroke:s.c, 'stroke-width':s.w || 2, 'stroke-dasharray':s.dash || '', 'stroke-linejoin':'round'}, svg); }
+  if(o.xl){ const t = el('text', {x:Wd-Rr, y:Hd-B-5, 'text-anchor':'end'}, svg); t.textContent = o.xl; }
+  if(o.yl){ const t = el('text', {x:Lm+5, y:Tp+10}, svg); t.textContent = o.yl; }
+}
+/* biên dạng: trục ngang nhiệt độ, trục đứng chiều cao – như hình trong catalogue */
+function chartProfile(){
+  const svg = $('chP'); svg.innerHTML = ''; const Wd = 640, Hd = 420, Lm = 50, Rr = 60, Tp = 12, B = 30;
+  let t0 = 1e9, t1 = -1e9;
+  for(let i = 0; i < N; i++){ for(const v of [P.Tr[i], P.Twi[i], P.Tw[i], P.ts[i]]){ t0 = Math.min(t0, v); t1 = Math.max(t1, v); } }
+  t1 = Math.max(t1, P.Tw[N]); t0 = Math.floor((t0 - 2)/5)*5; t1 = Math.ceil((t1 + 2)/5)*5; if(t1 - t0 < 20) t1 = t0 + 20;
+  const X = t => Lm + (t - t0)/(t1 - t0)*(Wd - Lm - Rr), Y = z => Hd - B - z/L*(Hd - B - Tp);
+  for(const z of ZONES){ const y1 = Y((z.i1+1)*DZ), y0 = Y(z.i0*DZ);
+    el('rect', {x:Lm, y:y1, width:Wd - Lm - Rr, height:y0 - y1, fill:REG[z.k].c, opacity:.35}, svg);
+    if(y0 - y1 > 12){ const t = el('text', {x:Wd - Rr + 10, y:(y0+y1)/2 + 5, class:'zt'}, svg); t.textContent = z.k; } }
+  const nx = 5; for(let i = 0; i <= nx; i++){ const tv = t0 + i*(t1 - t0)/nx, xx = X(tv); el('line', {x1:xx, x2:xx, y1:Tp, y2:Hd-B, class:'ax'}, svg);
+    const t = el('text', {x:xx, y:Hd - 10, 'text-anchor':'middle'}, svg); t.textContent = fm(tv, 0); }
+  for(let i = 0; i <= 7; i++){ const z = i*0.15, yy = Y(z); el('line', {x1:Lm, x2:Wd - Rr, y1:yy, y2:yy, class:'ax'}, svg);
+    const t = el('text', {x:Lm - 5, y:yy + 4, 'text-anchor':'end'}, svg); t.textContent = fm(z*1000, 0); }
+  const zc = i => (i + .5)*DZ, line = (f, c, w, dash) => el('polyline', {points: Array.from({length:N}, (_, i) => X(f(i)).toFixed(1) + ',' + Y(zc(i)).toFixed(1)).join(' '), fill:'none', stroke:c, 'stroke-width':w, 'stroke-dasharray':dash || '', 'stroke-linejoin':'round'}, svg);
+  el('polyline', {points: Array.from({length:N+1}, (_, i) => X(P.Tw[i]).toFixed(1) + ',' + Y(i*DZ).toFixed(1)).join(' '), fill:'none', stroke:'var(--c1)', 'stroke-width':2.2}, svg);
+  line(i => P.ts[i], 'var(--c5)', 1.6, '6 4'); line(i => P.Twi[i], 'var(--c6)', 2.6); line(i => P.Tr[i], 'var(--c3)', 2.6);
+  const zp = S.z/1000; el('line', {x1:Lm, x2:Wd - Rr, y1:Y(zp), y2:Y(zp), stroke:'var(--accent)', 'stroke-dasharray':'4 4'}, svg);
+  let t = el('text', {x:Wd - Rr, y:Hd - B - 6, 'text-anchor':'end'}, svg); t.textContent = 't, °C';
+  t = el('text', {x:Lm + 5, y:Tp + 12}, svg); t.textContent = 'z, mm';
+}
+function chartQ(){
+  const zc = i => (i + .5)*DZ*1000;
+  chart($('chQ'), [{c:'var(--crit)', dash:'6 4', pts:Array.from({length:N}, (_, i) => [zc(i), P.reg[i] === 'A' || P.x[i] >= XFB ? NaN : P.qc[i]/1000])},
+    {c:'var(--c2)', w:2.4, pts:Array.from({length:N}, (_, i) => [zc(i), P.q[i]/1000])},
+    {c:'var(--c4)', right:true, pts:Array.from({length:N}, (_, i) => [zc(i), Math.max(0, P.al[i])])}], {right:true, zero:true, rzero:true, x0:0, x1:1050, xl:'z, mm', yl:'kW/m²'});
+}
+const H = [];
+function charts(){
+  const s = (i, c, right) => ({c, right, pts: H.map(h => [h[0], h[i]])}), xf = clock;
+  chart($('ch1'), [s(1,'var(--c1)'), s(2,'var(--c2)'), s(3,'var(--c5)'), s(4,'var(--c4)'), s(5,'var(--c6)')], {xfmt:xf, yl:'°C'});
+  chart($('ch2'), [s(6,'var(--crit)'), s(7,'var(--c2)'), s(8,'var(--c3)'), s(9,'var(--c4)', true)], {xfmt:xf, right:true, rdec:2, zero:true, yl:'W'});
+}
+
+/* ---------- Bảng ghi số liệu ---------- */
+const REC = [];
+function record(){
+  const m = meas(), st = zoneStats(); let twm = -1e9; for(let i = 0; i < N; i++) twm = Math.max(twm, P.Twi[i]);
+  const out = m.sh > 0.5 ? 'quá nhiệt ' + fm(m.sh,1) + ' K' : 'hơi ẩm x≈' + fm(Math.max(0, R.xo),2);
+  const r = {n: REC.length + 1, t: clock(S.t), P: D.P, ts: m.ts, T1: D.T1, T2: D.T2, F1: R.Vw, V1: S.valve, T3: D.T3, T4: D.T4, Q: m.Q, q: m.q/1000, out, tw: twm};
+  for(const k of ZORD) r[k] = st[k].len;
+  REC.push(r); drawRec(); log('Ghi điểm đo số ' + r.n + ': P1 = ' + fs(D.P,3) + ' bar g, T1 = ' + fm(D.T1,1) + ' °C, V1 = ' + S.valve + ' %.');
+}
+function drawRec(){
+  $('tb').innerHTML = REC.map(r => `<tr><td>${r.n}</td><td>${r.t}</td><td>${fs(r.P,3)}</td><td>${fm(r.ts,1)}</td><td>${fm(r.T1,1)}</td><td>${fm(r.T2,1)}</td><td>${fm(r.F1,0)}</td><td>${r.V1}</td><td>${fm(r.T3,1)}</td><td>${fm(r.T4,1)}</td><td>${fm(r.Q,0)}</td><td>${fm(r.q,2)}</td><td class="l">${r.out}</td>` +
+    ZORD.map(k => `<td>${r[k] ? fm(r[k],0) : ''}</td>`).join('') + `<td>${fm(r.tw,1)}</td></tr>`).join('');
+  const svg = $('ch3'); svg.innerHTML = '';
+  if(!REC.length){ const t = el('text', {x:450, y:115, 'text-anchor':'middle'}, svg); t.textContent = 'Bấm «Ghi điểm đo» để vẽ bản đồ dạng dòng chảy theo từng điểm đo'; return; }
+  const n = REC.length, Lm = 52, Wd = 900, Hd = 230, B = 30, Tp = 8, bw = Math.min(46, (Wd - Lm - 10)/n*0.7);
+  for(let i = 0; i <= 7; i++){ const z = i*150, yy = Hd - B - z/1050*(Hd - B - Tp); el('line', {x1:Lm, x2:Wd - 10, y1:yy, y2:yy, class:'ax'}, svg);
+    const t = el('text', {x:Lm - 5, y:yy + 4, 'text-anchor':'end'}, svg); t.textContent = z; }
+  REC.forEach((r, j) => { const cx = Lm + (j + .5)*(Wd - Lm - 10)/n; let z = 0;
+    for(const k of ['A','B','K','C','D','E','F','G']){ if(!r[k]) continue; const y0 = Hd - B - z/1050*(Hd - B - Tp), y1 = Hd - B - (z + r[k])/1050*(Hd - B - Tp);
+      el('rect', {x:cx - bw/2, y:y1, width:bw, height:y0 - y1, fill:REG[k].c, stroke:'var(--eqs)', 'stroke-width':.6}, svg);
+      if(y0 - y1 > 13){ const t = el('text', {x:cx, y:(y0+y1)/2 + 4, 'text-anchor':'middle', class:'zt'}, svg); t.textContent = k; } z += r[k]; }
+    const t = el('text', {x:cx, y:Hd - 10, 'text-anchor':'middle'}, svg); t.textContent = '#' + r.n; });
+  const t = el('text', {x:Lm + 5, y:Tp + 12}, svg); t.textContent = 'z, mm';
+}
+function csv(){
+  const head = ['STT','Gio','P1_barg','ts_C','T1_C','T2_C','F1_l/h','V1_%','T3_C','T4_C','Q_W','q_kW/m2','Hoi_ra'].concat(ZORD.map(k => k + '_mm')).concat(['t_vach_max_C']);
+  const rows = [head].concat(REC.map(r => [r.n, r.t, r.P.toFixed(3), r.ts.toFixed(2), r.T1.toFixed(1), r.T2.toFixed(1), r.F1.toFixed(0), r.V1, r.T3.toFixed(1), r.T4.toFixed(1), r.Q.toFixed(0), r.q.toFixed(2), r.out].concat(ZORD.map(k => r[k].toFixed(0))).concat([r.tw.toFixed(1)])));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.join(';')).join('\r\n')], {type:'text/csv'})); a.download = 'WL210_so_lieu_bay_hoi.csv'; a.click();
+}
+
+/* ---------- Trạng thái đầu ---------- */
+const PRE = {
+  std:   {s:{main:true, set:45, stage:2, valve:35, Vc:250, Tcw:14}, pa:0, msg:'Vận hành chuẩn: nước nóng 45 °C, bơm cấp 2, V1 35 %, nước giải nhiệt 250 l/h ở 14 °C.'},
+  all:   {s:{main:true, set:50, stage:2, valve:9, Vc:250, Tcw:14}, pa:0, msg:'Lưu lượng môi chất nhỏ (V1 9 %): dọc ống thấy lần lượt dòng bọt, dòng nút, dòng hình khuyên, dòng phân tán và hơi quá nhiệt.'},
+  sh:    {s:{main:true, set:55, stage:2, valve:5, Vc:250, Tcw:14}, pa:0, msg:'Van V1 khép nhỏ 5 %: môi chất bay hơi hết ở nửa dưới ống, phần trên là hơi quá nhiệt.'},
+  wet:   {s:{main:true, set:40, stage:2, valve:100, Vc:250, Tcw:14}, pa:0, msg:'Van V1 mở hết: lưu lượng môi chất lớn, hơi ra khỏi ống là hơi bão hòa ẩm.'},
+  crisis:{s:{main:true, set:75, stage:3, valve:35, Vc:320, Tcw:12}, pa:0, msg:'Nước nóng 75 °C, áp suất thấp: mật độ dòng nhiệt vượt giá trị tới hạn – sôi màng (khủng hoảng sôi). Hạ dần nhiệt độ nước nóng để vách ướt lại.'},
+  air:   {s:{main:true, set:45, stage:2, valve:35, Vc:250, Tcw:14}, pa:0.25, msg:'Trong mạch môi chất có khoảng 250 mbar khí không ngưng: áp suất tăng, ngưng tụ kém. Chạy bơm tia nước để hút khí.'},
+  cold:  {s:{main:false, set:45, stage:2, valve:35, Vc:0, Tcw:14}, pa:0, msg:'Khởi đầu nguội: mô hình ở nhiệt độ phòng 28 °C, chưa mở nước giải nhiệt, nguồn tắt.'},
+};
+function preset(k){
+  const p = PRE[k];
+  Object.assign(S, p.s, {t:0, jet:false, ps:false, mR:MR0, htr:false});
+  S.Tt = p.s.main ? p.s.set : TAMB; S.Ts = p.s.main ? p.s.Tcw + 3 : TAMB; S.na = airFor(S.Ts, p.pa); S.mr = 0.003;
+  P.fb.fill(0); P.rho.fill(1250); delete R.T2; R.Qe = undefined; R.xdo = 0.85;
+  // chạy nhanh để đạt trạng thái gần ổn định (giữ nhiệt độ nước nóng ở giá trị đặt)
+  const steps = p.s.main ? 260 : 20;
+  for(let i = 0; i < steps; i++){ if(p.s.main) S.Tt = p.s.set; step(i < 200 ? 2 : 1, true); }
+  S.t = 0; solveProfile(); step(1e-3, true); S.t = 0;
+  Object.assign(D, {T1:S.Tt, T2:R.Vw > 0 ? R.T2 : S.Tt, T3:S.Tin, T4:R.T4, T5:S.Tcw, T6:R.T6, T7:S.Ts, P:R.g.p - PATM});
+  H.length = 0; lastH = -9; $('log').innerHTML = ''; log(p.msg);
+  $('rSet').value = S.set; $('rV1').value = S.valve; $('rVc').value = S.Vc; $('rTc').value = S.Tcw;
+  render(); charts(); chartProfile(); chartQ();
+}
+
+/* ---------- Sự kiện ---------- */
+$('spd').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; S.speed = +b.dataset.s; for(const x of $('spd').children) x.setAttribute('aria-pressed', x === b); });
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => preset(b.dataset.p));
+$('bMain').onclick = () => { S.main = !S.main; log(S.main ? 'Bật công tắc nguồn: bộ điều nhiệt, điện trở và bơm nước nóng có điện.' : 'Tắt công tắc nguồn: dừng điện trở và bơm nước nóng.'); };
+$('stg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; S.stage = +b.dataset.v; log(S.stage ? 'Bơm nước nóng chạy cấp ' + S.stage + ' (' + PUMP[S.stage] + ' l/h).' : 'Tắt bơm nước nóng.'); });
+function tPump(){ S.stage = S.stage ? 0 : 2; log(S.stage ? 'Bơm nước nóng chạy cấp 2.' : 'Tắt bơm nước nóng.'); }
+$('rSet').oninput = e => S.set = +e.target.value; $('rSet').onchange = () => log('Đặt bộ điều nhiệt nước nóng ' + S.set + ' °C.');
+$('rV1').oninput = e => S.valve = +e.target.value; $('rV1').onchange = () => log('Chỉnh van V1: ' + S.valve + ' %.');
+$('rVc').oninput = e => S.Vc = +e.target.value; $('rVc').onchange = () => log('Lưu lượng nước giải nhiệt ' + S.Vc + ' l/h.' + (S.Vc < 320 && S.Vc > 0 ? ' (Catalogue yêu cầu tối thiểu 320 l/h.)' : ''), S.Vc === 0 ? 'w' : '');
+$('rTc').oninput = e => S.Tcw = +e.target.value; $('rTc').onchange = () => log('Nhiệt độ nước giải nhiệt vào ' + fm(S.Tcw,1) + ' °C.' + (S.Tcw > 16 ? ' Cao hơn 16 °C – áp suất ngưng tụ tăng; catalogue khuyến nghị dùng máy làm lạnh nước WL 110.20.' : ''), S.Tcw > 16 ? 'w' : '');
+$('rZ').oninput = e => { S.z = +e.target.value; probe(); chartProfile(); };
+function tJet(){ S.jet = !S.jet; log(S.jet ? 'Mở V3, chạy bơm tia nước hút khí ra khỏi mạch môi chất (hút cả hơi môi chất – chỉ chạy thời gian ngắn).' : 'Đóng V3, dừng bơm tia nước.'); }
+$('bJet').onclick = tJet;
+$('bAir').onclick = () => { S.na += airFor(S.Ts, 0.02); log('Lọt thêm 20 mbar không khí vào mạch môi chất.', 'w'); };
+for(const [id, fn] of [['kJP', tJet], ['kPump', tPump], ['kV1', () => { $('rV1').focus(); }]]){ $(id).addEventListener('click', fn); $(id).addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fn(); } }); }
+$('bRec').onclick = record; $('bCsv').onclick = csv; $('bClr').onclick = () => { REC.length = 0; drawRec(); };
+$('zleg').innerHTML = ZORD.map(k => `<span><i class="box" style="background:${REG[k].c}"></i>${k} – ${REG[k].n}</span>`).join('');
+$('assump').innerHTML = [
+  'Kích thước theo catalogue WL 210: ống bay hơi Ø16/24 mm dài 1050 mm, điện trở 2 kW, R1233zd(E) nạp 1,2 kg. Vỏ bọc nước nóng, lưu lượng 3 cấp bơm (90 – 150 – 220 l/h), bình nước nóng 12 lít, ống xoắn ngưng tụ UA = 120 W/K, thể tích khí trong bình góp 3 lít là giá trị giả định.',
+  'Ống chia ' + N + ' đoạn; nước nóng đi xuống, môi chất đi lên (ngược chiều), giải cân bằng năng lượng từng đoạn; áp suất dọc ống kể cả cột thủy tĩnh của hỗn hợp.',
+  'Phía môi chất: lỏng một pha – đối lưu cưỡng bức và tự nhiên; sôi bọt – Cooper; sôi trong ống – thêm thành phần đối lưu (hệ số F theo X<sub>tt</sub>); sôi màng – Bromley; dòng phân tán và hơi – Dittus–Boelter phía hơi. Vách thủy tinh λ = 1,15 W/(m·K) chiếm phần lớn nhiệt trở.',
+  'Độ khô thực và độ rỗng: mô hình Levy (kể đến sôi quá lạnh) và Zivi. Ranh giới dạng dòng theo độ rỗng: bọt &lt; 25 %, nút &lt; 75 %, hình khuyên đến khi khô vách.',
+  'Khủng hoảng sôi: q<sub>th</sub> = ' + String(KCHF).replace('.', ',') + '·q<sub>Kutateladze</sub>·(1 − x), tăng theo độ quá lạnh (Ivey–Morris); vách ướt lại khi độ quá nhiệt vách &lt; ' + DTMFB + ' K. Hệ số ' + String(KCHF).replace('.', ',') + ' chọn để hiện tượng xảy ra trong phạm vi nhiệt độ nước nóng của mô hình (60 – 80 °C).',
+  'Lưu lượng môi chất do tuần hoàn tự nhiên, điều chỉnh bằng van V1 (đặc tính gần đồng phần trăm). Rơ-le áp suất ngắt điện trở và bơm ở +1,2 bar g, đóng lại ở +0,9 bar g; van an toàn mở ở +1,5 bar g (giả định).',
+  'Tính chất nhiệt động R1233zd(E) lấy từ CoolProp; độ nhớt, hệ số dẫn nhiệt, sức căng bề mặt dùng tương quan ước lượng (CoolProp chưa có mô hình truyền chất cho môi chất này).',
+  'Số liệu mô phỏng chỉ minh họa xu hướng, không thay cho số đo trên mô hình thật. Ký hiệu T1 … T7, F1, F2, P1, V1 … V3 là quy ước của ứng dụng – đối chiếu với sơ đồ dán trên bảng máy khi dạy.'
+].map(s => `<li>${s}</li>`).join('');
+
+/* ---------- Vòng lặp ---------- */
+let last = performance.now(), lastH = -9, lastR = 0, lastSolve = 0;
+S.z = 525;
+function tick(now){
+  const dtReal = Math.min(.1, (now - last)/1000); last = now;
+  const dtSim = dtReal*S.speed;
+  if(dtSim > 0){ const n = Math.max(1, Math.ceil(dtSim/0.5)); const doSolve = now - lastSolve > 70;
+    if(doSolve) lastSolve = now;
+    for(let i = 0; i < n; i++){ step(dtSim/n, doSolve && i === 0);
+      if(R.ev === 1){ log('Khủng hoảng sôi: mật độ dòng nhiệt vượt giá trị tới hạn, lớp hơi phủ vách ống – nhiệt độ vách tăng vọt.', 'c'); }
+      if(R.ev === -1 && !P.reg.includes('K')){ log('Vách ống ướt trở lại: sôi màng chuyển về sôi bọt.'); }
+      R.ev = 0;
+      if(R.evPs === 1) log('Rơ-le áp suất tác động ở ' + fs(R.g.p - PATM, 2) + ' bar g: ngắt điện trở và bơm nước nóng.', 'c');
+      if(R.evPs === -1) log('Áp suất giảm còn ' + fs(R.g.p - PATM, 2) + ' bar g: rơ-le áp suất đóng lại.');
+      R.evPs = 0;
+      if(R.svOpen && !R.svLog){ log('Van an toàn mở: xả môi chất ra ngoài!', 'c'); } R.svLog = R.svOpen;
+      if(S.mR < 1.0 && !R.lowLog){ log('Lượng môi chất trong mạch còn ' + fm(S.mR, 2) + ' kg – thiếu môi chất, cần nạp bổ sung.', 'w'); R.lowLog = true; }
+    }
+    sense(dtSim);
+    if(S.t - lastH >= 1){ lastH = S.t; let twm = -1e9; for(let i = 0; i < N; i++) twm = Math.max(twm, P.Twi[i]);
+      H.push([S.t, D.T1, D.T2, tsat(R.g.p), D.T4, twm, R.Ph, R.Qe, R.Qc, D.P]); if(H.length > 1200) H.shift(); }
+  }
+  animate(dtReal);
+  if(now - lastR > 250){ lastR = now; render(); charts(); chartProfile(); chartQ(); }
+  requestAnimationFrame(tick);
+}
+preset('std'); drawRec();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

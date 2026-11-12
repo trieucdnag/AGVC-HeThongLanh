@@ -5,7 +5,7 @@ AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC Motcap       -> chạy ứng dụng Một cấp nén (cổng 8501)
     AGVC KhoLanh | HaiCap | GhepTang | MoPhongAC_Inverter | MoPhongKhoLanh | MoPhongHapThu | MoPhongVRV |
                          MoPhongAC_Non_Inverter | DieuKhienSuCoKhoLanh | MoPhongWaterChiller | MoPhongMayDaVien | MoPhongTuLanhSBS | MoPhongTuLanhMono | MoPhongTuLanhInverter | MoPhongMoHinhKhoLanh |
-                         MoPhongNapGasTuLanh | MoPhongNapGasAC | MoPhongNgungTu | MoPhongET411C | MoPhongET422 | MoPhongWL102
+                         MoPhongNapGasTuLanh | MoPhongNapGasAC | MoPhongNgungTu | MoPhongET411C | MoPhongET422 | MoPhongWL102 | MoPhongWL210
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
 Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đó, không hiện menu. Tài khoản HiveMQ do người dùng tự nhập
 ở thanh bên và lưu vào config.json.
@@ -54,6 +54,7 @@ APPS = {
     "MoPhongET411C": ("AGVC_MoPhongET411C", 8520, "Mô phỏng mô hình hệ thống lạnh nén hơi GUNT ET 411C"),
     "MoPhongET422": ("AGVC_MoPhongET422", 8521, "Mô phỏng mô hình điều chỉnh năng suất lạnh và sự cố GUNT ET 422"),
     "MoPhongWL102": ("AGVC_MoPhongWL102", 8522, "Mô phỏng mô hình thí nghiệm thay đổi trạng thái chất khí GUNT WL 102"),
+    "MoPhongWL210": ("AGVC_MoPhongWL210", 8523, "Mô phỏng mô hình thí nghiệm quá trình bay hơi GUNT WL 210"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 

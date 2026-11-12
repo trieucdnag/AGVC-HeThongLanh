@@ -48,6 +48,7 @@ MO_TA = {
     "mo-phong-et411c": "Mô phỏng mô hình hệ thống lạnh nén hơi GUNT ET 411C",
     "mo-phong-et422": "Mô phỏng mô hình điều chỉnh năng suất lạnh và sự cố GUNT ET 422",
     "mo-phong-wl102": "Mô phỏng mô hình thí nghiệm thay đổi trạng thái chất khí GUNT WL 102",
+    "mo-phong-wl210": "Mô phỏng mô hình thí nghiệm quá trình bay hơi GUNT WL 210",
 }
 
 

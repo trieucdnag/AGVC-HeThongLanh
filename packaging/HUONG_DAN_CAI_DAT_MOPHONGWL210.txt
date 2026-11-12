@@ -1,0 +1,27 @@
+AGVC – MÔ PHỎNG MÔ HÌNH THÍ NGHIỆM QUÁ TRÌNH BAY HƠI (GUNT WL 210)
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Mô phỏng theo thời gian mô hình GUNT WL 210: môi chất R1233zd(E) bay hơi trong ống thủy tinh hai lớp, nước nóng
+chảy ngược chiều trong vỏ bọc; bình góp có ống xoắn ngưng tụ, van điều chỉnh lưu lượng môi chất, bơm tia nước hút
+chân không. Quan sát các dạng dòng chảy khi bay hơi (lỏng chưa sôi, sôi quá lạnh, dòng bọt, dòng nút, dòng hình
+khuyên, dòng phân tán, hơi quá nhiệt) và khủng hoảng sôi; biên dạng nhiệt độ dọc ống, tính toán thế số, bảng ghi
+số liệu, xuất CSV. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng quá trình bay hơi WL 210" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong WL 210" → file "AGVC - Mo phong WL 210.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8523).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
+- Windows: Start Menu → "AGVC - Mô phỏng quá trình bay hơi WL 210 (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong WL 210/AGVC" MoPhongWL210 --lan
+- Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8523
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
