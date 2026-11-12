@@ -4,12 +4,12 @@
 
 ![](../docs/images/lap_rap_he_thong_lanh.png)
 
-Ứng dụng thực hành **lắp ráp sơ đồ hệ thống lạnh bằng kéo thả**. Chọn hệ thống trên menu → các **thiết bị chính,
-thiết bị phụ và đồng hồ áp suất** của hệ thống đó có sẵn trên sơ đồ (bày xáo trộn). Sinh viên kéo sắp xếp, xoay cho phù hợp,
-nối các cửa bằng ống đồng, nối đồng hồ bằng ống mềm vào điểm đo, bấm **Kiểm tra** để đối chiếu với nguyên lý, sửa lỗi
-rồi **Vận hành** để thấy môi chất tuần hoàn: màu ống theo trạng thái môi chất, chấm trắng chạy theo chiều dòng, đồng hồ
-chỉ áp suất (bar dư, psi) và nhiệt độ bão hòa, thiết bị quay – quạt chạy, **nguyên lý từng bước** tô sáng từng thiết bị.
-Chạy hoàn toàn trong trình duyệt, không cần Internet.
+Ứng dụng thực hành **lắp ráp sơ đồ hệ thống lạnh bằng kéo thả**. **Thiết bị và sơ đồ của từng hệ thống lấy theo ứng
+dụng mô phỏng tương ứng trong bộ AGVC** (cùng thiết bị, cùng cách bố trí, cùng kiểu vẽ và màu ống). Chọn hệ thống trên
+menu → toàn bộ **thiết bị chính và thiết bị phụ** của hệ thống có sẵn trên sơ đồ (bày xáo trộn). Sinh viên kéo sắp xếp,
+xoay, lật cho phù hợp, nối các cửa bằng ống, bấm **Kiểm tra** để đối chiếu với nguyên lý, sửa lỗi rồi **Vận hành** để thấy
+môi chất tuần hoàn: màu ống theo trạng thái môi chất, dải trắng chạy theo chiều dòng, máy nén – quạt – bơm quay,
+**nguyên lý từng bước** tô sáng từng thiết bị. Chạy hoàn toàn trong trình duyệt, không cần Internet.
 
 ## Chạy trên máy
 
@@ -33,26 +33,25 @@ Cũng có thể mở thẳng `lap_rap.html` bằng trình duyệt, không cần 
 | App URL (gợi ý) | `agvc-lap-rap` |
 | Python version | 3.12 |
 
-## 13 hệ thống lạnh (tổng hợp từ bộ AGVC)
+## 13 hệ thống lạnh – thiết bị theo sơ đồ của ứng dụng gốc
 
-| Nhóm | Hệ thống | Thiết bị chính | Thiết bị phụ | Đồng hồ | Chế độ | Nguồn trong bộ AGVC |
-|---|---|---|---|---|---|---|
-| Cơ bản | Một cấp nén, TXV – R404A | 4 | 5 | LP, HP | – | AGVC_Motcap, AGVC_MoPhongET411C |
-| Điều hòa | Máy điều hòa 1 chiều Non-Inverter, ống mao – R32 | 4 | 4 | Đồng hồ nạp gas (van 3 ngả) | – | AGVC_MoPhongAC_Non_Inverter, AGVC_MoPhongNapGasAC |
-| Điều hòa | Máy điều hòa 2 chiều Inverter, van 4 ngả, EEV – R32 | 4 | 4 | Đồng hồ đa năng (van 3 ngả) | Làm lạnh / Sưởi | AGVC_MoPhongAC_Inverter |
-| Kho lạnh | Kho đông – kho mát một máy nén, EPR, van một chiều | 6 | 8 | HP, LP, LP dàn mát | – | AGVC_KhoLanh, AGVC_MoPhongKhoLanh |
-| Kho lạnh | Cụm 3 máy nén song song, ống góp, tách dầu | 6 | 8 | HP, LP | Luân phiên máy dự phòng | AGVC_MoPhongKhoLanh |
-| Kho lạnh | Kho lạnh có điều chỉnh năng suất: KVP, KVC, KVL, KVR, hồi nhiệt | 6 | 11 | HP, LP, LP buồng lạnh | – | AGVC_MoPhongET422, AGVC_DieuKhienSuCoKhoLanh, AGVC_MoPhongMoHinhKhoLanh |
-| Công nghiệp | Hai cấp nén, bình trung gian ống xoắn – NH3 | 6 | 4 | LP, MP, HP | – | AGVC_HaiCap |
-| Công nghiệp | Ghép tầng R404A / R23, bình giãn nở | 7 | 4 | 2 × (LP, HP) | – | AGVC_GhepTang |
-| Tủ lạnh – máy đá | Tủ lạnh mono 2 cửa, ống mao hàn ống hút | 4 | 3 | LP (ống nạp) | – | AGVC_MoPhongTuLanhMono, AGVC_MoPhongNapGasTuLanh |
-| Tủ lạnh – máy đá | Tủ lạnh Side-by-Side Inverter, EEV 3 ngả, 2 dàn | 5 | 4 | LP, HP (psig) | Lạnh ngăn đông / ngăn mát | AGVC_MoPhongTuLanhSBS, AGVC_MoPhongTuLanhInverter |
-| Tủ lạnh – máy đá | Máy đá viên, van gas nóng ra đá | 5 | 5 | LP, HP | Làm đá / Ra đá | AGVC_MoPhongMayDaVien |
-| Trung tâm | Water Chiller giải nhiệt nước, máy nén ly tâm, tháp, AHU, FCU | 4 | 5 | HP, LP, 2 đồng hồ nước | – | AGVC_MoPhongWaterChiller |
-| Trung tâm | Máy lạnh hấp thụ LiBr – nước (sơ đồ một cấp) | 5 | 3 | 2 chân không kế (kPa) | – | AGVC_MoPhongHapThu |
+| Hệ thống | Thiết bị chính | Thiết bị phụ | Chế độ | Ứng dụng gốc |
+|---|---|---|---|---|
+| Một cấp nén – R404A | Máy nén, dàn ngưng tụ, van tiết lưu nhiệt, dàn bay hơi | Bình chứa cao áp, phin lọc, mắt ga | – | AGVC_Motcap |
+| Máy điều hòa Non-Inverter – R32 | Máy nén rôto, dàn ngưng, ống mao, dàn bay hơi | Phin lọc, van 2 ngả, van 3 ngả, bình tách lỏng | – | AGVC_MoPhongAC_Non_Inverter |
+| Máy điều hòa Inverter – R32 | Máy nén biến tần, dàn ngưng, van EEV, dàn bay hơi | Phin lọc, van 2 ngả, van 3 ngả, bình tách lỏng | – | AGVC_MoPhongAC_Inverter |
+| Kho đông – kho mát một máy nén – R404A | Máy nén, dàn ngưng tụ, 2 van tiết lưu, 2 dàn bay hơi | Bình chứa, van EPR, van một chiều | – | AGVC_KhoLanh |
+| Kho lạnh cụm 3 máy nén song song – R404A | 3 máy nén nửa kín, dàn ngưng, 2 TXV, 2 dàn lạnh | Ống góp đẩy – hút, bình tách dầu, bình chứa, phin lọc, mắt ga, 2 SV, EPR, van một chiều | Luân phiên máy dự phòng | AGVC_MoPhongKhoLanh |
+| Kho lạnh có điều chỉnh năng suất (ET 422) – R404A | Máy nén, dàn ngưng tụ, 2 TXV, 2 dàn bay hơi | Tách dầu, KVR, NRD, bình chứa, phin lọc – sấy, kính xem lỏng, 2 lưu lượng kế, 2 hồi nhiệt, SV1 – SV4, NRV, NRV xả đá, KVP, KVL, KVC | – | AGVC_MoPhongET422 |
+| Hai cấp nén – NH3 | Máy nén hạ áp, cao áp, dàn ngưng, van tiết lưu chính, dàn bay hơi, bình trung gian | Van tiết lưu phụ | – | AGVC_HaiCap |
+| Ghép tầng R23 / R404A | 2 máy nén, thiết bị ngưng tụ – bay hơi, dàn ngưng tầng cao, dàn bay hơi tầng thấp, 2 van tiết lưu | Bình giãn nở | – | AGVC_GhepTang |
+| Tủ lạnh mono 2 cửa – R600a | Máy nén, dàn ngưng đối lưu tự nhiên, ống mao hàn ống hút, dàn lạnh | Ống sưởi khung tủ, phin lọc, bình tích lỏng | – | AGVC_MoPhongTuLanhMono |
+| Tủ lạnh Side-by-Side Inverter – R600a | Máy nén biến tần, dàn ngưng, van EEV 3 ngả, dàn lạnh F, dàn lạnh R | Khay nước xả, ống sưởi, phin lọc, hồi nhiệt lỏng – hơi, van một chiều | Lạnh ngăn đông / ngăn mát | AGVC_MoPhongTuLanhSBS |
+| Máy đá viên – R404A | Máy nén nửa kín, dàn ngưng, TXV, khay làm đá, van gas nóng | Bình tách lỏng, bình chứa, phin lọc sấy, van điện từ đường lỏng, mắt ga | Làm đá / Ra đá | AGVC_MoPhongMayDaVien |
+| Water Chiller giải nhiệt nước – R134a | Máy nén ly tâm, bình ngưng, EXV, bình bay hơi | Tháp giải nhiệt, CWP-1/2, CHWP-1/2, ống góp nước cấp – hồi, 3 FCU, AHU, van bypass, bình giãn nở | – | AGVC_MoPhongWaterChiller |
+| Chiller hấp thụ LiBr – nước hai cấp | HTG, LTG, bình ngưng, bình bay hơi, bình hấp thụ, bơm dung dịch | HTHX, LTHX, ống chữ U, bơm môi chất, tháp giải nhiệt, bơm nước giải nhiệt, tòa nhà, bơm nước lạnh | – | AGVC_MoPhongHapThu |
 
-Áp suất các mức (cao áp, hạ áp, trung gian, từng tầng, từng chế độ) tính bằng **CoolProp** trong `tools/gen.py`.
-Khi máy dừng, đồng hồ chỉ **áp suất cân bằng** của môi chất ở nhiệt độ phòng (30 °C; R23 lấy 20 °C).
+Áp suất, nhiệt độ bão hòa ghi ở khung thông tin khi nhấp vào đoạn ống lúc vận hành, tính bằng **CoolProp** (`tools/gen.py`).
 
 ## Thao tác
 
@@ -60,50 +59,48 @@ Khi máy dừng, đồng hồ chỉ **áp suất cân bằng** của môi chất
 |---|---|
 | Thiết bị | Có sẵn trên sơ đồ khi chọn hệ thống. Danh sách bên phải: nhấp tên để tìm thiết bị; dấu ✓ là thiết bị đã nối đủ các cửa |
 | Di chuyển | Kéo thân thiết bị (bắt lưới 10) |
-| Xoay 90° | Chọn thiết bị → nút **⟳ Xoay** hoặc phím **R** hoặc nhấp đúp vào thiết bị |
-| Nối ống | Kéo từ cửa ○ của thiết bị này thả vào cửa ○ của thiết bị kia. Rê chuột lên cửa để xem tên cửa (cửa vào, cửa ra, cửa hút, cửa đẩy…). Một cửa nối được nhiều ống (chia nhánh, gom dòng) |
-| Lắp đồng hồ | Kéo từ đầu ống mềm dưới đồng hồ thả vào cửa đo (cửa hút, cửa đẩy, cửa nạp van 3 ngả, ống nạp máy nén…) |
+| Xoay 90° / lật ngang | Chọn thiết bị → **⟳ Xoay** (phím **R**, hoặc nhấp đúp) / **⇋ Lật** (phím **F**) |
+| Nối ống | Kéo từ cửa ○ của thiết bị này thả vào cửa ○ của thiết bị kia. Rê chuột lên cửa để xem tên cửa. Một cửa nối được nhiều ống (chia nhánh, gom dòng) |
 | Chỉnh đường ống | Kéo đoạn giữa của ống |
-| Xóa ống | Chọn ống rồi nhấn **Delete** / nút **🗑 Xóa ống**; nhấp đúp vào ống. **⟲ Lắp lại**: xóa hết ống, bày lại thiết bị như ban đầu |
+| Xóa ống | Chọn ống rồi nhấn **Delete** / **🗑 Xóa ống**; nhấp đúp vào ống. **⟲ Lắp lại**: xóa hết ống, bày lại thiết bị như ban đầu |
 | Hoàn tác | **↶ Hoàn tác** hoặc **Ctrl + Z** |
 | Thu phóng | Nút ＋ － ⤢, **Ctrl + lăn chuột**; kéo nền để di chuyển khung nhìn |
-| Kiểm tra | **✔ Kiểm tra**: báo ống nối sai (kèm cảnh báo **lắp ngược chiều**), số mối nối còn thiếu, đồng hồ lắp sai phía áp suất. Ống sai nhấp nháy đỏ |
+| Kiểm tra | **✔ Kiểm tra**: báo ống nối sai (kèm cảnh báo **lắp ngược chiều**) và số mối nối còn thiếu. Ống sai nhấp nháy đỏ |
 | Gợi ý | **💡 Gợi ý**: chỉ ra lỗi đầu tiên hoặc mối nối tiếp theo cần nối (hai cửa nhấp nháy cam) |
-| Lắp mẫu | **📐 Lắp mẫu**: hiện sơ đồ đáp án |
+| Lắp mẫu | **📐 Lắp mẫu**: hiện sơ đồ đáp án (giống sơ đồ của ứng dụng gốc) |
 | Vận hành | **▶ Vận hành** (chỉ khi lắp đúng). Đổi chế độ nếu hệ thống có nhiều chế độ; chỉnh tốc độ dòng |
 | Nguyên lý từng bước | Khi vận hành: **Bước tiếp ▶** tô sáng từng thiết bị và các ống nối, kèm giải thích quá trình |
-| Chế độ kiểm tra | Ô **Chế độ kiểm tra** trên thanh tiêu đề: ẩn Gợi ý và Lắp mẫu, chấm điểm 10 khi bấm Kiểm tra |
+| Chế độ kiểm tra | Ô **Chế độ kiểm tra**: ẩn Gợi ý và Lắp mẫu, chấm điểm 10 khi bấm Kiểm tra |
 
 Bài lắp của từng hệ thống được lưu tự động trong trình duyệt; hệ thống đã lắp đúng có dấu ✔ trên menu.
 
-### Quy tắc chấm đúng
-- Mỗi mối nối so theo **cửa – cửa** (ví dụ cửa ra dàn ngưng – cửa vào bình chứa), không phụ thuộc vị trí đặt thiết bị hay chiều kéo ống.
-- Thiết bị giống nhau đổi chỗ cho nhau vẫn đúng (SV1 – SV2, TXV1 – TXV2, hai bơm nước…).
-- Đồng hồ phải lắp vào điểm đo đúng phía áp suất ở **mọi chế độ** (đồng hồ áp thấp ở phía hạ áp…); máy điều hòa, tủ lạnh mono phải lắp tại cửa nạp gas / ống nạp.
+Quy tắc chấm: mỗi mối nối so theo **cửa – cửa**, không phụ thuộc vị trí đặt thiết bị hay chiều kéo ống; thiết bị giống nhau
+đổi chỗ cho nhau vẫn đúng (hai van tiết lưu, SV1 – SV2, hai bơm, ba FCU…).
 
-## Màu trạng thái môi chất khi vận hành
+## Màu trạng thái môi chất (như các ứng dụng AGVC)
 
 | Màu | Trạng thái |
 |---|---|
-| Đỏ | Hơi quá nhiệt cao áp (đầu đẩy) |
-| Cam | Lỏng cao áp |
-| Vàng | Lỏng quá lạnh |
-| Xanh nhạt | Hỗn hợp lỏng – hơi hạ áp (sau tiết lưu) |
-| Xanh dương | Hơi hạ áp (hơi hút) |
-| Tím – hồng | Áp suất trung gian (hai cấp nén) |
-| Hồng nhạt | Hơi nóng xả sang phía hạ áp (KVC, gas nóng ra đá) |
-| Nâu | Dầu hồi / dung dịch LiBr |
-| Xanh ngọc – hồng / xanh lơ | Nước giải nhiệt vào – ra / nước lạnh cấp – hồi |
-| Mờ, không chấm chạy | Có môi chất nhưng không lưu động (máy nén dự phòng, van đóng) |
-| Xám nét đứt | Không có môi chất lưu động ở chế độ này |
+| Đỏ | Hơi cao áp (hơi quá nhiệt đầu đẩy) |
+| Vàng | Lỏng cao áp, lỏng quá lạnh |
+| Xanh dương | Hơi ẩm – đang sôi (sau tiết lưu) |
+| Xanh lá | Hơi hạ áp (hơi hút) |
+| Hồng – tím | Hơi trung áp (hai cấp nén) |
+| Hồng nhạt | Gas nóng xả sang phía hạ áp (ra đá) |
+| Nâu | Dầu hồi |
+| Tím nhạt / tím đậm | Nước giải nhiệt cấp / hồi |
+| Xanh đậm / xanh nhạt | Nước lạnh cấp / hồi |
+| Vàng – cam – cam đậm | Dung dịch LiBr loãng / trung gian / đặc |
+| Mờ, không có dải trắng | Có môi chất nhưng không lưu động (máy dự phòng, van đóng) |
+| Xám | Nhánh không có dòng |
 
 ## Cấu trúc thư mục
 | File | Nội dung |
 |---|---|
 | `app.py` | Ứng dụng Streamlit hiển thị `lap_rap.html` |
 | `lap_rap.html` | Trang hoàn chỉnh (dựng bằng `tools/build.py`) |
-| `tools/systems.js` | Đặc tả 13 hệ thống: thiết bị, mối nối đúng, trạng thái môi chất từng đoạn ống theo chế độ, đồng hồ, nguyên lý từng bước, sơ đồ lắp mẫu |
-| `tools/engine.js` | Kéo thả, nối ống, kiểm tra, vận hành, đồng hồ |
+| `tools/systems.js` | Đặc tả 13 hệ thống: thiết bị, mối nối đúng, trạng thái môi chất từng đoạn ống theo chế độ, nguyên lý từng bước, sơ đồ lắp mẫu |
+| `tools/engine.js` | Hình thiết bị, kéo thả, nối ống, kiểm tra, vận hành |
 | `tools/template.html` | Giao diện, kiểu trình bày |
 | `tools/gen.py` | Tính áp suất các mức bằng CoolProp → `data.json` |
 

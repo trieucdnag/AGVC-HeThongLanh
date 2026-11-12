@@ -1,11 +1,11 @@
 """AGVC – Lắp ráp hệ thống lạnh (kéo thả thiết bị, nối ống, xem môi chất tuần hoàn).
 
-Hiển thị trang dựng sẵn (lap_rap.html): menu 13 hệ thống lạnh tổng hợp từ bộ phần mềm AGVC (một cấp nén,
-máy điều hòa 1 chiều – 2 chiều Inverter, kho đông – kho mát, cụm 3 máy nén song song, kho lạnh có van KVP – KVC –
-KVL – KVR, hai cấp nén, ghép tầng, tủ lạnh mono, tủ lạnh Side-by-Side, máy đá viên, Water Chiller, máy lạnh
-hấp thụ LiBr – nước). Chọn hệ thống thì thiết bị chính, thiết bị phụ, đồng hồ áp suất có sẵn trên sơ đồ; sinh viên kéo sắp xếp,
-nối các cửa bằng ống, lắp đồng hồ, kiểm tra theo nguyên lý, rồi vận hành để thấy môi chất tuần hoàn (màu theo
-trạng thái, chiều dòng), đồng hồ chỉ áp suất – nhiệt độ bão hòa, nguyên lý từng bước.
+Hiển thị trang dựng sẵn (lap_rap.html): menu 13 hệ thống lạnh, thiết bị và sơ đồ lấy theo các ứng dụng mô phỏng
+trong bộ AGVC (một cấp nén, máy điều hòa Non-Inverter – Inverter, kho đông – kho mát, cụm 3 máy nén song song,
+kho lạnh có điều chỉnh năng suất ET 422, hai cấp nén, ghép tầng, tủ lạnh mono, tủ lạnh Side-by-Side, máy đá viên,
+Water Chiller, chiller hấp thụ LiBr – nước hai cấp). Chọn hệ thống thì thiết bị chính, thiết bị phụ có sẵn trên sơ đồ;
+sinh viên kéo sắp xếp, xoay, lật, nối các cửa bằng ống, kiểm tra theo nguyên lý, rồi vận hành để thấy môi chất tuần
+hoàn (màu theo trạng thái, dải trắng chạy theo chiều dòng) và nguyên lý từng bước.
 Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang.
 Áp suất các mức tính trước bằng CoolProp trong tools/gen.py.
 """

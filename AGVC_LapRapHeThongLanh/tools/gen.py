@@ -28,11 +28,10 @@ def tsat(fluid, p_bar, side='dew'):
 LEVELS = {
     'mot_cap': {'H': ('R404A', 40, 'bub'), 'L': ('R404A', -10, 'dew')},
     'ac_mono': {'H': ('R32', 45, 'bub'), 'L': ('R32', 7, 'dew')},
-    'ac_inv': {'H': ('R32', 45, 'bub'), 'L': ('R32', 7, 'dew'),
-               'Hs': ('R32', 47, 'bub'), 'Ls': ('R32', 0, 'dew')},
+    'ac_inv': {'H': ('R32', 46, 'bub'), 'L': ('R32', 7, 'dew')},
     'kho_2nd': {'H': ('R404A', 40, 'bub'), 'L': ('R404A', -28, 'dew'), 'L2': ('R404A', -8, 'dew')},
-    'kho_3mn': {'H': ('R404A', 40, 'bub'), 'L': ('R404A', -25, 'dew')},
-    'kho_dc': {'H': ('R404A', 38, 'bub'), 'L': ('R404A', -28, 'dew'), 'L2': ('R404A', -8, 'dew')},
+    'kho_3mn': {'H': ('R404A', 38, 'bub'), 'L': ('R404A', -31, 'dew'), 'L2': ('R404A', -8, 'dew')},
+    'kho_dc': {'H': ('R404A', 36, 'bub'), 'L': ('R404A', -25, 'dew'), 'L2': ('R404A', -2, 'dew')},
     'hai_cap': {'H': ('R717', 35, 'bub'), 'L': ('R717', -35, 'dew'), 'M': 'geo'},
     'ghep_tang': {'HH': ('R404A', 40, 'bub'), 'HL': ('R404A', -35, 'dew'),
                   'LH': ('R23', -30, 'bub'), 'LL': ('R23', -80, 'dew')},
@@ -42,7 +41,7 @@ LEVELS = {
                'Hr': ('R404A', 28, 'bub'), 'Lr': ('R404A', 10, 'dew')},
     'water_chiller': {'H': ('R134a', 38, 'bub'), 'L': ('R134a', 3, 'dew'),
                       'W1': ('fixed', 2.8), 'W2': ('fixed', 3.6)},
-    'hap_thu': {'AH': ('vac', 40), 'AL': ('vac', 5)},
+    'hap_thu': {'AHH': ('vac', 90), 'AH': ('vac', 36), 'AL': ('vac', 4.4), 'W': ('fixed', 2.5)},
 }
 # Áp suất cân bằng khi máy dừng (môi chất ở nhiệt độ phòng); R23 lấy 20 °C (dưới điểm tới hạn 26 °C)
 T_EQ = {'R23': 20}

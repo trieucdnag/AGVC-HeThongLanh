@@ -42,7 +42,7 @@ table.sum th{background:#eef4fb}
 .titlebar{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .titlebar h2{margin:0;font-size:19px;color:var(--pri)}
 .titlebar .sub{color:var(--mut)}
-.titlebar .src{font-size:11.5px;color:#7a8794;font-family:Consolas,monospace}
+.titlebar .src{font-size:12px;color:#7a8794;font-style:italic}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
 .tb{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 10px;color:var(--txt)}
 .tb:hover{background:#eef4fb}
@@ -114,17 +114,14 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 14px}
 .port.used{fill:#90a4ae}
 .ext text{font-size:11.5px;fill:#455a64}
 .pipe .hit{stroke:transparent;stroke-width:16;fill:none;cursor:pointer}
-.pipe .bd{fill:none;stroke:#b87333;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
-.pipe .core{fill:none;stroke:#e9a66b;stroke-width:2;stroke-linejoin:round;opacity:.7}
-.pipe.sel .bd{stroke:#1e88e5}
-.pipe.wrong .bd{stroke:#e53935;stroke-dasharray:10 6;animation:dash 0.8s linear infinite}
-.pipe.ok .bd{stroke:#43a047}
-.pipe.off .bd{stroke:#cfd8dc;stroke-dasharray:3 6}
-.pipe.stat .bd{opacity:.45}
-.hose{fill:none;stroke-width:3;stroke-linecap:round}
-.hose.sel{stroke-dasharray:6 4}
-.hose.wrong{stroke:#e53935 !important;stroke-dasharray:6 4;animation:dash .8s linear infinite}
-.dot{fill:#fff;opacity:.95;pointer-events:none}
+.pipe .ol{fill:none;stroke:#37474f;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+.pipe .bd{fill:none;stroke-width:5.5;stroke-linejoin:round;stroke-linecap:round}
+.pipe.wide .ol{stroke-width:11}.pipe.wide .bd{stroke-width:7}
+.pipe .flow{fill:none;stroke:#fff;stroke-width:2.2;stroke-dasharray:8 10;stroke-linejoin:round;pointer-events:none}
+.pipe.sel .ol{stroke:#1e88e5}
+.pipe.wrong .ol{stroke:#e53935;stroke-dasharray:10 6;animation:dash 0.8s linear infinite}
+.pipe.wrong .bd{stroke:#ffcdd2 !important}
+.pipe.stat .bd{opacity:.55}
 .comp.focus .frame{opacity:1;stroke:#ff6f00;stroke-width:3;stroke-dasharray:none}
 .rot,.fan{transform-box:fill-box;transform-origin:center}
 .comp.on .rot{animation:spin 1.1s linear infinite}
@@ -167,6 +164,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 14px}
         <label class="tb" title="Tốc độ dòng môi chất">Tốc độ <input type="range" id="spd" min="0.3" max="3" step="0.1" value="1" style="width:70px;vertical-align:middle"></label>
         <span class="tsep"></span>
         <button class="tb" id="btnRot" title="Xoay thiết bị đang chọn 90° (phím R)">⟳ Xoay</button>
+        <button class="tb" id="btnFlip" title="Lật ngang thiết bị đang chọn (phím F)">⇋ Lật</button>
         <button class="tb" id="btnDel" title="Xóa ống đang chọn (phím Delete)">🗑 Xóa ống</button>
         <button class="tb" id="btnUndo" title="Hoàn tác (Ctrl+Z)">↶ Hoàn tác</button>
         <button class="tb" id="btnClear" title="Xóa hết ống, bày lại thiết bị như ban đầu">⟲ Lắp lại</button>
@@ -175,7 +173,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 14px}
         <button class="tb" id="zIn" title="Phóng to">＋</button><button class="tb" id="zOut" title="Thu nhỏ">－</button><button class="tb" id="zFit" title="Vừa khung">⤢</button>
       </div>
       <div id="cvWrap"><svg id="cv" viewBox="0 0 1500 880"></svg><div id="toast"></div><div id="runbadge">● ĐANG VẬN HÀNH</div>
-        <div id="help">Kéo thiết bị để sắp xếp · kéo từ cửa (○) đến cửa để nối ống · kéo đoạn giữa ống để chỉnh · nhấp đúp ống để xóa · Ctrl + lăn chuột: thu phóng · kéo nền: di chuyển</div></div>
+        <div id="help">Kéo thiết bị để sắp xếp · R: xoay · F: lật · kéo từ cửa (○) đến cửa để nối ống · kéo đoạn giữa ống để chỉnh · nhấp đúp ống để xóa · Ctrl + lăn chuột: thu phóng · kéo nền: di chuyển</div></div>
       <div id="result"></div>
       <div id="legend"></div>
       <div id="bottom">
@@ -191,297 +189,275 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 14px}
 </div>
 <div id="ghost"></div>
 <footer>AGVC – Bộ phần mềm mô phỏng hệ thống lạnh · Áp suất tính bằng CoolProp · © Trường Cao đẳng nghề An Giang – ThS. Lê Vĩnh Triều</footer>
-<script>const DATA = {"lv": {"mot_cap": {"H": {"u": "r", "p": 18.295, "t": 40, "f": "R404A"}, "L": {"u": "r", "p": 4.307, "t": -10, "f": "R404A"}}, "ac_mono": {"H": {"u": "r", "p": 27.948, "t": 45, "f": "R32"}, "L": {"u": "r", "p": 10.115, "t": 7, "f": "R32"}}, "ac_inv": {"H": {"u": "r", "p": 27.948, "t": 45, "f": "R32"}, "L": {"u": "r", "p": 10.115, "t": 7, "f": "R32"}, "Hs": {"u": "r", "p": 29.296, "t": 47, "f": "R32"}, "Ls": {"u": "r", "p": 8.131, "t": 0, "f": "R32"}}, "kho_2nd": {"H": {"u": "r", "p": 18.295, "t": 40, "f": "R404A"}, "L": {"u": "r", "p": 2.195, "t": -28, "f": "R404A"}, "L2": {"u": "r", "p": 4.613, "t": -8, "f": "R404A"}}, "kho_3mn": {"H": {"u": "r", "p": 18.295, "t": 40, "f": "R404A"}, "L": {"u": "r", "p": 2.475, "t": -25, "f": "R404A"}}, "kho_dc": {"H": {"u": "r", "p": 17.432, "t": 38, "f": "R404A"}, "L": {"u": "r", "p": 2.195, "t": -28, "f": "R404A"}, "L2": {"u": "r", "p": 4.613, "t": -8, "f": "R404A"}}, "hai_cap": {"H": {"u": "r", "p": 13.5, "t": 35, "f": "R717"}, "L": {"u": "r", "p": 0.93, "t": -35, "f": "R717"}, "M": {"u": "r", "p": 3.543, "t": -5.0, "f": "R717"}}, "ghep_tang": {"HH": {"u": "r", "p": 18.295, "t": 40, "f": "R404A"}, "HL": {"u": "r", "p": 1.636, "t": -35, "f": "R404A"}, "LH": {"u": "r", "p": 10.074, "t": -30, "f": "R23"}, "LL": {"u": "r", "p": 1.137, "t": -80, "f": "R23"}}, "tu_lanh_mono": {"H": {"u": "r", "p": 5.597, "t": 42, "f": "R600a"}, "L": {"u": "r", "p": 0.584, "t": -25, "f": "R600a"}}, "tu_lanh_sbs": {"H": {"u": "r", "p": 5.312, "t": 40, "f": "R600a"}, "LF": {"u": "r", "p": 0.535, "t": -27, "f": "R600a"}, "LR": {"u": "r", "p": 1.085, "t": -10, "f": "R600a"}}, "may_da": {"H": {"u": "r", "p": 18.295, "t": 40, "f": "R404A"}, "L": {"u": "r", "p": 2.782, "t": -22, "f": "R404A"}, "Hr": {"u": "r", "p": 13.568, "t": 28, "f": "R404A"}, "Lr": {"u": "r", "p": 8.157, "t": 10, "f": "R404A"}}, "water_chiller": {"H": {"u": "r", "p": 9.632, "t": 38, "f": "R134a"}, "L": {"u": "r", "p": 3.26, "t": 3, "f": "R134a"}, "W1": {"u": "w", "pg": 2.8}, "W2": {"u": "w", "pg": 3.6}}, "hap_thu": {"AH": {"u": "vac", "kpa": 7.385, "t": 40, "f": "H2O"}, "AL": {"u": "vac", "kpa": 0.873, "t": 5, "f": "H2O"}}}, "eq": {"R404A": {"p": 14.145, "t": 30}, "R32": {"p": 19.275, "t": 30}, "R717": {"p": 11.665, "t": 30}, "R23": {"p": 41.61, "t": 20}, "R600a": {"p": 4.047, "t": 30}, "R134a": {"p": 7.702, "t": 30}, "R410A": {"p": 18.834, "t": 30}, "H2O": {"kpa": 4.247, "t": 30}}};</script>
+<script>const DATA = {"lv": {"mot_cap": {"H": {"u": "r", "p": 18.295, "t": 40, "f": "R404A"}, "L": {"u": "r", "p": 4.307, "t": -10, "f": "R404A"}}, "ac_mono": {"H": {"u": "r", "p": 27.948, "t": 45, "f": "R32"}, "L": {"u": "r", "p": 10.115, "t": 7, "f": "R32"}}, "ac_inv": {"H": {"u": "r", "p": 28.616, "t": 46, "f": "R32"}, "L": {"u": "r", "p": 10.115, "t": 7, "f": "R32"}}, "kho_2nd": {"H": {"u": "r", "p": 18.295, "t": 40, "f": "R404A"}, "L": {"u": "r", "p": 2.195, "t": -28, "f": "R404A"}, "L2": {"u": "r", "p": 4.613, "t": -8, "f": "R404A"}}, "kho_3mn": {"H": {"u": "r", "p": 17.432, "t": 38, "f": "R404A"}, "L": {"u": "r", "p": 1.94, "t": -31, "f": "R404A"}, "L2": {"u": "r", "p": 4.613, "t": -8, "f": "R404A"}}, "kho_dc": {"H": {"u": "r", "p": 16.601, "t": 36, "f": "R404A"}, "L": {"u": "r", "p": 2.475, "t": -25, "f": "R404A"}, "L2": {"u": "r", "p": 5.629, "t": -2, "f": "R404A"}}, "hai_cap": {"H": {"u": "r", "p": 13.5, "t": 35, "f": "R717"}, "L": {"u": "r", "p": 0.93, "t": -35, "f": "R717"}, "M": {"u": "r", "p": 3.543, "t": -5.0, "f": "R717"}}, "ghep_tang": {"HH": {"u": "r", "p": 18.295, "t": 40, "f": "R404A"}, "HL": {"u": "r", "p": 1.636, "t": -35, "f": "R404A"}, "LH": {"u": "r", "p": 10.074, "t": -30, "f": "R23"}, "LL": {"u": "r", "p": 1.137, "t": -80, "f": "R23"}}, "tu_lanh_mono": {"H": {"u": "r", "p": 5.597, "t": 42, "f": "R600a"}, "L": {"u": "r", "p": 0.584, "t": -25, "f": "R600a"}}, "tu_lanh_sbs": {"H": {"u": "r", "p": 5.312, "t": 40, "f": "R600a"}, "LF": {"u": "r", "p": 0.535, "t": -27, "f": "R600a"}, "LR": {"u": "r", "p": 1.085, "t": -10, "f": "R600a"}}, "may_da": {"H": {"u": "r", "p": 18.295, "t": 40, "f": "R404A"}, "L": {"u": "r", "p": 2.782, "t": -22, "f": "R404A"}, "Hr": {"u": "r", "p": 13.568, "t": 28, "f": "R404A"}, "Lr": {"u": "r", "p": 8.157, "t": 10, "f": "R404A"}}, "water_chiller": {"H": {"u": "r", "p": 9.632, "t": 38, "f": "R134a"}, "L": {"u": "r", "p": 3.26, "t": 3, "f": "R134a"}, "W1": {"u": "w", "pg": 2.8}, "W2": {"u": "w", "pg": 3.6}}, "hap_thu": {"AHH": {"u": "vac", "kpa": 70.182, "t": 90, "f": "H2O"}, "AH": {"u": "vac", "kpa": 5.948, "t": 36, "f": "H2O"}, "AL": {"u": "vac", "kpa": 0.837, "t": 4.4, "f": "H2O"}, "W": {"u": "w", "pg": 2.5}}}, "eq": {"R404A": {"p": 14.145, "t": 30}, "R32": {"p": 19.275, "t": 30}, "R717": {"p": 11.665, "t": 30}, "R23": {"p": 41.61, "t": 20}, "R600a": {"p": 4.047, "t": 30}, "R134a": {"p": 7.702, "t": 30}, "R410A": {"p": 18.834, "t": 30}, "H2O": {"kpa": 4.247, "t": 30}}};</script>
 <script>
 // =====================================================================================
-//  ĐẶC TẢ CÁC HỆ THỐNG LẠNH – tổng hợp từ bộ phần mềm AGVC-HeThongLanh
-//  comps : thiết bị (id, kiểu, tên, nhóm 'chinh' | 'phu' | 'dh', vị trí lắp mẫu x, y, xoay r×90°)
-//  pipes : mối nối đúng [cửa A, cửa B, trạng thái] – trạng thái 'mã/mức' (mức áp suất trong data.json);
-//          '-' đầu chuỗi: môi chất chảy B → A; '!' cuối chuỗi: có môi chất nhưng không lưu động; 'off': không có
-//          hệ nhiều chế độ: {chế độ: 'mã/mức', ...}
-//  gauges: đồng hồ – acc: các mức áp suất được phép lắp; at: chỉ được lắp tại các cửa này; sol: vị trí lắp mẫu
+//  ĐẶC TẢ CÁC HỆ THỐNG LẠNH – thiết bị và sơ đồ lấy theo các ứng dụng trong AGVC-HeThongLanh
+//  comps : [id, kiểu, tên, nhóm 'chinh' | 'phu', x, y, xoay r×90°, {f: lật ngang, k: kiểu vẽ, off: [chế độ dừng]}]
+//          x, y, r, f là vị trí trong sơ đồ lắp mẫu (giống sơ đồ của ứng dụng gốc)
+//  pipes : mối nối đúng [cửa A, cửa B, trạng thái, {m | pts: đường ống lắp mẫu}]
+//          trạng thái 'mã/mức' (mức áp suất trong data.json); '-' đầu: chảy B → A; '!' cuối: có môi chất nhưng
+//          không lưu động; 'off': không có môi chất; hệ nhiều chế độ: {chế độ: 'mã/mức', ...}
 //  eq    : các thiết bị giống nhau, đổi chỗ cho nhau vẫn đúng
 // =====================================================================================
 const SYSTEMS = [
 // ------------------------------------------------------------------------------- 1
 {
   id: 'mot_cap', grp: 'Hệ thống lạnh cơ bản', name: 'Hệ thống lạnh một cấp nén',
-  sub: 'Van tiết lưu nhiệt TXV – R404A, t0 = −10 °C, tk = 40 °C',
-  src: 'AGVC_Motcap, AGVC_MoPhongET411C',
-  desc: 'Chu trình lạnh nén hơi một cấp gồm bốn quá trình: nén đoạn nhiệt trong máy nén (1→2), ngưng tụ đẳng áp trong dàn ngưng (2→3), tiết lưu đẳng entanpi qua van tiết lưu nhiệt (3→4) và bay hơi đẳng áp trong dàn bay hơi (4→1). Thiết bị phụ bảo đảm hệ thống làm việc an toàn: bình chứa cao áp trữ lỏng, phin lọc sấy giữ cặn và ẩm, kính xem gas kiểm tra dòng lỏng, van điện từ cắt đường lỏng khi dừng máy, bình tách lỏng chống lỏng về máy nén. Đồng hồ áp thấp lắp phía hút, đồng hồ áp cao lắp phía đẩy.',
-  zones: [[440, 600, 520, 230, 'BUỒNG LẠNH']],
+  sub: 'Van tiết lưu nhiệt – R404A, t0 = −10 °C, tk = 40 °C',
+  src: 'AGVC_Motcap',
+  desc: 'Chu trình lạnh nén hơi một cấp (sơ đồ của ứng dụng AGVC_Motcap) gồm bốn quá trình: nén đoạn nhiệt trong máy nén (1→2), ngưng tụ đẳng áp trong dàn ngưng tụ (2→3), tiết lưu đẳng entanpi qua van tiết lưu nhiệt (3→4) và bay hơi đẳng áp trong dàn bay hơi (4→1). Bình chứa cao áp trữ lỏng sau dàn ngưng, phin lọc giữ cặn và ẩm, mắt ga để kiểm tra dòng lỏng trước van tiết lưu.',
   comps: [
-    ['MN', 'mn', 'Máy nén', 'chinh', 1150, 450, 0, {k: 'kin'}],
-    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 700, 170, 0],
-    ['TXV', 'txv', 'Van tiết lưu nhiệt', 'chinh', 300, 610, 1],
-    ['DBH', 'dbh', 'Dàn bay hơi', 'chinh', 700, 720, 0],
-    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 480, 290, 2],
-    ['PL', 'pl', 'Phin lọc sấy', 'phu', 300, 360, 1],
-    ['KXL', 'kxl', 'Kính xem gas', 'phu', 300, 440, 1],
-    ['SV', 'sv', 'Van điện từ đường lỏng', 'phu', 300, 520, 1],
-    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 950, 700, 0],
-  ],
-  gauges: [
-    ['G1', 'LP', 'Đồng hồ áp thấp', ['L'], 1000, 520, 'MN:s'],
-    ['G2', 'HP', 'Đồng hồ áp cao', ['H'], 1000, 290, 'MN:d'],
+    ['MN', 'mn', 'Máy nén', 'chinh', 190, 430, 0],
+    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 720, 150, 0],
+    ['TXV', 'txv', 'Van tiết lưu nhiệt', 'chinh', 1050, 684, 2],
+    ['DBH', 'dbh', 'Dàn bay hơi', 'chinh', 720, 670, 0],
+    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 1210, 330, 0],
+    ['PL', 'pl', 'Phin lọc', 'phu', 1210, 470, 1],
+    ['KXL', 'kxl', 'Mắt ga', 'phu', 1210, 545, 1],
   ],
   pipes: [
     ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'BC:i', 'hl/H'], ['BC:o', 'PL:i', 'hl/H'], ['PL:o', 'KXL:i', 'hl/H'],
-    ['KXL:o', 'SV:i', 'hl/H'], ['SV:o', 'TXV:i', 'hl/H'], ['TXV:o', 'DBH:i', 'lm/L'], ['DBH:o', 'BTL:i', 'lv/L'],
-    ['BTL:o', 'MN:s', 'lv/L'],
+    ['KXL:o', 'TXV:i', 'hl/H'], ['TXV:o', 'DBH:i', 'lm/L'], ['DBH:o', 'MN:s', 'lv/L'],
   ],
   steps: [
-    ['MN', '1→2 Nén: máy nén hút hơi quá nhiệt hạ áp (P0) từ bình tách lỏng, nén lên áp suất ngưng tụ Pk; nhiệt độ hơi tăng cao (hơi quá nhiệt cao áp – màu đỏ).'],
-    ['DN', '2→3 Ngưng tụ: hơi nóng vào dàn ngưng, quạt thổi không khí làm mát – hơi được làm mát, ngưng tụ thành lỏng rồi quá lạnh. Nhiệt thải Qk = Q0 + N.'],
-    ['BC', 'Bình chứa cao áp trữ lượng lỏng dư, bảo đảm đầu ra luôn là lỏng để cấp cho van tiết lưu.'],
-    ['PL', 'Phin lọc sấy giữ cặn bẩn và hút ẩm, tránh tắc ẩm tại van tiết lưu.'],
-    ['KXL', 'Kính xem gas: dòng lỏng trong, không bọt là đủ gas; có bọt là thiếu gas hoặc phin lọc bị nghẹt.'],
-    ['SV', 'Van điện từ mở khi thermostat yêu cầu lạnh, đóng khi buồng đủ lạnh để thu hồi gas (pump-down).'],
-    ['TXV', '3→4 Tiết lưu: lỏng cao áp qua van giảm áp xuống P0, một phần hóa hơi – hỗn hợp lỏng hơi hạ áp (xanh nhạt). Van tự chỉnh độ mở theo độ quá nhiệt hơi ra dàn.'],
-    ['DBH', '4→1 Bay hơi: môi chất sôi ở t0 = −10 °C, thu nhiệt của không khí buồng lạnh (Q0), ra khỏi dàn là hơi quá nhiệt.'],
-    ['BTL', 'Bình tách lỏng giữ lại giọt lỏng chưa bay hơi hết; máy nén chỉ hút hơi, chu trình lặp lại.'],
+    ['MN', '1→2 Nén: máy nén hút hơi quá nhiệt hạ áp P0 từ dàn bay hơi, nén lên áp suất ngưng tụ Pk; hơi ra là hơi quá nhiệt cao áp (đỏ).'],
+    ['DN', '2→3 Ngưng tụ: quạt thổi không khí qua dàn – hơi nóng được làm mát, ngưng tụ thành lỏng rồi quá lạnh. Nhiệt thải Qk = Q0 + N.'],
+    ['BC', 'Bình chứa cao áp trữ lượng lỏng dư, bảo đảm đầu ra luôn là lỏng.'],
+    ['PL', 'Phin lọc giữ cặn bẩn và hút ẩm, tránh tắc ẩm tại van tiết lưu.'],
+    ['KXL', 'Mắt ga: dòng lỏng trong, không bọt là đủ gas; có bọt là thiếu gas hoặc phin lọc nghẹt.'],
+    ['TXV', '3→4 Tiết lưu: lỏng cao áp qua van giảm áp xuống P0, một phần hóa hơi – hơi ẩm (xanh dương). Bầu cảm biến giữ độ quá nhiệt hơi ra dàn 5 ÷ 8 K.'],
+    ['DBH', '4→1 Bay hơi: môi chất sôi ở t0 = −10 °C, thu nhiệt của không khí buồng lạnh (Q0), ra khỏi dàn là hơi quá nhiệt (xanh lá) về máy nén.'],
   ],
 },
 // ------------------------------------------------------------------------------- 2
 {
-  id: 'ac_mono', grp: 'Điều hòa không khí', name: 'Máy điều hòa 1 chiều (Non-Inverter)',
+  id: 'ac_mono', grp: 'Điều hòa không khí', name: 'Máy điều hòa Non-Inverter',
   sub: 'Máy nén rôto tốc độ cố định, tiết lưu ống mao – R32',
-  src: 'AGVC_MoPhongAC_Non_Inverter, AGVC_MoPhongNapGasAC',
-  desc: 'Máy điều hòa kiểu tách (split) một chiều lạnh. Dàn nóng (ngoài trời) gồm máy nén rôto có bình tách lỏng gắn kèm, dàn ngưng có quạt, phin lọc, ống mao và hai van chặn: van 2 ngả trên ống lỏng (ống nhỏ) và van 3 ngả có cửa nạp trên ống hơi (ống lớn). Dàn lạnh (trong nhà) nối với dàn nóng bằng hai ống đồng. Đồng hồ nạp gas lắp vào cửa nạp của van 3 ngả – phía hạ áp, dùng khi hút chân không, nạp gas và đo áp suất hút khi máy chạy.',
-  zones: [[60, 150, 360, 380, 'DÀN LẠNH – trong nhà'], [500, 90, 940, 620, 'DÀN NÓNG – ngoài trời']],
+  src: 'AGVC_MoPhongAC_Non_Inverter',
+  desc: 'Máy điều hòa kiểu tách (split) một chiều lạnh (sơ đồ của ứng dụng AGVC_MoPhongAC_Non_Inverter). Dàn nóng gồm máy nén rôto có bình tách lỏng gắn kèm, dàn ngưng và quạt dàn nóng, phin lọc, ống mao, hai van chặn: van 2 ngả trên ống nhỏ (sau ống mao – hạ áp, lạnh) và van 3 ngả trên ống lớn (hơi hút về). Dàn lạnh (dàn bay hơi) nối với dàn nóng bằng hai ống đồng.',
+  zones: [[30, 50, 960, 410, 'DÀN NÓNG (CỤC NÓNG) – NGOÀI TRỜI'], [30, 520, 960, 330, 'DÀN LẠNH (CỤC LẠNH) – TRONG PHÒNG']],
   comps: [
-    ['MN', 'mn', 'Máy nén rôto', 'chinh', 1000, 440, 0, {k: 'roto'}],
-    ['DN', 'dn', 'Dàn nóng (dàn ngưng tụ)', 'chinh', 1150, 200, 2],
-    ['OM', 'om', 'Ống mao', 'chinh', 1300, 460, 1],
-    ['DL', 'dbh', 'Dàn lạnh (dàn bay hơi)', 'chinh', 240, 330, 0, {k: 'indoor'}],
-    ['PL', 'pl', 'Phin lọc', 'phu', 1300, 330, 1],
-    ['V2', 'v2', 'Van 2 ngả (ống lỏng)', 'phu', 1000, 620, 2],
-    ['V3', 'v3', 'Van 3 ngả (ống hơi)', 'phu', 600, 300, 0],
-    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 800, 330, 0],
+    ['MN', 'mn', 'Máy nén rôto', 'chinh', 900, 340, 0, {k: 'roto'}],
+    ['DN', 'dn', 'Dàn ngưng', 'chinh', 440, 170, 0, {f: 1, k: 'ac'}],
+    ['OM', 'om', 'Ống mao', 'chinh', 80, 400, 1],
+    ['DL', 'dbh', 'Dàn bay hơi (dàn lạnh)', 'chinh', 440, 650, 0, {f: 1, k: 'indoor'}],
+    ['PL', 'pl', 'Phin lọc', 'phu', 80, 300, 1],
+    ['V2', 'v2', 'Van 2 ngả', 'phu', 80, 480, 1],
+    ['V3', 'v3', 'Van 3 ngả', 'phu', 700, 470, 3],
+    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 790, 330, 0],
   ],
-  gauges: [['G1', 'CP', 'Đồng hồ nạp gas (áp thấp)', ['L'], 700, 500, 'V3:p', ['V3:p']]],
   pipes: [
     ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'PL:i', 'hl/H'], ['PL:o', 'OM:i', 'hl/H'], ['OM:o', 'V2:i', 'lm/L'],
-    ['V2:o', 'DL:i', 'lm/L', {m: 110}], ['DL:o', 'V3:i', 'lv/L'], ['V3:o', 'BTL:i', 'lv/L'], ['BTL:o', 'MN:s', 'lv/L'],
+    ['V2:o', 'DL:i', 'lm/L'], ['DL:o', 'V3:i', 'lv/L'], ['V3:o', 'BTL:i', 'lv/L'], ['BTL:o', 'MN:s', 'lv/L'],
   ],
   steps: [
-    ['MN', 'Máy nén rôto chạy tốc độ cố định, nén hơi R32 lên áp suất ngưng tụ (≈ 27 bar). Thermostat trên bo mạch đóng – ngắt máy nén để giữ nhiệt độ phòng.'],
-    ['DN', 'Dàn nóng: quạt hút gió ngoài trời qua dàn, hơi nóng ngưng tụ thành lỏng cao áp.'],
+    ['MN', 'Máy nén rôto chạy tốc độ cố định, nén hơi R32 lên áp suất ngưng tụ (≈ 27 bar). Bo mạch dàn lạnh đóng – ngắt máy nén theo nhiệt độ phòng (thermostat, trễ 3 phút).'],
+    ['DN', 'Dàn ngưng: quạt dàn nóng hút gió ngoài trời qua dàn, hơi nóng ngưng tụ thành lỏng cao áp.'],
     ['PL', 'Phin lọc giữ cặn bẩn trước ống mao (ống mao rất dễ nghẹt).'],
-    ['OM', 'Ống mao tiết lưu cố định: trở lực của ống nhỏ, dài làm giảm áp lỏng xuống áp suất bay hơi.'],
-    ['V2', 'Van 2 ngả trên ống lỏng (ống nhỏ) – môi chất đã tiết lưu đi sang dàn lạnh qua ống nối.'],
-    ['DL', 'Dàn lạnh: môi chất sôi ở ≈ 7 °C, quạt lồng sóc thổi gió phòng qua dàn – làm lạnh và hút ẩm không khí.'],
-    ['V3', 'Hơi hút từ dàn lạnh về van 3 ngả (ống lớn). Cửa nạp của van 3 ngả là nơi lắp đồng hồ đo áp suất hút, hút chân không và nạp gas.'],
+    ['OM', 'Ống mao Ø1,4 mm tiết lưu cố định: trở lực ống nhỏ, dài làm giảm áp lỏng xuống áp suất bay hơi.'],
+    ['V2', 'Van 2 ngả trên ống nhỏ – môi chất đã tiết lưu (hạ áp, lạnh) sang dàn lạnh.'],
+    ['DL', 'Dàn bay hơi: môi chất sôi ở ≈ 7 °C, quạt lồng sóc thổi gió phòng qua dàn – làm lạnh và hút ẩm không khí.'],
+    ['V3', 'Hơi hút về van 3 ngả (ống lớn). Cửa nạp của van 3 ngả là nơi hút chân không, nạp gas, đo áp suất hút.'],
     ['BTL', 'Bình tách lỏng gắn bên máy nén giữ lại lỏng, máy nén chỉ hút hơi.'],
   ],
 },
 // ------------------------------------------------------------------------------- 3
 {
-  id: 'ac_inv', grp: 'Điều hòa không khí', name: 'Máy điều hòa 2 chiều Inverter',
-  sub: 'Máy nén BLDC biến tần, van 4 ngả, van tiết lưu điện tử EEV – R32',
+  id: 'ac_inv', grp: 'Điều hòa không khí', name: 'Máy điều hòa Inverter',
+  sub: 'Máy nén BLDC biến tần, van tiết lưu điện tử EEV – R32',
   src: 'AGVC_MoPhongAC_Inverter',
-  desc: 'Máy điều hòa bơm nhiệt hai chiều: van đảo chiều 4 ngả đổi vai trò của hai dàn. Chế độ LÀM LẠNH: van 4 ngả nối D → C (dàn nóng là dàn ngưng) và E → S (dàn lạnh là dàn bay hơi). Chế độ SƯỞI: van nối D → E (dàn lạnh thành dàn ngưng, thổi gió nóng vào phòng) và C → S (dàn nóng thành dàn bay hơi). Van tiết lưu điện tử EEV (0 – 450 xung) đặt ở dàn nóng, tiết lưu theo cả hai chiều. Ống nối giữa hai dàn đổi vai trò cao áp – hạ áp theo chế độ, nên đồng hồ ở cửa nạp van 3 ngả là đồng hồ đa năng.',
-  zones: [[60, 150, 360, 380, 'DÀN LẠNH – trong nhà'], [500, 90, 940, 620, 'DÀN NÓNG – ngoài trời']],
-  modes: [['cool', 'Làm lạnh'], ['heat', 'Sưởi ấm']],
+  desc: 'Máy điều hòa Inverter (sơ đồ của ứng dụng AGVC_MoPhongAC_Inverter): máy nén BLDC biến tần chạy theo tần số do bo mạch tính từ chênh lệch nhiệt độ phòng; van tiết lưu điện tử EEV (0 – 450 xung) đặt ở dàn nóng thay cho ống mao, bo mạch chỉnh số xung theo độ quá nhiệt và nhiệt độ đầu đẩy. Các thiết bị còn lại như máy Non-Inverter: dàn ngưng, quạt dàn nóng, phin lọc, van 2 ngả, van 3 ngả, bình tách lỏng, dàn bay hơi.',
+  zones: [[30, 50, 960, 410, 'DÀN NÓNG (CỤC NÓNG) – NGOÀI TRỜI'], [30, 520, 960, 330, 'DÀN LẠNH (CỤC LẠNH) – TRONG PHÒNG']],
   comps: [
-    ['MN', 'mn', 'Máy nén BLDC (inverter)', 'chinh', 1000, 440, 0, {k: 'inv'}],
-    ['DN', 'dn', 'Dàn nóng', 'chinh', 1150, 250, 2],
-    ['EEV', 'eev', 'Van tiết lưu điện tử EEV', 'chinh', 1300, 380, 1],
-    ['DL', 'dbh', 'Dàn lạnh', 'chinh', 240, 330, 0, {k: 'indoor'}],
-    ['V4', 'v4', 'Van đảo chiều 4 ngả', 'phu', 800, 240, 0],
-    ['V2', 'v2', 'Van 2 ngả (ống lỏng)', 'phu', 1000, 620, 2],
-    ['V3', 'v3', 'Van 3 ngả (ống hơi)', 'phu', 600, 300, 0],
-    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 880, 420, 0],
+    ['MN', 'mn', 'Máy nén biến tần', 'chinh', 900, 340, 0, {k: 'inv'}],
+    ['DN', 'dn', 'Dàn ngưng', 'chinh', 440, 170, 0, {f: 1, k: 'ac'}],
+    ['EEV', 'eev', 'Van EEV', 'chinh', 80, 400, 1],
+    ['DL', 'dbh', 'Dàn bay hơi (dàn lạnh)', 'chinh', 440, 650, 0, {f: 1, k: 'indoor'}],
+    ['PL', 'pl', 'Phin lọc', 'phu', 80, 300, 1],
+    ['V2', 'v2', 'Van 2 ngả', 'phu', 80, 480, 1],
+    ['V3', 'v3', 'Van 3 ngả', 'phu', 700, 470, 3],
+    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 790, 330, 0],
   ],
-  gauges: [['G1', 'CP', 'Đồng hồ nạp gas (đa năng)', ['L', 'H', 'Ls', 'Hs'], 680, 480, 'V3:p', ['V3:p']]],
   pipes: [
-    ['MN:d', 'V4:D', {cool: 'hg/H', heat: 'hg/Hs'}, {m: 170}],
-    ['V4:S', 'BTL:i', {cool: 'lv/L', heat: 'lv/Ls'}],
-    ['BTL:o', 'MN:s', {cool: 'lv/L', heat: 'lv/Ls'}],
-    ['V4:C', 'DN:i', {cool: 'hg/H', heat: '-lv/Ls'}],
-    ['DN:o', 'EEV:i', {cool: 'hl/H', heat: '-lm/Ls'}],
-    ['EEV:o', 'V2:i', {cool: 'lm/L', heat: '-hl/Hs'}],
-    ['V2:o', 'DL:i', {cool: 'lm/L', heat: '-hl/Hs'}, {m: 110}],
-    ['DL:o', 'V3:i', {cool: 'lv/L', heat: '-hg/Hs'}],
-    ['V3:o', 'V4:E', {cool: 'lv/L', heat: '-hg/Hs'}],
+    ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'PL:i', 'hl/H'], ['PL:o', 'EEV:i', 'hl/H'], ['EEV:o', 'V2:i', 'lm/L'],
+    ['V2:o', 'DL:i', 'lm/L'], ['DL:o', 'V3:i', 'lv/L'], ['V3:o', 'BTL:i', 'lv/L'], ['BTL:o', 'MN:s', 'lv/L'],
   ],
-  steps: {
-    cool: [
-      ['MN', 'Máy nén BLDC chạy biến tần: tần số cao khi phòng còn nóng, giảm dần khi gần đạt nhiệt độ đặt.'],
-      ['V4', 'LÀM LẠNH – cuộn dây van 4 ngả không có điện: D nối C (hơi nóng sang dàn nóng), E nối S (hơi hút từ dàn lạnh về máy nén).'],
-      ['DN', 'Dàn nóng làm việc như dàn ngưng tụ: thải nhiệt ra ngoài trời.'],
-      ['EEV', 'Van EEV tiết lưu lỏng cao áp xuống áp suất bay hơi; bo mạch chỉnh số xung theo nhiệt độ đầu đẩy / độ quá nhiệt.'],
-      ['DL', 'Dàn lạnh làm việc như dàn bay hơi: thu nhiệt của không khí trong phòng.'],
-      ['V3', 'Hơi hút về qua van 3 ngả – đồng hồ ở cửa nạp chỉ áp suất thấp (≈ 9 bar dư).'],
-      ['BTL', 'Bình tách lỏng → máy nén. Chu trình lặp lại.'],
-    ],
-    heat: [
-      ['V4', 'SƯỞI – van 4 ngả có điện, con trượt đổi vị trí: D nối E (hơi nóng sang dàn lạnh), C nối S (hơi từ dàn nóng về máy nén). Chiều dòng trong hai dàn và ống nối đảo ngược.'],
-      ['DL', 'Dàn lạnh trở thành dàn ngưng tụ: hơi nóng ngưng tụ, quạt thổi gió ấm vào phòng.'],
-      ['V3', 'Ống lớn lúc này là ống hơi nóng cao áp – đồng hồ ở cửa nạp chỉ áp suất cao (≈ 28 bar dư). Không nạp gas ở chế độ sưởi.'],
-      ['EEV', 'Lỏng cao áp về dàn nóng, van EEV tiết lưu theo chiều ngược lại.'],
-      ['DN', 'Dàn nóng trở thành dàn bay hơi, thu nhiệt của không khí ngoài trời (có thể đóng tuyết – cần xả đá).'],
-      ['MN', 'Hơi hạ áp về máy nén qua cửa C → S của van 4 ngả và bình tách lỏng.'],
-    ],
-  },
+  steps: [
+    ['MN', 'Máy nén BLDC chạy biến tần qua IPM: tần số cao khi phòng còn nóng, giảm dần khi gần đạt nhiệt độ đặt.'],
+    ['DN', 'Dàn ngưng thải nhiệt ra ngoài trời; quạt dàn nóng DC chạy theo tần số máy nén.'],
+    ['PL', 'Phin lọc trước van EEV.'],
+    ['EEV', 'Van EEV tiết lưu lỏng cao áp xuống áp suất bay hơi; bo mạch chỉnh số xung (0 – 450) theo độ quá nhiệt hơi hút và nhiệt độ đầu đẩy.'],
+    ['V2', 'Van 2 ngả – ống nhỏ sau EEV (hạ áp, lạnh) sang dàn lạnh.'],
+    ['DL', 'Dàn bay hơi thu nhiệt của không khí trong phòng.'],
+    ['V3', 'Hơi hút về qua van 3 ngả (ống lớn).'],
+    ['BTL', 'Bình tách lỏng → máy nén. Chu trình lặp lại.'],
+  ],
 },
 // ------------------------------------------------------------------------------- 4
 {
   id: 'kho_2nd', grp: 'Kho lạnh – thương nghiệp', name: 'Kho đông – kho mát một máy nén',
-  sub: 'Hai nhiệt độ bay hơi, van EPR (KVP), van một chiều – R404A',
-  src: 'AGVC_KhoLanh, AGVC_MoPhongKhoLanh',
-  desc: 'Một máy nén phục vụ hai buồng có nhiệt độ khác nhau. Đường lỏng chung chia thành hai nhánh, mỗi nhánh có van điện từ và van tiết lưu nhiệt riêng. Kho đông (−28 °C) sôi ở áp suất hút của máy nén. Kho mát (−8 °C) có van điều chỉnh áp suất bay hơi EPR (KVP) sau dàn, giữ áp suất dàn mát cao hơn áp suất hút, tránh đóng băng hàng và dàn. Van một chiều sau dàn đông ngăn hơi áp cao hơn từ nhánh mát chảy ngược vào dàn đông. Ba đồng hồ: áp cao, áp hút (kho đông) và áp dàn kho mát.',
-  zones: [[420, 450, 400, 400, 'KHO MÁT −2 °C'], [840, 450, 330, 400, 'KHO ĐÔNG −20 °C']],
-  eq: [['SV1', 'SV2'], ['TXV1', 'TXV2']],
+  sub: 'Hai nhiệt độ bay hơi, van EPR, van một chiều – R404A',
+  src: 'AGVC_KhoLanh',
+  desc: 'Một máy nén phục vụ hai buồng có nhiệt độ khác nhau (sơ đồ của ứng dụng AGVC_KhoLanh). Lỏng từ bình chứa chia hai nhánh, mỗi nhánh một van tiết lưu nhiệt. Kho đông sôi ở áp suất hút của máy nén (t0 ≈ −28 °C). Kho mát có van điều chỉnh áp suất bay hơi EPR sau dàn, giữ áp suất dàn mát cao hơn (t0 ≈ −8 °C), tránh đóng băng hàng và dàn. Van một chiều sau dàn đông ngăn hơi áp cao hơn của nhánh mát chảy ngược vào dàn đông. Hai dòng hơi hòa trộn ở điểm 8 rồi về máy nén.',
+  zones: [[380, 520, 360, 250, 'KHO ĐÔNG'], [760, 520, 370, 250, 'KHO MÁT']],
   comps: [
-    ['MN', 'mn', 'Máy nén', 'chinh', 1400, 470, 0, {k: 'kin'}],
-    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 800, 130, 0],
-    ['TXV1', 'txv', 'Van tiết lưu nhiệt TXV1', 'chinh', 470, 570, 1],
-    ['DBH1', 'dbh', 'Dàn bay hơi kho mát', 'chinh', 620, 690, 0],
-    ['TXV2', 'txv', 'Van tiết lưu nhiệt TXV2', 'chinh', 880, 570, 1],
-    ['DBH2', 'dbh', 'Dàn bay hơi kho đông', 'chinh', 1000, 690, 0],
-    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 560, 200, 2],
-    ['PL', 'pl', 'Phin lọc sấy', 'phu', 360, 260, 1],
-    ['KXL', 'kxl', 'Kính xem gas', 'phu', 360, 340, 1],
-    ['SV1', 'sv', 'Van điện từ SV1', 'phu', 470, 480, 1],
-    ['SV2', 'sv', 'Van điện từ SV2', 'phu', 880, 480, 1],
-    ['EPR', 'kv', 'Van điều chỉnh áp suất bay hơi EPR (KVP)', 'phu', 780, 800, 0, {k: 'KVP'}],
-    ['VMC', 'vmc', 'Van một chiều', 'phu', 1130, 664, 0],
-    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 1250, 720, 0],
+    ['MN', 'mn', 'Máy nén', 'chinh', 175, 390, 0],
+    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 680, 140, 0],
+    ['TLD', 'txv', 'Van tiết lưu kho đông', 'chinh', 705, 500, 1],
+    ['TLM', 'txv', 'Van tiết lưu kho mát', 'chinh', 1095, 500, 1],
+    ['DBHD', 'dbh', 'Dàn bay hơi kho đông', 'chinh', 545, 600, 0, {k: 'kho'}],
+    ['DBHM', 'dbh', 'Dàn bay hơi kho mát', 'chinh', 935, 600, 0, {k: 'kho'}],
+    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 1140, 320, 0],
+    ['EPR', 'kv', 'Van EPR', 'phu', 775, 690, 1, {k: 'EPR'}],
+    ['VMC', 'vmc', 'Van một chiều', 'phu', 370, 690, 1],
   ],
-  gauges: [
-    ['G1', 'HP', 'Đồng hồ áp cao', ['H'], 1260, 260, 'MN:d'],
-    ['G2', 'LP', 'Đồng hồ áp hút (kho đông)', ['L'], 1290, 560, 'MN:s'],
-    ['G3', 'LP', 'Đồng hồ áp dàn kho mát', ['L2'], 700, 540, 'DBH1:o'],
-  ],
+  eq: [['TLD', 'TLM']],
   pipes: [
-    ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'BC:i', 'hl/H'], ['BC:o', 'PL:i', 'hl/H'], ['PL:o', 'KXL:i', 'hl/H'],
-    ['KXL:o', 'SV1:i', 'hl/H', {m: 406}], ['KXL:o', 'SV2:i', 'hl/H', {m: 406}],
-    ['SV1:o', 'TXV1:i', 'hl/H'], ['TXV1:o', 'DBH1:i', 'lm/L2'], ['DBH1:o', 'EPR:i', 'lv/L2'], ['EPR:o', 'BTL:i', 'lv/L', {m: 1190}],
-    ['SV2:o', 'TXV2:i', 'hl/H'], ['TXV2:o', 'DBH2:i', 'lm/L'], ['DBH2:o', 'VMC:i', 'lv/L'], ['VMC:o', 'BTL:i', 'lv/L', {m: 1190}],
-    ['BTL:o', 'MN:s', 'lv/L'],
+    ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'BC:i', 'hl/H'],
+    ['BC:o', 'TLM:i', 'hl/H', {m: 425}], ['BC:o', 'TLD:i', 'hl/H', {m: 425}],
+    ['TLM:o', 'DBHM:i', 'lm/L2'], ['DBHM:o', 'EPR:i', 'lv/L2'], ['EPR:o', 'MN:s', 'lv/L'],
+    ['TLD:o', 'DBHD:i', 'lm/L'], ['DBHD:o', 'VMC:i', 'lv/L'], ['VMC:o', 'MN:s', 'lv/L'],
   ],
   steps: [
-    ['MN', 'Máy nén hút hơi ở áp suất của kho đông (≈ 1,2 bar dư, t0 = −28 °C) – áp suất thấp nhất trong hệ thống.'],
-    ['DN', 'Dàn ngưng: hơi nén ngưng tụ thành lỏng ở tk = 40 °C.'],
-    ['BC', 'Bình chứa – phin lọc – kính xem gas trên đường lỏng chung.'],
-    ['SV1', 'Đường lỏng chia hai nhánh. Mỗi nhánh có van điện từ do thermostat của buồng đó điều khiển: buồng nào đủ lạnh thì đóng van nhánh đó.'],
-    ['TXV1', 'Van tiết lưu nhiệt nhánh kho mát.'],
-    ['DBH1', 'Dàn kho mát sôi ở t0 ≈ −8 °C (áp suất cao hơn áp suất hút).'],
-    ['EPR', 'Van EPR (KVP) tiết lưu hơi ra khỏi dàn mát, giữ áp suất dàn mát không thấp hơn giá trị đặt – độ chênh với áp suất hút là sự giảm áp qua van.'],
-    ['DBH2', 'Dàn kho đông sôi ở t0 ≈ −28 °C.'],
-    ['VMC', 'Van một chiều sau dàn đông: khi nhánh đông dừng, ngăn hơi từ nhánh mát chảy ngược vào dàn đông lạnh hơn (tránh ngưng tụ, tích lỏng trong dàn đông).'],
-    ['BTL', 'Hai dòng hơi hòa trộn, qua bình tách lỏng về máy nén.'],
+    ['MN', '1→2 Máy nén hút hơi hòa trộn ở áp suất của kho đông (thấp nhất trong hệ thống), nén lên Pk.'],
+    ['DN', '2→3 Dàn ngưng: hơi nén ngưng tụ thành lỏng.'],
+    ['BC', 'Bình chứa cao áp; lỏng ra chia hai nhánh cho kho đông và kho mát.'],
+    ['TLD', '3→5 Van tiết lưu kho đông hạ áp xuống P0 đông.'],
+    ['DBHD', '5→1\' Dàn kho đông sôi ở t0 ≈ −28 °C.'],
+    ['VMC', 'Van một chiều sau dàn đông: ngăn hơi áp suất cao hơn từ nhánh mát chảy ngược vào dàn đông.'],
+    ['TLM', '3→4 Van tiết lưu kho mát.'],
+    ['DBHM', '4→4\' Dàn kho mát sôi ở t0 ≈ −8 °C (áp suất cao hơn áp suất hút).'],
+    ['EPR', '4\'→6 Van EPR tiết lưu hơi ra khỏi dàn mát, giữ áp suất bay hơi kho mát không thấp hơn giá trị đặt.'],
   ],
 },
 // ------------------------------------------------------------------------------- 5
 {
   id: 'kho_3mn', grp: 'Kho lạnh – thương nghiệp', name: 'Kho lạnh cụm 3 máy nén song song',
-  sub: '2 máy chạy – 1 máy dự phòng, ống góp hút/đẩy, tách dầu – R404A',
+  sub: 'Kho mát – kho đông, ống góp hút/đẩy, tách dầu, 2 chạy – 1 dự phòng – R404A',
   src: 'AGVC_MoPhongKhoLanh',
-  desc: 'Cụm máy nén (rack) gồm ba máy nén nửa kín đấu song song qua ống góp hút và ống góp đẩy. Bộ điều khiển cụm chạy số máy theo áp suất hút và luân phiên máy dự phòng để san đều giờ chạy. Hơi nén từ ống góp đẩy qua bình tách dầu; dầu tách ra hồi về ống góp hút (cácte các máy). Máy nén đang dự phòng chỉ có môi chất đứng yên (không lưu động).',
-  zones: [[960, 360, 500, 380, 'CỤM MÁY NÉN'], [380, 570, 300, 200, 'KHO ĐÔNG −20 °C']],
+  desc: 'Cụm ba máy nén piston nửa kín ghép song song qua ống góp đẩy và ống góp hút (sơ đồ của ứng dụng AGVC_MoPhongKhoLanh). Hơi nén qua bình tách dầu lên dàn ngưng tụ giải nhiệt gió (2 quạt), lỏng về bình chứa cao áp, qua phin lọc, mắt ga rồi chia cho hai kho. Mỗi kho có van điện từ (SV) và van tiết lưu nhiệt (TXV); kho mát có van EPR giữ to ≥ −8 °C, kho đông có van một chiều. Bộ điều khiển cụm chạy số máy theo áp suất hút, luân phiên máy dự phòng; máy đang dừng thì môi chất trong ống đứng yên.',
+  zones: [[1080, 110, 400, 330, 'KHO MÁT'], [1080, 490, 400, 330, 'KHO ĐÔNG'], [180, 520, 620, 330, 'CỤM 3 MÁY NÉN NỬA KÍN']],
   modes: [['m12', 'MN1 + MN2 chạy'], ['m23', 'MN2 + MN3 chạy'], ['m13', 'MN1 + MN3 chạy']],
+  eq: [['SV1', 'SV2'], ['TXV1', 'TXV2']],
   comps: [
-    ['MN1', 'mnk', 'Máy nén MN1', 'chinh', 1040, 560, 0, {off: ['m23']}],
-    ['MN2', 'mnk', 'Máy nén MN2', 'chinh', 1150, 560, 0, {off: ['m13']}],
-    ['MN3', 'mnk', 'Máy nén MN3', 'chinh', 1260, 560, 0, {off: ['m12']}],
-    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 900, 110, 0],
-    ['TXV', 'txv', 'Van tiết lưu nhiệt', 'chinh', 300, 510, 1],
-    ['DBH', 'dbh', 'Dàn bay hơi kho đông', 'chinh', 520, 660, 0],
-    ['OGH', 'ogh', 'Ống góp hút', 'phu', 1140, 700, 0],
-    ['OGD', 'ogd', 'Ống góp đẩy', 'phu', 1140, 420, 0],
-    ['TD', 'td', 'Bình tách dầu', 'phu', 1420, 440, 0],
-    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 520, 180, 2],
-    ['PL', 'pl', 'Phin lọc sấy', 'phu', 300, 260, 1],
-    ['KXL', 'kxl', 'Kính xem gas', 'phu', 300, 340, 1],
-    ['SV', 'sv', 'Van điện từ đường lỏng', 'phu', 300, 420, 1],
-    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 860, 760, 0],
-  ],
-  gauges: [
-    ['G1', 'LP', 'Đồng hồ áp hút (ống góp hút)', ['L'], 1360, 800, 'OGH:r'],
-    ['G2', 'HP', 'Đồng hồ áp đẩy (ống góp đẩy)', ['H'], 1300, 300, 'OGD:o'],
+    ['MN1', 'mnk', 'Máy nén MN1', 'chinh', 240, 650, 0, {off: ['m23']}],
+    ['MN2', 'mnk', 'Máy nén MN2', 'chinh', 360, 650, 0, {off: ['m13']}],
+    ['MN3', 'mnk', 'Máy nén MN3', 'chinh', 480, 650, 0, {off: ['m12']}],
+    ['DN', 'dn', 'Dàn ngưng giải nhiệt gió', 'chinh', 330, 230, 0],
+    ['TXV1', 'txv', 'TXV kho mát', 'chinh', 1050, 200, 0],
+    ['TXV2', 'txv', 'TXV kho đông', 'chinh', 1050, 600, 0],
+    ['DBH1', 'dbk', 'Dàn lạnh kho mát', 'chinh', 1230, 216, 0],
+    ['DBH2', 'dbk', 'Dàn lạnh kho đông', 'chinh', 1230, 616, 0],
+    ['OGD', 'ogd', 'Ống góp đẩy', 'phu', 360, 560, 0],
+    ['OGH', 'ogh', 'Ống góp hút', 'phu', 500, 790, 0],
+    ['TD', 'td', 'Bình tách dầu', 'phu', 90, 430, 0],
+    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 620, 400, 3],
+    ['PL', 'pl', 'Phin lọc', 'phu', 740, 400, 0],
+    ['KXL', 'kxl', 'Mắt ga', 'phu', 820, 400, 0],
+    ['SV1', 'sv', 'SV kho mát', 'phu', 960, 200, 0],
+    ['SV2', 'sv', 'SV kho đông', 'phu', 960, 600, 0],
+    ['EPR', 'kv', 'Van EPR', 'phu', 1030, 290, 2, {k: 'EPR'}],
+    ['VMC', 'vmc', 'Van một chiều', 'phu', 1030, 680, 2],
   ],
   pipes: [
-    ['BTL:o', 'OGH:i', 'lv/L'],
     ['OGH:c', 'MN1:s', {m12: 'lv/L', m23: 'lv/L!', m13: 'lv/L'}],
     ['OGH:c', 'MN2:s', {m12: 'lv/L', m23: 'lv/L', m13: 'lv/L!'}],
     ['OGH:c', 'MN3:s', {m12: 'lv/L!', m23: 'lv/L', m13: 'lv/L'}],
     ['MN1:d', 'OGD:c', {m12: 'hg/H', m23: 'hg/H!', m13: 'hg/H'}],
     ['MN2:d', 'OGD:c', {m12: 'hg/H', m23: 'hg/H', m13: 'hg/H!'}],
     ['MN3:d', 'OGD:c', {m12: 'hg/H!', m23: 'hg/H', m13: 'hg/H'}],
-    ['OGD:o', 'TD:i', 'hg/H'], ['TD:o', 'DN:i', 'hg/H'], ['TD:r', 'OGH:r', 'oil/L'],
-    ['DN:o', 'BC:i', 'hl/H'], ['BC:o', 'PL:i', 'hl/H'], ['PL:o', 'KXL:i', 'hl/H'], ['KXL:o', 'SV:i', 'hl/H'],
-    ['SV:o', 'TXV:i', 'hl/H'], ['TXV:o', 'DBH:i', 'lm/L'], ['DBH:o', 'BTL:i', 'lv/L'],
+    ['OGD:o', 'TD:i', 'hg/H'], ['TD:o', 'DN:i', 'hg/H'],
+    ['DN:o', 'BC:i', 'hl/H'], ['BC:o', 'PL:i', 'hl/H'], ['PL:o', 'KXL:i', 'hl/H'],
+    ['KXL:o', 'SV1:i', 'hl/H', {m: 870}], ['KXL:o', 'SV2:i', 'hl/H', {m: 870}],
+    ['SV1:o', 'TXV1:i', 'hl/H'], ['TXV1:o', 'DBH1:i', 'lm/L2'], ['DBH1:o', 'EPR:i', 'lv/L2'], ['EPR:o', 'OGH:i', 'lv/L', {m: 905}],
+    ['SV2:o', 'TXV2:i', 'hl/H'], ['TXV2:o', 'DBH2:i', 'lm/L'], ['DBH2:o', 'VMC:i', 'lv/L'], ['VMC:o', 'OGH:i', 'lv/L', {m: 905}],
   ],
   steps: [
-    ['OGH', 'Hơi hút từ kho đông qua bình tách lỏng vào ống góp hút, chia cho các máy nén đang chạy.'],
-    ['MN1', 'Bộ điều khiển cụm chạy 2 máy, 1 máy dự phòng; luân phiên máy dự phòng theo giờ chạy (đổi chế độ để xem). Máy dừng: môi chất trong ống đứng yên.'],
-    ['OGD', 'Hơi nén của các máy gom về ống góp đẩy.'],
-    ['TD', 'Bình tách dầu tách dầu bôi trơn khỏi hơi nén; dầu hồi về ống góp hút để trở lại cácte máy nén.'],
-    ['DN', 'Dàn ngưng tụ hơi thành lỏng cao áp.'],
-    ['BC', 'Bình chứa – phin lọc – kính xem gas – van điện từ trên đường lỏng.'],
-    ['TXV', 'Van tiết lưu nhiệt cấp lỏng vào dàn kho đông.'],
-    ['DBH', 'Dàn bay hơi thu nhiệt kho đông (t0 = −25 °C).'],
+    ['OGH', 'Hơi hút từ hai kho gom về ống góp hút, chia cho các máy nén đang chạy.'],
+    ['MN1', 'Bộ điều khiển cụm chạy số máy theo áp suất hút, luân phiên máy dự phòng theo giờ chạy (đổi chế độ để xem). Máy dừng: môi chất trong ống đứng yên.'],
+    ['OGD', 'Hơi nén các máy gom về ống góp đẩy.'],
+    ['TD', 'Bình tách dầu tách dầu bôi trơn khỏi hơi nén, đưa dầu về cácte máy nén.'],
+    ['DN', 'Dàn ngưng giải nhiệt gió (2 quạt): hơi ngưng tụ thành lỏng.'],
+    ['BC', 'Bình chứa cao áp → phin lọc → mắt ga.'],
+    ['SV1', 'Mỗi kho có van điện từ do thermostat kho điều khiển (pump-down).'],
+    ['TXV1', 'Van tiết lưu nhiệt kho mát.'],
+    ['DBH1', 'Dàn lạnh kho mát có quạt.'],
+    ['EPR', 'Van EPR giữ áp suất bay hơi kho mát (to ≥ −8 °C).'],
+    ['TXV2', 'Van tiết lưu nhiệt kho đông.'],
+    ['DBH2', 'Dàn lạnh kho đông (t0 ≈ −30 °C).'],
+    ['VMC', 'Van một chiều sau dàn kho đông.'],
   ],
 },
 // ------------------------------------------------------------------------------- 6
 {
-  id: 'kho_dc', grp: 'Kho lạnh – thương nghiệp', name: 'Kho lạnh có điều chỉnh năng suất',
-  sub: 'Van KVP, KVC, KVL, KVR, hồi nhiệt lỏng – hơi (kiểu GUNT ET 422 / mô hình kho lạnh) – R404A',
-  src: 'AGVC_MoPhongET422, AGVC_DieuKhienSuCoKhoLanh, AGVC_MoPhongMoHinhKhoLanh',
-  desc: 'Hệ thống hai buồng (mát, đông) có đủ các van điều chỉnh áp suất Danfoss dùng trong mô đun điều khiển hệ thống lạnh nâng cao: KVR giữ áp suất ngưng tụ khi trời lạnh; KVP giữ áp suất bay hơi buồng mát; KVL hạn chế áp suất cácte khi khởi động sau xả đá; KVC xả một phần hơi nóng sang phía hút khi tải nhỏ để áp suất hút không giảm quá thấp (điều chỉnh năng suất). Thiết bị hồi nhiệt làm quá lạnh lỏng trước van tiết lưu và quá nhiệt hơi hút.',
-  zones: [[290, 580, 400, 200, 'BUỒNG LẠNH +2 °C'], [710, 580, 390, 200, 'BUỒNG ĐÔNG −18 °C']],
-  eq: [['SV1', 'SV2'], ['TXV1', 'TXV2']],
+  id: 'kho_dc', grp: 'Kho lạnh – thương nghiệp', name: 'Kho lạnh có điều chỉnh năng suất (ET 422)',
+  sub: 'Van KVP, KVL, KVC, KVR – NRD, hồi nhiệt, xả đá gas nóng – R404A',
+  src: 'AGVC_MoPhongET422',
+  desc: 'Sơ đồ mô hình GUNT ET 422 (ứng dụng AGVC_MoPhongET422): một máy nén có bình tách dầu (hồi dầu về máy nén), dàn ngưng tụ, cặp van KVR – NRD giữ áp suất ngưng tụ và áp suất bình chứa, bình chứa, phin lọc – sấy, kính xem lỏng; hai buồng (lạnh, đông) mỗi buồng có lưu lượng kế, thiết bị hồi nhiệt, van điện từ, van tiết lưu nhiệt. Buồng lạnh có van KVP; buồng đông có SV4, van một chiều NRV, đường gas nóng xả đá SV3 và van một chiều xả đá. KVL hạn chế áp suất cácte; KVC xả hơi nóng sang phía hút khi tải nhỏ. Các nhánh xả đá, KVC, NRD không có dòng khi làm lạnh bình thường.',
+  zones: [[140, 70, 330, 210, 'BUỒNG LẠNH', 'tl'], [560, 70, 340, 210, 'BUỒNG ĐÔNG', 'tl']],
+  eq: [['SV1', 'SV2', 'SV4'], ['TXV1', 'TXV2'], ['HN1', 'HN2'], ['F1', 'F2'], ['NRV', 'NRVX']],
   comps: [
-    ['MN', 'mn', 'Máy nén', 'chinh', 1450, 640, 0, {k: 'kin'}],
-    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 700, 110, 2],
-    ['TXV1', 'txv', 'Van tiết lưu nhiệt TXV1', 'chinh', 340, 630, 1],
-    ['DBH1', 'dbh', 'Dàn bay hơi buồng lạnh', 'chinh', 480, 740, 0],
-    ['TXV2', 'txv', 'Van tiết lưu nhiệt TXV2', 'chinh', 760, 630, 1],
-    ['DBH2', 'dbh', 'Dàn bay hơi buồng đông', 'chinh', 900, 740, 0],
-    ['KVR', 'kv', 'Van điều chỉnh áp suất ngưng tụ KVR', 'phu', 870, 84, 0, {k: 'KVR'}],
-    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 1050, 100, 0],
-    ['PL', 'pl', 'Phin lọc sấy', 'phu', 1260, 190, 1],
-    ['KXL', 'kxl', 'Kính xem gas', 'phu', 1260, 280, 1],
-    ['HN', 'hn', 'Thiết bị hồi nhiệt lỏng – hơi', 'phu', 1150, 400, 2],
-    ['SV1', 'sv', 'Van điện từ SV1', 'phu', 340, 540, 1],
-    ['SV2', 'sv', 'Van điện từ SV2', 'phu', 760, 540, 1],
-    ['KVP', 'kv', 'Van điều chỉnh áp suất bay hơi KVP', 'phu', 620, 714, 0, {k: 'KVP'}],
-    ['VMC', 'vmc', 'Van một chiều', 'phu', 1040, 714, 0],
-    ['KVL', 'kv', 'Van điều chỉnh áp suất cácte KVL', 'phu', 1300, 460, 1, {k: 'KVL'}],
-    ['KVC', 'kv', 'Van điều chỉnh năng suất KVC (bypass gas nóng)', 'phu', 1395, 300, 1, {k: 'KVC'}],
-  ],
-  gauges: [
-    ['G1', 'HP', 'Đồng hồ áp cao', ['H'], 1230, 570, 'MN:d'],
-    ['G2', 'LP', 'Đồng hồ áp hút', ['L'], 1300, 770, 'MN:s'],
-    ['G3', 'LP', 'Đồng hồ áp dàn buồng lạnh', ['L2'], 600, 500, 'DBH1:o'],
+    ['MN', 'mnd', 'Máy nén', 'chinh', 784, 712, 0],
+    ['DN', 'dnv', 'Dàn ngưng tụ', 'chinh', 1170, 190, 0],
+    ['TXV1', 'txv', 'TXV buồng lạnh', 'chinh', 170, 345, 3],
+    ['DBH1', 'dbe', 'Dàn bay hơi buồng lạnh', 'chinh', 300, 169, 0],
+    ['TXV2', 'txv', 'TXV buồng đông', 'chinh', 595, 345, 3],
+    ['DBH2', 'dbe', 'Dàn bay hơi buồng đông', 'chinh', 725, 169, 0, {k: 'heat'}],
+    ['TD', 'tdr', 'Tách dầu', 'phu', 890, 712, 0],
+    ['KVR', 'kv', 'KVR', 'phu', 1170, 355, 1, {k: 'KVR'}],
+    ['NRD', 'kv', 'NRD', 'phu', 1400, 300, 1, {k: 'NRD'}],
+    ['BC', 'bc', 'Bình chứa', 'phu', 1170, 460, 0],
+    ['PL', 'pl', 'Phin lọc – sấy', 'phu', 1125, 565, 2],
+    ['KXL', 'kxl', 'Kính xem lỏng', 'phu', 1030, 565, 2],
+    ['F1', 'lk', 'Lưu lượng kế F1', 'phu', 401, 500, 3],
+    ['F2', 'lk', 'Lưu lượng kế F2', 'phu', 828, 500, 3],
+    ['HN1', 'hn', 'Hồi nhiệt buồng lạnh', 'phu', 331, 430, 0],
+    ['HN2', 'hn', 'Hồi nhiệt buồng đông', 'phu', 758, 430, 0],
+    ['SV1', 'sv', 'SV1', 'phu', 215, 395, 2],
+    ['SV2', 'sv', 'SV2', 'phu', 640, 395, 2],
+    ['SV4', 'sv', 'SV4', 'phu', 595, 490, 1],
+    ['SV3', 'sv', 'SV3 xả đá', 'phu', 1040, 480, 3, {k: 'gas'}],
+    ['NRVX', 'vmc', 'NRV xả đá', 'phu', 690, 300, 0],
+    ['NRV', 'vmc', 'NRV', 'phu', 595, 560, 1],
+    ['KVP', 'kv', 'KVP', 'phu', 138, 520, 1, {k: 'KVP'}],
+    ['KVL', 'kv', 'KVL', 'phu', 660, 616, 0, {k: 'KVL'}],
+    ['KVC', 'kv', 'KVC', 'phu', 760, 815, 2, {k: 'KVC'}],
   ],
   pipes: [
-    ['MN:d', 'DN:i', 'hg/H', {pts: [[1450, 50], [600, 50], [600, 136]]}],
-    ['MN:d', 'KVC:i', 'hg/H', {pts: [[1450, 230], [1395, 230]]}],
+    ['MN:d', 'TD:i', 'hg/H'], ['TD:r', 'MN:o', 'oil/H'],
+    ['TD:o', 'DN:i', 'hg/H', {pts: [[890, 640], [1000, 640], [1000, 40], [1250, 40]]}],
+    ['TD:o', 'NRD:i', 'hg/H!', {pts: [[890, 640], [1000, 640], [1000, 40], [1400, 40]]}],
+    ['NRD:o', 'BC:i', 'off', {pts: [[1400, 385], [1170, 385]]}],
+    ['TD:o', 'SV3:i', 'hg/H!', {pts: [[890, 640], [1040, 640]]}],
+    ['SV3:o', 'DBH2:o', 'off', {pts: [[1040, 410], [869, 410], [869, 270]]}],
+    ['TD:o', 'KVC:i', 'hg/H!', {pts: [[890, 640], [1000, 640], [1000, 815]]}],
+    ['KVC:o', 'KVL:i', 'off'],
     ['DN:o', 'KVR:i', 'hl/H'], ['KVR:o', 'BC:i', 'hl/H'], ['BC:o', 'PL:i', 'hl/H'], ['PL:o', 'KXL:i', 'hl/H'],
-    ['KXL:o', 'HN:li', 'hl/H'],
-    ['HN:lo', 'SV1:i', 'sc/H', {m: 481}], ['HN:lo', 'SV2:i', 'sc/H', {m: 481}],
-    ['SV1:o', 'TXV1:i', 'sc/H'], ['TXV1:o', 'DBH1:i', 'lm/L2'], ['DBH1:o', 'KVP:i', 'lv/L2'],
-    ['KVP:o', 'HN:vi', 'lv/L', {pts: [[680, 714], [680, 830], [150, 830], [150, 382]]}],
-    ['SV2:o', 'TXV2:i', 'sc/H'], ['TXV2:o', 'DBH2:i', 'lm/L'], ['DBH2:o', 'VMC:i', 'lv/L'],
-    ['VMC:o', 'HN:vi', 'lv/L', {pts: [[1100, 714], [1100, 830], [150, 830], [150, 382]]}],
-    ['HN:vo', 'KVL:i', 'lv/L'], ['KVL:o', 'MN:s', 'lv/L'],
-    ['KVC:o', 'KVL:i', 'hgl/L', {pts: [[1395, 400], [1300, 400]]}],
+    ['KXL:o', 'F1:i', 'hl/H'], ['KXL:o', 'F2:i', 'hl/H'],
+    ['F1:o', 'HN1:li', 'hl/H'], ['HN1:lo', 'SV1:i', 'sc/H'], ['SV1:o', 'TXV1:i', 'sc/H'], ['TXV1:o', 'DBH1:i', 'lm/L2'],
+    ['DBH1:o', 'HN1:vi', 'lv/L2'], ['HN1:vo', 'KVP:i', 'lv/L2'], ['KVP:o', 'KVL:i', 'lv/L'],
+    ['F2:o', 'HN2:li', 'hl/H'], ['HN2:lo', 'SV2:i', 'sc/H'], ['SV2:o', 'TXV2:i', 'sc/H'], ['TXV2:o', 'DBH2:i', 'lm/L'],
+    ['TXV2:o', 'NRVX:i', 'lm/L!'], ['NRVX:o', 'SV2:i', 'off'],
+    ['DBH2:o', 'HN2:vi', 'lv/L'], ['HN2:vo', 'SV4:i', 'lv/L'], ['SV4:o', 'NRV:i', 'lv/L'], ['NRV:o', 'KVL:i', 'lv/L'],
+    ['KVL:o', 'MN:s', 'lv/L'],
   ],
   steps: [
     ['MN', 'Máy nén nén hơi lên áp suất ngưng tụ.'],
-    ['KVC', 'KVC: khi áp suất hút giảm dưới giá trị đặt (tải nhỏ) van mở, xả một phần hơi nóng sang phía hút – máy nén không bị chạy ở áp suất hút quá thấp, không phải dừng – chạy liên tục.'],
-    ['DN', 'Dàn ngưng tụ.'],
-    ['KVR', 'KVR: đóng bớt khi áp suất ngưng tụ thấp (trời lạnh), giữ lỏng trong dàn ngưng để áp suất ngưng đủ cao cho van tiết lưu làm việc.'],
-    ['BC', 'Bình chứa – phin lọc – kính xem gas.'],
-    ['HN', 'Hồi nhiệt: lỏng ấm nhả nhiệt cho hơi hút lạnh – lỏng được quá lạnh (tăng năng suất lạnh, chống hóa hơi trước van tiết lưu), hơi hút được quá nhiệt (chống lỏng về máy nén).'],
-    ['SV1', 'Van điện từ hai nhánh do thermostat từng buồng điều khiển.'],
-    ['DBH1', 'Buồng lạnh: t0 ≈ −8 °C.'],
-    ['KVP', 'KVP giữ áp suất dàn buồng lạnh không thấp hơn giá trị đặt.'],
-    ['DBH2', 'Buồng đông: t0 ≈ −28 °C, van một chiều sau dàn.'],
-    ['KVL', 'KVL tiết lưu hơi hút khi áp suất hút cao (khởi động, sau xả đá), giới hạn áp suất cácte – bảo vệ động cơ máy nén khỏi quá tải.'],
+    ['TD', 'Bình tách dầu: dầu tách ra hồi về máy nén (đường nâu).'],
+    ['DN', 'Dàn ngưng tụ (quạt) ngưng tụ hơi thành lỏng.'],
+    ['KVR', 'KVR giữ áp suất ngưng tụ đủ cao khi trời lạnh (đặt 11 bar); khi KVR đóng bớt, NRD mở cho hơi nóng vào bình chứa để giữ áp suất bình chứa.'],
+    ['BC', 'Bình chứa → phin lọc – sấy → kính xem lỏng → chia hai buồng.'],
+    ['F1', 'Lưu lượng kế F1, F2 đo lưu lượng lỏng vào từng buồng.'],
+    ['HN1', 'Hồi nhiệt: lỏng ấm nhả nhiệt cho hơi hút lạnh – quá lạnh lỏng, quá nhiệt hơi hút.'],
+    ['SV1', 'Van điện từ do thermostat buồng điều khiển.'],
+    ['TXV1', 'Van tiết lưu nhiệt buồng lạnh.'],
+    ['DBH1', 'Dàn bay hơi buồng lạnh (+4 °C).'],
+    ['KVP', 'KVP giữ áp suất bay hơi buồng lạnh không thấp hơn giá trị đặt (3 bar).'],
+    ['DBH2', 'Dàn bay hơi buồng đông (−18 °C) có điện trở xả đá; xả đá gas nóng: SV3 mở, SV2 – SV4 đóng, gas nóng chảy ngược qua dàn, ra qua NRV xả đá.'],
+    ['SV4', 'SV4 và NRV trên đường hơi ra buồng đông.'],
+    ['KVL', 'KVL hạn chế áp suất cácte khi khởi động, sau xả đá (đặt 2,5 bar).'],
+    ['KVC', 'KVC (van chặn đang đóng) – khi mở sẽ xả hơi nóng sang phía hút lúc tải nhỏ.'],
   ],
 },
 // ------------------------------------------------------------------------------- 7
@@ -489,145 +465,125 @@ const SYSTEMS = [
   id: 'hai_cap', grp: 'Hệ thống lạnh công nghiệp', name: 'Hệ thống lạnh hai cấp nén',
   sub: 'Bình trung gian có ống xoắn, làm mát trung gian hoàn toàn – R717 (NH3)',
   src: 'AGVC_HaiCap',
-  desc: 'Dùng khi tỉ số nén lớn (t0 thấp, π > 9). Máy nén hạ áp nén hơi từ P0 lên áp suất trung gian Ptg ≈ √(P0·Pk); hơi nóng sục vào lỏng trong bình trung gian, được làm mát đến hơi bão hòa rồi vào máy nén cao áp. Lỏng sau dàn ngưng chia hai dòng: dòng nhỏ tiết lưu qua van phụ vào bình trung gian (làm mát), dòng chính đi trong ống xoắn ngập trong lỏng của bình, được quá lạnh rồi qua van tiết lưu chính vào dàn bay hơi. Ba đồng hồ: áp thấp, áp trung gian, áp cao.',
-  zones: [[560, 640, 380, 200, 'BUỒNG LẠNH −30 °C']],
-  eq: [['TL1', 'TL2']],
+  desc: 'Dùng khi tỉ số nén lớn (sơ đồ của ứng dụng AGVC_HaiCap). Máy nén hạ áp nén hơi từ P0 lên áp suất trung gian Ptg; hơi nóng sục vào lỏng trong bình trung gian, được làm mát đến hơi bão hòa rồi vào máy nén cao áp. Lỏng sau dàn ngưng chia hai dòng: dòng phụ tiết lưu qua van tiết lưu phụ vào bình trung gian; dòng chính đi trong ống xoắn ngập lỏng, được quá lạnh rồi qua van tiết lưu chính vào dàn bay hơi.',
   comps: [
-    ['MNHA', 'mn', 'Máy nén hạ áp', 'chinh', 1000, 640, 0, {k: 'kin'}],
-    ['MNCA', 'mn', 'Máy nén cao áp', 'chinh', 1000, 300, 0, {k: 'kin'}],
-    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 700, 110, 0],
-    ['TL2', 'txv', 'Van tiết lưu chính', 'chinh', 560, 560, 1],
-    ['DBH', 'dbh', 'Dàn bay hơi', 'chinh', 720, 740, 0],
-    ['BTG', 'btg', 'Bình trung gian có ống xoắn', 'chinh', 700, 450, 0],
-    ['TL1', 'txv', 'Van tiết lưu phụ', 'phu', 470, 330, 0],
-    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 460, 180, 2],
-    ['PL', 'pl', 'Phin lọc', 'phu', 300, 260, 1],
-    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 880, 720, 0],
+    ['MNHA', 'mn', 'Máy nén hạ áp', 'chinh', 175, 610, 0],
+    ['MNCA', 'mn', 'Máy nén cao áp', 'chinh', 175, 300, 0, {f: 1}],
+    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 690, 150, 0],
+    ['TLC', 'txv', 'Van tiết lưu chính', 'chinh', 1040, 726, 2],
+    ['DBH', 'dbh', 'Dàn bay hơi', 'chinh', 690, 726, 0],
+    ['BTG', 'btg', 'Bình trung gian', 'chinh', 765, 440, 0],
+    ['TLP', 'txv', 'Van tiết lưu phụ', 'phu', 1100, 350, 2],
   ],
-  gauges: [
-    ['G1', 'LP', 'Đồng hồ áp thấp', ['L'], 1180, 760, 'MNHA:s'],
-    ['G2', 'MP', 'Đồng hồ áp trung gian', ['M'], 1180, 470, 'MNCA:s'],
-    ['G3', 'HP', 'Đồng hồ áp cao', ['H'], 1180, 160, 'MNCA:d'],
-  ],
+  eq: [['TLP', 'TLC']],
   pipes: [
     ['MNHA:d', 'BTG:hi', 'mv/M'], ['BTG:ho', 'MNCA:s', 'ms/M'], ['MNCA:d', 'DN:i', 'hg/H'],
-    ['DN:o', 'BC:i', 'hl/H'], ['BC:o', 'PL:i', 'hl/H'], ['PL:o', 'TL1:i', 'hl/H'], ['PL:o', 'BTG:ci', 'hl/H'],
-    ['TL1:o', 'BTG:li', 'mm/M'], ['BTG:co', 'TL2:i', 'sc/H'], ['TL2:o', 'DBH:i', 'lm/L'],
-    ['DBH:o', 'BTL:i', 'lv/L'], ['BTL:o', 'MNHA:s', 'lv/L'],
+    ['DN:o', 'TLP:i', 'hl/H', {pts: [[1220, 166], [1220, 350]]}],
+    ['DN:o', 'BTG:ci', 'hl/H', {pts: [[1220, 166], [1220, 460]]}],
+    ['TLP:o', 'BTG:li', 'mm/M'],
+    ['BTG:co', 'TLC:i', 'sc/H', {pts: [[1180, 500], [1180, 726]]}],
+    ['TLC:o', 'DBH:i', 'lm/L'], ['DBH:o', 'MNHA:s', 'lv/L'],
   ],
   steps: [
     ['MNHA', '1→2 Máy nén hạ áp nén hơi từ P0 (t0 = −35 °C) lên áp suất trung gian Ptg.'],
-    ['BTG', '2→3 Hơi quá nhiệt áp trung gian sục vào lỏng trong bình trung gian, được làm mát hoàn toàn đến hơi bão hòa khô. Phần lỏng bay hơi cũng ra theo.'],
-    ['MNCA', '3→4 Máy nén cao áp hút hơi bão hòa từ bình trung gian, nén lên Pk. Nhiệt độ đầu đẩy thấp hơn nhiều so với nén một cấp.'],
+    ['BTG', '2→3 Hơi quá nhiệt áp trung gian sục vào lỏng trong bình trung gian, được làm mát hoàn toàn đến hơi bão hòa khô.'],
+    ['MNCA', '3→4 Máy nén cao áp hút hơi bão hòa từ bình trung gian, nén lên Pk.'],
     ['DN', '4→5 Ngưng tụ thành lỏng cao áp.'],
-    ['TL1', '5→6 Dòng lỏng phụ tiết lưu qua van phụ xuống Ptg, phun vào bình trung gian – bay hơi để làm mát hơi nén và ống xoắn.'],
-    ['BTG', '5→7 Dòng lỏng chính đi trong ống xoắn ngập lỏng, được quá lạnh đến gần nhiệt độ trung gian (vẫn ở áp suất Pk).'],
-    ['TL2', '7→8 Van tiết lưu chính hạ áp từ Pk xuống P0 – tỉ lệ hơi sau tiết lưu nhỏ nhờ lỏng đã được quá lạnh sâu.'],
+    ['TLP', '5→6 Dòng lỏng phụ tiết lưu xuống Ptg, vào bình trung gian – bay hơi làm mát hơi nén và ống xoắn.'],
+    ['BTG', '5→7 Dòng lỏng chính đi trong ống xoắn ngập lỏng, được quá lạnh đến gần nhiệt độ trung gian (vẫn ở Pk).'],
+    ['TLC', '7→8 Van tiết lưu chính hạ áp từ Pk xuống P0.'],
     ['DBH', '8→1 Bay hơi trong dàn, thu nhiệt buồng lạnh.'],
   ],
 },
 // ------------------------------------------------------------------------------- 8
 {
-  id: 'ghep_tang', grp: 'Hệ thống lạnh công nghiệp', name: 'Hệ thống lạnh ghép tầng (cascade)',
-  sub: 'Tầng cao R404A – tầng thấp R23, t0 = −80 °C',
+  id: 'ghep_tang', grp: 'Hệ thống lạnh công nghiệp', name: 'Hệ thống lạnh ghép tầng',
+  sub: 'Tầng thấp R23 – tầng cao R404A, t0 = −80 °C',
   src: 'AGVC_GhepTang',
-  desc: 'Hai vòng tuần hoàn độc lập, hai môi chất khác nhau, nối với nhau qua thiết bị ngưng tụ – bay hơi. Tầng thấp (R23) bay hơi ở −80 °C trong buồng lạnh, ngưng tụ ở −30 °C trong thiết bị ngưng tụ – bay hơi bằng cách nhả nhiệt cho tầng cao. Tầng cao (R404A) bay hơi ở −35 °C trong thiết bị đó và ngưng tụ ở 40 °C ra môi trường. Bình giãn nở nối với đường hút tầng thấp giữ áp suất R23 không vượt giới hạn khi máy dừng (R23 lúc đó ở trên nhiệt độ tới hạn). Bốn đồng hồ: áp cao – áp thấp của mỗi tầng.',
-  zones: [[200, 50, 1000, 350, 'TẦNG CAO – R404A'], [200, 500, 1000, 350, 'TẦNG THẤP – R23']],
-  eq: [['PLC', 'PLT'], ['TXVC', 'TXVT']],
+  desc: 'Hai vòng tuần hoàn độc lập, hai môi chất, nối với nhau qua thiết bị ngưng tụ – bay hơi (sơ đồ của ứng dụng AGVC_GhepTang). Tầng thấp (R23) bay hơi ở −80 °C trong dàn bay hơi tầng thấp, ngưng tụ ở −30 °C trong thiết bị ngưng tụ – bay hơi bằng cách nhả nhiệt cho tầng cao. Tầng cao (R404A) bay hơi ở −35 °C trong thiết bị đó và ngưng tụ ở 40 °C ra môi trường. Bình giãn nở nối đường hút tầng thấp giới hạn áp suất R23 khi máy dừng.',
   comps: [
-    ['MNC', 'mn', 'Máy nén tầng cao', 'chinh', 1000, 300, 0, {k: 'kin'}],
-    ['DNC', 'dn', 'Dàn ngưng tụ tầng cao', 'chinh', 700, 110, 0],
-    ['TXVC', 'txv', 'Van tiết lưu tầng cao', 'chinh', 440, 330, 0],
-    ['TBNB', 'tbnb', 'Thiết bị ngưng tụ – bay hơi', 'chinh', 700, 430, 0],
-    ['MNT', 'mn', 'Máy nén tầng thấp', 'chinh', 1000, 620, 0, {k: 'kin'}],
-    ['TXVT', 'txv', 'Van tiết lưu tầng thấp', 'chinh', 560, 680, 1],
-    ['DBHT', 'dbh', 'Dàn bay hơi tầng thấp', 'chinh', 760, 780, 0],
-    ['BCC', 'bc', 'Bình chứa cao áp tầng cao', 'phu', 420, 180, 2],
-    ['PLC', 'pl', 'Phin lọc tầng cao', 'phu', 300, 260, 1],
-    ['PLT', 'pl', 'Phin lọc tầng thấp', 'phu', 560, 580, 1],
-    ['BGN', 'bgn', 'Bình giãn nở', 'phu', 880, 560, 0],
+    ['MNT', 'mn', 'Máy nén tầng thấp', 'chinh', 175, 390, 0],
+    ['MNC', 'mn', 'Máy nén tầng cao', 'chinh', 940, 390, 0],
+    ['TBNB', 'tbnb', 'Thiết bị ngưng tụ – bay hơi', 'chinh', 705, 440, 0],
+    ['DNC', 'dn', 'Dàn ngưng tụ tầng cao', 'chinh', 1180, 150, 0],
+    ['DBHT', 'dbh', 'Dàn bay hơi tầng thấp', 'chinh', 440, 730, 0],
+    ['TLT', 'txv', 'Van tiết lưu tầng thấp', 'chinh', 665, 650, 1],
+    ['TLC', 'txv', 'Van tiết lưu tầng cao', 'chinh', 1050, 640, 2],
+    ['BGN', 'bgn', 'Bình giãn nở', 'phu', 220, 560, 0],
   ],
-  gauges: [
-    ['G1', 'HP', 'Đồng hồ áp cao tầng cao', ['HH'], 1160, 160, 'MNC:d'],
-    ['G2', 'LP', 'Đồng hồ áp thấp tầng cao', ['HL'], 1160, 400, 'MNC:s'],
-    ['G3', 'HP', 'Đồng hồ áp cao tầng thấp', ['LH'], 1160, 560, 'MNT:d'],
-    ['G4', 'LP', 'Đồng hồ áp thấp tầng thấp', ['LL'], 1160, 760, 'MNT:s'],
-  ],
+  eq: [['TLT', 'TLC']],
   pipes: [
-    ['MNC:d', 'DNC:i', 'hg/HH'], ['DNC:o', 'BCC:i', 'hl/HH'], ['BCC:o', 'PLC:i', 'hl/HH'], ['PLC:o', 'TXVC:i', 'hl/HH'],
-    ['TXVC:o', 'TBNB:hi', 'lm/HL'], ['TBNB:ho', 'MNC:s', 'lv/HL'],
-    ['MNT:d', 'TBNB:li', 'hg/LH'], ['TBNB:lo', 'PLT:i', 'hl/LH'], ['PLT:o', 'TXVT:i', 'hl/LH'],
-    ['TXVT:o', 'DBHT:i', 'lm/LL'], ['DBHT:o', 'MNT:s', 'lv/LL'], ['BGN:p', 'MNT:s', 'lv/LL!'],
+    ['MNT:d', 'TBNB:li', 'hg/LH', {pts: [[175, 210], [665, 210]]}], ['TBNB:lo', 'TLT:i', 'hl/LH'],
+    ['TLT:o', 'DBHT:i', 'lm/LL'], ['DBHT:o', 'MNT:s', 'lv/LL'], ['BGN:p', 'MNT:s', 'lv/LL!'],
+    ['TBNB:ho', 'MNC:s', 'lv/HL'], ['MNC:d', 'DNC:i', 'hg/HH'], ['DNC:o', 'TLC:i', 'hl/HH'], ['TLC:o', 'TBNB:hi', 'lm/HL'],
   ],
   steps: [
-    ['MNT', 'Tầng thấp: máy nén hút hơi R23 ở −80 °C, nén lên áp suất ngưng tụ của tầng thấp (tk ≈ −30 °C).'],
-    ['TBNB', 'Thiết bị ngưng tụ – bay hơi: R23 ngưng tụ, nhả nhiệt cho R404A của tầng cao đang sôi ở −35 °C (Δt ≈ 5 K).'],
-    ['PLT', 'Lỏng R23 qua phin lọc.'],
-    ['TXVT', 'Van tiết lưu tầng thấp hạ áp lỏng R23.'],
-    ['DBHT', 'R23 bay hơi ở −80 °C, thu nhiệt buồng lạnh nhiệt độ rất thấp.'],
-    ['BGN', 'Bình giãn nở: khi dừng máy R23 nóng lên tới nhiệt độ phòng (trên tới hạn 26 °C) – bình giãn nở giới hạn áp suất của vòng tầng thấp.'],
-    ['MNC', 'Tầng cao: máy nén hút hơi R404A từ thiết bị ngưng tụ – bay hơi, nén lên Pk.'],
-    ['DNC', 'Dàn ngưng tầng cao thải toàn bộ nhiệt (Q0 + NT + NC) ra môi trường.'],
-    ['TXVC', 'Van tiết lưu tầng cao cấp R404A vào thiết bị ngưng tụ – bay hơi.'],
+    ['MNT', '1→2 Tầng thấp: máy nén hút hơi R23 ở −80 °C, nén lên áp suất ngưng tụ tầng thấp (tk ≈ −30 °C).'],
+    ['TBNB', '2→3 R23 ngưng tụ trong thiết bị ngưng tụ – bay hơi, nhả nhiệt cho R404A tầng cao đang sôi ở −35 °C (Δt ≈ 5 K).'],
+    ['TLT', '3→4 Van tiết lưu tầng thấp.'],
+    ['DBHT', '4→1 R23 bay hơi ở −80 °C, thu nhiệt buồng lạnh nhiệt độ rất thấp.'],
+    ['BGN', 'Bình giãn nở: khi dừng máy R23 nóng lên trên nhiệt độ tới hạn (26 °C) – bình giãn nở giới hạn áp suất.'],
+    ['MNC', '5→6 Tầng cao: máy nén hút hơi R404A từ thiết bị ngưng tụ – bay hơi, nén lên Pk.'],
+    ['DNC', '6→7 Dàn ngưng tầng cao thải toàn bộ nhiệt ra môi trường.'],
+    ['TLC', '7→8 Van tiết lưu tầng cao cấp R404A vào thiết bị ngưng tụ – bay hơi.'],
   ],
 },
 // ------------------------------------------------------------------------------- 9
 {
   id: 'tu_lanh_mono', grp: 'Tủ lạnh – máy đá', name: 'Tủ lạnh mono 2 cửa',
-  sub: 'Ống mao hàn ống hút (hồi nhiệt), ống sưởi chống đọng sương – R600a',
-  src: 'AGVC_MoPhongTuLanhMono, AGVC_MoPhongNapGasTuLanh',
-  desc: 'Tủ lạnh gia dụng một dàn lạnh đặt sau ngăn đông. Máy nén piston tốc độ cố định; hơi nén qua dàn ngưng đối lưu tự nhiên rồi qua ống sưởi chống đọng sương chạy quanh viền cửa; lỏng qua phin lọc vào ống mao. Ống mao hàn dọc ống hút tạo thiết bị hồi nhiệt: lỏng trong ống mao được làm mát, hơi hút được sưởi ấm. Bình tích lỏng ở cuối dàn lạnh giữ lỏng. Đồng hồ áp thấp lắp ở ống nạp (ống dịch vụ) của máy nén.',
-  zones: [[110, 90, 330, 300, 'NGĂN ĐÔNG'], [110, 410, 330, 260, 'NGĂN MÁT'], [950, 520, 300, 300, 'KHOANG MÁY']],
+  sub: 'Ống sưởi khung tủ, ống mao hàn ống hút, bình tích lỏng – R600a',
+  src: 'AGVC_MoPhongTuLanhMono',
+  desc: 'Tủ lạnh gia dụng một dàn lạnh đặt ở ngăn đông (sơ đồ của ứng dụng AGVC_MoPhongTuLanhMono). Máy nén tốc độ cố định đẩy hơi nóng qua ống sưởi chống đọng sương chạy quanh khung tủ, rồi qua dàn ngưng đối lưu tự nhiên sau lưng tủ; lỏng qua phin lọc vào ống mao. Ống mao hàn dọc ống hút (hồi nhiệt) cấp môi chất vào dàn lạnh; hơi ra khỏi dàn qua bình tích lỏng, theo ống hút về máy nén.',
+  zones: [[120, 60, 720, 200, 'NGĂN ĐÔNG'], [120, 280, 720, 300, 'NGĂN MÁT'], [120, 620, 800, 230, 'KHOANG MÁY · DÀN NGƯNG SAU LƯNG TỦ']],
   comps: [
-    ['MN', 'mnp', 'Máy nén', 'chinh', 1100, 640, 0, {k: 'kin'}],
-    ['DN', 'dn', 'Dàn ngưng', 'chinh', 850, 180, 0, {k: 'tn'}],
-    ['OMH', 'omh', 'Ống mao hàn ống hút', 'chinh', 560, 620, 2],
-    ['DL', 'dbh', 'Dàn lạnh', 'chinh', 280, 200, 0, {k: 'tu'}],
-    ['OS', 'os', 'Ống sưởi chống đọng sương', 'phu', 650, 330, 1],
-    ['PL', 'pl', 'Phin lọc', 'phu', 650, 460, 1],
-    ['BTL', 'btl', 'Bình tích lỏng', 'phu', 440, 200, 0],
+    ['MN', 'mn', 'Máy nén', 'chinh', 230, 760, 0, {f: 1, k: 'tl'}],
+    ['DN', 'dn', 'Dàn ngưng tụ (đối lưu tự nhiên)', 'chinh', 560, 690, 0, {k: 'nat'}],
+    ['OMH', 'omh', 'Ống mao hàn ống hút', 'chinh', 840, 420, 0],
+    ['DL', 'dbh', 'Dàn lạnh', 'chinh', 560, 140, 0, {f: 1, k: 'tu'}],
+    ['OS', 'os', 'Ống sưởi chống đọng sương', 'phu', 30, 400, 3],
+    ['PL', 'pl', 'Phin lọc', 'phu', 770, 706, 0],
+    ['BTL', 'btl', 'Bình tích lỏng', 'phu', 760, 126, 3],
   ],
-  gauges: [['G1', 'LP', 'Đồng hồ áp thấp (nạp gas)', ['L'], 940, 420, 'MN:p', ['MN:p']]],
   pipes: [
-    ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'OS:i', 'hl/H'], ['OS:o', 'PL:i', 'hl/H'], ['PL:o', 'OMH:ci', 'hl/H'],
-    ['OMH:co', 'DL:i', 'lm/L'], ['DL:o', 'BTL:i', 'lv/L'], ['BTL:o', 'OMH:si', 'lv/L'], ['OMH:so', 'MN:s', 'lv/L'],
+    ['MN:d', 'OS:i', 'hg/H'], ['OS:o', 'DN:i', 'hg/H', {pts: [[30, 30], [900, 30], [900, 600], [380, 600], [380, 674]]}],
+    ['DN:o', 'PL:i', 'hl/H'], ['PL:o', 'OMH:ci', 'hl/H'], ['OMH:co', 'DL:i', 'lm/L'],
+    ['DL:o', 'BTL:i', 'lv/L'], ['BTL:o', 'OMH:si', 'lv/L'], ['OMH:so', 'MN:s', 'lv/L'],
   ],
   steps: [
-    ['MN', 'Máy nén piston (khởi động bằng rơ le PTC, bảo vệ OLP) do thermostat cơ ở ngăn mát đóng – ngắt.'],
-    ['DN', 'Dàn ngưng đối lưu tự nhiên sau lưng tủ.'],
-    ['OS', 'Ống sưởi chạy quanh viền cửa ngăn đông: lỏng còn ấm sưởi viền cửa, chống đọng sương.'],
+    ['MN', 'Máy nén piston tốc độ cố định (khởi động PTC, bảo vệ OLP) do thermostat ngăn mát đóng – ngắt; timer xả đá cắt máy nén khi xả đá.'],
+    ['OS', 'Ống sưởi chạy quanh khung tủ: hơi nóng sưởi khung cửa, chống đọng sương.'],
+    ['DN', 'Dàn ngưng đối lưu tự nhiên sau lưng tủ: hơi ngưng tụ thành lỏng.'],
     ['PL', 'Phin lọc sấy trước ống mao.'],
-    ['OMH', 'Ống mao tiết lưu; vì hàn dọc ống hút nên lỏng trong ống mao được làm mát thêm (quá lạnh), hơi hút được sưởi ấm (quá nhiệt) – không đọng sương ống hút.'],
-    ['DL', 'Dàn lạnh sôi ở ≈ −25 °C; quạt thổi gió lạnh vào ngăn đông và qua cửa gió xuống ngăn mát.'],
-    ['BTL', 'Bình tích lỏng giữ lỏng chưa bay hơi hết ở cuối dàn.'],
+    ['OMH', 'Ống mao tiết lưu; hàn dọc ống hút nên lỏng được làm mát thêm, hơi hút được sưởi ấm.'],
+    ['DL', 'Dàn lạnh sôi ở ≈ −25 °C; quạt thổi gió lạnh vào ngăn đông, qua cửa gió chỉnh tay xuống ngăn mát.'],
+    ['BTL', 'Bình tích lỏng ở cuối dàn giữ lỏng chưa bay hơi hết; hơi theo ống hút về máy nén.'],
   ],
 },
 // ------------------------------------------------------------------------------- 10
 {
   id: 'tu_lanh_sbs', grp: 'Tủ lạnh – máy đá', name: 'Tủ lạnh Side-by-Side Inverter',
-  sub: 'Van tiết lưu điện tử 3 ngả cấp 2 dàn lạnh, van một chiều, hồi nhiệt – R600a',
-  src: 'AGVC_MoPhongTuLanhSBS, AGVC_MoPhongTuLanhInverter',
-  desc: 'Tủ lạnh hai dàn lạnh riêng cho ngăn đông (F) và ngăn mát (R). Một van tiết lưu điện tử 3 ngả (1 cửa vào lỏng – 2 cửa ra) cấp môi chất luân phiên cho từng dàn theo yêu cầu của bo mạch. Van một chiều trên ống ra dàn đông ngăn hơi từ dàn mát (áp suất cao hơn) chảy ngược vào dàn đông khi lạnh ngăn mát. Thiết bị hồi nhiệt lỏng – hơi trên đường lỏng chung trước van. Đổi chế độ để thấy hai dàn làm việc luân phiên và áp suất hút thay đổi.',
-  zones: [[90, 110, 250, 400, 'NGĂN ĐÔNG (F)'], [370, 110, 250, 400, 'NGĂN MÁT (R)']],
+  sub: 'Van EEV 3 ngả cấp 2 dàn lạnh, van một chiều, hồi nhiệt lỏng – hơi – R600a',
+  src: 'AGVC_MoPhongTuLanhSBS',
+  desc: 'Tủ lạnh hai dàn lạnh riêng cho ngăn đông (F) và ngăn mát (R) (sơ đồ của ứng dụng AGVC_MoPhongTuLanhSBS). Hơi nén qua ống đẩy làm bay hơi nước xả trong khay, ống sưởi khung tủ, dàn ngưng có quạt, phin lọc, thiết bị hồi nhiệt lỏng – hơi, rồi vào van tiết lưu điện tử 3 ngả (1 cửa vào – 2 cửa ra) cấp luân phiên cho dàn F hoặc dàn R. Van một chiều trên ống hút dàn F ngăn hơi áp suất cao hơn của dàn R chảy ngược vào dàn F.',
+  zones: [[60, 70, 340, 480, 'NGĂN ĐÔNG (F)'], [420, 70, 480, 450, 'NGĂN MÁT (R)'], [60, 620, 860, 230, 'KHOANG MÁY']],
   modes: [['F', 'Lạnh ngăn đông'], ['R', 'Lạnh ngăn mát']],
   comps: [
-    ['MN', 'mnp', 'Máy nén BLDC (inverter)', 'chinh', 1150, 520, 0, {k: 'inv'}],
-    ['DN', 'dn', 'Dàn ngưng', 'chinh', 1300, 300, 2, {k: 'tn'}],
-    ['EEV3', 'eev3', 'Van tiết lưu điện tử 3 ngả', 'chinh', 360, 600, 3],
-    ['DLF', 'dbh', 'Dàn lạnh ngăn đông', 'chinh', 210, 260, 0, {k: 'quat', off: ['R']}],
-    ['DLR', 'dbh', 'Dàn lạnh ngăn mát', 'chinh', 490, 260, 0, {k: 'quat', off: ['F']}],
-    ['OS', 'os', 'Ống sưởi chống đọng sương', 'phu', 1420, 420, 1],
-    ['PL', 'pl', 'Phin lọc', 'phu', 1420, 560, 1],
-    ['HN', 'hn', 'Thiết bị hồi nhiệt lỏng – hơi', 'phu', 800, 200, 2],
-    ['VMC', 'vmc', 'Van một chiều', 'phu', 360, 170, 0],
-  ],
-  gauges: [
-    ['G1', 'LP', 'Đồng hồ áp hút (psig)', ['LF', 'LR'], 980, 690, 'MN:p'],
-    ['G2', 'HP', 'Đồng hồ áp đẩy (psig)', ['H'], 1060, 330, 'MN:d'],
+    ['MN', 'mn', 'Máy nén biến tần', 'chinh', 230, 800, 0, {f: 1, k: 'tl'}],
+    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 560, 700, 0, {k: 'tl'}],
+    ['EEV3', 'eev3', 'Van EEV 3 ngả', 'chinh', 460, 480, 0],
+    ['DLF', 'dbh', 'Dàn lạnh F', 'chinh', 250, 330, 0, {k: 'tu', off: ['R']}],
+    ['DLR', 'dbh', 'Dàn lạnh R', 'chinh', 640, 170, 0, {f: 1, k: 'tu', off: ['F']}],
+    ['KX', 'kx', 'Khay nước xả (ống đẩy làm bay hơi)', 'phu', 230, 670, 3],
+    ['OS', 'os', 'Ống sưởi chống đọng sương', 'phu', 30, 380, 3],
+    ['PL', 'pl', 'Phin lọc', 'phu', 770, 716, 0],
+    ['HN', 'hnv', 'Hồi nhiệt lỏng – hơi', 'phu', 850, 680, 0],
+    ['VMC', 'vmc', 'Van một chiều', 'phu', 200, 60, 0],
   ],
   pipes: [
-    ['MN:d', 'DN:i', 'hg/H'], ['DN:o', 'OS:i', 'hl/H'], ['OS:o', 'PL:i', 'hl/H'], ['PL:o', 'HN:li', 'hl/H'],
-    ['HN:lo', 'EEV3:i', 'sc/H'],
+    ['MN:d', 'KX:i', 'hg/H'], ['KX:o', 'OS:i', 'hg/H'],
+    ['OS:o', 'DN:i', 'hg/H', {pts: [[30, 25], [930, 25], [930, 590], [380, 590], [380, 684]]}],
+    ['DN:o', 'PL:i', 'hl/H'], ['PL:o', 'HN:li', 'hl/H'],
+    ['HN:lo', 'EEV3:i', 'sc/H', {pts: [[840, 530], [460, 530]]}],
     ['EEV3:f', 'DLF:i', {F: 'lm/LF', R: 'off'}],
     ['EEV3:r', 'DLR:i', {F: 'off', R: 'lm/LR'}],
     ['DLF:o', 'VMC:i', {F: 'lv/LF', R: 'lv/LF!'}],
@@ -637,17 +593,19 @@ const SYSTEMS = [
   ],
   steps: {
     F: [
-      ['MN', 'Máy nén BLDC chạy biến tần theo nhiệt độ ngăn đông.'],
-      ['DN', 'Dàn ngưng và ống sưởi chống đọng sương.'],
-      ['HN', 'Lỏng qua thiết bị hồi nhiệt, được hơi hút làm quá lạnh.'],
+      ['MN', 'Máy nén biến tần chạy theo nhiệt độ ngăn đông.'],
+      ['KX', 'Ống đẩy đi qua khay nước xả: hơi nóng làm bay hơi nước xả đá.'],
+      ['OS', 'Ống sưởi khung tủ chống đọng sương.'],
+      ['DN', 'Dàn ngưng có quạt trong khoang máy.'],
+      ['HN', 'Lỏng qua hồi nhiệt, được hơi hút làm quá lạnh.'],
       ['EEV3', 'LẠNH NGĂN ĐÔNG: van 3 ngả mở cửa F, đóng cửa R; số bước chỉnh độ quá nhiệt.'],
-      ['DLF', 'Dàn ngăn đông sôi ở ≈ −27 °C; dàn ngăn mát không được cấp môi chất.'],
-      ['VMC', 'Van một chiều mở cho hơi từ dàn đông về máy nén.'],
+      ['DLF', 'Dàn lạnh F sôi ở ≈ −27 °C; dàn R không được cấp môi chất.'],
+      ['VMC', 'Van một chiều mở cho hơi từ dàn F về máy nén.'],
     ],
     R: [
-      ['EEV3', 'LẠNH NGĂN MÁT: van 3 ngả chuyển sang cửa R. Trước khi chuyển, bo mạch thu hồi môi chất khỏi dàn đông.'],
-      ['DLR', 'Dàn ngăn mát sôi ở ≈ −10 °C – áp suất hút tăng (đồng hồ áp hút chỉ cao hơn), máy nén chạy hiệu quả hơn.'],
-      ['VMC', 'Van một chiều đóng: hơi áp suất cao hơn của dàn mát không chảy ngược vào dàn đông lạnh hơn.'],
+      ['EEV3', 'LẠNH NGĂN MÁT: van 3 ngả chuyển sang cửa R (trước đó bo mạch thu hồi môi chất khỏi dàn F).'],
+      ['DLR', 'Dàn lạnh R sôi ở ≈ −10 °C – áp suất hút tăng, máy nén chạy hiệu quả hơn.'],
+      ['VMC', 'Van một chiều đóng: hơi áp suất cao hơn của dàn R không chảy ngược vào dàn F.'],
       ['HN', 'Hơi hút qua hồi nhiệt về máy nén.'],
     ],
   },
@@ -655,50 +613,48 @@ const SYSTEMS = [
 // ------------------------------------------------------------------------------- 11
 {
   id: 'may_da', grp: 'Tủ lạnh – máy đá', name: 'Máy sản xuất nước đá viên',
-  sub: 'Dàn bay hơi khay đá, van điện từ gas nóng tách đá – R404A',
+  sub: 'Dàn bay hơi khay làm đá, van điện từ gas nóng ra đá – R404A',
   src: 'AGVC_MoPhongMayDaVien',
-  desc: 'Máy đá viên làm việc theo mẻ hai giai đoạn. LÀM ĐÁ: van điện từ đường lỏng mở, gas nóng đóng; nước tuần hoàn chảy trên khay, đông dần thành viên đá. RA ĐÁ: van điện từ gas nóng mở, van đường lỏng đóng, quạt dàn ngưng và bơm nước dừng; hơi nóng từ đầu đẩy đi thẳng vào dàn bay hơi làm tan mặt tiếp xúc, viên đá rơi xuống kho chứa. Gas nóng ngưng tụ một phần trong dàn – bình tách lỏng giữ lỏng lại.',
-  zones: [[440, 600, 520, 230, 'KHAY LÀM ĐÁ']],
+  desc: 'Máy đá viên R404A một cấp nén (sơ đồ của ứng dụng AGVC_MoPhongMayDaVien): máy nén nửa kín, bình tách lỏng, dàn ngưng tụ giải nhiệt gió, bình chứa cao áp, phin lọc sấy, van điện từ đường lỏng, mắt ga, van tiết lưu nhiệt, dàn bay hơi dạng khay làm đá. LÀM ĐÁ: van đường lỏng mở, van gas nóng đóng. RA ĐÁ: van gas nóng mở, van đường lỏng đóng, quạt dàn ngưng dừng; hơi nóng từ đầu đẩy vào thẳng khay đá làm tan mặt tiếp xúc, viên đá rơi xuống kho.',
+  zones: [[520, 650, 420, 190, 'KHAY LÀM ĐÁ']],
   modes: [['lam', 'Làm đá'], ['ra', 'Ra đá (gas nóng)']],
   comps: [
-    ['MN', 'mn', 'Máy nén', 'chinh', 1150, 450, 0, {k: 'kin'}],
-    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 700, 170, 0, {off: ['ra']}],
-    ['TXV', 'txv', 'Van tiết lưu nhiệt', 'chinh', 300, 610, 1],
-    ['DBH', 'dbh', 'Dàn bay hơi (khay đá)', 'chinh', 700, 720, 0, {k: 'khay'}],
-    ['SVG', 'sv', 'Van điện từ gas nóng', 'chinh', 1000, 300, 2, {k: 'gas'}],
-    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 480, 290, 2],
-    ['PL', 'pl', 'Phin lọc sấy', 'phu', 300, 360, 1],
-    ['KXL', 'kxl', 'Kính xem gas', 'phu', 300, 440, 1],
-    ['SV', 'sv', 'Van điện từ đường lỏng', 'phu', 300, 520, 1],
-    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 950, 700, 0],
-  ],
-  gauges: [
-    ['G1', 'LP', 'Đồng hồ áp thấp', ['L', 'Lr'], 1110, 640, 'MN:s'],
-    ['G2', 'HP', 'Đồng hồ áp cao', ['H', 'Hr'], 1290, 250, 'MN:d'],
+    ['MN', 'mnk', 'Máy nén nửa kín', 'chinh', 230, 690, 0],
+    ['DN', 'dn', 'Dàn ngưng tụ giải nhiệt gió', 'chinh', 760, 170, 0, {off: ['ra']}],
+    ['TXV', 'txv', 'Van tiết lưu nhiệt', 'chinh', 1180, 680, 1],
+    ['DBH', 'dbh', 'Dàn bay hơi – khay làm đá', 'chinh', 720, 740, 0, {k: 'khay'}],
+    ['SVG', 'sv', 'Van điện từ gas nóng', 'chinh', 640, 450, 0, {k: 'gas'}],
+    ['BTL', 'btl', 'Bình tách lỏng', 'phu', 420, 726, 1],
+    ['BC', 'bc', 'Bình chứa cao áp', 'phu', 1060, 330, 0],
+    ['PL', 'pl', 'Phin lọc sấy', 'phu', 1180, 470, 1],
+    ['SV', 'sv', 'Van điện từ đường lỏng', 'phu', 1180, 540, 1],
+    ['KXL', 'kxl', 'Mắt ga', 'phu', 1180, 605, 1],
   ],
   pipes: [
     ['MN:d', 'DN:i', {lam: 'hg/H', ra: 'hg/Hr!'}],
     ['MN:d', 'SVG:i', {lam: 'hg/H!', ra: 'hg/Hr'}],
     ['SVG:o', 'DBH:i', {lam: 'off', ra: 'hgl/Lr'}],
     ['DN:o', 'BC:i', {lam: 'hl/H', ra: 'hl/Hr!'}], ['BC:o', 'PL:i', {lam: 'hl/H', ra: 'hl/Hr!'}],
-    ['PL:o', 'KXL:i', {lam: 'hl/H', ra: 'hl/Hr!'}], ['KXL:o', 'SV:i', {lam: 'hl/H', ra: 'hl/Hr!'}],
-    ['SV:o', 'TXV:i', {lam: 'hl/H', ra: 'off'}], ['TXV:o', 'DBH:i', {lam: 'lm/L', ra: 'off'}],
+    ['PL:o', 'SV:i', {lam: 'hl/H', ra: 'hl/Hr!'}], ['SV:o', 'KXL:i', {lam: 'hl/H', ra: 'off'}],
+    ['KXL:o', 'TXV:i', {lam: 'hl/H', ra: 'off'}], ['TXV:o', 'DBH:i', {lam: 'lm/L', ra: 'off'}],
     ['DBH:o', 'BTL:i', {lam: 'lv/L', ra: 'lm/Lr'}], ['BTL:o', 'MN:s', {lam: 'lv/L', ra: 'lv/Lr'}],
   ],
   steps: {
     lam: [
       ['MN', 'LÀM ĐÁ: máy nén, quạt dàn ngưng, bơm nước tuần hoàn chạy.'],
-      ['DN', 'Dàn ngưng tụ hơi nén thành lỏng.'],
+      ['DN', 'Dàn ngưng tụ giải nhiệt gió: hơi nén ngưng tụ thành lỏng.'],
+      ['BC', 'Bình chứa cao áp → phin lọc sấy.'],
       ['SV', 'Van điện từ đường lỏng mở; van gas nóng đóng.'],
+      ['KXL', 'Mắt ga kiểm tra dòng lỏng.'],
       ['TXV', 'Van tiết lưu nhiệt cấp lỏng vào khay đá.'],
-      ['DBH', 'Dàn bay hơi dạng khay sôi ở ≈ −22 °C; nước chảy trên khay đông dần thành viên đá. Đầu dò độ dày đá báo đủ thì chuyển sang ra đá.'],
-      ['BTL', 'Hơi hút về máy nén qua bình tách lỏng.'],
+      ['DBH', 'Khay làm đá sôi ở ≈ −22 °C; nước chảy trên khay đông dần thành viên đá.'],
+      ['BTL', 'Hơi hút qua bình tách lỏng về máy nén.'],
     ],
     ra: [
       ['SVG', 'RA ĐÁ: van điện từ gas nóng mở, van đường lỏng đóng; quạt dàn ngưng và bơm nước dừng.'],
       ['DBH', 'Hơi nóng từ đầu đẩy vào thẳng khay đá, khay ấm lên trên 0 °C, mặt tiếp xúc tan – viên đá rơi xuống kho.'],
       ['BTL', 'Gas nóng ngưng tụ một phần trong khay; bình tách lỏng giữ lỏng, chống lỏng về máy nén.'],
-      ['MN', 'Áp suất hút tăng cao, áp suất đẩy giảm (xem đồng hồ). Hết thời gian ra đá → trở lại làm đá.'],
+      ['MN', 'Áp suất hút tăng, áp suất đẩy giảm. Hết thời gian ra đá → trở lại làm đá.'],
     ],
   },
 },
@@ -707,131 +663,155 @@ const SYSTEMS = [
   id: 'water_chiller', grp: 'Điều hòa không khí trung tâm', name: 'Water Chiller giải nhiệt nước',
   sub: 'Máy nén ly tâm, bình ngưng – bình bay hơi ống chùm, tháp giải nhiệt, AHU, FCU – R134a',
   src: 'AGVC_MoPhongWaterChiller',
-  desc: 'Hệ thống điều hòa trung tâm ba vòng tuần hoàn: (1) vòng môi chất trong cụm chiller – máy nén ly tâm, bình ngưng ống chùm, van tiết lưu điện tử EXV, bình bay hơi ống chùm; (2) vòng nước giải nhiệt – tháp giải nhiệt, bơm nước giải nhiệt, bình ngưng; (3) vòng nước lạnh – bình bay hơi làm lạnh nước từ 12 °C xuống 7 °C, bơm nước lạnh đưa đến AHU và FCU (đấu song song). Đồng hồ áp suất lắp cho môi chất (cao – thấp) và ở đầu đẩy hai bơm nước.',
-  zones: [[580, 150, 470, 480, 'CỤM WATER CHILLER'], [110, 600, 430, 250, 'TÒA NHÀ – AHU, FCU']],
-  eq: [['BGN', 'BNL']],
+  desc: 'Hệ thống điều hòa trung tâm ba vòng tuần hoàn (sơ đồ của ứng dụng AGVC_MoPhongWaterChiller): (1) vòng môi chất trong chiller – máy nén ly tâm, bình ngưng tụ, van tiết lưu điện tử EXV, bình bay hơi; (2) vòng nước giải nhiệt – tháp giải nhiệt, bơm CWP-1/CWP-2 (1 chạy – 1 dự phòng), bình ngưng; (3) vòng nước lạnh – bình bay hơi, ống góp nước cấp, 3 dàn FCU và AHU đấu song song, ống góp nước hồi, bơm CHWP-1/CHWP-2, van bypass chênh áp, bình giãn nở.',
+  zones: [[1010, 20, 480, 290, 'KHÔNG GIAN ĐIỀU HÒA']],
+  eq: [['CWP1', 'CWP2'], ['CHWP1', 'CHWP2'], ['FCU1', 'FCU2', 'FCU3']],
   comps: [
-    ['MN', 'mnlt', 'Máy nén ly tâm', 'chinh', 950, 400, 0],
-    ['BNG', 'bng', 'Bình ngưng ống chùm', 'chinh', 700, 250, 0],
-    ['EXV', 'eev', 'Van tiết lưu điện tử EXV', 'chinh', 640, 400, 1],
-    ['BBH', 'bbh', 'Bình bay hơi ống chùm', 'chinh', 700, 560, 0],
-    ['TGN', 'tgn', 'Tháp giải nhiệt', 'phu', 250, 220, 0],
-    ['BGN', 'bom', 'Bơm nước giải nhiệt', 'phu', 430, 320, 0],
-    ['BNL', 'bom', 'Bơm nước lạnh', 'phu', 450, 650, 0],
-    ['AHU', 'ahu', 'AHU (xử lý không khí)', 'phu', 250, 700, 0],
-    ['FCU', 'fcu', 'FCU (dàn quạt)', 'phu', 250, 800, 0],
-  ],
-  gauges: [
-    ['G1', 'HP', 'Đồng hồ áp cao (môi chất)', ['H'], 1100, 230, 'MN:d'],
-    ['G2', 'LP', 'Đồng hồ áp thấp (môi chất)', ['L'], 1100, 560, 'MN:s'],
-    ['G3', 'W', 'Đồng hồ áp nước giải nhiệt', ['W1'], 510, 160, 'BGN:o'],
-    ['G4', 'W', 'Đồng hồ áp nước lạnh', ['W2'], 560, 760, 'BNL:o'],
+    ['MN', 'mnlt', 'Máy nén ly tâm', 'chinh', 640, 170, 0],
+    ['BNG', 'bng', 'Bình ngưng tụ', 'chinh', 630, 330, 0],
+    ['EXV', 'eev', 'Van EXV', 'chinh', 540, 440, 1],
+    ['BBH', 'bbh', 'Bình bay hơi', 'chinh', 620, 560, 0],
+    ['TGN', 'tgn', 'Tháp giải nhiệt', 'phu', 150, 200, 0],
+    ['CWP1', 'bom', 'Bơm CWP-1', 'phu', 330, 360, 0],
+    ['CWP2', 'bom', 'Bơm CWP-2 (dự phòng)', 'phu', 330, 430, 0],
+    ['CHWP1', 'bom', 'Bơm CHWP-1', 'phu', 1180, 700, 2],
+    ['CHWP2', 'bom', 'Bơm CHWP-2 (dự phòng)', 'phu', 1180, 780, 2],
+    ['OGC', 'ogc', 'Ống góp nước cấp', 'phu', 1215, 70, 0],
+    ['OGR', 'ogr', 'Ống góp nước hồi', 'phu', 1215, 280, 0],
+    ['FCU1', 'fcu', 'FCU phòng 201', 'phu', 1080, 160, 0],
+    ['FCU2', 'fcu', 'FCU phòng 202', 'phu', 1190, 160, 0],
+    ['FCU3', 'fcu', 'FCU phòng 203', 'phu', 1300, 160, 0],
+    ['AHU', 'ahu', 'AHU-1 hội trường', 'phu', 1410, 170, 0],
+    ['VBP', 'kv', 'Van bypass chênh áp', 'phu', 1080, 620, 1, {k: 'ΔP'}],
+    ['BGNW', 'bgn', 'Bình giãn nở', 'phu', 1300, 620, 0],
   ],
   pipes: [
-    ['MN:d', 'BNG:ri', 'hg/H'], ['BNG:ro', 'EXV:i', 'hl/H'], ['EXV:o', 'BBH:ri', 'lm/L'], ['BBH:ro', 'MN:s', 'lv/L'],
-    ['TGN:o', 'BGN:i', 'cw1/W1'], ['BGN:o', 'BNG:wi', 'cw1/W1'], ['BNG:wo', 'TGN:i', 'cw2/W1'],
-    ['BBH:wo', 'AHU:i', 'chw1/W2', {m: 160}], ['BBH:wo', 'FCU:i', 'chw1/W2', {m: 160}],
-    ['AHU:o', 'BNL:i', 'chw2/W2', {m: 364}], ['FCU:o', 'BNL:i', 'chw2/W2', {m: 364}],
-    ['BNL:o', 'BBH:wi', 'chw2/W2'],
+    ['MN:d', 'BNG:ri', 'hg/H'], ['BNG:ro', 'EXV:i', 'hl/H'], ['EXV:o', 'BBH:ri', 'lm/L'],
+    ['BBH:ro', 'MN:s', 'lv/L', {pts: [[760, 470], [860, 470], [860, 100], [670, 100]]}],
+    ['TGN:o', 'CWP1:i', 'cw1/W1'], ['TGN:o', 'CWP2:i', 'cw1/W1!'],
+    ['CWP1:o', 'BNG:wi', 'cw1/W1'], ['CWP2:o', 'BNG:wi', 'cw1/W1!'], ['BNG:wo', 'TGN:i', 'cw2/W1'],
+    ['BBH:wo', 'OGC:i', 'chw1/W2'], ['BBH:wo', 'VBP:i', 'chw1/W2'],
+    ['OGC:c', 'FCU1:i', 'chw1/W2'], ['OGC:c', 'FCU2:i', 'chw1/W2'], ['OGC:c', 'FCU3:i', 'chw1/W2'], ['OGC:c', 'AHU:i', 'chw1/W2'],
+    ['FCU1:o', 'OGR:c', 'chw2/W2'], ['FCU2:o', 'OGR:c', 'chw2/W2'], ['FCU3:o', 'OGR:c', 'chw2/W2'], ['AHU:o', 'OGR:c', 'chw2/W2'],
+    ['OGR:o', 'CHWP1:i', 'chw2/W2'], ['OGR:o', 'CHWP2:i', 'chw2/W2!'], ['VBP:o', 'CHWP1:i', 'chw2/W2'], ['BGNW:p', 'CHWP1:i', 'chw2/W2!'],
+    ['CHWP1:o', 'BBH:wi', 'chw2/W2'], ['CHWP2:o', 'BBH:wi', 'chw2/W2!'],
   ],
   steps: [
     ['MN', 'Máy nén ly tâm (cánh dẫn hướng IGV điều chỉnh năng suất) hút hơi R134a từ bình bay hơi, nén lên áp suất ngưng tụ.'],
-    ['BNG', 'Bình ngưng ống chùm: môi chất ngưng tụ ngoài ống, nước giải nhiệt chảy trong ống nóng lên ≈ 30 → 35 °C.'],
+    ['BNG', 'Bình ngưng tụ ống chùm: môi chất ngưng ngoài ống, nước giải nhiệt trong ống nóng lên (CWS 31,8 → CWR 35,1 °C).'],
     ['TGN', 'Tháp giải nhiệt: nước nóng phun xuống, quạt hút gió – một phần nước bay hơi làm mát phần còn lại.'],
-    ['BGN', 'Bơm nước giải nhiệt tuần hoàn nước tháp – bình ngưng.'],
-    ['EXV', 'Van tiết lưu điện tử hạ áp lỏng vào bình bay hơi.'],
-    ['BBH', 'Bình bay hơi ống chùm: môi chất sôi ở ≈ 3 °C, làm lạnh nước trong ống từ 12 °C xuống 7 °C.'],
-    ['AHU', 'Nước lạnh 7 °C đến AHU và FCU (đấu song song) làm lạnh không khí trong tòa nhà.'],
-    ['BNL', 'Bơm nước lạnh đưa nước hồi 12 °C trở về bình bay hơi.'],
+    ['CWP1', 'Bơm nước giải nhiệt CWP-1 chạy, CWP-2 dự phòng.'],
+    ['EXV', 'Van tiết lưu điện tử EXV hạ áp lỏng vào bình bay hơi.'],
+    ['BBH', 'Bình bay hơi: môi chất sôi ≈ 3 °C, làm lạnh nước 12 → 7 °C.'],
+    ['OGC', 'Nước lạnh cấp (CHWS) qua ống góp nước cấp đến các FCU và AHU đấu song song.'],
+    ['AHU', 'AHU, FCU làm lạnh không khí; nước hồi (CHWR) về ống góp nước hồi.'],
+    ['VBP', 'Van bypass chênh áp giữ lưu lượng tối thiểu qua bình bay hơi khi các van FCU đóng bớt.'],
+    ['CHWP1', 'Bơm nước lạnh CHWP-1 đưa nước hồi về bình bay hơi; bình giãn nở bù giãn nở nhiệt của nước.'],
   ],
 },
 // ------------------------------------------------------------------------------- 13
 {
-  id: 'hap_thu', grp: 'Điều hòa không khí trung tâm', name: 'Máy lạnh hấp thụ LiBr – nước',
-  sub: 'Sơ đồ một cấp (đơn giản hóa từ chiller hai cấp hơi 8 bar) – môi chất nước, chất hấp thụ LiBr',
+  id: 'hap_thu', grp: 'Điều hòa không khí trung tâm', name: 'Chiller hấp thụ LiBr – nước hai cấp',
+  sub: 'Bình sinh hơi cao áp (hơi 8 bar) – thấp áp, HTHX – LTHX – môi chất nước, chất hấp thụ LiBr',
   src: 'AGVC_MoPhongHapThu',
-  desc: 'Máy lạnh hấp thụ thay máy nén cơ bằng "máy nén nhiệt": bình hấp thụ, bơm dung dịch và bình sinh hơi. Môi chất là nước, bay hơi ở áp suất chân không sâu (≈ 0,9 kPa, 5 °C) trong bình bay hơi, làm lạnh nước lạnh. Hơi nước bị dung dịch LiBr đặc hấp thụ trong bình hấp thụ; dung dịch loãng được bơm qua thiết bị trao đổi nhiệt dung dịch lên bình sinh hơi, đun bằng hơi gia nhiệt để tách hơi nước ra; hơi nước ngưng tụ trong bình ngưng (≈ 7 kPa) rồi qua ống chữ U tiết lưu về bình bay hơi. Dung dịch đặc qua trao đổi nhiệt, van tiết lưu dung dịch về bình hấp thụ. Nước giải nhiệt đi qua bình hấp thụ rồi bình ngưng. Đồng hồ là chân không kế (kPa tuyệt đối).',
-  zones: [[60, 70, 600, 210, 'PHÍA CAO ÁP ≈ 7 kPa'], [60, 480, 1000, 230, 'PHÍA THẤP ÁP ≈ 0,9 kPa']],
+  desc: 'Chiller hấp thụ hai cấp (sơ đồ của ứng dụng AGVC_MoPhongHapThu). Nước (môi chất) sôi ở ≈ 0,84 kPa trong bình bay hơi, làm lạnh nước lạnh cho tòa nhà; bơm môi chất tuần hoàn nước phun lên chùm ống. Hơi nước bị dung dịch LiBr đặc hấp thụ trong bình hấp thụ. Bơm dung dịch đưa dung dịch loãng qua LTHX, HTHX lên bình sinh hơi cao áp (HTG, đun bằng hơi 8 bar); hơi môi chất từ HTG đi trong ống của bình sinh hơi thấp áp (LTG) đun dung dịch trung gian, rồi ngưng tụ vào bình ngưng. Hơi từ LTG ngưng tụ trong bình ngưng; nước ngưng qua ống chữ U về bình bay hơi. Dung dịch đặc từ LTG qua LTHX về bình hấp thụ. Nước giải nhiệt: tháp → bơm → bình hấp thụ → bình ngưng → tháp.',
   comps: [
-    ['BSH', 'bsh', 'Bình sinh hơi', 'chinh', 470, 180, 0],
-    ['BNG', 'bng2', 'Bình ngưng', 'chinh', 900, 180, 0],
-    ['BBH', 'bbh2', 'Bình bay hơi', 'chinh', 900, 560, 0],
-    ['BHT', 'bht', 'Bình hấp thụ', 'chinh', 470, 560, 0],
-    ['BDD', 'bom', 'Bơm dung dịch', 'chinh', 232, 620, 3],
-    ['TDN', 'tdn', 'Trao đổi nhiệt dung dịch', 'phu', 250, 380, 3],
-    ['TLN', 'tln', 'Ống chữ U (tiết lưu nước)', 'phu', 900, 340, 1],
-    ['TLD', 'kv', 'Van tiết lưu dung dịch', 'phu', 340, 470, 0, {k: 'TL'}],
+    ['HTG', 'htg', 'Bình sinh hơi cao áp (HTG)', 'chinh', 1150, 170, 0],
+    ['LTG', 'ltg', 'Bình sinh hơi thấp áp (LTG)', 'chinh', 720, 260, 0],
+    ['BNG', 'bng2', 'Bình ngưng', 'chinh', 480, 260, 0],
+    ['BBH', 'bbh2', 'Bình bay hơi', 'chinh', 480, 580, 0],
+    ['BHT', 'bht', 'Bình hấp thụ', 'chinh', 720, 580, 0],
+    ['BDD', 'bom', 'Bơm dung dịch', 'chinh', 740, 720, 0],
+    ['HTHX', 'hthx', 'HTHX – trao đổi nhiệt nhiệt độ cao', 'phu', 1000, 370, 0],
+    ['LTHX', 'lthx', 'LTHX – trao đổi nhiệt nhiệt độ thấp', 'phu', 1000, 470, 0],
+    ['TLN', 'tln', 'Ống chữ U', 'phu', 420, 420, 1],
+    ['BMC', 'bom', 'Bơm môi chất', 'phu', 470, 720, 0],
+    ['TGN', 'tgn', 'Tháp giải nhiệt', 'phu', 150, 200, 0],
+    ['BGN', 'bom', 'Bơm nước giải nhiệt', 'phu', 160, 800, 0],
+    ['TN', 'tn', 'Tòa nhà – AHU / FCU', 'phu', 220, 560, 0],
+    ['CHWP', 'bom', 'Bơm nước lạnh', 'phu', 320, 720, 0],
   ],
-  gauges: [
-    ['G1', 'V', 'Chân không kế phía cao áp', ['AH'], 620, 330, 'BNG:vi'],
-    ['G2', 'V', 'Chân không kế phía thấp áp', ['AL'], 770, 440, 'BBH:vo'],
-  ],
+  eq: [['BGN', 'CHWP']],
   pipes: [
-    ['BSH:vo', 'BNG:vi', 'av/AH'], ['BNG:lo', 'TLN:i', 'al/AH'], ['TLN:o', 'BBH:li', 'am/AL'],
-    ['BBH:vo', 'BHT:vi', 'avl/AL'], ['BHT:dlo', 'BDD:i', 'dl/AL'], ['BDD:o', 'TDN:li', 'dl/AH'],
-    ['TDN:lo', 'BSH:dli', 'dl/AH', {pts: [[232, 262], [430, 262]]}],
-    ['BSH:ddo', 'TDN:di', 'dd/AH', {pts: [[510, 284], [268, 284]]}],
-    ['TDN:do', 'TLD:i', 'dd/AH'], ['TLD:o', 'BHT:ddi', 'dd/AL'],
-    ['BHT:wo', 'BNG:wi', 'cw2/W', {pts: [[575, 582], [575, 690], [1180, 690], [1180, 200]]}],
+    ['HTG:vo', 'LTG:hi', 'av/AHH'], ['LTG:ho', 'BNG:li', 'al/AH'], ['LTG:vo', 'BNG:vi', 'av/AH'],
+    ['BNG:lo', 'TLN:i', 'al/AH'], ['TLN:o', 'BBH:li', 'am/AL'],
+    ['BBH:lo', 'BMC:i', 'al/AL'], ['BMC:o', 'BBH:sp', 'al/AL'], ['BBH:vo', 'BHT:vi', 'avl/AL'],
+    ['BHT:dlo', 'BDD:i', 'dl/AL'], ['BDD:o', 'LTHX:li', 'dl/AH'], ['LTHX:lo', 'HTHX:li', 'dl/AH', {m: 425}],
+    ['HTHX:lo', 'HTG:dli', 'dl/AHH'], ['HTG:dto', 'HTHX:ti', 'dm/AHH'], ['HTHX:to', 'LTG:dti', 'dm/AH'],
+    ['LTG:ddo', 'LTHX:di', 'dd/AH'], ['LTHX:do', 'BHT:ddi', 'dd/AL'],
+    ['TGN:o', 'BGN:i', 'cw1/W'], ['BGN:o', 'BHT:wi', 'cw1/W'],
+    ['BHT:wo', 'BNG:wi', 'cw2/W', {pts: [[850, 550], [850, 130], [410, 130]]}], ['BNG:wo', 'TGN:i', 'cw2/W'],
+    ['BBH:wo', 'TN:i', 'chw1/W'], ['TN:o', 'CHWP:i', 'chw2/W'], ['CHWP:o', 'BBH:wi', 'chw2/W'],
   ],
   steps: [
-    ['BBH', 'Bình bay hơi: nước (môi chất) phun lên chùm ống, sôi ở ≈ 5 °C dưới áp suất 0,9 kPa, làm lạnh nước lạnh trong ống 12 → 7 °C.'],
-    ['BHT', 'Bình hấp thụ: dung dịch LiBr đặc phun xuống, hấp thụ hơi nước từ bình bay hơi (giữ chân không). Quá trình hấp thụ tỏa nhiệt – nước giải nhiệt mang đi.'],
-    ['BDD', 'Bơm dung dịch đưa dung dịch loãng lên phía áp suất cao.'],
-    ['TDN', 'Trao đổi nhiệt dung dịch: dung dịch loãng lạnh được dung dịch đặc nóng sưởi trước – tiết kiệm hơi gia nhiệt.'],
-    ['BSH', 'Bình sinh hơi: hơi gia nhiệt đun dung dịch, hơi nước tách ra; dung dịch trở nên đặc.'],
-    ['BNG', 'Bình ngưng: hơi nước ngưng tụ ở ≈ 40 °C (7 kPa) nhờ nước giải nhiệt sau bình hấp thụ.'],
-    ['TLN', 'Ống chữ U: cột nước ngưng tạo chênh áp giữa bình ngưng và bình bay hơi – thay cho van tiết lưu.'],
-    ['TLD', 'Dung dịch đặc qua trao đổi nhiệt, van tiết lưu dung dịch về lại bình hấp thụ. Chu trình khép kín.'],
+    ['BBH', 'Bình bay hơi: bơm môi chất phun nước lên chùm ống, nước sôi ở ≈ 4,4 °C (0,84 kPa), làm lạnh nước lạnh cấp 7 °C cho tòa nhà.'],
+    ['BHT', 'Bình hấp thụ: dung dịch LiBr đặc phun xuống, hấp thụ hơi nước từ bình bay hơi (giữ chân không); nhiệt hấp thụ thải cho nước giải nhiệt.'],
+    ['BDD', 'Bơm dung dịch (biến tần) đưa dung dịch loãng lên phía áp suất cao.'],
+    ['LTHX', 'LTHX: dung dịch loãng được dung dịch đặc sưởi trước (35,8 → 68 °C).'],
+    ['HTHX', 'HTHX: dung dịch loãng tiếp tục được dung dịch trung gian nóng sưởi (→ 121 °C) rồi vào HTG.'],
+    ['HTG', 'HTG: hơi 8 bar đun dung dịch, hơi nước (môi chất) tách ra ≈ 71 kPa; dung dịch trung gian qua HTHX sang LTG.'],
+    ['LTG', 'LTG: hơi môi chất từ HTG đi trong ống, đun dung dịch trung gian tách thêm hơi nước; hơi HTG ngưng lại thành nước, vào bình ngưng.'],
+    ['BNG', 'Bình ngưng: hơi từ LTG ngưng tụ ở ≈ 36 °C nhờ nước giải nhiệt sau bình hấp thụ.'],
+    ['TLN', 'Ống chữ U: cột nước ngưng tạo chênh áp giữa bình ngưng và bình bay hơi – thay van tiết lưu.'],
+    ['TGN', 'Tháp giải nhiệt làm mát nước giải nhiệt; bơm nước giải nhiệt đưa nước vào bình hấp thụ.'],
   ],
 },
 ];
 
 // Mô tả chức năng theo kiểu thiết bị (hiện ở khung thông tin)
 const FUNC = {
-  mn: 'Máy nén – trái tim của hệ thống: hút hơi hạ áp, nén lên áp suất ngưng tụ, duy trì dòng tuần hoàn môi chất.',
-  mnp: 'Máy nén kín: hút hơi hạ áp, nén lên áp suất ngưng tụ. Ống nạp (ống dịch vụ) nối phía hút – nơi hút chân không, nạp gas, lắp đồng hồ.',
-  mnk: 'Máy nén nửa kín trong cụm máy nén song song: cửa hút phía dưới nối ống góp hút, cửa đẩy phía trên nối ống góp đẩy.',
+  mn: 'Máy nén: hút hơi hạ áp, nén lên áp suất ngưng tụ, duy trì dòng tuần hoàn môi chất.',
+  mnd: 'Máy nén có cửa hồi dầu: dầu từ bình tách dầu trở về cácte.',
+  mnk: 'Máy nén piston nửa kín: cửa hút phía dưới, cửa đẩy phía trên.',
   mnlt: 'Máy nén ly tâm: bánh công tác quay tốc độ cao tăng áp hơi môi chất; cánh dẫn hướng IGV điều chỉnh năng suất.',
   dn: 'Dàn ngưng tụ: thải nhiệt của môi chất ra không khí; hơi quá nhiệt cao áp → làm mát → ngưng tụ → lỏng quá lạnh.',
+  dnv: 'Dàn ngưng tụ có quạt: thải nhiệt của môi chất ra không khí.',
   dbh: 'Dàn bay hơi: môi chất sôi ở áp suất thấp, thu nhiệt của môi trường cần làm lạnh; ra khỏi dàn là hơi quá nhiệt.',
-  bc: 'Bình chứa cao áp: chứa lỏng sau dàn ngưng, cấp lỏng liên tục cho van tiết lưu, chứa toàn bộ gas khi thu hồi (pump-down).',
+  dbk: 'Dàn lạnh kho có quạt: môi chất sôi trong ống, quạt thổi không khí kho qua dàn.',
+  dbe: 'Dàn bay hơi buồng: môi chất vào ở đáy dàn, hơi ra theo ống bên phải.',
+  bc: 'Bình chứa cao áp: chứa lỏng sau dàn ngưng, cấp lỏng liên tục cho van tiết lưu, chứa gas khi thu hồi (pump-down).',
   btl: 'Bình tách lỏng (bình tích lỏng): giữ lại lỏng trong dòng hơi hút, chống va đập thủy lực cho máy nén.',
-  td: 'Bình tách dầu: tách dầu bôi trơn khỏi hơi nén, đưa dầu hồi về máy nén, hạn chế dầu bám trong dàn trao đổi nhiệt.',
-  pl: 'Phin lọc – sấy: lọc cặn bẩn và hút ẩm; lắp trên đường lỏng trước van tiết lưu, có chiều mũi tên.',
-  kxl: 'Kính xem gas (mắt ga): quan sát dòng lỏng – có bọt là thiếu gas/phin nghẹt; chấm chỉ thị đổi màu khi môi chất có ẩm.',
-  sv: 'Van điện từ: đóng – mở dòng môi chất theo tín hiệu điện (thermostat, bộ điều khiển).',
-  txv: 'Van tiết lưu nhiệt (TXV): hạ áp lỏng cao áp xuống áp suất bay hơi, tự điều chỉnh lưu lượng theo độ quá nhiệt hơi ra dàn (bầu cảm biến).',
-  om: 'Ống mao: ống đồng đường kính rất nhỏ, tiết lưu cố định bằng trở lực – dùng cho máy công suất nhỏ.',
-  eev: 'Van tiết lưu điện tử (EEV/EXV): mô-tơ bước điều chỉnh độ mở theo tín hiệu bo mạch; tiết lưu được cả hai chiều.',
-  eev3: 'Van tiết lưu điện tử 3 ngả: 1 cửa vào lỏng, 2 cửa ra – cấp môi chất cho dàn ngăn đông (F) hoặc ngăn mát (R).',
+  td: 'Bình tách dầu: tách dầu bôi trơn khỏi hơi nén.',
+  tdr: 'Bình tách dầu: tách dầu khỏi hơi nén, đường hồi dầu đưa dầu về máy nén.',
+  pl: 'Phin lọc – sấy: lọc cặn bẩn và hút ẩm; lắp trên đường lỏng, có chiều mũi tên.',
+  kxl: 'Mắt ga (kính xem lỏng): quan sát dòng lỏng – có bọt là thiếu gas/phin nghẹt.',
+  sv: 'Van điện từ: đóng – mở dòng môi chất theo tín hiệu điện.',
+  txv: 'Van tiết lưu nhiệt: hạ áp lỏng cao áp xuống áp suất bay hơi, tự điều chỉnh lưu lượng theo độ quá nhiệt hơi ra dàn.',
+  om: 'Ống mao: ống đồng đường kính nhỏ, tiết lưu cố định bằng trở lực.',
+  eev: 'Van tiết lưu điện tử (EEV/EXV): mô-tơ bước điều chỉnh độ mở theo tín hiệu bo mạch.',
+  eev3: 'Van tiết lưu điện tử 3 ngả: 1 cửa vào lỏng, 2 cửa ra – cấp môi chất cho dàn F hoặc dàn R.',
   vmc: 'Van một chiều: chỉ cho môi chất đi theo chiều mũi tên.',
-  kv: 'Van điều chỉnh áp suất (Danfoss): KVP – áp suất bay hơi; KVL – áp suất cácte; KVR – áp suất ngưng tụ; KVC – năng suất (bypass gas nóng).',
-  v2: 'Van chặn (van 2 ngả): đóng – mở bằng lục giác khi lắp đặt, thu hồi gas.',
-  v3: 'Van 3 ngả: van chặn trên ống hơi, có cửa nạp gas – nơi lắp đồng hồ để hút chân không, nạp gas, đo áp suất.',
-  v4: 'Van đảo chiều 4 ngả: con trượt điều khiển bằng cuộn dây điện từ, đổi chiều dòng môi chất để chuyển làm lạnh ↔ sưởi ấm.',
+  kv: 'Van điều chỉnh áp suất: EPR/KVP – áp suất bay hơi; KVL – áp suất cácte; KVR – áp suất ngưng tụ; NRD – áp suất bình chứa; KVC – năng suất; ΔP – bypass nước lạnh.',
+  v2: 'Van 2 ngả (van chặn ống nhỏ): đóng – mở bằng lục giác khi lắp đặt, thu hồi gas.',
+  v3: 'Van 3 ngả (van chặn ống lớn) có cửa nạp gas – nơi hút chân không, nạp gas, đo áp suất.',
   hn: 'Thiết bị hồi nhiệt lỏng – hơi: lỏng cao áp nhả nhiệt cho hơi hút – quá lạnh lỏng, quá nhiệt hơi hút.',
+  hnv: 'Thiết bị hồi nhiệt lỏng – hơi: lỏng đi lên, hơi hút đi xuống (ngược chiều).',
   omh: 'Ống mao hàn với ống hút: vừa tiết lưu vừa hồi nhiệt.',
-  os: 'Ống sưởi chống đọng sương: ống môi chất còn ấm chạy quanh viền cửa tủ.',
-  tbnb: 'Thiết bị ngưng tụ – bay hơi: tầng thấp ngưng tụ, tầng cao bay hơi – nối nhiệt hai vòng tuần hoàn của hệ ghép tầng.',
+  os: 'Ống sưởi chống đọng sương: ống hơi nóng chạy quanh khung tủ.',
+  kx: 'Khay nước xả: ống đẩy đi qua khay để làm bay hơi nước xả đá.',
+  lk: 'Lưu lượng kế: đo lưu lượng lỏng.',
+  tbnb: 'Thiết bị ngưng tụ – bay hơi: tầng thấp ngưng tụ, tầng cao bay hơi – nối nhiệt hai vòng tuần hoàn.',
   btg: 'Bình trung gian có ống xoắn: làm mát hoàn toàn hơi nén cấp thấp, quá lạnh lỏng chính trong ống xoắn.',
-  bgn: 'Bình giãn nở: tăng thể tích vòng tầng thấp để giới hạn áp suất khi máy dừng.',
-  ogh: 'Ống góp hút: chia hơi hút cho các máy nén song song; nhận dầu hồi từ bình tách dầu.',
+  bgn: 'Bình giãn nở: bù giãn nở thể tích, giới hạn áp suất.',
+  ogh: 'Ống góp hút: chia hơi hút cho các máy nén song song.',
   ogd: 'Ống góp đẩy: gom hơi nén của các máy nén song song.',
-  refnet: 'Bộ chia gas REFNET chữ Y: chia môi chất từ ống chính cho các nhánh dàn lạnh.',
-  bng: 'Bình ngưng ống chùm: môi chất ngưng ngoài ống, nước giải nhiệt chảy trong ống.',
-  bbh: 'Bình bay hơi ống chùm: môi chất sôi, làm lạnh nước lạnh chảy trong ống.',
+  ogc: 'Ống góp nước cấp: chia nước lạnh cho các FCU, AHU.',
+  ogr: 'Ống góp nước hồi: gom nước lạnh hồi từ các FCU, AHU.',
+  bng: 'Bình ngưng tụ ống chùm: môi chất ngưng ngoài ống, nước giải nhiệt trong ống.',
+  bbh: 'Bình bay hơi ống chùm: môi chất sôi, làm lạnh nước lạnh trong ống.',
   tgn: 'Tháp giải nhiệt: làm mát nước giải nhiệt bằng bay hơi một phần nước vào không khí.',
-  bom: 'Bơm: tuần hoàn chất lỏng (nước giải nhiệt / nước lạnh / dung dịch); cửa hút – cửa đẩy theo chiều mũi tên.',
-  ahu: 'AHU – thiết bị xử lý không khí trung tâm: dàn nước lạnh, quạt, lọc gió.',
-  fcu: 'FCU – dàn quạt nước lạnh đặt trong phòng.',
-  bsh: 'Bình sinh hơi: đun dung dịch LiBr bằng hơi gia nhiệt để tách hơi nước (môi chất).',
-  bng2: 'Bình ngưng của máy hấp thụ: hơi nước ngưng tụ nhờ nước giải nhiệt.',
-  bbh2: 'Bình bay hơi của máy hấp thụ: nước sôi ở áp suất chân không sâu, làm lạnh nước lạnh.',
-  bht: 'Bình hấp thụ: dung dịch LiBr đặc hấp thụ hơi nước, thải nhiệt hấp thụ cho nước giải nhiệt.',
-  tdn: 'Thiết bị trao đổi nhiệt dung dịch: dung dịch đặc nóng sưởi dung dịch loãng.',
-  tln: 'Ống chữ U: tiết lưu nước ngưng từ bình ngưng xuống bình bay hơi nhờ cột chất lỏng.',
-  dh: 'Đồng hồ áp suất: nối ống mềm vào cửa đo. LP (xanh) phía hạ áp, có vạch chân không; HP (đỏ) phía cao áp. Vòng trong ghi nhiệt độ bão hòa tương ứng.',
+  bom: 'Bơm: tuần hoàn chất lỏng; cửa hút – cửa đẩy theo chiều mũi tên.',
+  ahu: 'AHU: thiết bị xử lý không khí – dàn nước lạnh, quạt, lọc gió.',
+  fcu: 'FCU: dàn quạt nước lạnh đặt trong phòng.',
+  htg: 'Bình sinh hơi cao áp (HTG): đun dung dịch bằng hơi 8 bar, tách hơi nước.',
+  ltg: 'Bình sinh hơi thấp áp (LTG): hơi từ HTG đi trong ống đun dung dịch trung gian.',
+  bng2: 'Bình ngưng: hơi nước ngưng tụ nhờ nước giải nhiệt.',
+  bbh2: 'Bình bay hơi: nước sôi ở áp suất chân không sâu, làm lạnh nước lạnh.',
+  bht: 'Bình hấp thụ: dung dịch LiBr đặc hấp thụ hơi nước, nhiệt thải cho nước giải nhiệt.',
+  hthx: 'HTHX: trao đổi nhiệt dung dịch nhiệt độ cao (loãng – trung gian).',
+  lthx: 'LTHX: trao đổi nhiệt dung dịch nhiệt độ thấp (loãng – đặc).',
+  tln: 'Ống chữ U: tiết lưu nước ngưng nhờ cột chất lỏng.',
+  tn: 'Tòa nhà: các AHU / FCU dùng nước lạnh.',
 };
 
 </script>
@@ -839,84 +819,86 @@ const FUNC = {
 'use strict';
 // =====================================================================================
 //  AGVC – LẮP RÁP HỆ THỐNG LẠNH : giao diện kéo thả, nối ống, kiểm tra, vận hành
+//  Hình thiết bị, màu ống, dải trắng chạy theo kiểu sơ đồ của các ứng dụng AGVC
 // =====================================================================================
 const W = 1500, H = 880, STUB = 16, NS = 'http://www.w3.org/2000/svg';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
-// ---------------- Trạng thái môi chất ----------------
+// ---------------- Trạng thái môi chất (màu như chú giải của các ứng dụng AGVC) ----------------
 const ST = {
-  hg: ['Hơi quá nhiệt cao áp (đầu đẩy)', '#e53935', 1.7],
-  hl: ['Lỏng cao áp', '#fb8c00', 0.7],
-  sc: ['Lỏng quá lạnh cao áp', '#f9a825', 0.7],
-  lm: ['Hỗn hợp lỏng – hơi hạ áp (sau tiết lưu)', '#4fc3f7', 1.0],
-  lv: ['Hơi hạ áp (hơi hút)', '#1e5bd6', 1.6],
-  mv: ['Hơi quá nhiệt áp trung gian', '#d81b60', 1.5],
-  ms: ['Hơi bão hòa áp trung gian', '#8e24aa', 1.4],
-  mm: ['Hỗn hợp lỏng – hơi áp trung gian', '#ba68c8', 1.0],
-  hgl: ['Hơi nóng xả sang phía hạ áp', '#ff8a80', 1.5],
-  oil: ['Dầu bôi trơn hồi về', '#795548', 0.45],
-  cw1: ['Nước giải nhiệt vào (≈ 30 °C)', '#26a69a', 0.9],
-  cw2: ['Nước giải nhiệt ra (≈ 35 °C)', '#ec6f9b', 0.9],
-  chw1: ['Nước lạnh cấp (7 °C)', '#00acc1', 0.9],
-  chw2: ['Nước lạnh hồi (12 °C)', '#7fb3c8', 0.9],
-  av: ['Hơi nước từ bình sinh hơi (phía cao áp)', '#e53935', 1.6],
-  al: ['Nước ngưng (lỏng)', '#fb8c00', 0.7],
-  am: ['Nước sau tiết lưu (lỏng – hơi)', '#4fc3f7', 1.0],
-  avl: ['Hơi nước áp thấp (từ bình bay hơi)', '#1e5bd6', 1.6],
-  dl: ['Dung dịch LiBr loãng', '#a1887f', 0.6],
-  dd: ['Dung dịch LiBr đặc', '#5d4037', 0.6],
+  hg: ['Hơi cao áp (hơi quá nhiệt đầu đẩy)', '#e53935', 1.7],
+  hl: ['Lỏng cao áp', '#f2b01e', 0.7],
+  sc: ['Lỏng quá lạnh', '#e09a00', 0.7],
+  lm: ['Hơi ẩm – đang sôi (sau tiết lưu)', '#1e88e5', 1.0],
+  lv: ['Hơi hạ áp (hơi hút)', '#16a06a', 1.6],
+  mv: ['Hơi trung áp (quá nhiệt)', '#d6336c', 1.5],
+  ms: ['Hơi trung áp (bão hòa)', '#c2185b', 1.4],
+  mm: ['Hơi ẩm áp trung gian', '#7e57c2', 1.0],
+  hgl: ['Gas nóng xả sang phía hạ áp', '#ff7a6b', 1.5],
+  oil: ['Dầu hồi về máy nén', '#8d6e63', 0.45],
+  cw1: ['Nước giải nhiệt cấp (CWS)', '#9f86f0', 0.9],
+  cw2: ['Nước giải nhiệt hồi (CWR)', '#5b3fd1', 0.9],
+  chw1: ['Nước lạnh cấp (CHWS)', '#1f5fa8', 0.9],
+  chw2: ['Nước lạnh hồi (CHWR)', '#64b5f6', 0.9],
+  av: ['Hơi môi chất (hơi nước)', '#e53935', 1.6],
+  al: ['Nước môi chất lỏng', '#f2b01e', 0.7],
+  am: ['Nước sau ống chữ U (lỏng – hơi)', '#1e88e5', 1.0],
+  avl: ['Hơi nước áp thấp (về bình hấp thụ)', '#16a06a', 1.6],
+  dl: ['Dung dịch loãng', '#f4d35e', 0.6],
+  dm: ['Dung dịch trung gian', '#f39c12', 0.6],
+  dd: ['Dung dịch đặc', '#e8590c', 0.6],
 };
-const GK = { // kiểu đồng hồ: màu, nhãn
-  LP: ['#1565c0', 'LP'], HP: ['#c62828', 'HP'], MP: ['#8e24aa', 'MP'], CP: ['#1565c0', 'LP/HP'],
-  W: ['#37474f', 'NƯỚC'], V: ['#00695c', 'kPa abs'],
-};
+const WATER = /^(cw|chw)/;
 
-// ---------------- Hình học các kiểu thiết bị (chưa xoay) ----------------
+// ---------------- Hình học các kiểu thiết bị (chưa xoay, chưa lật) ----------------
 const inl = (w, h, a = 'Cửa vào', b = 'Cửa ra') => ({w, h, p: {i: [-w / 2, 0, 'W', a], o: [w / 2, 0, 'E', b]}});
 const T = {
-  mn: {w: 96, h: 96, p: {s: [-48, 24, 'W', 'Cửa hút'], d: [0, -48, 'N', 'Cửa đẩy']}},
-  mnp: {w: 96, h: 96, p: {s: [-48, 24, 'W', 'Cửa hút'], d: [0, -48, 'N', 'Cửa đẩy'], p: [-48, -20, 'W', 'Ống nạp (phía hút)']}, svc: {p: 's'}},
-  mnk: {w: 84, h: 96, p: {s: [0, 48, 'S', 'Cửa hút'], d: [0, -48, 'N', 'Cửa đẩy']}},
-  mnlt: {w: 120, h: 84, p: {s: [-60, 10, 'W', 'Cửa hút'], d: [0, -42, 'N', 'Cửa đẩy']}},
-  dn: {w: 150, h: 84, p: {i: [75, -26, 'E', 'Cửa vào (hơi nén)'], o: [-75, 26, 'W', 'Cửa ra (lỏng)']}},
-  dbh: {w: 150, h: 84, p: {i: [-75, 26, 'W', 'Cửa vào (sau tiết lưu)'], o: [75, -26, 'E', 'Cửa ra (hơi)']}},
-  bc: {w: 120, h: 54, p: {i: [-60, -10, 'W', 'Cửa vào lỏng'], o: [60, 10, 'E', 'Cửa ra lỏng']}},
-  btl: {w: 56, h: 96, p: {i: [-28, -28, 'W', 'Cửa vào'], o: [28, -28, 'E', 'Cửa ra (về máy nén)']}},
-  td: {w: 56, h: 96, p: {i: [-28, -20, 'W', 'Hơi nén vào'], o: [0, -48, 'N', 'Hơi ra'], r: [0, 48, 'S', 'Dầu hồi']}},
-  bgn: {w: 56, h: 84, p: {p: [0, 42, 'S', 'Cửa nối']}},
-  pl: inl(76, 30), kxl: inl(46, 40), sv: inl(54, 54), txv: inl(64, 60), om: inl(80, 36), eev: inl(56, 60),
-  vmc: inl(54, 34), v2: inl(56, 44), kv: inl(56, 60), os: inl(90, 34), tln: inl(60, 44),
-  bom: inl(64, 56, 'Cửa hút', 'Cửa đẩy'),
-  v3: {w: 60, h: 48, p: {i: [-30, 0, 'W', 'Cửa nối ống dàn lạnh'], o: [30, 0, 'E', 'Cửa nối dàn nóng'], p: [0, 24, 'S', 'Cửa nạp gas']}, svc: {p: 'i'}},
-  v4: {w: 96, h: 76, p: {D: [0, -38, 'N', 'D – từ máy nén'], S: [0, 38, 'S', 'S – về máy nén'], E: [-48, 10, 'W', 'E – phía dàn lạnh'], C: [48, 10, 'E', 'C – phía dàn nóng']}},
-  hn: {w: 120, h: 70, p: {li: [-60, -18, 'W', 'Lỏng vào'], lo: [60, -18, 'E', 'Lỏng ra'], vi: [60, 18, 'E', 'Hơi hút vào'], vo: [-60, 18, 'W', 'Hơi hút ra']}},
-  omh: {w: 120, h: 70, p: {ci: [-60, -18, 'W', 'Đầu vào ống mao'], co: [60, -18, 'E', 'Đầu ra ống mao'], si: [60, 18, 'E', 'Ống hút vào'], so: [-60, 18, 'W', 'Ống hút ra']}},
-  tdn: {w: 120, h: 70, p: {li: [-60, -18, 'W', 'Dung dịch loãng vào'], lo: [60, -18, 'E', 'Dung dịch loãng ra'], di: [60, 18, 'E', 'Dung dịch đặc vào'], do: [-60, 18, 'W', 'Dung dịch đặc ra']}},
-  tbnb: {w: 130, h: 96, p: {hi: [-40, -48, 'N', 'Tầng cao – vào (sau tiết lưu)'], ho: [40, -48, 'N', 'Tầng cao – hơi ra'], li: [40, 48, 'S', 'Tầng thấp – hơi nén vào'], lo: [-40, 48, 'S', 'Tầng thấp – lỏng ra']}},
-  btg: {w: 100, h: 150, p: {hi: [50, 45, 'E', 'Hơi từ máy nén hạ áp'], ho: [25, -75, 'N', 'Hơi ra máy nén cao áp'], li: [-25, -75, 'N', 'Lỏng tiết lưu vào'], ci: [-50, -35, 'W', 'Ống xoắn – lỏng vào'], co: [-50, 5, 'W', 'Ống xoắn – lỏng ra']}},
-  eev3: {w: 72, h: 64, p: {i: [-36, 0, 'W', 'Cửa vào lỏng'], f: [36, -18, 'E', 'Cửa ra F – ngăn đông'], r: [36, 18, 'E', 'Cửa ra R – ngăn mát']}},
-  ogh: {w: 320, h: 26, p: {i: [-160, 0, 'W', 'Đầu vào hơi hút'], r: [160, 0, 'E', 'Cửa dầu hồi'], c: [0, -13, 'N', 'Nối cửa hút các máy nén', 260]}},
-  ogd: {w: 320, h: 26, p: {o: [160, 0, 'E', 'Đầu ra hơi nén'], c: [0, 13, 'S', 'Nối cửa đẩy các máy nén', 260]}},
-  refnet: {w: 60, h: 50, p: {m: [-30, 0, 'W', 'Ống chính'], b: [30, 0, 'E', 'Các ống nhánh', 40]}},
-  bng: {w: 180, h: 76, p: {ri: [60, -38, 'N', 'Môi chất vào (hơi nén)'], ro: [-60, 38, 'S', 'Môi chất ra (lỏng)'], wi: [-90, 16, 'W', 'Nước giải nhiệt vào'], wo: [-90, -16, 'W', 'Nước giải nhiệt ra']}},
-  bbh: {w: 180, h: 76, p: {ri: [-60, -38, 'N', 'Môi chất vào'], ro: [60, -38, 'N', 'Hơi môi chất ra'], wi: [-90, 16, 'W', 'Nước lạnh hồi vào'], wo: [-90, -16, 'W', 'Nước lạnh cấp ra']}},
-  tgn: {w: 110, h: 120, p: {i: [55, -34, 'E', 'Nước nóng vào'], o: [55, 42, 'E', 'Nước mát ra']}},
-  ahu: {w: 120, h: 76, p: {i: [-60, 0, 'W', 'Nước lạnh vào'], o: [60, 0, 'E', 'Nước lạnh ra']}},
-  fcu: {w: 96, h: 56, p: {i: [-48, 0, 'W', 'Nước lạnh vào'], o: [48, 0, 'E', 'Nước lạnh ra']}},
-  bsh: {w: 170, h: 84, p: {vo: [85, -20, 'E', 'Hơi nước ra'], dli: [-40, 42, 'S', 'Dung dịch loãng vào'], ddo: [40, 42, 'S', 'Dung dịch đặc ra']},
-    ext: {si: [-85, -20, 'W', 'Hơi gia nhiệt vào', 1, '#9e9e9e'], so: [-85, 20, 'W', 'Nước ngưng ra', -1, '#bdbdbd']}},
-  bng2: {w: 170, h: 84, p: {vi: [-85, -20, 'W', 'Hơi nước vào'], lo: [0, 42, 'S', 'Nước ngưng ra'], wi: [85, 20, 'E', 'Nước giải nhiệt vào']},
-    ext: {wo: [85, -20, 'E', 'Nước giải nhiệt ra', -1, '#ec6f9b']}},
-  bbh2: {w: 170, h: 84, p: {li: [0, -42, 'N', 'Nước (môi chất) vào'], vo: [-85, -20, 'W', 'Hơi nước ra']},
-    ext: {wi: [85, 20, 'E', 'Nước lạnh hồi 12 °C', 1, '#7fb3c8'], wo: [85, -20, 'E', 'Nước lạnh cấp 7 °C', -1, '#00acc1']}},
-  bht: {w: 170, h: 84, p: {vi: [85, -20, 'E', 'Hơi nước vào'], ddi: [40, -42, 'N', 'Dung dịch đặc vào'], dlo: [0, 42, 'S', 'Dung dịch loãng ra'], wo: [85, 22, 'E', 'Nước giải nhiệt ra']},
-    ext: {wi: [-60, 42, 'S', 'Nước giải nhiệt vào', 1, '#26a69a']}},
-  dh: {w: 76, h: 76, p: {g: [0, 38, 'S', 'Ống nối đồng hồ']}},
+  mn: {w: 96, h: 96, p: {s: [-48, 8, 'W', 'Cửa hút'], d: [0, -48, 'N', 'Cửa đẩy']}},
+  mnd: {w: 96, h: 96, p: {s: [-48, 0, 'W', 'Cửa hút'], d: [48, 0, 'E', 'Cửa đẩy'], o: [0, 48, 'S', 'Cửa hồi dầu']}},
+  mnk: {w: 90, h: 100, p: {s: [0, 50, 'S', 'Cửa hút'], d: [0, -50, 'N', 'Cửa đẩy']}},
+  mnlt: {w: 150, h: 90, p: {s: [30, -45, 'N', 'Cửa hút'], d: [30, 45, 'S', 'Cửa đẩy']}},
+  dn: {w: 300, h: 60, p: {i: [-150, -16, 'W', 'Cửa vào (hơi nén)'], o: [150, 16, 'E', 'Cửa ra (lỏng)']}},
+  dnv: {w: 240, h: 250, p: {i: [80, -125, 'N', 'Cửa vào (hơi nén)'], o: [0, 125, 'S', 'Cửa ra (lỏng)']}},
+  dbh: {w: 280, h: 60, p: {i: [140, 14, 'E', 'Cửa vào (sau tiết lưu)'], o: [-140, -14, 'W', 'Cửa ra (hơi)']}},
+  dbk: {w: 280, h: 70, p: {i: [-140, -16, 'W', 'Cửa vào (sau tiết lưu)'], o: [-140, 16, 'W', 'Cửa ra (hơi)']}},
+  dbe: {w: 300, h: 170, p: {i: [-130, 85, 'S', 'Cửa vào (sau tiết lưu)'], o: [130, 85, 'S', 'Cửa ra (hơi)']}},
+  bc: {w: 54, h: 110, p: {i: [0, -55, 'N', 'Cửa vào lỏng'], o: [0, 55, 'S', 'Cửa ra lỏng']}},
+  btl: {w: 44, h: 84, p: {i: [0, -42, 'N', 'Cửa vào'], o: [0, 42, 'S', 'Cửa ra (về máy nén)']}},
+  td: {w: 50, h: 100, p: {i: [0, 50, 'S', 'Hơi nén vào'], o: [0, -50, 'N', 'Hơi ra']}},
+  tdr: {w: 50, h: 100, p: {i: [-25, 0, 'W', 'Hơi nén vào'], o: [0, -50, 'N', 'Hơi ra'], r: [0, 50, 'S', 'Dầu hồi']}},
+  bgn: {w: 50, h: 86, p: {p: [0, 43, 'S', 'Cửa nối']}},
+  pl: inl(56, 24), kxl: inl(32, 32), sv: inl(44, 48), txv: inl(50, 50), om: inl(70, 40), eev: inl(50, 56),
+  vmc: inl(44, 30), v2: inl(40, 30), v3: inl(40, 30), kv: inl(46, 50), os: inl(80, 28), tln: inl(50, 44),
+  bom: inl(52, 52, 'Cửa hút', 'Cửa đẩy'), lk: inl(50, 24), kx: inl(80, 26),
+  hn: {w: 190, h: 26, p: {vi: [95, 0, 'E', 'Hơi hút vào'], vo: [-95, 0, 'W', 'Hơi hút ra'], li: [70, 13, 'S', 'Lỏng vào'], lo: [-70, -13, 'N', 'Lỏng ra']}},
+  hnv: {w: 40, h: 160, p: {li: [-10, 80, 'S', 'Lỏng vào'], lo: [-10, -80, 'N', 'Lỏng ra'], vi: [10, -80, 'N', 'Hơi hút vào'], vo: [10, 80, 'S', 'Hơi hút ra']}},
+  omh: {w: 40, h: 200, p: {ci: [-10, 100, 'S', 'Đầu vào ống mao'], co: [-10, -100, 'N', 'Đầu ra ống mao'], si: [10, -100, 'N', 'Ống hút vào'], so: [10, 100, 'S', 'Ống hút ra']}},
+  tbnb: {w: 160, h: 200, p: {li: [-40, -100, 'N', 'Tầng thấp – hơi nén vào'], lo: [-40, 100, 'S', 'Tầng thấp – lỏng ra'], ho: [40, -100, 'N', 'Tầng cao – hơi ra'], hi: [40, 100, 'S', 'Tầng cao – vào (sau tiết lưu)']}},
+  btg: {w: 100, h: 200, p: {hi: [-50, 50, 'W', 'Hơi từ máy nén hạ áp'], ho: [20, -100, 'N', 'Hơi ra máy nén cao áp'], li: [50, -50, 'E', 'Lỏng tiết lưu vào'], ci: [50, 20, 'E', 'Ống xoắn – lỏng vào'], co: [50, 60, 'E', 'Ống xoắn – lỏng ra']}},
+  eev3: {w: 50, h: 50, p: {i: [0, 25, 'S', 'Cửa vào lỏng'], f: [-25, 0, 'W', 'Cửa ra F – ngăn đông'], r: [0, -25, 'N', 'Cửa ra R – ngăn mát']}},
+  ogh: {w: 560, h: 22, p: {i: [280, 0, 'E', 'Đầu vào hơi hút'], c: [0, -11, 'N', 'Nối cửa hút các máy nén', 520]}},
+  ogd: {w: 320, h: 22, p: {o: [-160, 0, 'W', 'Đầu ra hơi nén'], c: [0, 11, 'S', 'Nối cửa đẩy các máy nén', 280]}},
+  ogc: {w: 380, h: 20, p: {i: [-190, 0, 'W', 'Nước lạnh cấp vào'], c: [0, 10, 'S', 'Nối các FCU, AHU', 360]}},
+  ogr: {w: 380, h: 20, p: {o: [190, 0, 'E', 'Nước lạnh hồi ra'], c: [0, -10, 'N', 'Nối các FCU, AHU', 360]}},
+  bng: {w: 360, h: 80, p: {ri: [40, -40, 'N', 'Môi chất vào (hơi nén)'], ro: [-90, 40, 'S', 'Môi chất ra (lỏng)'], wi: [-180, 20, 'W', 'Nước giải nhiệt vào (CWS)'], wo: [-180, -20, 'W', 'Nước giải nhiệt ra (CWR)']}},
+  bbh: {w: 360, h: 80, p: {ri: [-80, -40, 'N', 'Môi chất vào'], ro: [140, -40, 'N', 'Hơi môi chất ra'], wo: [180, -16, 'E', 'Nước lạnh cấp ra (CHWS)'], wi: [180, 16, 'E', 'Nước lạnh hồi vào (CHWR)']}},
+  tgn: {w: 180, h: 150, p: {i: [90, -50, 'E', 'Nước nóng vào (CWR)'], o: [-50, 75, 'S', 'Nước mát ra (CWS)']}},
+  ahu: {w: 120, h: 90, p: {i: [-20, -45, 'N', 'Nước lạnh vào'], o: [20, 45, 'S', 'Nước lạnh ra']}},
+  fcu: {w: 100, h: 44, p: {i: [-20, -22, 'N', 'Nước lạnh vào'], o: [20, 22, 'S', 'Nước lạnh ra']}},
+  htg: {w: 220, h: 100, p: {vo: [-60, -50, 'N', 'Hơi môi chất ra'], dli: [-50, 50, 'S', 'Dung dịch loãng vào'], dto: [50, 50, 'S', 'Dung dịch trung gian ra']},
+    ext: {si: [110, -10, 'E', 'Hơi cấp 8 bar', 1, '#ef5350'], so: [110, 30, 'E', 'Nước ngưng → bẫy hơi', -1, '#ffb74d']}},
+  bng2: {w: 200, h: 120, p: {vi: [100, -30, 'E', 'Hơi từ LTG vào'], li: [100, 30, 'E', 'Nước ngưng từ ống LTG vào'], lo: [-60, 60, 'S', 'Nước ngưng ra'], wi: [-70, -60, 'N', 'Nước giải nhiệt vào'], wo: [-30, -60, 'N', 'Nước giải nhiệt ra']}},
+  ltg: {w: 200, h: 120, p: {vo: [-100, -30, 'W', 'Hơi môi chất ra'], ho: [-100, 30, 'W', 'Nước ngưng trong ống ra'], hi: [50, -60, 'N', 'Hơi từ HTG vào ống'], dti: [100, -20, 'E', 'Dung dịch trung gian vào'], ddo: [40, 60, 'S', 'Dung dịch đặc ra']}},
+  bbh2: {w: 200, h: 120, p: {li: [-60, -60, 'N', 'Nước môi chất vào'], lo: [-40, 60, 'S', 'Nước môi chất ra (về bơm)'], sp: [40, 60, 'S', 'Vào giàn phun'], vo: [100, 0, 'E', 'Hơi nước ra'], wi: [-100, 30, 'W', 'Nước lạnh hồi vào'], wo: [-100, -30, 'W', 'Nước lạnh cấp ra']}},
+  bht: {w: 200, h: 120, p: {vi: [-100, 0, 'W', 'Hơi nước vào'], ddi: [40, -60, 'N', 'Dung dịch đặc vào'], dlo: [-40, 60, 'S', 'Dung dịch loãng ra'], wi: [60, 60, 'S', 'Nước giải nhiệt vào'], wo: [100, -30, 'E', 'Nước giải nhiệt ra']}},
+  hthx: {w: 160, h: 40, p: {li: [-80, -10, 'W', 'Dung dịch loãng vào'], lo: [80, -10, 'E', 'Dung dịch loãng ra'], ti: [80, 10, 'E', 'Dung dịch trung gian vào'], to: [-80, 10, 'W', 'Dung dịch trung gian ra']}},
+  lthx: {w: 160, h: 40, p: {li: [-80, -10, 'W', 'Dung dịch loãng vào'], lo: [80, -10, 'E', 'Dung dịch loãng ra'], di: [80, 10, 'E', 'Dung dịch đặc vào'], do: [-80, 10, 'W', 'Dung dịch đặc ra']}},
+  tn: {w: 140, h: 150, p: {i: [70, -20, 'E', 'Nước lạnh cấp vào'], o: [30, 75, 'S', 'Nước lạnh hồi ra']}},
 };
 const DIRS = ['N', 'E', 'S', 'W'], DV = {N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0]};
 const SWAP = {i: 'o', o: 'i', s: 'd', d: 's', ci: 'co', co: 'ci', si: 'so', so: 'si', li: 'lo', lo: 'li', vi: 'vo', vo: 'vi',
-  ri: 'ro', ro: 'ri', wi: 'wo', wo: 'wi', di: 'do', do: 'di', hi: 'ho', ho: 'hi', dli: 'ddo', ddo: 'dli'};
+  ri: 'ro', ro: 'ri', wi: 'wo', wo: 'wi', di: 'do', do: 'di', hi: 'ho', ho: 'hi', dli: 'dto', ti: 'to', to: 'ti'};
 
 // ---------------- Chuẩn hóa đặc tả ----------------
 const SYS = {};
@@ -924,11 +906,7 @@ for (const s of SYSTEMS) {
   s.cmap = {};
   s.clist = [];
   for (const c of s.comps) {
-    const o = {id: c[0], t: c[1], name: c[2], cat: c[3], x: c[4], y: c[5], r: c[6] || 0, ...(c[7] || {})};
-    s.cmap[o.id] = o; s.clist.push(o);
-  }
-  for (const g of s.gauges || []) {
-    const o = {id: g[0], t: 'dh', kind: g[1], name: g[2], acc: g[3], x: g[4], y: g[5], r: 0, sol: g[6], at: g[7], cat: 'dh'};
+    const o = {id: c[0], t: c[1], name: c[2], cat: c[3], x: c[4], y: c[5], r: c[6] || 0, f: 0, ...(c[7] || {})};
     s.cmap[o.id] = o; s.clist.push(o);
   }
   s.modeIds = s.modes ? s.modes.map(m => m[0]) : ['_'];
@@ -954,23 +932,26 @@ let res = null;               // kết quả kiểm tra
 let run = false, mode = '_', speed = 1, stepIdx = -1;
 let undo = [];
 let vb = {x: 0, y: 0, w: W, h: H};
+const KEY = 'agvc_lr3_';
 const done = loadDone();
 const cv = $('#cv');
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* bỏ qua */ } }
-function loadDone() { try { return JSON.parse(lsGet('agvc_lr_done') || '{}'); } catch (e) { return {}; } }
+function loadDone() { try { return JSON.parse(lsGet('agvc_lr3_done') || '{}'); } catch (e) { return {}; } }
 
 // ---------------- Hình học ----------------
 function rot(x, y, r) { r = ((r % 4) + 4) % 4; return r === 0 ? [x, y] : r === 1 ? [-y, x] : r === 2 ? [-x, -y] : [y, -x]; }
 function rdir(d, r) { return DIRS[(DIRS.indexOf(d) + r) % 4]; }
+function fdir(d, f) { return f ? (d === 'E' ? 'W' : d === 'W' ? 'E' : d) : d; }
+function local(q, pc) { const [x, y] = rot(pc.f ? -q[0] : q[0], q[1], pc.r); return [x, y, rdir(fdir(q[2], pc.f), pc.r)]; }
 function cdef(id) { return S.cmap[id]; }
 function tdef(id) { return T[cdef(id).t]; }
 function size(id) { const t = tdef(id), r = A.placed[id].r; return r % 2 ? [t.h, t.w] : [t.w, t.h]; }
 function portInfo(cid, pn) {
-  const t = tdef(cid), q = t.p[pn], pc = A.placed[cid];
-  const [x, y] = rot(q[0], q[1], pc.r);
-  return {x: pc.x + x, y: pc.y + y, d: rdir(q[2], pc.r), lab: q[3], span: q[4] || 0};
+  const q = tdef(cid).p[pn], pc = A.placed[cid];
+  const [x, y, d] = local(q, pc);
+  return {x: pc.x + x, y: pc.y + y, d, lab: q[3], span: q[4] || 0};
 }
 function attach(pi, other) {
   if (!pi.span) return [pi.x, pi.y];
@@ -1013,170 +994,178 @@ function pipeGeom(p) {
   const a = attach(ia, [ib.x, ib.y]), b = attach(ib, a);
   return route(a, ia.d, b, ib.d, p.m, p.pts);
 }
-function hosePath(p) {
-  const [ca, pa] = p.a.split(':'), [cb, pb] = p.b.split(':');
-  const ia = portInfo(ca, pa), ib = portInfo(cb, pb);
-  const b = attach(ib, [ia.x, ia.y]);
-  const va = DV[ia.d], vb2 = DV[ib.d], k = 70;
-  return `M${ia.x},${ia.y} C${ia.x + va[0] * k},${ia.y + va[1] * k} ${b[0] + vb2[0] * k},${b[1] + vb2[1] * k} ${b[0]},${b[1]}`;
-}
 const pstr = pts => 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L');
-const isGauge = id => cdef(id)?.t === 'dh';
-const isHose = p => isGauge(p.a.split(':')[0]) || isGauge(p.b.split(':')[0]);
 
-// ---------------- Biểu tượng thiết bị ----------------
-function valve(extra = '') {
-  return `<path class="bd" d="M-22,-13L0,0L-22,13Z M22,-13L0,0L22,13Z"/>` + extra;
+// ---------------- Biểu tượng thiết bị (theo kiểu sơ đồ AGVC) ----------------
+const SK = '#455a64';
+function fan(cx, cy, r, cls = 'fan') {
+  const b = [0, 120, 240].map(a => `<path d="M0,0C${r * .25},${-r * .2} ${r * .55},${-r * .55} ${r * .2},${-r * .85}C${-r * .15},${-r * .6} ${-r * .1},${-r * .2} 0,0Z" fill="#78909c" transform="rotate(${a})"/>`).join('');
+  return `<g transform="translate(${cx},${cy})"><circle r="${r}" fill="#f5f7f9" stroke="${SK}" stroke-width="2"/><g class="${cls}">${b}</g><circle r="${Math.max(3, r * .14)}" fill="#37474f"/></g>`;
 }
-function sym(t, k, cid) {
-  const fanG = (cx, cy, r) => `<g transform="translate(${cx},${cy})"><circle r="${r}" class="bd" style="fill:#fff"/><g class="fan"><path class="ln" style="stroke-width:3" d="M0,-${r - 4}Q6,-6 0,0Q-6,6 0,${r - 4}M-${r - 4},0Q-6,-6 0,0Q6,6 ${r - 4},0"/></g><circle r="3" fill="#37474f"/></g>`;
-  const heat = (w) => `<g class="heat">${[-1, 0, 1].map(i => `<path d="M${i * w / 3 - 6},-${0}q4,-6 0,-12q-4,-6 0,-12" stroke="#ef5350" stroke-width="2" fill="none" transform="translate(0,-48)"/>`).join('')}</g>`;
-  const cold = (w) => `<g class="cold">${[-1, 0, 1].map(i => `<text x="${i * w / 3}" y="-46" font-size="14" text-anchor="middle" fill="#29b6f6">❄</text>`).join('')}</g>`;
+function blades(r) { return `<g class="rot">${[0, 120, 240].map(a => `<path d="M0,0Q${r * .45},${-r * .1} ${r * .9},${-r * .35}" stroke="#37474f" stroke-width="${Math.max(3, r * .16)}" stroke-linecap="round" fill="none" transform="rotate(${a})"/>`).join('')}<circle r="${r * .22}" fill="#546e7a"/></g>`; }
+function serp(x0, x1, y0, n, dy, col, w = 4) { let d = `M${x1},${y0}`; for (let i = 0; i < n; i++) { const y = y0 + i * dy, x = i % 2 ? x0 : x1, xn = i % 2 ? x1 : x0; d += `H${xn}`; if (i < n - 1) d += `a${dy / 2},${dy / 2} 0 0 ${i % 2 ? 1 : 0} 0,${dy}`; } return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`; }
+const arrowsUp = (xs, y) => `<g class="heat">${xs.map(x => `<path d="M${x},${y}v-16m-5,5l5,-5l5,5" stroke="#90a4ae" stroke-width="2" fill="none"/>`).join('')}</g>`;
+const arrowsDown = (xs, y, col = '#42a5f5') => `<g class="cold">${xs.map(x => `<path d="M${x},${y}v16m-5,-5l5,5l5,-5" stroke="${col}" stroke-width="2" fill="none"/>`).join('')}</g>`;
+const bowtie = (fill = '#fff') => `<path d="M-18,-11L0,0L-18,11Z M18,-11L0,0L18,11Z" fill="${fill}" stroke="${SK}" stroke-width="2" stroke-linejoin="round"/>`;
+const stubs = w => `<path d="M${-w / 2},0H-18M18,0H${w / 2}" stroke="${SK}" stroke-width="2.5"/>`;
+function shell(w, h, fill, rx = 40) { return `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${SK}" stroke-width="2.5"/>`; }
+function tubes(x0, x1, y0, rows, cols, col) { let s = ''; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) s += `<circle cx="${x0 + (x1 - x0) * c / (cols - 1)}" cy="${y0 + r * 11}" r="4" fill="none" stroke="${col}" stroke-width="1.8"/>`; return s; }
+
+function sym(t, k) {
   switch (t) {
-    case 'mn': case 'mnp':
-      return `<circle r="46" class="bd" style="fill:#dfe6ec"/><circle r="38" class="thin"/>` +
-        `<g class="rot"><circle r="24" fill="#cfd8dc" stroke="#455a64" stroke-width="2"/><path class="ln" d="M-24,0H24M0,-24V24"/></g>` +
-        `<text y="-28" text-anchor="middle" font-size="11" font-weight="700" fill="#37474f">${k === 'inv' ? 'INV' : k === 'roto' ? 'RÔTO' : ''}</text>` +
-        (t === 'mnp' ? `<path class="ln" d="M-48,-20H-38"/>` : '');
+    case 'mn': case 'mnd':
+      if (k === 'roto' || k === 'inv') return `<rect x="-32" y="-44" width="64" height="88" rx="26" fill="#37474f" stroke="#263238" stroke-width="2"/><rect x="-22" y="-36" width="44" height="26" rx="6" fill="#b07d3a"/>` +
+        [-16, -8, 0, 8, 16].map(x => `<path d="M${x},-34v22" stroke="#7a5426" stroke-width="2"/>`).join('') +
+        `<g transform="translate(0,16)"><circle r="20" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/>${blades(16)}</g>${k === 'inv' ? '<text y="-40" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">INV</text>' : ''}`;
+      if (k === 'tl') return `<path d="M-42,46V4A42,42 0 0 1 42,4V46Z" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><g transform="translate(0,12)">${blades(22)}</g>`;
+      return `<circle r="44" fill="#e8edf2" stroke="${SK}" stroke-width="2.5"/>${blades(34)}<circle cx="34" cy="-34" r="6" fill="#2e7d32"/>`;
     case 'mnk':
-      return `<rect x="-40" y="-46" width="80" height="92" rx="12" class="bd" style="fill:#dfe6ec"/>` +
-        [-30, -20, -10].map(y => `<path class="thin" d="M-36,${y}H36"/>`).join('') +
-        `<g transform="translate(0,16)"><g class="rot"><circle r="18" fill="#cfd8dc" stroke="#455a64" stroke-width="2"/><path class="ln" d="M-18,0H18M0,-18V18"/></g></g>`;
+      return `<rect x="-42" y="-46" width="58" height="80" rx="8" fill="#cfd8dc" stroke="${SK}" stroke-width="2.5"/>` + [-34, -24, -14, -4, 6].map(x => `<path d="M${x},-40v68" stroke="#90a4ae" stroke-width="2"/>`).join('') +
+        `<rect x="10" y="-30" width="34" height="58" rx="6" fill="#eceff1" stroke="${SK}" stroke-width="2.5"/><g transform="translate(27,-2)"><circle r="13" fill="#fff" stroke="${SK}" stroke-width="1.5"/>${blades(11)}</g>` +
+        `<rect x="-46" y="34" width="92" height="10" rx="3" fill="#90a4ae"/><circle cx="36" cy="20" r="4" fill="#fb8c00"/>`;
     case 'mnlt':
-      return `<path class="bd" style="fill:#dfe6ec" d="M-58,30A42,42 0 1 1 30,30L58,30L58,-6L40,-6A42,42 0 0 0 -58,30Z"/>` +
-        `<g transform="translate(-8,6)"><g class="rot"><circle r="26" fill="#cfd8dc" stroke="#455a64" stroke-width="2"/>${[0, 60, 120, 180, 240, 300].map(a => `<path class="ln" d="M0,0L22,0" transform="rotate(${a})"/>`).join('')}</g></g>`;
+      return `<rect x="-75" y="-24" width="62" height="48" rx="8" fill="#eceff1" stroke="${SK}" stroke-width="2.5"/><text x="-44" y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#37474f">ĐỘNG CƠ</text>` +
+        `<path d="M-13,0H0" stroke="${SK}" stroke-width="5"/><g transform="translate(30,0)"><circle r="40" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0,0L30,0" stroke="#37474f" stroke-width="3" transform="rotate(${a})"/>`).join('').replace(/^/, '<g class="rot">') + '</g>'}<circle r="6" fill="#37474f"/></g>`;
     case 'dn': {
-      const nat = k === 'tn';
-      let coil = 'M-62,-26'; for (let i = 0; i < 6; i++) coil += `H${i % 2 ? -62 : 20}v10`;
-      return `<rect x="-75" y="-42" width="150" height="84" rx="6" class="bd" style="fill:#fff3e0"/>` +
-        [...Array(14)].map((_, i) => `<path class="thin" d="M${-66 + i * 6.5},-38V38"/>`).join('') +
-        `<path class="ln" style="stroke:#d84315;stroke-width:2.5" d="M62,-26H-62V-14H50V-2H-62V10H50V22H-62V26"/>` +
-        (nat ? '' : fanG(48, 0, 22)) + heat(150);
+      const body = k === 'nat' ? '' : `<rect x="-150" y="-30" width="300" height="60" rx="6" fill="#fff6f0" stroke="#90a4ae" stroke-width="2"/>` + [...Array(28)].map((_, i) => `<path d="M${-142 + i * 10.5},-26v52" stroke="#e0e5ea" stroke-width="1.5"/>`).join('');
+      const fans = k === 'nat' ? '' : k === 'ac' ? fan(80, -62, 26) : k === 'tl' ? fan(-60, -58, 22) : fan(-70, -64, 26) + fan(70, -64, 26);
+      return body + `<path d="M-150,-16H-140" stroke="#e53935" stroke-width="4"/>` + serp(-138, 138, -16, 4, 10.7, '#f0892c') + `<path d="M138,16H150" stroke="#f2b01e" stroke-width="4"/>` + fans + (k === 'nat' ? '' : arrowsUp([-110, -30, 30, 110], 46));
     }
+    case 'dnv':
+      return `<rect x="-120" y="-125" width="240" height="250" rx="6" fill="#eef6fb" stroke="#90a4ae" stroke-width="2"/>${fan(0, 0, 90, 'fan')}` +
+        `<g opacity=".9">${serp(-95, 95, -100, 8, 26, '#f0892c', 9)}</g><path d="M80,-125V-100" stroke="#e53935" stroke-width="5"/><path d="M0,95V125" stroke="#f2b01e" stroke-width="5"/>`;
     case 'dbh': {
-      if (k === 'indoor') return `<rect x="-75" y="-42" width="150" height="84" rx="16" class="bd" style="fill:#fafafa"/>` +
-        `<path class="ln" style="stroke:#1565c0;stroke-width:2.5" d="M-62,26H-40V-26H-20V20H0V-26H20V20H40V-26H62"/>` +
-        `<g transform="translate(0,30)"><rect x="-48" y="-6" width="96" height="12" rx="6" fill="#b0bec5"/></g>` +
-        `<path class="thin" d="M-60,38H60M-56,34H56"/>` + cold(150);
-      if (k === 'khay') return `<rect x="-75" y="-42" width="150" height="84" rx="4" class="bd" style="fill:#e3f2fd"/>` +
-        [...Array(5)].map((_, i) => `<path class="thin" d="M${-60 + i * 30},-38V38"/>`).join('') + [...Array(3)].map((_, i) => `<path class="thin" d="M-72,${-22 + i * 22}H72"/>`).join('') +
-        `<g class="ice">${[...Array(10)].map((_, i) => `<rect x="${-68 + (i % 5) * 28}" y="${-34 + Math.floor(i / 5) * 36}" width="20" height="18" rx="3" fill="#e1f5fe" stroke="#81d4fa"/>`).join('')}</g>` +
-        `<path class="ln" style="stroke:#1565c0;stroke-width:2.5" d="M-75,26H66V-26H75"/>`;
-      if (k === 'tu') return `<rect x="-75" y="-42" width="150" height="84" rx="4" class="bd" style="fill:#e3f2fd"/>` +
-        `<path class="ln" style="stroke:#1565c0;stroke-width:2.5" d="M-66,26H62V10H-62V-6H62V-22H66"/>` + cold(150);
-      let fins = [...Array(15)].map((_, i) => `<path class="thin" d="M${-70 + i * 6.5},-38V38"/>`).join('');
-      return `<rect x="-75" y="-42" width="150" height="84" rx="6" class="bd" style="fill:#e8f4fd"/>` + fins +
-        `<path class="ln" style="stroke:#1565c0;stroke-width:2.5" d="M-62,26H40V14H-62V2H40V-10H-62V-22H40V-26H62"/>` + fanG(50, 4, 20) + cold(150);
+      if (k === 'indoor') return `<rect x="-140" y="-30" width="280" height="60" rx="8" fill="#f2f8fd" stroke="#90a4ae" stroke-width="2"/>` + serp(-130, 130, -16, 4, 10.7, '#1e88e5') +
+        `<path d="M-120,40H120" stroke="#90a4ae" stroke-width="3"/>` + [-90, -45, 0, 45, 90].map(x => `<path d="M${x - 8},52l16,14" stroke="#78909c" stroke-width="5" stroke-linecap="round"/>`).join('') + arrowsDown([-110, -55, 0, 55, 110], 70);
+      if (k === 'khay') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="#e3f2fd" stroke="#90a4ae" stroke-width="2"/>` +
+        [...Array(9)].map((_, i) => `<path d="M${-120 + i * 30},-26v52" stroke="#1e88e5" stroke-width="4"/>`).join('') +
+        `<g class="ice">${[...Array(16)].map((_, i) => `<rect x="${-133 + (i % 8) * 33}" y="${-24 + Math.floor(i / 8) * 26}" width="20" height="18" rx="3" fill="#e1f5fe" stroke="#81d4fa"/>`).join('')}</g>`;
+      if (k === 'tu') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="none" stroke="#90a4ae" stroke-width="1.5" stroke-dasharray="4 4"/>` + serp(-130, 130, -16, 4, 10.7, '#1e88e5') + fan(-108, -52, 16);
+      const fans = k === 'kho' ? fan(-60, 62, 22) + fan(60, 62, 22) : '';
+      return `<rect x="-140" y="-30" width="280" height="60" rx="6" fill="#eaf3fb" stroke="#90a4ae" stroke-width="2"/>` + [...Array(26)].map((_, i) => `<path d="M${-132 + i * 10.5},-26v52" stroke="#d9e4ee" stroke-width="1.5"/>`).join('') +
+        serp(-130, 130, -14, 3, 14, '#1e88e5') + `<path d="M130,14H140" stroke="#1e88e5" stroke-width="4"/><path d="M-140,-14H-130" stroke="#16a06a" stroke-width="4"/>` + fans + (k === 'kho' ? '' : arrowsDown([-100, -35, 35, 100], 36));
     }
-    case 'bc': return `<rect x="-58" y="-25" width="116" height="50" rx="25" class="bd" style="fill:#e9eef3"/><path class="liq" d="M-50,8H50A25,25 0 0 1 30,24H-30A25,25 0 0 1 -50,8Z" opacity=".85"/><path class="thin" d="M-40,-25V25M40,-25V25"/>`;
-    case 'btl': return `<rect x="-24" y="-46" width="48" height="92" rx="20" class="bd" style="fill:#e9eef3"/><path class="liq" d="M-22,26H22V30A20,16 0 0 1 -22,30Z" opacity=".6"/><path class="thin" d="M-24,-28H-8V30M24,-28H8V30"/>`;
-    case 'td': return `<rect x="-24" y="-46" width="48" height="92" rx="18" class="bd" style="fill:#eceff1"/><path d="M-22,30H22V32A20,14 0 0 1 -22,32Z" fill="#8d6e63" opacity=".8"/><text y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#455a64">TD</text>`;
-    case 'bgn': return `<rect x="-24" y="-40" width="48" height="80" rx="18" class="bd" style="fill:#eceff1"/><text y="5" text-anchor="middle" font-size="11" font-weight="700" fill="#455a64">BGN</text>`;
-    case 'pl': return `<rect x="-30" y="-13" width="60" height="26" rx="12" class="bd" style="fill:#e0e0e0"/><path class="ln" d="M-38,0H-30M30,0H38"/><path d="M-12,0H10M4,-6L12,0L4,6" stroke="#37474f" stroke-width="2" fill="none"/>`;
-    case 'kxl': return `<path class="ln" d="M-23,0H-14M14,0H23"/><circle r="15" class="bd"/><circle r="9" fill="#bbdefb" stroke="#1565c0" stroke-width="1.5"/><circle r="3" fill="#43a047"/>`;
-    case 'sv': return valve(`<path class="ln" d="M0,0V-14"/><rect x="-13" y="-27" width="26" height="15" rx="2" fill="#455a64"/><text y="-19.5" dominant-baseline="central" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">${k === 'gas' ? 'HG' : 'SV'}</text>`);
-    case 'txv': return valve(`<path class="ln" d="M0,0V-14"/><path class="bd" d="M-13,-14A13,11 0 0 1 13,-14Z"/><path d="M13,-18Q28,-22 28,-8V18" stroke="#8d6e63" stroke-width="1.6" fill="none"/><rect x="23" y="18" width="10" height="10" rx="2" fill="#8d6e63"/>`);
-    case 'om': return `<path class="ln" style="stroke:#b87333" d="M-40,0H-30${[...Array(6)].map((_, i) => `a5,13 0 1 1 ${10},0`).join('')}H40"/>`;
-    case 'eev': return valve(`<path class="ln" d="M0,0V-14"/><rect x="-14" y="-30" width="28" height="18" rx="3" fill="#455a64"/><text y="-21" dominant-baseline="central" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">M</text>`);
-    case 'eev3': return `<rect x="-26" y="-22" width="52" height="44" rx="6" class="bd"/><rect x="-14" y="-32" width="28" height="14" rx="3" fill="#455a64"/><text y="-25" dominant-baseline="central" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">M</text><path class="ln" d="M-36,0H-26M26,-18H36M26,18H36"/><text x="18" y="-12" font-size="10" text-anchor="middle" font-weight="700" fill="#1565c0">F</text><text x="18" y="24" font-size="10" text-anchor="middle" font-weight="700" fill="#2e7d32">R</text>`;
-    case 'vmc': return `<path class="ln" d="M-27,0H27"/><path class="bd" d="M-12,-12L10,0L-12,12Z"/><path class="ln" style="stroke-width:3" d="M12,-13V13"/>`;
-    case 'v2': return valve(`<path class="ln" d="M0,0V-12"/><rect x="-9" y="-22" width="18" height="10" fill="#78909c"/>`);
-    case 'v3': return valve(`<path class="ln" d="M0,0V-12"/><rect x="-9" y="-22" width="18" height="10" fill="#78909c"/><path class="ln" d="M0,0V24"/><rect x="-5" y="12" width="10" height="8" fill="#ffb300"/>`);
-    case 'kv': return valve(`<path class="ln" d="M0,0V-10"/><path class="ln" style="stroke-width:1.5" d="M-8,-10L8,-14L-8,-18L8,-22L-8,-26"/><rect x="-11" y="-30" width="22" height="5" fill="#455a64"/><text y="27" text-anchor="middle" font-size="10" font-weight="700" fill="#0b4f8a">${k || ''}</text>`);
-    case 'os': return `<path class="ln" style="stroke:#d84315" d="M-45,0H-36q6,-14 12,0t12,0t12,0t12,0t12,0t12,0H45"/>`;
-    case 'tln': return `<path class="ln" style="stroke-width:3" d="M-30,0H-12V16A12,12 0 0 0 12,16V0H30"/>`;
-    case 'bom': return `<path class="ln" d="M-32,0H-24M24,0H32"/><circle r="22" class="bd" style="fill:#e3f2fd"/><g class="rot"><path class="bd" style="fill:#90caf9" d="M-12,-10L14,0L-12,10Z"/></g><rect x="-26" y="18" width="52" height="8" fill="#78909c"/>`;
-    case 'v4': return `<rect x="-40" y="-26" width="80" height="44" rx="8" class="bd"/><rect x="-24" y="-10" width="48" height="14" rx="4" fill="#b0bec5"/><path class="ln" d="M0,-26V-38M0,18V38M-40,10H-48M40,10H48"/><rect x="18" y="-36" width="22" height="12" fill="#455a64"/>` +
-      `<text x="8" y="-30" font-size="10" font-weight="700" fill="#c62828">D</text><text x="6" y="32" font-size="10" font-weight="700" fill="#1565c0">S</text><text x="-36" y="2" font-size="10" font-weight="700">E</text><text x="28" y="2" font-size="10" font-weight="700">C</text>`;
-    case 'hn': case 'omh': case 'tdn':
-      return `<rect x="-58" y="-30" width="116" height="60" rx="10" class="bd" style="fill:${t === 'tdn' ? '#efebe9' : '#eef2f6'}"/>` +
-        `<path class="ln" style="stroke:#fb8c00" d="M-60,-18H60"/><path class="ln" style="stroke:#1e5bd6" d="M60,18H-60"/>` +
-        (t === 'omh' ? `<path class="thin" d="M-50,-18${[...Array(10)].map(() => 'l5,36l5,-36').join('')}"/>` : `<path class="thin" d="M-48,-8H48M-48,0H48M-48,8H48"/>`);
-    case 'tbnb': return `<rect x="-62" y="-40" width="124" height="80" rx="14" class="bd" style="fill:#ede7f6"/>` +
-      `<path class="ln" style="stroke:#e53935" d="M40,48V24H-40V10H40V-4H-40V-18H40"/><path class="ln" style="stroke:#e53935" d="M-40,-18V-10"/><path class="ln" style="stroke:#1565c0" d="M-40,-48V-30M40,-48V-30"/>` +
-      `<path class="ln" d="M-40,48V30"/><text y="4" text-anchor="middle" font-size="9" fill="#5e35b1"></text>`;
-    case 'btg': return `<rect x="-46" y="-70" width="92" height="140" rx="30" class="bd" style="fill:#f3e5f5"/><path class="liq" d="M-45,-44H45V40A30,28 0 0 1 14,68H-14A30,28 0 0 1 -45,40Z" opacity=".6"/>` +
-      `<path class="ln" style="stroke:#e65100" d="M-50,-35H-30L30,-30L-30,-25L30,-20L-30,-15L30,-10L-30,-5L30,0L-30,5H-50"/>` +
-      `<path class="ln" style="stroke:#d81b60" d="M50,45H20V58"/>`;
-    case 'ogh': case 'ogd': return `<rect x="-160" y="-11" width="320" height="22" rx="11" class="bd" style="fill:#cfd8dc"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#37474f">${t === 'ogh' ? 'ỐNG GÓP HÚT' : 'ỐNG GÓP ĐẨY'}</text>`;
-    case 'refnet': return `<path class="ln" style="stroke-width:5;stroke:#b87333" d="M-30,0H-6L24,-18H30M-6,0L24,18H30"/><circle r="6" fill="#455a64"/><path class="thin" d="M24,-20V20"/>`;
-    case 'bng': case 'bbh': return `<rect x="-86" y="-30" width="172" height="60" rx="14" class="bd" style="fill:${t === 'bng' ? '#fff3e0' : '#e1f5fe'}"/><path class="thin" d="M-70,-30V30M70,-30V30"/>` +
-      [...Array(6)].map((_, i) => `<path d="M-70,${-20 + i * 8}H70" stroke="${t === 'bng' ? '#26a69a' : '#00acc1'}" stroke-width="1.5"/>`).join('') + (t === 'bng' ? heat(150) : cold(150));
-    case 'tgn': return `<path class="bd" style="fill:#e0f2f1" d="M-40,-44H40L52,56H-52Z"/>${fanG(0, -50, 16)}` + [...Array(5)].map((_, i) => `<path d="M${-30 + i * 15},-20v8M${-26 + i * 15},4v8M${-34 + i * 15},28v8" stroke="#4db6ac" stroke-width="2"/>`).join('');
-    case 'ahu': case 'fcu': { const w = t === 'ahu' ? 60 : 48, h = t === 'ahu' ? 38 : 28;
-      return `<rect x="-${w}" y="-${h}" width="${2 * w}" height="${2 * h}" rx="6" class="bd" style="fill:#f1f8e9"/>` + [...Array(8)].map((_, i) => `<path class="thin" d="M${-w + 10 + i * 6},-${h - 6}V${h - 6}"/>`).join('') + fanG(w - 26, 0, h - 12) + `<text x="${-w + 6}" y="${-h + 13}" font-size="11" font-weight="700" fill="#33691e">${t.toUpperCase()}</text>` + cold(w * 2); }
-    case 'bsh': case 'bng2': case 'bbh2': case 'bht': {
-      const col = {bsh: '#ffebee', bng2: '#fff3e0', bbh2: '#e1f5fe', bht: '#efebe9'}[t];
-      const lab = {bsh: 'SINH HƠI', bng2: 'NGƯNG TỤ', bbh2: 'BAY HƠI', bht: 'HẤP THỤ'}[t];
-      return `<rect x="-85" y="-40" width="170" height="80" rx="16" class="bd" style="fill:${col}"/>` +
-        `<path d="M-60,-6H60M-60,2H60M-60,10H60" stroke="#90a4ae" stroke-width="1.5"/>` +
-        (t === 'bsh' || t === 'bht' ? `<path d="M-80,22H80V26A14,12 0 0 1 66,38H-66A14,12 0 0 1 -80,26Z" fill="${t === 'bsh' ? '#5d4037' : '#a1887f'}" opacity=".8"/>` : '') +
-        `<text y="-18" text-anchor="middle" font-size="12" font-weight="700" fill="#455a64">${lab}</text>` + (t === 'bbh2' ? cold(170) : t === 'bng2' ? heat(170) : '');
+    case 'dbk':
+      return `<rect x="-140" y="-35" width="280" height="70" rx="6" fill="#eaf3fb" stroke="#90a4ae" stroke-width="2"/>` + serp(-132, 50, -16, 4, 10.7, '#1e88e5') +
+        `<rect x="66" y="-31" width="70" height="62" rx="4" fill="#fff" stroke="#90a4ae"/>${fan(101, -13, 13)}${fan(101, 15, 13)}`;
+    case 'dbe':
+      return `<rect x="-150" y="-85" width="300" height="170" rx="8" fill="#e8f2fb" stroke="${SK}" stroke-width="2"/>` + serp(-115, 50, -60, 6, 22, '#1e88e5', 7) +
+        `<path d="M-130,85V-27H-115" stroke="#1e88e5" stroke-width="5" fill="none"/><path d="M50,50H130V85" stroke="#16a06a" stroke-width="5" fill="none"/>${fan(100, -20, 32)}` +
+        (k === 'heat' ? `<path d="M-100,70l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10l8,-10l8,10" stroke="#78909c" stroke-width="2" fill="none"/>` : '');
+    case 'bc': return `<rect x="-27" y="-55" width="54" height="110" rx="27" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><path d="M-25,0H25V28A25,25 0 0 1 -25,28Z" fill="#f2c46d" opacity=".9"/>`;
+    case 'btl': return `<rect x="-22" y="-42" width="44" height="84" rx="20" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><path d="M-20,24H20V22A20,18 0 0 1 -20,22Z" fill="#a5d6a7" opacity=".7"/><path d="M-8,-30V24M8,-30V24" stroke="#90a4ae" stroke-width="1.5"/>`;
+    case 'td': case 'tdr': return `<rect x="-25" y="-50" width="50" height="100" rx="22" fill="#eceff1" stroke="${SK}" stroke-width="2.5"/><path d="M-23,22H23V28A22,20 0 0 1 -23,28Z" fill="#a1887f"/>`;
+    case 'bgn': return `<rect x="-25" y="-43" width="50" height="86" rx="23" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/>`;
+    case 'pl': return `<path d="M-28,0H28" stroke="${SK}" stroke-width="2.5"/><rect x="-20" y="-11" width="40" height="22" rx="11" fill="#b0bec5" stroke="${SK}" stroke-width="2"/><path d="M-8,0H8M3,-4L8,0L3,4" stroke="#37474f" stroke-width="1.8" fill="none"/>`;
+    case 'kxl': return `<path d="M-16,0H16" stroke="${SK}" stroke-width="2.5"/><circle r="12" fill="#ffca28" stroke="#c69200" stroke-width="2.5"/><circle r="5" fill="#fff8e1"/>`;
+    case 'sv': return stubs(44) + bowtie() + `<path d="M0,0V-10" stroke="${SK}" stroke-width="2"/><rect x="-10" y="-24" width="20" height="15" rx="2" fill="${k === 'gas' ? '#b0bec5' : '#2e7d32'}" stroke="${SK}"/><text y="-16.5" dominant-baseline="central" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">${k === 'gas' ? 'HG' : 'SV'}</text>`;
+    case 'txv': return stubs(50) + bowtie('#4caf50') + `<path d="M0,0V-8" stroke="${SK}" stroke-width="2"/><path d="M-11,-8A11,10 0 0 1 11,-8Z" fill="#fff" stroke="${SK}" stroke-width="2"/><path d="M11,-12Q24,-16 24,-4V14" stroke="#8d6e63" stroke-width="1.6" fill="none" stroke-dasharray="3 2"/><rect x="19" y="14" width="10" height="9" rx="2" fill="#8d6e63"/>`;
+    case 'om': return `<path d="M-35,0H-26${[...Array(6)].map(() => 'a5,14 0 1 1 9,0').join('')}H35" stroke="#e0a100" stroke-width="3" fill="none"/>`;
+    case 'eev': return stubs(50) + bowtie() + `<path d="M0,0V-12" stroke="${SK}" stroke-width="2"/><rect x="-14" y="-28" width="28" height="18" rx="3" fill="#8d6e63" stroke="#5d4037"/><text y="-19" dominant-baseline="central" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">EEV</text>`;
+    case 'eev3': return `<circle r="22" fill="#e0f2f1" stroke="${SK}" stroke-width="2.5"/><path d="M0,0L-14,-6" stroke="#37474f" stroke-width="3"/><circle cx="-16" cy="0" r="5" fill="#1e88e5"/><circle cx="0" cy="-16" r="5" fill="#b0bec5"/><text x="-12" y="14" font-size="9" font-weight="700" fill="#1565c0">F</text><text x="5" y="-6" font-size="9" font-weight="700" fill="#455a64">R</text>`;
+    case 'vmc': return `<path d="M-22,0H22" stroke="${SK}" stroke-width="2.5"/><path d="M-10,-11L10,0L-10,11Z" fill="#fff" stroke="${SK}" stroke-width="2"/><path d="M12,-12V12" stroke="${SK}" stroke-width="3"/>`;
+    case 'v2': case 'v3': return `<path d="M-20,0H20" stroke="${SK}" stroke-width="2.5"/><rect x="-13" y="-11" width="26" height="22" rx="3" fill="#eceff1" stroke="${SK}" stroke-width="2"/><rect x="-6" y="-17" width="12" height="6" fill="#90a4ae"/>` + (t === 'v3' ? `<circle cx="10" cy="12" r="4" fill="#42a5f5"/>` : '');
+    case 'kv': return stubs(46) + bowtie(k === 'EPR' ? '#ef9a9a' : k === 'ΔP' ? '#bbdefb' : '#c8e6c9') + `<path d="M0,0V-8" stroke="${SK}" stroke-width="2"/><path d="M-11,-8A11,10 0 0 1 11,-8Z" fill="#fff" stroke="${SK}" stroke-width="2"/><text y="24" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0b4f8a">${k || ''}</text>`;
+    case 'os': return `<path d="M-40,0H-32q5,-12 10,0t10,0t10,0t10,0t10,0t10,0H40" stroke="#e53935" stroke-width="3.5" fill="none"/>`;
+    case 'kx': return `<path d="M-34,-8L-26,10H26L34,-8Z" fill="#e3f2fd" stroke="${SK}" stroke-width="2"/><path d="M-40,0H40" stroke="#e53935" stroke-width="3"/>`;
+    case 'lk': return `<path d="M-25,0H25" stroke="${SK}" stroke-width="2.5"/><rect x="-16" y="-8" width="32" height="16" rx="3" fill="#e3f2fd" stroke="${SK}" stroke-width="2"/><path d="M-2,-5L4,0L-2,5Z" fill="#e53935"/>`;
+    case 'tln': return `<path d="M-25,0H-10V16A10,10 0 0 0 10,16V0H25" stroke="${SK}" stroke-width="5" fill="none"/>`;
+    case 'bom': return `<path d="M-26,0H-20M20,0H26" stroke="${SK}" stroke-width="2.5"/><circle r="20" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/>${blades(15)}<path d="M-10,20H10" stroke="#90a4ae" stroke-width="4"/>`;
+    case 'hn': return `<rect x="-95" y="-13" width="190" height="26" rx="13" fill="#b39ddb" stroke="${SK}" stroke-width="2"/><path d="M-80,0H80" stroke="#7e57c2" stroke-width="2"/>`;
+    case 'hnv': return `<rect x="-20" y="-80" width="40" height="160" rx="6" fill="none" stroke="#78909c" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M-10,-80V80" stroke="#f2b01e" stroke-width="3"/><path d="M10,-80V80" stroke="#16a06a" stroke-width="3"/>`;
+    case 'omh': return `<path d="M-10,-100V100" stroke="#f2b01e" stroke-width="2"/><path d="M10,-100V100" stroke="#16a06a" stroke-width="5"/><path d="M-10,-100V100" stroke="#e0a100" stroke-width="2" stroke-dasharray="6 6"/>`;
+    case 'tbnb': return `<rect x="-80" y="-100" width="160" height="200" rx="12" fill="#eef2f7" stroke="${SK}" stroke-width="2.5"/><rect x="-66" y="-80" width="56" height="160" rx="6" fill="#fbe9e7" stroke="#90a4ae"/><rect x="10" y="-80" width="56" height="160" rx="6" fill="#e3f2fd" stroke="#90a4ae"/>` +
+      [-56, -46, -36, -26, -16].map(x => `<path d="M${x},-76V76" stroke="#e57373" stroke-width="2"/>`).join('') + [20, 30, 40, 50, 60].map(x => `<path d="M${x},-76V76" stroke="#64b5f6" stroke-width="2"/>`).join('') +
+      `<path d="M-6,-20h12m-4,-4l4,4l-4,4M-6,20h12m-4,-4l4,4l-4,4" stroke="#fb8c00" stroke-width="2" fill="none"/>`;
+    case 'btg': return `<rect x="-50" y="-100" width="100" height="200" rx="40" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/><path d="M-48,-10H48V60A48,40 0 0 1 -48,60Z" fill="#f2c46d" opacity=".85"/>` +
+      `<path d="M50,20H-30L30,28L-30,36L30,44L-30,52H50" stroke="#f0892c" stroke-width="3" fill="none"/><path d="M-50,50H-20V70" stroke="#d6336c" stroke-width="3" fill="none"/>`;
+    case 'ogh': case 'ogd': case 'ogc': case 'ogr': {
+      const w = T[t].w, lab = {ogh: 'ỐNG GÓP HÚT', ogd: 'ỐNG GÓP ĐẨY', ogc: 'ỐNG GÓP NƯỚC CẤP', ogr: 'ỐNG GÓP NƯỚC HỒI'}[t];
+      return `<rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="9" fill="#cfd8dc" stroke="${SK}" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#37474f">${lab}</text>`;
     }
-    case 'dh': return gaugeSym(cid);
+    case 'bng': case 'bbh': {
+      const b = t === 'bng';
+      return `<rect x="-165" y="-38" width="330" height="76" rx="12" fill="#f3f5f8" stroke="${SK}" stroke-width="2.5"/><rect x="-180" y="-34" width="18" height="68" rx="5" fill="#dfe4ea" stroke="${SK}" stroke-width="2"/><rect x="162" y="-34" width="18" height="68" rx="5" fill="#dfe4ea" stroke="${SK}" stroke-width="2"/>` +
+        [-20, -8, 4, 16].map(y => `<path d="M-160,${y}H160" stroke="${b ? '#7e57c2' : '#1e88e5'}" stroke-width="2.5" ${b ? '' : 'stroke-dasharray="10 4"'}/>`).join('') +
+        (b ? `<path d="M-160,24H160V30A6,6 0 0 1 154,36H-154A6,6 0 0 1 -160,30Z" fill="#f2b01e"/>` : `<path d="M-160,-34H160" stroke="#1e88e5" stroke-width="2"/>`);
+    }
+    case 'tgn': return `<rect x="-80" y="-55" width="160" height="110" rx="4" fill="#eef2f7" stroke="${SK}" stroke-width="2.5"/><path d="M-70,-45H70V5H-70Z" fill="none" stroke="#90a4ae"/>` +
+      [...Array(14)].map((_, i) => `<path d="M${-66 + i * 10},-43l8,46" stroke="#cfd8dc"/>`).join('') + `<rect x="-78" y="20" width="156" height="33" fill="#b39ddb" opacity=".6"/>` +
+      `<path d="M-40,-55L-26,-75H26L40,-55Z" fill="#dfe4ea" stroke="${SK}" stroke-width="2"/>${fan(0, -64, 12)}` + arrowsUp([-15, 0, 15], -82);
+    case 'ahu': return shell(120, 90, '#f1f8e9', 8) + `<rect x="-10" y="-34" width="36" height="68" fill="#e3f2fd" stroke="#90a4ae"/>` + [...Array(6)].map((_, i) => `<path d="M${-6 + i * 6},-32V32" stroke="#64b5f6"/>`).join('') + fan(-34, 0, 20) + `<text x="40" y="-30" text-anchor="middle" font-size="10" font-weight="700" fill="#33691e">AHU</text>`;
+    case 'fcu': return shell(100, 44, '#f1f8e9', 8) + fan(-28, 0, 15) + `<rect x="-4" y="-16" width="44" height="32" fill="#e3f2fd" stroke="#90a4ae"/>` + [...Array(7)].map((_, i) => `<path d="M${i * 6},-14V14" stroke="#64b5f6"/>`).join('') + arrowsDown([-10, 20], 24);
+    case 'htg': return shell(220, 100, '#fdf3f2') + tubes(-80, 80, -28, 2, 12, '#e57373') + `<path d="M-100,10H100V20A40,30 0 0 1 60,48H-60A40,30 0 0 1 -100,20Z" fill="#f39c12" opacity=".75"/><text y="-36" text-anchor="middle" font-size="11" font-weight="700" fill="#455a64">HTG</text>`;
+    case 'bng2': return shell(200, 120, '#f3f5f8') + tubes(-70, 70, -20, 3, 9, '#16a06a') + `<path d="M-90,38H90V40A40,20 0 0 1 50,58H-50A40,20 0 0 1 -90,40Z" fill="#64b5f6" opacity=".7"/><text y="-42" text-anchor="middle" font-size="11" font-weight="700" fill="#455a64">BÌNH NGƯNG</text>`;
+    case 'ltg': return shell(200, 120, '#f3f5f8') + tubes(-70, 70, -20, 3, 9, '#ef9a9a') + `<path d="M-90,22H90V40A40,20 0 0 1 50,58H-50A40,20 0 0 1 -90,40Z" fill="#f39c12" opacity=".7"/><text y="-42" text-anchor="middle" font-size="11" font-weight="700" fill="#455a64">LTG</text>`;
+    case 'bbh2': return shell(200, 120, '#f3f5f8') + `<path d="M-80,-34H80" stroke="#64b5f6" stroke-width="4"/>` + tubes(-70, 70, -22, 3, 9, '#1e88e5') + `<path d="M-90,36H90V40A40,20 0 0 1 50,58H-50A40,20 0 0 1 -90,40Z" fill="#90caf9"/><text y="-42" text-anchor="middle" font-size="11" font-weight="700" fill="#455a64">BÌNH BAY HƠI</text>`;
+    case 'bht': return shell(200, 120, '#f3f5f8') + `<path d="M-80,-34H80" stroke="#e8590c" stroke-width="4"/>` + tubes(-70, 70, -22, 3, 9, '#16a06a') + `<path d="M-90,30H90V40A40,20 0 0 1 50,58H-50A40,20 0 0 1 -90,40Z" fill="#f4d35e"/><text y="-42" text-anchor="middle" font-size="11" font-weight="700" fill="#455a64">BÌNH HẤP THỤ</text>`;
+    case 'hthx': case 'lthx': return `<rect x="-80" y="-20" width="160" height="40" rx="8" fill="#eceff1" stroke="${SK}" stroke-width="2.5"/>` + [-40, 0, 40].map(x => `<path d="M${x},-18V18" stroke="#90a4ae"/>`).join('') + `<text y="5" text-anchor="middle" font-size="12" font-weight="700" fill="#37474f">${t === 'hthx' ? 'HTHX' : 'LTHX'}</text>`;
+    case 'tn': return `<rect x="-70" y="-75" width="140" height="150" rx="6" fill="#eceff1" stroke="${SK}" stroke-width="2.5"/>` + [...Array(12)].map((_, i) => `<rect x="${-52 + (i % 3) * 38}" y="${-64 + Math.floor(i / 3) * 22}" width="26" height="12" rx="2" fill="#b0bec5"/>`).join('') + `<text y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#37474f">TÒA NHÀ</text><text y="50" text-anchor="middle" font-size="10" fill="#546e7a">AHU / FCU</text>`;
   }
-  return `<rect x="-30" y="-20" width="60" height="40" class="bd"/>`;
+  return `<rect x="-30" y="-20" width="60" height="40" fill="#eee" stroke="${SK}"/>`;
 }
-function gaugeSym(cid) {
-  const g = S.cmap[cid], col = GK[g.kind][0];
-  let ticks = '';
-  for (let i = 0; i <= 10; i++) { const a = (-135 + i * 27) * Math.PI / 180; ticks += `<path d="M${(Math.sin(a) * 27).toFixed(1)},${(-Math.cos(a) * 27).toFixed(1)}L${(Math.sin(a) * 32).toFixed(1)},${(-Math.cos(a) * 32).toFixed(1)}" stroke="#37474f" stroke-width="${i % 5 ? 1 : 2}"/>`; }
-  return `<rect x="-5" y="30" width="10" height="8" fill="#9e9e9e"/><circle r="37" fill="${col}"/><circle r="33" fill="#fff"/>${ticks}` +
-    `<text y="-12" text-anchor="middle" font-size="8.5" font-weight="700" fill="${col}">${GK[g.kind][1]}</text>` +
-    `<text id="gv_${cid}" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#263238">0.0</text>` +
-    `<text id="gu_${cid}" y="22" text-anchor="middle" font-size="6.8" fill="#546e7a">bar</text>` +
-    `<text id="gt_${cid}" y="29.5" text-anchor="middle" font-size="6.8" font-weight="700" fill="${col}"></text>` +
-    `<g id="gn_${cid}" transform="rotate(-135)"><path d="M0,4L-2,0L0,-28L2,0Z" fill="#d32f2f"/></g><circle r="3.5" fill="#263238"/>`;
-}
+
+// khoảng lùi nhãn khi biểu tượng có quạt / mũi tên gió phía dưới
+const LBLX = {'dbh:': 26, 'dbh:kho': 52, 'dbh:indoor': 44, 'fcu:': 18};
 
 // ---------------- Kết xuất ----------------
 function svgEl(tag, attrs, html) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; }
 const L = {};
 function initSvg() {
-  cv.innerHTML = `<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20,0H0V20" fill="none" stroke="#e8eef5" stroke-width="1"/></pattern></defs>`;
+  cv.innerHTML = `<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20,0H0V20" fill="none" stroke="#edf1f6" stroke-width="1"/></pattern></defs>`;
   cv.appendChild(svgEl('rect', {x: -3000, y: -3000, width: 7500, height: 7000, fill: 'url(#grid)', id: 'bg'}));
-  for (const k of ['zones', 'pipes', 'hoses', 'comps', 'ports', 'dots', 'temp']) L[k] = cv.appendChild(svgEl('g', {id: 'L_' + k}));
+  for (const k of ['zones', 'pipes', 'comps', 'ports', 'temp']) L[k] = cv.appendChild(svgEl('g', {id: 'L_' + k}));
 }
+function wrap(s, n) {
+  if (s.length <= n) return [s];
+  const w = s.split(' '); let best = null;
+  for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '); const sc = Math.max(a.length, b.length); if (!best || sc < best[0]) best = [sc, a, b]; }
+  return best ? [best[1], best[2]] : [s];
+}
+// chữ trong biểu tượng luôn đứng thẳng, không bị lật
+function unrot(svg, r, f) {
+  if (!r && !f) return svg;
+  return svg.replace(/<text([^>]*)>/g, (m, a) => {
+    const x = +(a.match(/\bx="([-\d.]+)"/) || [0, 0])[1], y = +(a.match(/\by="([-\d.]+)"/) || [0, 0])[1];
+    return `<text${a} transform="translate(${x} ${y}) scale(${f ? -1 : 1} 1) rotate(${-r * 90}) translate(${-x} ${-y})">`;
+  });
+}
+function usedPorts() { const s = new Set(); for (const p of A.pipes) { s.add(p.a); s.add(p.b); } return s; }
 function render() {
   if (!S) return;
-  // vùng
-  L.zones.innerHTML = (S.zones || []).map(z => `<g class="zone"><rect x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="14"/><text x="${z[0] + z[2] - 10}" y="${z[1] + 18}" text-anchor="end">${esc(z[4])}</text></g>`).join('');
-  // thiết bị
+  L.zones.innerHTML = (S.zones || []).map(z => `<g class="zone"><rect x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="14"/>` + (z[5] === 'tl' ? `<text x="${z[0] + 10}" y="${z[1] + 18}">${esc(z[4])}</text>` : `<text x="${z[0] + z[2] - 10}" y="${z[1] + z[3] - 10}" text-anchor="end">${esc(z[4])}</text>`) + '</g>').join('');
   let hc = '', hp = '';
-  const foc0 = stepFocus();
+  const foc = stepFocus(), used = usedPorts();
   for (const id in A.placed) {
     const c = cdef(id), pc = A.placed[id], t = T[c.t], [w, h] = size(id);
     const cls = ['comp'];
     if (sel && sel.k === 'c' && sel.id === id) cls.push('sel');
     if (run && !(c.off || []).includes(mode)) cls.push('on');
-    if (foc0.comps.has(id)) cls.push('focus');
-    const dimA = foc0.comps.size && !foc0.comps.has(id) ? ' opacity="0.3"' : '';
+    if (foc.comps.has(id)) cls.push('focus');
+    const dimA = foc.comps.size && !foc.comps.has(id) ? ' opacity="0.3"' : '';
     hc += `<g class="${cls.join(' ')}" data-c="${id}"${dimA}><title>${esc(c.name)}</title>` +
       `<rect class="frame" x="${pc.x - w / 2 - 6}" y="${pc.y - h / 2 - 6}" width="${w + 12}" height="${h + 12}" rx="8"/>` +
       `<rect x="${pc.x - w / 2}" y="${pc.y - h / 2}" width="${w}" height="${h}" fill="transparent"/>` +
-      `<g transform="translate(${pc.x},${pc.y}) rotate(${pc.r * 90})">${unrot(sym(c.t, c.k, id), pc.r)}</g></g>`;
+      `<g transform="translate(${pc.x},${pc.y}) rotate(${pc.r * 90}) scale(${pc.f ? -1 : 1},1)">${unrot(sym(c.t, c.k), pc.r, pc.f)}</g></g>`;
     // nhãn
-    const side = pc.r % 2 === 1 && w <= 80 && c.t !== 'dh';
+    const side = pc.r % 2 === 1 && w <= 80;
     const lines = wrap(c.name, side ? 26 : 24);
     if (side) {
       const lw = Math.max(...lines.map(l => l.length)) * 6.6, left = pc.x + w / 2 + 10 + lw > W;
       const lx = left ? pc.x - w / 2 - 10 : pc.x + w / 2 + 10;
-      hc += `<text class="lbl" x="${lx}" y="${pc.y + 4 - (lines.length - 1) * 7}" text-anchor="${left ? 'end' : 'start'}">${lines.map((l, i) => `<tspan x="${lx}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
-    }
-    else { const y0 = c.t === 'dh' ? pc.y - h / 2 - 6 - (lines.length - 1) * 14 : pc.y + h / 2 + 15;
-      hc += `<text class="lbl" x="${pc.x}" y="${y0}" text-anchor="middle">${lines.map((l, i) => `<tspan x="${pc.x}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('')}</text>`; }
-    // cửa ngoài (ext)
+      hc += `<text class="lbl" x="${lx}" y="${pc.y + 4 - (lines.length - 1) * 7}" text-anchor="${left ? 'end' : 'start'}"${dimA}>${lines.map((l, i) => `<tspan x="${lx}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
+    } else hc += `<text class="lbl" x="${pc.x}" y="${pc.y + h / 2 + 15 + (pc.r === 0 ? (LBLX[c.t + ':' + (c.k || '')] || 0) : 0)}" text-anchor="middle"${dimA}>${lines.map((l, i) => `<tspan x="${pc.x}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
+    // cửa ngoài (đầu ống nối ra ngoài hệ thống)
     for (const en in (t.ext || {})) {
-      const q = t.ext[en], [ex, ey] = rot(q[0], q[1], pc.r), d = rdir(q[2], pc.r), v = DV[d];
+      const q = t.ext[en], [ex, ey, d] = local(q, pc), v = DV[d];
       const x0 = pc.x + ex, y0 = pc.y + ey, x1 = x0 + v[0] * 34, y1 = y0 + v[1] * 34;
       const [ax, ay] = q[4] > 0 ? [x0 + v[0] * 6, y0 + v[1] * 6] : [x1, y1];
       const ang = Math.atan2(v[1], v[0]) * 180 / Math.PI + (q[4] > 0 ? 180 : 0);
       const anc = d === 'W' ? 'end' : d === 'E' ? 'start' : 'middle';
       const tx = x1 + v[0] * 4, ty = y1 + v[1] * 12 + (isH(d) ? 4 : 0);
-      hc += `<g class="ext"><path d="M${x0},${y0}L${x1},${y1}" stroke="${q[5]}" stroke-width="5"/><path d="M0,0L-9,-6L-9,6Z" fill="${q[5]}" transform="translate(${ax},${ay}) rotate(${ang})"/><text x="${tx}" y="${ty}" text-anchor="${anc}">${esc(q[3])}</text></g>`;
+      hc += `<g class="ext"><path d="M${x0},${y0}L${x1},${y1}" stroke="#37474f" stroke-width="8"/><path d="M${x0},${y0}L${x1},${y1}" stroke="${q[5]}" stroke-width="5"/><path d="M0,0L-9,-6L-9,6Z" fill="${q[5]}" transform="translate(${ax},${ay}) rotate(${ang})"/><text x="${tx}" y="${ty}" text-anchor="${anc}">${esc(q[3])}</text></g>`;
     }
     // cửa nối
-    const used = usedPorts();
     for (const pn in t.p) {
       const pi = portInfo(id, pn), ref = id + ':' + pn;
       const hint = res && res.hint && res.hint.includes(ref) ? ' hint' : '';
@@ -1188,72 +1177,51 @@ function render() {
     }
   }
   L.comps.innerHTML = hc; L.ports.innerHTML = hp;
-  // ống
-  let hpipe = '', hhose = '';
+  // ống: viền tối – lõi màu theo trạng thái – dải trắng chạy theo chiều dòng
+  let hpipe = '';
   const fl = flows();
-  const foc = stepFocus();
   for (const p of A.pipes) {
-    if (isHose(p)) {
-      const gid = isGauge(p.a.split(':')[0]) ? p.a.split(':')[0] : p.b.split(':')[0];
-      const col = GK[cdef(gid).kind][0];
-      const cls = ['hose'];
-      if (sel && sel.k === 'p' && sel.id === p.id) cls.push('sel');
-      if (res && res.wrongHose && res.wrongHose.has(p.id)) cls.push('wrong');
-      hhose += `<g class="pipe" data-p="${p.id}"><path class="hit" d="${hosePath(p)}"/><path class="${cls.join(' ')}" stroke="${col}" d="${hosePath(p)}"/></g>`;
-      continue;
-    }
     const g = pipeGeom(p); p._g = g;
-    const cls = ['pipe'];
-    let style = '';
-    const f = fl[p.id];
+    const f = fl[p.id], cls = ['pipe'];
     if (sel && sel.k === 'p' && sel.id === p.id) cls.push('sel');
     if (res && res.wrong.has(p.id)) cls.push('wrong');
     if (foc.pipes.has(p.id)) cls.push('focus');
-    if (f) {
-      if (f.off) cls.push('off');
-      else { style = `stroke:${ST[f.code][1]}`; if (f.stat) cls.push('stat'); }
+    let col = '#cfd8dc', extra = '';
+    if (f && f.off) cls.push('off');
+    else if (f) {
+      col = ST[f.code][1];
+      if (f.stat) cls.push('stat');
+      else {
+        let pts = g.pts; if (!f.fwd) pts = pts.slice().reverse();
+        extra = `<path class="flow" d="${pstr(pts)}" data-v="${ST[f.code][2]}"/>`;
+      }
     }
-    const isW = f && !f.off && /^(cw|chw|dl|dd)/.test(f.code);
-    hpipe += `<g class="${cls.join(' ')}" data-p="${p.id}"${foc.comps.size && !foc.pipes.has(p.id) ? ' opacity="0.3"' : ''}><path class="hit" d="${pstr(g.pts)}"/><path class="bd" d="${pstr(g.pts)}" style="${style}${isW ? ';stroke-width:8' : ''}"/>${f ? '' : `<path class="core" d="${pstr(g.pts)}"/>`}</g>`;
+    const wide = f && !f.off && WATER.test(f.code) ? ' wide' : '';
+    const d = pstr(g.pts);
+    hpipe += `<g class="${cls.join(' ')}${wide}" data-p="${p.id}"${foc.comps.size && !foc.pipes.has(p.id) ? ' opacity="0.3"' : ''}><path class="hit" d="${d}"/><path class="ol" d="${d}"/><path class="bd" d="${d}" style="stroke:${col}"/>${extra}</g>`;
   }
-  L.pipes.innerHTML = hpipe; L.hoses.innerHTML = hhose;
+  L.pipes.innerHTML = hpipe;
+  flowEls = [...L.pipes.querySelectorAll('.flow')].map(e => ({e, v: +e.dataset.v}));
   $('#cvWrap').classList.toggle('running', run);
-  buildDots(fl);
   renderPalette();
-  updateGauges(true);
 }
-function wrap(s, n) {
-  if (s.length <= n) return [s];
-  const w = s.split(' '); let best = null;
-  for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '); const sc = Math.max(a.length, b.length); if (!best || sc < best[0]) best = [sc, a, b]; }
-  return best ? [best[1], best[2]] : [s];
-}
-function unrot(svg, r) {
-  if (!r) return svg;
-  return svg.replace(/<text([^>]*)>/g, (m, a) => {
-    const x = +(a.match(/\bx="([-\d.]+)"/) || [0, 0])[1], y = +(a.match(/\by="([-\d.]+)"/) || [0, 0])[1];
-    return `<text${a} transform="rotate(${-r * 90} ${x} ${y})">`;
-  });
-}
-function usedPorts() { const s = new Set(); for (const p of A.pipes) { s.add(p.a); s.add(p.b); } return s; }
 
-// ---------------- Bảng thiết bị ----------------
+// ---------------- Danh sách thiết bị ----------------
+function full(id) { const u = usedPorts(); return A.placed[id] && Object.keys(T[cdef(id).t].p).every(pn => u.has(id + ':' + pn)); }
 function renderPalette() {
-  const grp = {chinh: 'Thiết bị chính', phu: 'Thiết bị phụ', dh: 'Đồng hồ đo áp suất'};
-  let h = `<h3>Thiết bị – ${esc(S.name)}</h3><div class="k" style="font-size:12px;color:#5f6f81">Các thiết bị đã có sẵn trên sơ đồ: kéo để sắp xếp, xoay, rồi nối ống. Nhấp tên để tìm thiết bị. Dấu ✓: thiết bị đã nối đủ các cửa.</div>`;
+  const grp = {chinh: 'Thiết bị chính', phu: 'Thiết bị phụ'};
+  let h = `<h3>Thiết bị – ${esc(S.name)}</h3><div class="k" style="font-size:12px;color:#5f6f81">Các thiết bị đã có sẵn trên sơ đồ: kéo để sắp xếp, xoay (R), lật (F), rồi nối ống. Nhấp tên để tìm thiết bị. Dấu ✓: thiết bị đã nối đủ các cửa.</div>`;
   for (const g in grp) {
     const items = S.clist.filter(c => c.cat === g);
     if (!items.length) continue;
     h += `<div class="pg">${grp[g]} (${items.length})</div>`;
     for (const c of items) {
-      const t = T[c.t], sc = Math.min(40 / t.w, 30 / t.h, 0.6);
-      h += `<div class="pi${full(c.id) ? ' used' : ''}${sel && sel.k === 'c' && sel.id === c.id ? ' on' : ''}" data-c="${c.id}"><svg viewBox="-23 -17 46 34"><g transform="scale(${sc.toFixed(3)})">${c.t === 'dh' ? miniGauge(c) : sym(c.t, c.k, c.id).replace(/id="g[vun]_[^"]*"/g, '')}</g></svg><span class="nm">${esc(c.name)}</span></div>`;
+      const t = T[c.t], sc = Math.min(44 / (t.w + 20), 32 / (t.h + 40), 0.6);
+      h += `<div class="pi${full(c.id) ? ' used' : ''}${sel && sel.k === 'c' && sel.id === c.id ? ' on' : ''}" data-c="${c.id}"><svg viewBox="-23 -17 46 34"><g transform="scale(${sc.toFixed(3)})">${sym(c.t, c.k)}</g></svg><span class="nm">${esc(c.name)}</span></div>`;
     }
   }
   $('#palette').innerHTML = h;
 }
-function full(id) { const u = usedPorts(); return A.placed[id] && Object.keys(T[cdef(id).t].p).every(pn => u.has(id + ':' + pn)); }
-function miniGauge(c) { const col = GK[c.kind][0]; return `<circle r="37" fill="${col}"/><circle r="31" fill="#fff"/><text y="5" text-anchor="middle" font-size="16" font-weight="700" fill="${col}">${GK[c.kind][1].split('/')[0]}</text><path d="M0,0L-18,-18" stroke="#d32f2f" stroke-width="3"/>`; }
 
 // ---------------- Khung thông tin ----------------
 function showInfo() {
@@ -1263,21 +1231,19 @@ function showInfo() {
     if (run) h += `<p>Hệ thống đang vận hành – nhấp vào đoạn ống để xem trạng thái môi chất, áp suất và nhiệt độ bão hòa.</p>`;
   } else if (sel.k === 'c') {
     const c = cdef(sel.id), t = T[c.t];
-    h += `<p><b>${esc(c.name)}</b></p><p>${esc(FUNC[c.t] || '')}</p>`;
-    if (c.t === 'dh') h += `<p class="k">Lắp phía: ${c.acc.map(lvName).join(', ')}${c.at ? ' – tại ' + c.at.map(portName).join(', ') : ''}.</p>`;
-    h += '<table>';
+    h += `<p><b>${esc(c.name)}</b></p><p>${esc(FUNC[c.t] || '')}</p><table>`;
     const used = usedPorts();
     for (const pn in t.p) h += `<tr><td>${esc(t.p[pn][3])}</td><td>${used.has(sel.id + ':' + pn) ? '✔ đã nối' : '○ chưa nối'}</td></tr>`;
     h += '</table>';
   } else {
     const p = A.pipes.find(q => q.id === sel.id);
     if (p) {
-      h += `<p><b>${isHose(p) ? 'Ống mềm đồng hồ' : 'Đoạn ống'}</b></p><p>${esc(portName(p.a))}<br>↔ ${esc(portName(p.b))}</p>`;
+      h += `<p><b>Đoạn ống</b></p><p>${esc(portName(p.a))}<br>↔ ${esc(portName(p.b))}</p>`;
       const f = flows()[p.id];
       if (f && !f.off) {
         const v = lvVal(f.lv);
         h += `<p><span style="display:inline-block;width:22px;height:8px;border-radius:4px;background:${ST[f.code][1]}"></span> <b>${esc(ST[f.code][0])}</b>${f.stat ? ' – <i>không lưu động</i>' : ''}</p>`;
-        if (v) h += `<p class="k">${v.txt}</p>`;
+        if (v) h += `<p class="k">${v}</p>`;
       } else if (f && f.off) h += `<p class="k">Ở chế độ này không có môi chất lưu động.</p>`;
       h += `<p class="k">Nhấp đúp vào ống hoặc nhấn Delete để xóa; kéo đoạn giữa để chỉnh đường ống.</p>`;
     }
@@ -1285,17 +1251,11 @@ function showInfo() {
   $('#info').innerHTML = h;
 }
 function portName(ref) { const [c, p] = ref.split(':'); const cd = cdef(c); return cd ? cd.name + ' – ' + T[cd.t].p[p][3] : ref; }
-function lvName(lv) {
-  const d = DATA.lv[S.id]?.[lv]; if (!d) return lv;
-  const names = {H: 'cao áp', L: 'hạ áp', L2: 'hạ áp dàn 2', M: 'áp trung gian', HH: 'cao áp tầng cao', HL: 'hạ áp tầng cao', LH: 'cao áp tầng thấp', LL: 'hạ áp tầng thấp',
-    Hs: 'cao áp (sưởi)', Ls: 'hạ áp (sưởi)', Hr: 'cao áp (ra đá)', Lr: 'hạ áp (ra đá)', LF: 'hạ áp ngăn đông', LR: 'hạ áp ngăn mát', W1: 'nước giải nhiệt', W2: 'nước lạnh', AH: 'phía cao áp', AL: 'phía thấp áp'};
-  return names[lv] || lv;
-}
 function lvVal(lv) {
   const d = DATA.lv[S.id]?.[lv]; if (!d) return null;
-  if (d.u === 'r') { const pg = d.p - 1.01325; return {pg, psi: pg * 14.5038, t: d.t, txt: `${d.f}: P = ${pg.toFixed(2)} bar dư (${(pg * 14.5038).toFixed(0)} psig) – nhiệt độ bão hòa ${d.t} °C`}; }
-  if (d.u === 'w') return {pg: d.pg, txt: `Áp suất nước ≈ ${d.pg} bar dư`};
-  if (d.u === 'vac') return {kpa: d.kpa, t: d.t, txt: `Nước: P = ${d.kpa.toFixed(2)} kPa tuyệt đối – nhiệt độ bão hòa ${d.t} °C`};
+  if (d.u === 'r') { const pg = d.p - 1.01325; return `${d.f}: P = ${pg.toFixed(2)} bar dư (${(pg * 14.5038).toFixed(0)} psig) – nhiệt độ bão hòa ${d.t} °C`; }
+  if (d.u === 'w') return `Áp suất nước ≈ ${d.pg} bar dư`;
+  if (d.u === 'vac') return `Nước: P = ${d.kpa.toFixed(2)} kPa tuyệt đối – nhiệt độ bão hòa ${d.t} °C`;
   return null;
 }
 
@@ -1312,13 +1272,11 @@ function mappings() {
 }
 const mp = (m, ref) => { const [c, p] = ref.split(':'); return (m[c] || c) + ':' + p; };
 function evaluate() {
-  const r = {wrong: new Set(), wrongHose: new Set(), msgs: [], missComp: [], missPipe: [], gauge: [], match: {}, map: {}, ok: false};
-  r.missComp = S.clist.filter(c => !A.placed[c.id]).map(c => c.id);
-  const pipes = A.pipes.filter(p => !isHose(p)), hoses = A.pipes.filter(isHose);
+  const r = {wrong: new Set(), msgs: [], missPipe: [], match: {}, map: {}, ok: false};
   let best = null;
   for (const m of mappings()) {
     let good = 0; const match = {}, wrong = [];
-    for (const p of pipes) {
+    for (const p of A.pipes) {
       const k = pkey(mp(m, p.a), mp(m, p.b)), sp = S.keys.get(k);
       if (sp && match[sp.i] === undefined) { match[sp.i] = p.id; good++; } else wrong.push(p);
     }
@@ -1330,8 +1288,7 @@ function evaluate() {
     r.wrong.add(p.id);
     const a = mp(r.map, p.a), b = mp(r.map, p.b);
     let why = '';
-    const sp = S.keys.get(pkey(a, b));
-    if (sp) why = ' (trùng – đã có ống này)';
+    if (S.keys.get(pkey(a, b))) why = ' (trùng – đã có ống này)';
     else {
       for (const [x, y] of [[a, b], [b, a]]) {
         const [c, pn] = x.split(':');
@@ -1341,56 +1298,22 @@ function evaluate() {
     r.msgs.push(`Nối sai: ${portName(p.a)} ↔ ${portName(p.b)}${why}`);
   }
   r.missPipe = S.pl.filter(p => r.match[p.i] === undefined);
-  // đồng hồ
-  for (const g of S.clist.filter(c => c.t === 'dh')) {
-    if (!A.placed[g.id]) continue;
-    const hs = hoses.filter(h => h.a.startsWith(g.id + ':') || h.b.startsWith(g.id + ':'));
-    if (!hs.length) { r.gauge.push({id: g.id, ok: false, msg: `${g.name}: chưa nối ống mềm vào điểm đo`}); continue; }
-    if (hs.length > 1) { hs.forEach(h => r.wrongHose.add(h.id)); r.gauge.push({id: g.id, ok: false, msg: `${g.name}: chỉ nối một ống mềm`}); continue; }
-    const h = hs[0], other = h.a.startsWith(g.id + ':') ? h.b : h.a;
-    if (isGauge(other.split(':')[0])) { r.wrongHose.add(h.id); r.gauge.push({id: g.id, ok: false, msg: `${g.name}: không nối đồng hồ với đồng hồ`}); continue; }
-    const sref = mp(r.map, other);
-    let ok = true, why = '';
-    if (g.at && !g.at.includes(sref)) { ok = false; why = `phải lắp tại ${g.at.map(portName).join(' hoặc ')}`; }
-    else {
-      for (const md of S.modeIds) { const lv = levelAt(sref, md); if (!g.acc.includes(lv)) { ok = false; why = `điểm đo ở phía ${lv ? lvName(lv) : 'không xác định'} – đồng hồ này phải lắp phía ${g.acc.map(lvName).join(' / ')}`; break; } }
-    }
-    if (!ok) r.wrongHose.add(h.id);
-    r.gauge.push({id: g.id, ok, msg: ok ? '' : `${g.name}: ${why}`});
-  }
-  r.total = S.pl.length + S.clist.filter(c => c.t === 'dh').length;
-  r.good = Object.keys(r.match).length + r.gauge.filter(x => x.ok).length;
-  r.ok = !r.missComp.length && !r.wrong.size && !r.missPipe.length && r.gauge.every(x => x.ok) && r.gauge.length === S.clist.filter(c => c.t === 'dh').length;
+  r.total = S.pl.length;
+  r.good = Object.keys(r.match).length;
+  r.ok = !r.wrong.size && !r.missPipe.length;
   return r;
-}
-function levelAt(sref, md) {
-  let [c, p] = sref.split(':');
-  const cd = S.cmap[c]; if (!cd) return null;
-  const svc = T[cd.t].svc; if (svc && svc[p]) p = svc[p];
-  const ref = c + ':' + p;
-  let any = null;
-  for (const sp of S.pl) {
-    if (sp.a !== ref && sp.b !== ref) continue;
-    const f = parseSt(S, sp, md);
-    if (!f.off) return f.lv;
-  }
-  for (const sp of S.pl) { if (sp.a !== ref && sp.b !== ref) continue; for (const m2 of S.modeIds) { const f = parseSt(S, sp, m2); if (!f.off) any = any || f.lv; } }
-  return any;
 }
 function doCheck(silent) {
   res = evaluate();
   const exam = $('#exam').checked;
   let h = '';
   if (res.ok) {
-    h = `<div class="card"><span class="ok">✔ Lắp ráp ĐÚNG nguyên lý – ${res.total}/${res.total} mối nối và đồng hồ.</span> Bấm <b>▶ Vận hành</b> để xem môi chất tuần hoàn trong hệ thống.${exam ? `<div class="score">Điểm: 10/10</div>` : ''}</div>`;
-    if (!done[S.id]) { done[S.id] = 1; lsSet('agvc_lr_done', JSON.stringify(done)); renderMenu(); }
+    h = `<div class="card"><span class="ok">✔ Lắp ráp ĐÚNG nguyên lý – ${res.total}/${res.total} mối nối.</span> Bấm <b>▶ Vận hành</b> để xem môi chất tuần hoàn trong hệ thống.${exam ? `<div class="score">Điểm: 10/10</div>` : ''}</div>`;
+    if (!done[S.id]) { done[S.id] = 1; lsSet('agvc_lr3_done', JSON.stringify(done)); renderMenu(); }
   } else {
-    const nWrong = res.wrong.size + res.gauge.filter(x => !x.ok).length;
     const score = Math.max(0, 10 * (res.good - res.wrong.size) / res.total);
-    h = `<div class="card"><span class="err"><b>Chưa đúng.</b></span> Đúng ${res.good}/${res.total} mối nối – đồng hồ; ${res.wrong.size} ống nối sai; còn thiếu ${res.missPipe.length} mối nối.${exam ? `<div class="score">Điểm: ${score.toFixed(1)}/10</div>` : ''}<ul>`;
-    if (res.missComp.length) h += `<li class="err">Chưa đặt thiết bị: ${res.missComp.map(id => esc(cdef(id).name)).join(', ')}</li>`;
+    h = `<div class="card"><span class="err"><b>Chưa đúng.</b></span> Đúng ${res.good}/${res.total} mối nối; ${res.wrong.size} ống nối sai; còn thiếu ${res.missPipe.length} mối nối.${exam ? `<div class="score">Điểm: ${score.toFixed(1)}/10</div>` : ''}<ul>`;
     for (const m of res.msgs) h += `<li class="err">${esc(m)}</li>`;
-    for (const g of res.gauge) if (!g.ok) h += `<li class="err">${esc(g.msg)}</li>`;
     if (res.missPipe.length && !exam) h += `<li>Còn ${res.missPipe.length} mối nối chưa có – bấm 💡 Gợi ý để xem từng mối nối.</li>`;
     h += '</ul></div>';
   }
@@ -1402,17 +1325,12 @@ function doHint() {
   res = evaluate();
   let msg = '';
   if (res.wrong.size) { const id = [...res.wrong][0]; sel = {k: 'p', id}; msg = res.msgs[0] + ' – hãy xóa ống này.'; res.hint = []; }
-  else if (res.missComp.length) { const c = cdef(res.missComp[0]); msg = `Đặt thêm thiết bị: ${c.name}`; res.hint = []; }
   else if (res.missPipe.length) {
     const inv = {}; for (const k in res.map) inv[res.map[k]] = k;
     const sp = res.missPipe[0];
     const a = mp(inv, sp.a), b = mp(inv, sp.b);
     res.hint = [a, b]; msg = `Nối: ${portName(a)} → ${portName(b)}`;
-  } else {
-    const g = res.gauge.find(x => !x.ok);
-    if (g) { msg = g.msg; const gd = cdef(g.id); res.hint = [g.id + ':g', ...(gd.at || [gd.sol])]; }
-    else msg = 'Đã lắp đúng – bấm Kiểm tra rồi Vận hành.';
-  }
+  } else msg = 'Đã lắp đúng – bấm Kiểm tra rồi Vận hành.';
   render(); showInfo(); toast('💡 ' + msg, 4500);
 }
 
@@ -1425,102 +1343,19 @@ function flows() {
     const p = A.pipes.find(q => q.id === pid); if (!p) continue;
     const f = parseSt(S, sp, mode);
     if (f.off) { o[pid] = {off: true}; continue; }
-    // chiều: đặc tả a → b (đảo nếu '-'); ống sinh viên có thể vẽ ngược
-    const sameDir = mp(res.map, p.a) === sp.a;
+    const sameDir = mp(res.map, p.a) === sp.a;   // ống sinh viên có thể vẽ ngược chiều đặc tả
     o[pid] = {...f, fwd: sameDir !== f.rev};
   }
   return o;
 }
-let dots = [];
-function buildDots(fl) {
-  L.dots.innerHTML = ''; dots = [];
-  for (const p of A.pipes) {
-    const f = fl[p.id]; if (!f || f.off || f.stat || !p._g) continue;
-    let pts = p._g.pts.slice(); if (!f.fwd) pts = pts.reverse();
-    const seg = []; let len = 0;
-    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); len += l; }
-    const gap = /^(lm|am)/.test(f.code) ? 16 : 22;
-    const n = Math.max(1, Math.floor(len / gap));
-    const els = [];
-    for (let k = 0; k < n; k++) {
-      const e = svgEl('circle', {r: f.code === 'lm' || f.code === 'am' ? (k % 2 ? 2.2 : 3.2) : 2.6, class: 'dot'});
-      if (/^(hl|sc|al)$/.test(f.code)) e.setAttribute('fill', '#fff8e1');
-      L.dots.appendChild(e); els.push(e);
-    }
-    dots.push({pts, seg, len, els, gap: len / n, v: ST[f.code][2]});
-  }
-}
-let tPrev = 0, phase = 0;
+let flowEls = [], tPrev = 0, phase = 0;
 function frame(ts) {
   const dt = Math.min(0.1, (ts - tPrev) / 1000 || 0); tPrev = ts;
   if (run) {
-    phase += dt * 40 * speed;
-    for (const d of dots) {
-      for (let k = 0; k < d.els.length; k++) {
-        let s = ((phase * d.v + k * d.gap) % d.len + d.len) % d.len, i = 0;
-        while (i < d.seg.length - 1 && s > d.seg[i]) { s -= d.seg[i]; i++; }
-        const a = d.pts[i], b = d.pts[i + 1], u = d.seg[i] ? s / d.seg[i] : 0;
-        d.els[k].setAttribute('cx', (a[0] + (b[0] - a[0]) * u).toFixed(1));
-        d.els[k].setAttribute('cy', (a[1] + (b[1] - a[1]) * u).toFixed(1));
-      }
-    }
+    phase += dt * 45 * speed;
+    for (const f of flowEls) f.e.style.strokeDashoffset = (-phase * f.v).toFixed(1);
   }
-  updateGauges(false, dt);
   requestAnimationFrame(frame);
-}
-// đồng hồ
-const gstate = {};
-function gaugeRange(g) {
-  if (g.kind === 'W') return [0, 10];
-  if (g.kind === 'V') return [0, 10];
-  let mx = 0;
-  for (const lv of g.acc) { const v = lvVal(lv); if (v && v.pg !== undefined) mx = Math.max(mx, v.pg); }
-  const f = DATA.lv[S.id][g.acc[0]]?.f; const eq = DATA.eq[f]; if (eq && eq.p) mx = Math.max(mx, eq.p - 1.01325);
-  const steps = [2, 4, 5, 6, 8, 10, 15, 20, 25, 30, 35, 40, 50, 60];
-  const top = steps.find(s => s >= mx * 1.15) || 60;
-  return [g.kind === 'HP' ? 0 : -1, top];
-}
-function gaugeTarget(g) {
-  const hose = A.pipes.find(h => isHose(h) && (h.a.startsWith(g.id + ':') || h.b.startsWith(g.id + ':')));
-  const d0 = DATA.lv[S.id][g.acc[0]];
-  if (!hose) return {v: g.kind === 'V' ? 101.3 : 0, ts: null};
-  const other = hose.a.startsWith(g.id + ':') ? hose.b : hose.a;
-  if (run && res && res.ok) {
-    const lv = levelAt(mp(res.map, other), mode), d = DATA.lv[S.id][lv];
-    if (d) {
-      if (d.u === 'r') return {v: d.p - 1.01325, ts: d.t};
-      if (d.u === 'w') return {v: d.pg, ts: null};
-      if (d.u === 'vac') return {v: d.kpa, ts: d.t};
-    }
-  }
-  // máy dừng: áp suất cân bằng
-  if (!d0) return {v: 0, ts: null};
-  if (d0.u === 'w') return {v: 0.8, ts: null};
-  if (d0.u === 'vac') return {v: DATA.eq.H2O.kpa, ts: DATA.eq.H2O.t};
-  const eq = DATA.eq[d0.f]; return {v: eq.p - 1.01325, ts: eq.t};
-}
-function updateGauges(force, dt = 0) {
-  if (!S) return;
-  for (const g of S.clist) {
-    if (g.t !== 'dh' || !A.placed[g.id]) continue;
-    const st = gstate[g.id] || (gstate[g.id] = {v: 0, rg: null});
-    if (force || !st.rg) st.rg = gaugeRange(g);
-    const tg = gaugeTarget(g);
-    st.v += (tg.v - st.v) * Math.min(1, dt * 2.5 + (force ? 0 : 0));
-    const [lo, hi] = g.kind === 'V' ? [0, tg.v > 12 || st.v > 12 ? 110 : 10] : st.rg;
-    const vv = Math.max(lo, Math.min(hi, st.v));
-    const ang = -135 + 270 * (vv - lo) / (hi - lo);
-    const n = document.getElementById('gn_' + g.id); if (n) n.setAttribute('transform', `rotate(${ang.toFixed(1)})`);
-    const tv = document.getElementById('gv_' + g.id), tu = document.getElementById('gu_' + g.id);
-    const tt = document.getElementById('gt_' + g.id);
-    if (tv) {
-      const near = Math.abs(st.v - tg.v) < Math.max(0.05, Math.abs(tg.v) * 0.03);
-      if (g.kind === 'V') { tv.textContent = st.v.toFixed(st.v < 20 ? 2 : 1); tu.textContent = 'kPa tuyệt đối'; }
-      else if (g.kind === 'W') { tv.textContent = st.v.toFixed(1); tu.textContent = 'bar'; }
-      else { tv.textContent = st.v.toFixed(1); tu.textContent = `bar | ${(st.v * 14.5038).toFixed(0)} psi`; }
-      tt.textContent = tg.ts != null && near ? `ts = ${tg.ts} °C` : '';
-    }
-  }
 }
 
 // ---------------- Từng bước nguyên lý ----------------
@@ -1529,12 +1364,11 @@ function stepFocus() {
   const o = {comps: new Set(), pipes: new Set()};
   if (stepIdx < 0 || !S) return o;
   const st = stepList()[stepIdx]; if (!st) return o;
-  const sid = st[0];
   const inv = {}; if (res) for (const k in res.map) inv[res.map[k]] = k;
-  const cid = inv[sid] || sid;
+  const cid = inv[st[0]] || st[0];
   if (!A.placed[cid]) return o;
   o.comps.add(cid);
-  for (const p of A.pipes) if (!isHose(p) && (p.a.startsWith(cid + ':') || p.b.startsWith(cid + ':'))) o.pipes.add(p.id);
+  for (const p of A.pipes) if (p.a.startsWith(cid + ':') || p.b.startsWith(cid + ':')) o.pipes.add(p.id);
   return o;
 }
 function renderSteps() {
@@ -1555,36 +1389,30 @@ function renderSteps() {
   document.querySelectorAll('#steps li').forEach(li => li.onclick = () => { stepIdx = +li.dataset.i; renderSteps(); render(); });
 }
 function renderLegend() {
-  if (!run) { $('#legend').innerHTML = `<span><i style="background:#b87333"></i>Ống đồng (chưa vận hành)</span><span style="color:#5f6f81">Màu theo trạng thái môi chất hiện khi vận hành.</span>`; return; }
+  if (!run) { $('#legend').innerHTML = `<span><i style="background:#cfd8dc;outline:2px solid #37474f"></i>Ống chưa có môi chất</span><span style="color:#5f6f81">Màu theo trạng thái môi chất hiện khi vận hành.</span>`; return; }
   const codes = new Set(); for (const sp of S.pl) { const f = parseSt(S, sp, mode); if (!f.off) codes.add(f.code); }
   let h = [...codes].map(c => `<span><i style="background:${ST[c][1]}"></i>${esc(ST[c][0])}</span>`).join('');
-  if (S.pl.some(sp => parseSt(S, sp, mode).stat)) h += `<span><i style="background:#90a4ae;opacity:.5"></i>Mờ: có môi chất nhưng không lưu động</span>`;
-  if (S.pl.some(sp => parseSt(S, sp, mode).off)) h += `<span><i style="background:repeating-linear-gradient(90deg,#cfd8dc 0 4px,transparent 4px 8px)"></i>Không có dòng</span>`;
-  $('#legend').innerHTML = h + `<span>● chấm trắng: chiều và tốc độ dòng</span>`;
+  if (S.pl.some(sp => parseSt(S, sp, mode).stat)) h += `<span><i style="background:#90a4ae;opacity:.55"></i>Mờ: có môi chất nhưng không lưu động</span>`;
+  if (S.pl.some(sp => parseSt(S, sp, mode).off)) h += `<span><i style="background:#cfd8dc"></i>Nhánh không có dòng</span>`;
+  $('#legend').innerHTML = h + `<span>Dải trắng chạy trên ống: chiều và tốc độ dòng</span>`;
 }
 
 // ---------------- Thao tác ----------------
 function snapshot() { undo.push(JSON.stringify({placed: A.placed, pipes: A.pipes.map(stripG), seq: A.seq})); if (undo.length > 80) undo.shift(); }
 function stripG(p) { const {_g, ...o} = p; return o; }
+function save() { lsSet(KEY + S.id, JSON.stringify({placed: A.placed, pipes: A.pipes.map(stripG), seq: A.seq})); }
 function changed() {
   res = null; if (run) stopRun(true);
-  stepIdx = -1;
-  lsSet('agvc_lr2_' + S.id, JSON.stringify({placed: A.placed, pipes: A.pipes.map(stripG), seq: A.seq}));
+  stepIdx = -1; save();
   $('#result').innerHTML = '';
   render(); showInfo(); renderSteps();
-}
-function place(id, x, y) {
-  snapshot();
-  A.placed[id] = {x: Math.round(x / 10) * 10, y: Math.round(y / 10) * 10, r: 0};
-  sel = {k: 'c', id}; changed();
 }
 // bày sẵn các thiết bị trên sơ đồ (thứ tự xáo trộn, không theo đáp án)
 function arrange() {
   let seed = [...S.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
   const rnd = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
-  const eqp = S.clist.filter(c => c.t !== 'dh'), gs = S.clist.filter(c => c.t === 'dh');
+  const eqp = S.clist.slice();
   for (let i = eqp.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [eqp[i], eqp[j]] = [eqp[j], eqp[i]]; }
-  // xếp thành hàng theo bề rộng, rồi giãn đều các hàng và các thiết bị trong hàng trên toàn khung
   const rows = [[]]; let wsum = 0;
   for (const c of eqp) {
     const w = T[c.t].w + 70;
@@ -1592,40 +1420,33 @@ function arrange() {
     rows[rows.length - 1].push(c); wsum += w;
   }
   if (rows.length < 3 && eqp.length > 6) { const all = rows.flat(), k = Math.ceil(all.length / 3); rows.length = 0; for (let i = 0; i < all.length; i += k) rows.push(all.slice(i, i + k)); }
-  rows.push(gs);
-  const placed = {}, n = rows.length, top = 60, bot = H - 40;
+  const placed = {}, n = rows.length, top = 60, bot = H - 30;
   rows.forEach((row, ri) => {
     const yc = top + (ri + 0.5) * (bot - top) / n;
     const tw = row.reduce((a, c) => a + T[c.t].w, 0), gap = (W - 100 - tw) / (row.length + 1);
     let x = 50 + gap;
-    for (const c of row) { const w = T[c.t].w; placed[c.id] = {x: Math.round((x + w / 2) / 10) * 10, y: Math.round(yc / 10) * 10, r: 0}; x += w + gap; }
+    for (const c of row) { const w = T[c.t].w; placed[c.id] = {x: Math.round((x + w / 2) / 10) * 10, y: Math.round(yc / 10) * 10, r: 0, f: 0}; x += w + gap; }
   });
   return placed;
-}
-function removeComp(id) {
-  snapshot(); delete A.placed[id];
-  A.pipes = A.pipes.filter(p => !p.a.startsWith(id + ':') && !p.b.startsWith(id + ':'));
-  sel = null; changed();
 }
 function removePipe(id) { snapshot(); A.pipes = A.pipes.filter(p => p.id !== id); sel = null; changed(); }
 function addPipe(a, b) {
   if (a === b) return;
-  const ca = a.split(':')[0], cb = b.split(':')[0];
-  if (ca === cb) { toast('Không nối hai cửa của cùng một thiết bị'); return; }
-  if (isGauge(ca) && isGauge(cb)) { toast('Không nối đồng hồ với đồng hồ'); return; }
+  if (a.split(':')[0] === b.split(':')[0]) { toast('Không nối hai cửa của cùng một thiết bị'); return; }
   if (A.pipes.some(p => pkey(p.a, p.b) === pkey(a, b))) { toast('Hai cửa này đã được nối'); return; }
   snapshot();
   A.pipes.push({id: 'p' + (A.seq++), a, b});
   changed();
 }
-function rotateSel() { if (sel && sel.k === 'c' && !isGauge(sel.id)) { snapshot(); const pc = A.placed[sel.id]; pc.r = (pc.r + 1) % 4; for (const p of A.pipes) if (p.a.startsWith(sel.id + ':') || p.b.startsWith(sel.id + ':')) { delete p.m; delete p.pts; } changed(); } }
+function resetPipesOf(id) { for (const p of A.pipes) if (p.a.startsWith(id + ':') || p.b.startsWith(id + ':')) { delete p.m; delete p.pts; } }
+function rotateSel() { if (sel && sel.k === 'c') { snapshot(); const pc = A.placed[sel.id]; pc.r = (pc.r + 1) % 4; resetPipesOf(sel.id); changed(); } }
+function flipSel() { if (sel && sel.k === 'c') { snapshot(); const pc = A.placed[sel.id]; pc.f = pc.f ? 0 : 1; resetPipesOf(sel.id); changed(); } }
 function deleteSel() { if (!sel) return; if (sel.k === 'c') { toast('Thiết bị có sẵn trong bài lắp – chỉ xóa được ống nối'); return; } removePipe(sel.id); }
 function solve() {
   snapshot();
   A.placed = {}; A.pipes = []; A.seq = 1;
-  for (const c of S.clist) A.placed[c.id] = {x: c.x, y: c.y, r: c.r};
+  for (const c of S.clist) A.placed[c.id] = {x: c.x, y: c.y, r: c.r, f: c.f ? 1 : 0};
   for (const sp of S.pl) A.pipes.push({id: 'p' + (A.seq++), a: sp.a, b: sp.b, m: sp.opt.m, pts: sp.opt.pts});
-  for (const g of S.clist.filter(c => c.t === 'dh')) A.pipes.push({id: 'p' + (A.seq++), a: g.id + ':g', b: g.sol});
   sel = null; changed(); doCheck(true); fit();
 }
 function clearAll() { snapshot(); A = {placed: arrange(), pipes: [], seq: 1}; sel = null; changed(); fit(); }
@@ -1635,7 +1456,7 @@ function startRun() {
   run = true; $('#btnRun').textContent = '■ Dừng'; $('#btnRun').className = 'tb stop';
   $('#modes').hidden = !S.modes; stepIdx = -1;
   render(); renderLegend(); renderSteps(); showInfo();
-  toast('Hệ thống đang vận hành – xem dòng môi chất và đồng hồ áp suất');
+  toast('Hệ thống đang vận hành – màu ống theo trạng thái môi chất, dải trắng chạy theo chiều dòng');
 }
 function stopRun(quiet) {
   run = false; $('#btnRun').textContent = '▶ Vận hành'; $('#btnRun').className = 'tb go';
@@ -1647,13 +1468,15 @@ function setMode(m) { mode = m; stepIdx = -1; document.querySelectorAll('#modes 
 function openSys(id) {
   if (run) stopRun(true);
   S = SYS[id]; mode = S.modeIds[0]; res = null; sel = null; stepIdx = -1; undo = [];
-  for (const k in gstate) delete gstate[k];
-  try { A = JSON.parse(lsGet('agvc_lr2_' + id) || 'null') || {placed: {}, pipes: [], seq: 1}; } catch (e) { A = {placed: {}, pipes: [], seq: 1}; }
-  if (S.clist.some(c => !A.placed[c.id])) { const fresh = arrange(); for (const c of S.clist) if (!A.placed[c.id]) A.placed[c.id] = fresh[c.id]; }
+  try { A = JSON.parse(lsGet(KEY + id) || 'null') || {placed: {}, pipes: [], seq: 1}; } catch (e) { A = {placed: {}, pipes: [], seq: 1}; }
   for (const k in A.placed) if (!S.cmap[k]) delete A.placed[k];
-  A.pipes = A.pipes.filter(p => S.cmap[p.a.split(':')[0]] && S.cmap[p.b.split(':')[0]] && A.placed[p.a.split(':')[0]] && A.placed[p.b.split(':')[0]]);
-  $('#home').hidden = true; $('#work').hidden = false; $('#side').style.display = '';
-  $('#sysName').textContent = S.name; $('#sysSub').textContent = S.sub; $('#sysSrc').textContent = 'Nguồn: ' + S.src;
+  if (S.clist.some(c => !A.placed[c.id])) { const fresh = arrange(); for (const c of S.clist) if (!A.placed[c.id]) A.placed[c.id] = fresh[c.id]; }
+  A.pipes = A.pipes.filter(p => {
+    const [ca, pa] = p.a.split(':'), [cb, pb] = p.b.split(':');
+    return S.cmap[ca] && S.cmap[cb] && T[S.cmap[ca].t].p[pa] && T[S.cmap[cb].t].p[pb];
+  });
+  $('#home').hidden = true; $('#work').hidden = false;
+  $('#sysName').textContent = S.name; $('#sysSub').textContent = S.sub; $('#sysSrc').textContent = 'Sơ đồ theo: ' + S.src;
   $('#principle').innerHTML = `<h3>Nguyên lý – ${esc(S.name)}</h3><p>${esc(S.desc)}</p>`;
   $('#modes').innerHTML = S.modes ? '<b style="font-size:12px">Chế độ:</b>' + S.modes.map(m => `<button data-m="${m[0]}" class="${m[0] === mode ? 'on' : ''}">${esc(m[1])}</button>`).join('') : '';
   $('#modes').hidden = !S.modes;
@@ -1675,21 +1498,21 @@ function showHome() {
   if (run) stopRun(true);
   S = null; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* trang nhúng */ }
   $('#work').hidden = true; $('#home').hidden = false;
-  let h = `<h2>Tổng hợp các hệ thống lạnh trong bộ phần mềm AGVC</h2><p>Chọn một hệ thống ở menu bên trái hoặc nhấp vào thẻ. Các thiết bị của hệ thống có sẵn trên sơ đồ; kéo để sắp xếp, nối các cửa bằng ống đồng, lắp đồng hồ áp suất, bấm <b>Kiểm tra</b> rồi <b>Vận hành</b> để xem môi chất tuần hoàn và nguyên lý từng bước.</p><div class="cards">`;
+  let h = `<h2>Tổng hợp các hệ thống lạnh trong bộ phần mềm AGVC</h2><p>Chọn một hệ thống ở menu bên trái hoặc nhấp vào thẻ. Thiết bị và sơ đồ lấy theo ứng dụng mô phỏng tương ứng trên GitHub; các thiết bị có sẵn trên sơ đồ – kéo để sắp xếp, nối các cửa bằng ống, bấm <b>Kiểm tra</b> rồi <b>Vận hành</b> để xem môi chất tuần hoàn và nguyên lý từng bước.</p><div class="cards">`;
   for (const s of SYSTEMS) {
     const n = c => s.clist.filter(x => x.cat === c).length;
-    h += `<div class="sc" data-s="${s.id}"><h3>${done[s.id] ? '✔ ' : ''}${esc(s.name)}</h3><div class="s">${esc(s.sub)}</div><div class="n">🔧 ${n('chinh')} thiết bị chính · ${n('phu')} thiết bị phụ · ${n('dh')} đồng hồ · ${s.pl.length} mối nối${s.modes ? ' · ' + s.modes.length + ' chế độ' : ''}</div><div class="src">${esc(s.src)}</div></div>`;
+    h += `<div class="sc" data-s="${s.id}"><h3>${done[s.id] ? '✔ ' : ''}${esc(s.name)}</h3><div class="s">${esc(s.sub)}</div><div class="n">🔧 ${n('chinh')} thiết bị chính · ${n('phu')} thiết bị phụ · ${s.pl.length} mối nối${s.modes ? ' · ' + s.modes.length + ' chế độ' : ''}</div><div class="src">${esc(s.src)}</div></div>`;
   }
-  h += `</div><h2 style="margin-top:14px">Bảng tổng hợp thiết bị</h2><table class="sum"><tr><th>Hệ thống</th><th>Thiết bị chính</th><th>Thiết bị phụ</th><th>Đồng hồ</th></tr>`;
+  h += `</div><h2 style="margin-top:14px">Bảng tổng hợp thiết bị</h2><table class="sum"><tr><th>Hệ thống</th><th>Thiết bị chính</th><th>Thiết bị phụ</th><th>Ứng dụng gốc</th></tr>`;
   for (const s of SYSTEMS) {
     const l = c => s.clist.filter(x => x.cat === c).map(x => esc(x.name)).join(', ');
-    h += `<tr><td><b>${esc(s.name)}</b><br><small>${esc(s.sub)}</small></td><td>${l('chinh')}</td><td>${l('phu')}</td><td>${l('dh')}</td></tr>`;
+    h += `<tr><td><b>${esc(s.name)}</b><br><small>${esc(s.sub)}</small></td><td>${l('chinh')}</td><td>${l('phu')}</td><td><small>${esc(s.src)}</small></td></tr>`;
   }
   h += '</table>';
   $('#home').innerHTML = h;
   document.querySelectorAll('#home .sc').forEach(c => c.onclick = () => openSys(c.dataset.s));
-  $('#palette').innerHTML = '<h3>Thiết bị</h3><p style="color:#5f6f81">Chọn một hệ thống – các thiết bị chính, thiết bị phụ và đồng hồ đo áp suất có sẵn trên sơ đồ.</p>';
-  $('#info').innerHTML = '<h3>Cách dùng</h3><p>1. Chọn hệ thống – thiết bị có sẵn trên sơ đồ.<br>2. Kéo thiết bị sắp xếp đúng vị trí, xoay (R) cho phù hợp.<br>3. Kéo từ cửa ○ đến cửa ○ để nối ống; đồng hồ nối bằng ống mềm vào cửa đo.<br>4. ✔ Kiểm tra → sửa lỗi → ▶ Vận hành.<br>5. Xem nguyên lý từng bước, đổi chế độ (nếu có).</p>';
+  $('#palette').innerHTML = '<h3>Thiết bị</h3><p style="color:#5f6f81">Chọn một hệ thống – các thiết bị chính, thiết bị phụ có sẵn trên sơ đồ.</p>';
+  $('#info').innerHTML = '<h3>Cách dùng</h3><p>1. Chọn hệ thống – thiết bị có sẵn trên sơ đồ.<br>2. Kéo thiết bị sắp xếp đúng vị trí, xoay (R), lật (F) cho phù hợp.<br>3. Kéo từ cửa ○ đến cửa ○ để nối ống.<br>4. ✔ Kiểm tra → sửa lỗi → ▶ Vận hành.<br>5. Xem nguyên lý từng bước, đổi chế độ (nếu có).</p>';
   renderMenu();
 }
 function applyExam() {
@@ -1717,9 +1540,8 @@ cv.addEventListener('pointerdown', e => {
   const pt = svgPt(e);
   const port = e.target.closest('.port,.portw');
   if (port) {
-    drag = {k: 'wire', from: port.dataset.c + ':' + port.dataset.p, x0: pt.x, y0: pt.y};
-    const pi = portInfo(port.dataset.c, port.dataset.p);
-    drag.start = attach(pi, [pt.x, pt.y]);
+    drag = {k: 'wire', from: port.dataset.c + ':' + port.dataset.p};
+    drag.start = attach(portInfo(port.dataset.c, port.dataset.p), [pt.x, pt.y]);
     cv.setPointerCapture(e.pointerId); return;
   }
   const comp = e.target.closest('.comp');
@@ -1732,7 +1554,7 @@ cv.addEventListener('pointerdown', e => {
   if (pipe) {
     const p = A.pipes.find(q => q.id === pipe.dataset.p);
     sel = {k: 'p', id: p.id};
-    if (!isHose(p) && p._g && p._g.axis !== undefined) drag = {k: 'pipe', p, moved: false, axis: p._g.axis};
+    if (p._g) drag = {k: 'pipe', p, moved: false, axis: p._g.axis};
     cv.setPointerCapture(e.pointerId); render(); showInfo(); return;
   }
   sel = null; render(); showInfo();
@@ -1740,14 +1562,13 @@ cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove', e => {
-  if (!drag) {
-    return;
-  }
+  if (!drag) return;
   const pt = svgPt(e);
   if (drag.k === 'move') {
     if (!drag.moved) { snapshot(); drag.moved = true; }
     const pc = A.placed[drag.id];
-    pc.x = Math.max(20, Math.min(W - 20, Math.round((pt.x - drag.dx) / 10) * 10)); pc.y = Math.max(20, Math.min(H - 20, Math.round((pt.y - drag.dy) / 10) * 10));
+    pc.x = Math.max(20, Math.min(W - 20, Math.round((pt.x - drag.dx) / 10) * 10));
+    pc.y = Math.max(20, Math.min(H - 20, Math.round((pt.y - drag.dy) / 10) * 10));
     for (const p of A.pipes) if (p.pts && (p.a.startsWith(drag.id + ':') || p.b.startsWith(drag.id + ':'))) delete p.pts;
     render();
   } else if (drag.k === 'wire') {
@@ -1773,10 +1594,7 @@ cv.addEventListener('pointerup', e => {
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const tp = el && el.closest && el.closest('.port,.portw');
     if (tp) addPipe(drag.from, tp.dataset.c + ':' + tp.dataset.p);
-  } else if (drag.k === 'move' && drag.moved) {
-    const r = cv.getBoundingClientRect();
-    changed();
-  } else if (drag.k === 'pipe' && drag.moved) changed();
+  } else if ((drag.k === 'move' || drag.k === 'pipe') && drag.moved) changed();
   drag = null;
 });
 cv.addEventListener('dblclick', e => {
@@ -1788,11 +1606,11 @@ document.addEventListener('keydown', e => {
   if (!S || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSel(); }
   else if (e.key === 'r' || e.key === 'R') rotateSel();
+  else if (e.key === 'f' || e.key === 'F') flipSel();
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
   else if (e.key === 'Escape') { sel = null; render(); showInfo(); }
 });
-function doUndo() { const s = undo.pop(); if (!s) { toast('Không còn thao tác để hoàn tác'); return; } A = JSON.parse(s); sel = null; res = null; if (run) stopRun(true); lsSet('agvc_lr2_' + S.id, s); $('#result').innerHTML = ''; render(); showInfo(); renderSteps(); }
-
+function doUndo() { const s = undo.pop(); if (!s) { toast('Không còn thao tác để hoàn tác'); return; } A = JSON.parse(s); sel = null; res = null; if (run) stopRun(true); save(); $('#result').innerHTML = ''; render(); showInfo(); renderSteps(); }
 // danh sách thiết bị: nhấp để chọn và làm nổi thiết bị trên sơ đồ
 $('#palette').addEventListener('click', e => {
   const it = e.target.closest('.pi'); if (!it || !S || !A.placed[it.dataset.c]) return;
@@ -1804,6 +1622,7 @@ $('#btnCheck').onclick = () => doCheck();
 $('#btnHint').onclick = doHint;
 $('#btnRun').onclick = () => run ? stopRun() : startRun();
 $('#btnRot').onclick = rotateSel;
+$('#btnFlip').onclick = flipSel;
 $('#btnDel').onclick = deleteSel;
 $('#btnUndo').onclick = doUndo;
 $('#btnClear').onclick = clearAll;
