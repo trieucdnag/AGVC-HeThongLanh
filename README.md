@@ -34,6 +34,7 @@ và **Streamlit Community Cloud**.
 | [`AGVC_MoPhongNgungTu`](AGVC_MoPhongNgungTu) | **Mô phỏng theo thời gian mô hình thí nghiệm quá trình ngưng tụ GUNT WL 230**: bình thủy tinh đun sôi nước cất bằng điện trở 3 kW, hai ống ngưng giải nhiệt nước – **ống đồng mờ (ngưng tụ màng)** và **ống mạ vàng (ngưng tụ giọt)** có hoạt cảnh màng nước, giọt ngưng, bọt sôi; van chỉnh lưu lượng V1, V2, bơm tia nước hút chân không, van thông khí, nạp khí không ngưng, rơ-le áp suất, van an toàn; đồng hồ số T1…T7, F1, F2, P1 như bảng máy; tính Q, q, **hệ số tỏa nhiệt khi ngưng α** (thế số), so với Nusselt / Griffith; đồ thị theo thời gian, **bảng ghi số liệu thí nghiệm**, đồ thị α – Δt, xuất CSV; chạy bằng trình duyệt hoặc Streamlit | 8519 | không dùng |
 | [`AGVC_MoPhongET411C`](AGVC_MoPhongET411C) | **Mô phỏng theo thời gian mô hình hệ thống lạnh nén hơi GUNT ET 411C** (R513A): máy nén kín, **dàn ngưng tụ và dàn bay hơi trong suốt** tô màu theo vùng làm mát hơi – ngưng tụ – quá lạnh / sôi – quá nhiệt, bình chứa cao áp, kính xem lỏng, lưu lượng kế, bình tách lỏng; **so sánh van tiết lưu nhiệt với ống mao 1,5 m – 3 m – 6 m**; **nạp thiếu / nạp thừa môi chất** qua bình chứa dự trữ; rơ-le áp suất PSH, PSL; đồng hồ số P1, P2, T1…T5, F1, E1; **chu trình trên đồ thị lgP-h**, bảng điểm nút, tính Q0, COP, hiệu suất máy nén (thế số), chẩn đoán; đồ thị theo thời gian, **bảng ghi số liệu thí nghiệm**, xuất CSV; chạy bằng trình duyệt hoặc Streamlit | 8520 | không dùng |
 | [`AGVC_MoPhongET422`](AGVC_MoPhongET422) | **Mô phỏng theo thời gian mô hình điều chỉnh năng suất lạnh và sự cố GUNT ET 422** (R449A): một máy nén – **hai dàn bay hơi (buồng lạnh, buồng đông)**, thermostat – van điện từ – pump-down theo rơ-le áp suất thấp; **van KVP, KVC, KVL, KVR**; thiết bị hồi nhiệt (quá lạnh); **xả đá điện trở và gas nóng**; **12 sự cố giả lập, có chế độ sự cố ẩn** để sinh viên chẩn đoán; đồng hồ số P1…P5, T1…T11, F1, F2, E1; **chu trình hai mức áp suất bay hơi trên đồ thị lgP-h**, bảng điểm nút, tính Q0 từng buồng, COP (thế số); đồ thị theo thời gian, **bảng ghi số liệu thí nghiệm**, xuất CSV; chạy bằng trình duyệt hoặc Streamlit | 8521 | không dùng |
+| [`AGVC_MoPhongWL102`](AGVC_MoPhongWL102) | **Mô phỏng theo thời gian mô hình thí nghiệm thay đổi trạng thái chất khí GUNT WL 102**: **bình 1 đẳng nhiệt** – không khí giam kín bị nén / giãn nở bằng dầu thủy lực (máy nén 90 W làm cả bơm chân không, **van 5/2** cầu 4 van, van tiết lưu dầu, bình chứa dầu, cảm biến mức ΔP quy ra thể tích), định luật **Boyle–Mariotte**, so sánh nén chậm – nén nhanh (đa biến); **bình 2 đẳng tích** – điện trở 300 W có **bộ điều khiển PID** (≤ 70 °C), định luật **Gay-Lussac**; hạt khí chuyển động theo mật độ, nhiệt độ; van xả khí V1, V2; đồng hồ số T1, P1, V1, T2, P2; kiểm chứng trực tiếp p·V và p/T; tính toán thế số (khối lượng khí, số mũ đa biến, công nén, nhiệt khí nhận – điện năng); 4 bài thí nghiệm dựng sẵn, tự ghi điểm đo; đồ thị **p–V, p–1/V**, **p–t ngoại suy độ không tuyệt đối**, **bảng ghi số liệu thí nghiệm**, xuất CSV; chạy bằng trình duyệt hoặc Streamlit | 8522 | không dùng |
 
 | Một cấp nén | Kho đông – kho mát |
 |---|---|
@@ -140,6 +141,12 @@ và **Streamlit Community Cloud**.
 ![](docs/images/sodo_mophong_et422.png)
 
 ![](docs/images/dothi_et422.png)
+
+**Mô phỏng mô hình thí nghiệm thay đổi trạng thái chất khí GUNT WL 102 (AGVC_MoPhongWL102)**
+
+![](docs/images/sodo_mophong_wl102.png)
+
+![](docs/images/dothi_wl102.png)
 
 ## Chức năng chính
 - **Sơ đồ mô phỏng hoạt động** vẽ lại theo dữ liệu nhập tay hoặc MQTT: màu ống theo trạng thái môi chất, dòng chảy theo lưu lượng, dàn chia vùng theo entanpi, đồng hồ áp suất, thẻ cảm biến (đánh dấu giá trị nhận từ MQTT), đèn cảnh báo.

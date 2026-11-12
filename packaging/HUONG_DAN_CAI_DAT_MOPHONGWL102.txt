@@ -1,0 +1,26 @@
+AGVC – MÔ PHỎNG MÔ HÌNH THÍ NGHIỆM THAY ĐỔI TRẠNG THÁI CHẤT KHÍ (GUNT WL 102)
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Mô phỏng theo thời gian mô hình GUNT WL 102: bình 1 nén – giãn nở không khí bằng dầu thủy lực (máy nén / bơm chân
+không, van 5/2, van tiết lưu dầu) – quá trình đẳng nhiệt, định luật Boyle–Mariotte; bình 2 đun nóng không khí bằng
+điện trở có bộ điều khiển PID – quá trình đẳng tích, định luật Gay-Lussac. Đồng hồ số T, P, V; đồ thị p–V, p–1/V,
+p–t (ngoại suy độ không tuyệt đối); bảng ghi số liệu, xuất CSV. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng thay đổi trạng thái chất khí WL 102" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong WL 102" → file "AGVC - Mo phong WL 102.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8522).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
+- Windows: Start Menu → "AGVC - Mô phỏng thay đổi trạng thái chất khí WL 102 (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong WL 102/AGVC" MoPhongWL102 --lan
+- Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8522
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
