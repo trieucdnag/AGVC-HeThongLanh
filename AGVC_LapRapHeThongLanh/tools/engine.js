@@ -231,22 +231,22 @@ function sym(t, k) {
         `<path d="M-13,0H0" stroke="${SK}" stroke-width="5"/><g transform="translate(30,0)"><circle r="40" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0,0L30,0" stroke="#37474f" stroke-width="3" transform="rotate(${a})"/>`).join('').replace(/^/, '<g class="rot">') + '</g>'}<circle r="6" fill="#37474f"/></g>`;
     case 'dn': {
       const body = k === 'nat' ? '' : `<rect x="-150" y="-30" width="300" height="60" rx="6" fill="#fff6f0" stroke="#90a4ae" stroke-width="2"/>` + [...Array(28)].map((_, i) => `<path d="M${-142 + i * 10.5},-26v52" stroke="#e0e5ea" stroke-width="1.5"/>`).join('');
-      const fans = k === 'nat' ? '' : k === 'ac' ? fan(80, -62, 26) : k === 'tl' ? fan(-60, -58, 22) : fan(-70, -64, 26) + fan(70, -64, 26);
+      const fans = k === 'nat' ? '' : fan(-70, -64, 26) + fan(70, -64, 26);   // mỗi dàn ngưng 2 quạt
       return body + `<path d="M-150,-16H-140" stroke="#e53935" stroke-width="4"/>` + coil(-140, -138, 138, -16, 3, 16, '#f0892c') + `<path d="M138,16H150" stroke="#f2b01e" stroke-width="4"/>` + fans + (k === 'nat' ? '' : arrowsUp([-110, -30, 30, 110], 46));
     }
     case 'dnv':
       return `<rect x="-120" y="-125" width="240" height="250" rx="6" fill="#eef6fb" stroke="#90a4ae" stroke-width="2"/>${fan(0, 0, 90, 'fan')}` +
         `<path d="M80,-125V-100" stroke="#e53935" stroke-width="9"/><g opacity=".9">${coil(80, 95, -95, -100, 8, 26, '#f0892c', 9, 0)}</g><path d="M0,82V125" stroke="#f2b01e" stroke-width="9"/>`;
     case 'dbh': {
-      const DBHST = `<path d="M-140,-14H-130" stroke="#16a06a" stroke-width="4"/>`;
-      if (k === 'indoor') return `<rect x="-140" y="-30" width="280" height="60" rx="8" fill="#f2f8fd" stroke="#90a4ae" stroke-width="2"/>` + coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST +
+      const DBHST = `<path d="M-140,-14H-130" stroke="#16a06a" stroke-width="4"/>`, FANS2 = fan(-70, -58, 24) + fan(70, -58, 24);   // mỗi dàn lạnh 2 quạt
+      if (k === 'indoor') return `<rect x="-140" y="-30" width="280" height="60" rx="8" fill="#f2f8fd" stroke="#90a4ae" stroke-width="2"/>` + coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST + FANS2 +
         `<path d="M-120,40H120" stroke="#90a4ae" stroke-width="3"/>` + [-90, -45, 0, 45, 90].map(x => `<path d="M${x - 8},52l16,14" stroke="#78909c" stroke-width="5" stroke-linecap="round"/>`).join('') + arrowsDown([-110, -55, 0, 55, 110], 70);
       if (k === 'khay') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="#e3f2fd" stroke="#90a4ae" stroke-width="2"/>` +
         [...Array(9)].map((_, i) => `<path d="M${-120 + i * 30},-26v52" stroke="#1e88e5" stroke-width="4"/>`).join('') +
         `<path d="M140,14H-120" stroke="#1e88e5" stroke-width="4"/><path d="M-140,-14H120" stroke="#16a06a" stroke-width="4"/>` +
         `<g class="ice">${[...Array(16)].map((_, i) => `<rect x="${-133 + (i % 8) * 33}" y="${-24 + Math.floor(i / 8) * 26}" width="20" height="18" rx="3" fill="#e1f5fe" stroke="#81d4fa"/>`).join('')}</g>`;
-      if (k === 'tu') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="none" stroke="#90a4ae" stroke-width="1.5" stroke-dasharray="4 4"/>` + coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST + fan(-108, -52, 16);
-      const fans = k === 'kho' ? fan(-60, 62, 22) + fan(60, 62, 22) : '';
+      if (k === 'tu') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="none" stroke="#90a4ae" stroke-width="1.5" stroke-dasharray="4 4"/>` + coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST + fan(-70, -52, 20) + fan(70, -52, 20);
+      const fans = k === 'kho' ? fan(-60, 62, 22) + fan(60, 62, 22) : FANS2;
       return `<rect x="-140" y="-30" width="280" height="60" rx="6" fill="#eaf3fb" stroke="#90a4ae" stroke-width="2"/>` + [...Array(26)].map((_, i) => `<path d="M${-132 + i * 10.5},-26v52" stroke="#d9e4ee" stroke-width="1.5"/>`).join('') +
         coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST + fans + (k === 'kho' ? '' : arrowsDown([-100, -35, 35, 100], 36));
     }

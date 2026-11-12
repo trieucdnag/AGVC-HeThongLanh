@@ -258,7 +258,7 @@ const SYSTEMS = [
     ['MN', 'mnr', 'Máy nén rôto + bình tách lỏng', 'chinh', 1180, 300, 0, {k: 'roto', z: 1.6}],
     ['DN', 'dn', 'Dàn ngưng', 'chinh', 620, 215, 0, {f: 1, k: 'ac', z: 1.8}],
     ['OM', 'om', 'Ống mao', 'chinh', 80, 400, 1, {z: 1.4}],
-    ['DL', 'dbh', 'Dàn bay hơi (dàn lạnh)', 'chinh', 650, 640, 0, {f: 1, k: 'indoor', z: 1.8}],
+    ['DL', 'dbh', 'Dàn bay hơi (dàn lạnh)', 'chinh', 650, 690, 0, {f: 1, k: 'indoor', z: 1.5}],
     ['PL', 'pl', 'Phin lọc', 'phu', 80, 290, 1, {z: 1.3}],
     ['V2', 'v2', 'Van 2 ngả', 'phu', 80, 500, 1, {z: 1.3}],
     ['V3', 'v3', 'Van 3 ngả', 'phu', 1000, 470, 3, {z: 1.3}],
@@ -288,7 +288,7 @@ const SYSTEMS = [
     ['MN', 'mnr', 'Máy nén biến tần + bình tách lỏng', 'chinh', 1180, 300, 0, {k: 'inv', z: 1.6}],
     ['DN', 'dn', 'Dàn ngưng', 'chinh', 620, 215, 0, {f: 1, k: 'ac', z: 1.8}],
     ['EEV', 'eev', 'Van EEV', 'chinh', 80, 400, 1, {z: 1.3}],
-    ['DL', 'dbh', 'Dàn bay hơi (dàn lạnh)', 'chinh', 650, 640, 0, {f: 1, k: 'indoor', z: 1.8}],
+    ['DL', 'dbh', 'Dàn bay hơi (dàn lạnh)', 'chinh', 650, 690, 0, {f: 1, k: 'indoor', z: 1.5}],
     ['PL', 'pl', 'Phin lọc', 'phu', 80, 290, 1, {z: 1.3}],
     ['V2', 'v2', 'Van 2 ngả', 'phu', 80, 500, 1, {z: 1.3}],
     ['V3', 'v3', 'Van 3 ngả', 'phu', 1000, 470, 3, {z: 1.3}],
@@ -509,11 +509,11 @@ const SYSTEMS = [
   id: 'tu_lanh_mono', grp: 'Tủ lạnh – máy đá', name: 'Tủ lạnh mono 2 cửa',
   sub: 'Ống sưởi khung tủ, ống mao hàn ống hút, bình tích lỏng – R600a',
   src: 'AGVC_MoPhongTuLanhMono',
-  desc: 'Tủ lạnh gia dụng một dàn lạnh đặt ở ngăn đông (sơ đồ của ứng dụng AGVC_MoPhongTuLanhMono). Máy nén tốc độ cố định đẩy hơi nóng qua ống sưởi chống đọng sương chạy quanh khung tủ, rồi qua dàn ngưng đối lưu tự nhiên sau lưng tủ; lỏng qua phin lọc vào ống mao. Ống mao hàn dọc ống hút (hồi nhiệt) cấp môi chất vào dàn lạnh; hơi ra khỏi dàn qua bình tích lỏng, theo ống hút về máy nén.',
-  zones: [[120, 45, 790, 215, 'NGĂN ĐÔNG'], [120, 280, 790, 290, 'NGĂN MÁT'], [120, 615, 790, 245, 'KHOANG MÁY · DÀN NGƯNG SAU LƯNG TỦ']],
+  desc: 'Tủ lạnh gia dụng một dàn lạnh đặt ở ngăn đông (sơ đồ của ứng dụng AGVC_MoPhongTuLanhMono). Máy nén tốc độ cố định đẩy hơi nóng qua ống sưởi chống đọng sương chạy quanh khung tủ, rồi qua dàn ngưng có hai quạt giải nhiệt sau lưng tủ; lỏng qua phin lọc vào ống mao. Ống mao hàn dọc ống hút (hồi nhiệt) cấp môi chất vào dàn lạnh; hơi ra khỏi dàn qua bình tích lỏng, theo ống hút về máy nén.',
+  zones: [[120, 45, 790, 215, 'NGĂN ĐÔNG'], [120, 280, 790, 255, 'NGĂN MÁT'], [120, 562, 790, 306, 'KHOANG MÁY · DÀN NGƯNG SAU LƯNG TỦ']],
   comps: [
-    ['MN', 'mn', 'Máy nén', 'chinh', 210, 770, 0, {f: 1, k: 'tl', z: 1.4}],
-    ['DN', 'dn', 'Dàn ngưng tụ (đối lưu tự nhiên)', 'chinh', 530, 690, 0, {k: 'nat', z: 1.5}],
+    ['MN', 'mn', 'Máy nén', 'chinh', 210, 800, 0, {f: 1, k: 'tl', z: 1.4, lp: 'l'}],
+    ['DN', 'dn', 'Dàn ngưng tụ', 'chinh', 530, 690, 0, {z: 1.4}],
     ['OMH', 'omh', 'Ống mao hàn ống hút', 'chinh', 840, 420, 0, {z: 1.2, lp: 'l'}],
     ['DL', 'dbh', 'Dàn lạnh', 'chinh', 520, 150, 0, {f: 1, k: 'tu', z: 1.5}],
     ['OS', 'os', 'Ống sưởi chống đọng sương', 'phu', 30, 400, 3, {z: 1.2}],
@@ -521,14 +521,14 @@ const SYSTEMS = [
     ['BTL', 'btl', 'Bình tích lỏng', 'phu', 830, 129, 3, {z: 1.2}],
   ],
   pipes: [
-    ['MN:d', 'OS:i', 'hg/H'], ['OS:o', 'DN:i', 'hg/H', {pts: [[30, 30], [940, 30], [940, 590], [270, 590], [270, 666]]}],
+    ['MN:d', 'OS:i', 'hg/H'], ['OS:o', 'DN:i', 'hg/H', {pts: [[30, 30], [940, 30], [940, 550], [280, 550], [280, 667.6]]}],
     ['DN:o', 'PL:i', 'hl/H'], ['PL:o', 'OMH:ci', 'hl/H'], ['OMH:co', 'DL:i', 'lm/L'],
     ['DL:o', 'BTL:i', 'lv/L'], ['BTL:o', 'OMH:si', 'lv/L'], ['OMH:so', 'MN:s', 'lv/L'],
   ],
   steps: [
     ['MN', 'Máy nén piston tốc độ cố định (khởi động PTC, bảo vệ OLP) do thermostat ngăn mát đóng – ngắt; timer xả đá cắt máy nén khi xả đá.'],
     ['OS', 'Ống sưởi chạy quanh khung tủ: hơi nóng sưởi khung cửa, chống đọng sương.'],
-    ['DN', 'Dàn ngưng đối lưu tự nhiên sau lưng tủ: hơi ngưng tụ thành lỏng.'],
+    ['DN', 'Dàn ngưng sau lưng tủ, hai quạt thổi gió giải nhiệt: hơi ngưng tụ thành lỏng.'],
     ['PL', 'Phin lọc sấy trước ống mao.'],
     ['OMH', 'Ống mao tiết lưu; hàn dọc ống hút nên lỏng được làm mát thêm, hơi hút được sưởi ấm.'],
     ['DL', 'Dàn lạnh sôi ở ≈ −25 °C; quạt thổi gió lạnh vào ngăn đông, qua cửa gió chỉnh tay xuống ngăn mát.'],
@@ -1026,22 +1026,22 @@ function sym(t, k) {
         `<path d="M-13,0H0" stroke="${SK}" stroke-width="5"/><g transform="translate(30,0)"><circle r="40" fill="#f5f7f9" stroke="${SK}" stroke-width="2.5"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0,0L30,0" stroke="#37474f" stroke-width="3" transform="rotate(${a})"/>`).join('').replace(/^/, '<g class="rot">') + '</g>'}<circle r="6" fill="#37474f"/></g>`;
     case 'dn': {
       const body = k === 'nat' ? '' : `<rect x="-150" y="-30" width="300" height="60" rx="6" fill="#fff6f0" stroke="#90a4ae" stroke-width="2"/>` + [...Array(28)].map((_, i) => `<path d="M${-142 + i * 10.5},-26v52" stroke="#e0e5ea" stroke-width="1.5"/>`).join('');
-      const fans = k === 'nat' ? '' : k === 'ac' ? fan(80, -62, 26) : k === 'tl' ? fan(-60, -58, 22) : fan(-70, -64, 26) + fan(70, -64, 26);
+      const fans = k === 'nat' ? '' : fan(-70, -64, 26) + fan(70, -64, 26);   // mỗi dàn ngưng 2 quạt
       return body + `<path d="M-150,-16H-140" stroke="#e53935" stroke-width="4"/>` + coil(-140, -138, 138, -16, 3, 16, '#f0892c') + `<path d="M138,16H150" stroke="#f2b01e" stroke-width="4"/>` + fans + (k === 'nat' ? '' : arrowsUp([-110, -30, 30, 110], 46));
     }
     case 'dnv':
       return `<rect x="-120" y="-125" width="240" height="250" rx="6" fill="#eef6fb" stroke="#90a4ae" stroke-width="2"/>${fan(0, 0, 90, 'fan')}` +
         `<path d="M80,-125V-100" stroke="#e53935" stroke-width="9"/><g opacity=".9">${coil(80, 95, -95, -100, 8, 26, '#f0892c', 9, 0)}</g><path d="M0,82V125" stroke="#f2b01e" stroke-width="9"/>`;
     case 'dbh': {
-      const DBHST = `<path d="M-140,-14H-130" stroke="#16a06a" stroke-width="4"/>`;
-      if (k === 'indoor') return `<rect x="-140" y="-30" width="280" height="60" rx="8" fill="#f2f8fd" stroke="#90a4ae" stroke-width="2"/>` + coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST +
+      const DBHST = `<path d="M-140,-14H-130" stroke="#16a06a" stroke-width="4"/>`, FANS2 = fan(-70, -58, 24) + fan(70, -58, 24);   // mỗi dàn lạnh 2 quạt
+      if (k === 'indoor') return `<rect x="-140" y="-30" width="280" height="60" rx="8" fill="#f2f8fd" stroke="#90a4ae" stroke-width="2"/>` + coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST + FANS2 +
         `<path d="M-120,40H120" stroke="#90a4ae" stroke-width="3"/>` + [-90, -45, 0, 45, 90].map(x => `<path d="M${x - 8},52l16,14" stroke="#78909c" stroke-width="5" stroke-linecap="round"/>`).join('') + arrowsDown([-110, -55, 0, 55, 110], 70);
       if (k === 'khay') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="#e3f2fd" stroke="#90a4ae" stroke-width="2"/>` +
         [...Array(9)].map((_, i) => `<path d="M${-120 + i * 30},-26v52" stroke="#1e88e5" stroke-width="4"/>`).join('') +
         `<path d="M140,14H-120" stroke="#1e88e5" stroke-width="4"/><path d="M-140,-14H120" stroke="#16a06a" stroke-width="4"/>` +
         `<g class="ice">${[...Array(16)].map((_, i) => `<rect x="${-133 + (i % 8) * 33}" y="${-24 + Math.floor(i / 8) * 26}" width="20" height="18" rx="3" fill="#e1f5fe" stroke="#81d4fa"/>`).join('')}</g>`;
-      if (k === 'tu') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="none" stroke="#90a4ae" stroke-width="1.5" stroke-dasharray="4 4"/>` + coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST + fan(-108, -52, 16);
-      const fans = k === 'kho' ? fan(-60, 62, 22) + fan(60, 62, 22) : '';
+      if (k === 'tu') return `<rect x="-140" y="-30" width="280" height="60" rx="4" fill="none" stroke="#90a4ae" stroke-width="1.5" stroke-dasharray="4 4"/>` + coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST + fan(-70, -52, 20) + fan(70, -52, 20);
+      const fans = k === 'kho' ? fan(-60, 62, 22) + fan(60, 62, 22) : FANS2;
       return `<rect x="-140" y="-30" width="280" height="60" rx="6" fill="#eaf3fb" stroke="#90a4ae" stroke-width="2"/>` + [...Array(26)].map((_, i) => `<path d="M${-132 + i * 10.5},-26v52" stroke="#d9e4ee" stroke-width="1.5"/>`).join('') +
         coil(130, 130, -130, 14, 3, -14, '#1e88e5') + DBHST + fans + (k === 'kho' ? '' : arrowsDown([-100, -35, 35, 100], 36));
     }

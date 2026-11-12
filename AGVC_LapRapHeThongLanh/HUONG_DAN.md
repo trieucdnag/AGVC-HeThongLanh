@@ -44,7 +44,7 @@ Cũng có thể mở thẳng `lap_rap.html` bằng trình duyệt, không cần 
 | Kho lạnh có điều chỉnh năng suất (ET 422) – R404A | Máy nén, dàn ngưng tụ, 2 TXV, 2 dàn bay hơi | Tách dầu, KVR, NRD, bình chứa, phin lọc – sấy, kính xem lỏng, 2 lưu lượng kế, 2 hồi nhiệt, SV1 – SV4, NRV, NRV xả đá, KVP, KVL, KVC | – | AGVC_MoPhongET422 |
 | Hai cấp nén – NH3 | Máy nén hạ áp, cao áp, dàn ngưng, van tiết lưu chính, dàn bay hơi, bình trung gian | Van tiết lưu phụ | – | AGVC_HaiCap |
 | Ghép tầng R23 / R404A | 2 máy nén, thiết bị ngưng tụ – bay hơi, dàn ngưng tầng cao, dàn bay hơi tầng thấp, 2 van tiết lưu | Bình giãn nở | – | AGVC_GhepTang |
-| Tủ lạnh mono 2 cửa – R600a | Máy nén, dàn ngưng đối lưu tự nhiên, ống mao (xoắn) hàn ống hút, dàn lạnh | Ống sưởi khung tủ, phin lọc, bình tích lỏng | – | AGVC_MoPhongTuLanhMono |
+| Tủ lạnh mono 2 cửa – R600a | Máy nén, dàn ngưng (2 quạt), ống mao (xoắn) hàn ống hút, dàn lạnh | Ống sưởi khung tủ, phin lọc, bình tích lỏng | – | AGVC_MoPhongTuLanhMono |
 | Tủ lạnh Side-by-Side Inverter – R600a | Máy nén biến tần, dàn ngưng, van EEV 3 ngả, dàn lạnh F, dàn lạnh R | Khay nước xả, ống sưởi, phin lọc, hồi nhiệt lỏng – hơi, van một chiều | Lạnh ngăn đông / ngăn mát | AGVC_MoPhongTuLanhSBS |
 | Máy đá viên – R404A | Máy nén nửa kín, dàn ngưng, TXV, khay làm đá, van gas nóng | Bình tách lỏng, bình chứa, phin lọc sấy, van điện từ đường lỏng, mắt ga | Làm đá / Ra đá | AGVC_MoPhongMayDaVien |
 | Water Chiller giải nhiệt nước – R134a | Máy nén ly tâm, bình ngưng, EXV, bình bay hơi | Tháp giải nhiệt, CWP-1/2, CHWP-1/2, ống góp nước cấp – hồi, 3 FCU, AHU, van bypass, bình giãn nở | – | AGVC_MoPhongWaterChiller |
