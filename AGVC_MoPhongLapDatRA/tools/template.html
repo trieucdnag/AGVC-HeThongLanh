@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGVC – Mô phỏng lắp đặt máy điều hòa Room Air</title>
+<style>
+__CSS__
+/* ---- giao diện ứng dụng ---- */
+header{flex-wrap:nowrap}
+header .logo{width:46px;height:46px;background:#fff;border-radius:50%;padding:2px;flex:none}
+header .tt{flex:1 1 auto;min-width:0}
+header .tt .au{font-size:12px;opacity:.9}
+header h1{flex:none}
+.hb{font:inherit;background:#fff;color:#0a4f8c;border:0;border-radius:16px;padding:6px 12px;font-weight:600;cursor:pointer}
+#simhead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#0a4f8c;color:#fff;padding:8px 18px}
+#simhead h2{font-size:16px;margin:0;flex:1 1 360px}#simhead .sub{font-size:12px;opacity:.9;flex-basis:100%}
+#simhead .r{display:flex;gap:12px;align-items:center;font-size:13px}
+#simhead .btn{margin:0;background:#ffd84d;color:#3b2f00;border-color:#ffd84d;font-weight:700}
+#home{max-width:1250px;margin:0 auto;padding:14px 18px}
+#home h2{color:#0a4f8c;margin:6px 0}
+#home p.lead{color:#41505c;margin:4px 0 14px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.mc2{background:#fff;border:1px solid #d5dde5;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(10,80,140,.06)}
+.mc2 .no{font-size:12px;font-weight:700;color:#0a6ebd;text-transform:uppercase}
+.mc2 h3{margin:0;font-size:16px;color:#0a4f8c}
+.mc2 .d{font-size:13px;color:#41505c;flex:1}
+.mc2 .k{font-size:12px;color:#6b7782}
+.mc2 .best{font-size:12.5px}
+.mc2 .bt{display:flex;gap:6px;flex-wrap:wrap}
+.mc2 .bt .btn{margin:0}
+.mc2.fin{border:2px solid #0a6ebd;background:linear-gradient(180deg,#f2f8ff,#fff)}
+.box2{background:#fff;border:1px solid #d5dde5;border-radius:12px;padding:10px 14px;margin-top:14px}
+.box2 summary{cursor:pointer;font-weight:700;color:#0a4f8c}
+table.hist{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}table.hist th,table.hist td{border:1px solid #e1e7ed;padding:4px 7px;text-align:left}table.hist th{background:#eaf1f8}
+.rbtn{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+@media print{header,#simhead,#steps,footer,.rbtn{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><img class="logo" src="__LOGO__" alt="Logo"><div class="tt"><h1>Mô phỏng lắp đặt máy điều hòa Room Air</h1><div class="au">Trường Cao đẳng nghề An Giang · Khoa Điện · Bộ môn Điện lạnh · Tác giả: ThS. Lê Vĩnh Triều</div></div><button class="hb" id="btnHome">🏠 Danh mục bài</button></header>
+
+<div id="home">
+  <h2>Lắp đặt máy RA FTKC25UAVMV / RKC25UAVMV (R32) theo tiêu chuẩn Daikin</h2>
+  <p class="lead">Thực hành từng công đoạn lắp đặt trên mô phỏng, chấm điểm tự động theo <b>Bảng đánh giá thực hành lắp đặt Room Air của Daikin (50 tiêu chí – 100 điểm)</b>.
+    <b>Luyện tập</b>: có gợi ý, giải thích từng lỗi, chỉnh lại được. <b>Kiểm tra</b>: không gợi ý, thao tác sai bị trừ điểm ngay như thi tại xưởng.</p>
+  <div class="mods" id="mods"></div>
+  <details class="box2" open><summary>Lịch sử kết quả trên máy này</summary><div id="hist"></div></details>
+  <details class="box2"><summary>Bảng tiêu chí đánh giá (Daikin) dùng để chấm điểm</summary><div id="crit"></div></details>
+  <details class="box2"><summary>Ghi chú</summary><ul style="font-size:13.5px;color:#41505c">
+    <li>Hút chân không – thử xì mô phỏng theo quy trình Daikin: hút ≥ 10 phút (ống ≥ 15 m: 15 phút), giữ chân không 5 phút, mở van ống lỏng 90° trong 5 giây (30 – 40 psi), thử xà phòng 2 lần.</li>
+    <li>Mô phỏng hệ thống chi tiết (dòng gas, thử kín nitơ, nạp gas theo micron) xem thêm ứng dụng <b>AGVC_MoPhongNapGasAC</b> trong cùng bộ phần mềm.</li>
+    <li>Bài 4 có mối nối xì ngẫu nhiên; bài thi cuối: lỗi loe ống, siết rắc co ở bước trước sẽ gây xì ở bước thử kín.</li>
+  </ul></details>
+</div>
+
+<div id="simview" style="display:none">
+<div id="simhead"><h2 id="ttl"></h2><div class="r"><span id="clock"></span><span id="scoreNow"></span><button class="btn" id="btnSubmit">📤 Nộp bài</button></div><div class="sub"><span id="sub"></span> · <span id="lmsState"></span></div></div>
+<div id="steps"></div>
+<div id="app"><div class="card" id="stagewrap"><svg id="stage" viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg"></svg><div id="log"></div></div>
+<div class="card" id="panelwrap"><div id="panel"></div><div id="msg" class="msg"></div></div></div>
+<div id="report"></div>
+</div>
+<footer>Bộ môn Điện lạnh – Khoa Điện – Trường Cao đẳng nghề An Giang · Nội dung kỹ thuật theo tài liệu đào tạo lắp đặt Room Air của Daikin Việt Nam</footer>
+<script>__R32__</script>
+<script>__CORE__</script>
+<script>__SCENES__</script>
+<script>__TASKS__</script>
+<script>__MODS__</script>
+<script>
+(function () {
+  var LIST = [
+    { k: "dl", no: "Bài 1", t: "Lắp đặt cụm dàn lạnh", d: "Chuẩn bị – an toàn, chọn vị trí dàn lạnh, gắn tấm treo 7 vít – cân bằng, khoan lỗ ϕ65, đổi ống xả, tháo đầu côn, treo dàn lạnh.", c: "Tiêu chí 1 – 13" },
+    { k: "dn", no: "Bài 2", t: "Lắp đặt cụm dàn nóng", d: "Chọn vị trí, khoảng cách mặt hút – tường chắn, cân bằng, bắt bu lông chân, tháo đầu côn, đo – cắt ống.", c: "Tiêu chí 14 – 16" },
+    { k: "ong", no: "Bài 3", t: "Ống gas – dây điện – ống nước xả", d: "Cắt ống 12 – 20 vòng, vét – giũa, loe ống, kiểm tra chén loe, uốn ống, cờ lê lực, đấu dây L-N-1-2-3-⏚, đầu cos – CB, bó ống, quấn si, ống xả 1/100.", c: "Tiêu chí 17 – 36" },
+    { k: "hck", no: "Bài 4", t: "Hút chân không – thử xì – vận hành", d: "Bộ đồng hồ – bơm chân không, giữ chân không 5 phút, thử xì 2 bước, nạp bổ sung (L − 10) × 20 g, chạy thử – bảng đo, pump down.", c: "Tiêu chí 37 – 50" },
+    { k: "final", no: "Thi tổng hợp", t: "Toàn bộ quy trình lắp đặt", d: "Lắp đặt hoàn chỉnh bộ máy từ chuẩn bị đến chạy thử – vệ sinh – bàn giao. Không gợi ý, 60 phút, chấm 50 tiêu chí – 100 điểm.", c: "Tiêu chí 1 – 50", fin: true }];
+  var KEY = "agvc_ldra_hist";
+  function hist(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || "[]"); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return []; } }
+  var cur = null;
+  function show(home) { $("home").style.display = home ? "" : "none"; $("simview").style.display = home ? "none" : ""; window.scrollTo(0, 0); }
+  function run(k, mode) {
+    cur = { k: k, mode: mode }; show(false);
+    var c = MODS[k]({ partB: false }); if (k !== "final") c.mode = mode;
+    SIM.start(c);
+  }
+  function drawHome() {
+    var H = hist(), box = $("mods"); box.innerHTML = "";
+    LIST.forEach(function (m) {
+      var best = H.filter(function (h) { return h.k === m.k; }).reduce(function (a, h) { return Math.max(a, h.s); }, -1);
+      var d = E("div", { cls: "mc2" + (m.fin ? " fin" : "") }, "<div class='no'>" + m.no + "</div><h3>" + m.t + "</h3><div class='d'>" + m.d + "</div><div class='k'>" + m.c + "</div><div class='best'>" + (best >= 0 ? "Điểm cao nhất: <b>" + fmt(best, 1) + "</b>/10" : "Chưa làm") + "</div>");
+      var bt = E("div", { cls: "bt" });
+      if (m.fin) { var b = E("button", { cls: "btn pri" }, "📝 Thi (60 phút)"); b.onclick = function () { if (confirm("Bắt đầu thi tổng hợp 60 phút, không gợi ý?")) run(m.k, "exam"); }; bt.appendChild(b); }
+      else { var b1 = E("button", { cls: "btn pri" }, "▶ Luyện tập"); b1.onclick = function () { run(m.k, "learn"); }; var b2 = E("button", { cls: "btn" }, "📝 Kiểm tra"); b2.onclick = function () { run(m.k, "exam"); }; bt.appendChild(b1); bt.appendChild(b2); }
+      d.appendChild(bt); box.appendChild(d);
+    });
+    var hh = $("hist");
+    if (!H.length) hh.innerHTML = "<p style='font-size:13px;color:#6b7782'>Chưa có kết quả.</p>";
+    else { var t = "<table class='hist'><tr><th>Thời điểm</th><th>Bài</th><th>Chế độ</th><th>Điểm</th><th>Kết quả</th><th>Thời gian làm</th></tr>";
+      H.slice().reverse().slice(0, 30).forEach(function (h) { var m = LIST.filter(function (x) { return x.k === h.k; })[0]; t += "<tr><td>" + h.at + "</td><td>" + (m ? m.no + " – " + m.t : h.k) + "</td><td>" + (h.mode === "learn" ? "Luyện tập" : "Kiểm tra") + "</td><td><b>" + fmt(h.s, 1) + "</b></td><td>" + (h.s >= 5 ? "Đạt" : "Chưa đạt") + "</td><td>" + h.tm + "</td></tr>"; });
+      hh.innerHTML = t + "</table>"; var cb = E("button", { cls: "btn" }, "Xóa lịch sử"); cb.onclick = function () { if (confirm("Xóa toàn bộ lịch sử trên máy này?")) { hist([]); drawHome(); } }; hh.appendChild(cb); }
+    var cr = "<table class='hist'><tr><th>TT</th><th>Tiêu chí</th><th>Điểm</th><th>Nhóm</th></tr>"; for (var i = 1; i <= 50; i++) { var x = D["D" + i]; cr += "<tr><td>" + i + "</td><td>" + x[0] + "</td><td>" + x[1] + "</td><td>" + x[2] + "</td></tr>"; }
+    $("crit").innerHTML = cr + "</table>";
+  }
+  SIM.onReport = function (s10) {
+    var H = hist(); var d = new Date(); H.push({ k: cur.k, mode: SIM.mode, s: s10, at: d.toLocaleDateString("vi-VN") + " " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }), tm: SIM.sessionTime() }); hist(H.slice(-200));
+    var r = $("report"), bx = E("div", { cls: "rbtn" });
+    var a = E("button", { cls: "btn pri" }, "↺ Làm lại bài này"); a.onclick = function () { run(cur.k, cur.mode); };
+    var b = E("button", { cls: "btn" }, "🏠 Về danh mục bài"); b.onclick = function () { drawHome(); show(true); };
+    var c = E("button", { cls: "btn" }, "🖨 In / lưu PDF kết quả"); c.onclick = function () { window.print(); };
+    bx.appendChild(a); bx.appendChild(b); bx.appendChild(c); r.insertBefore(bx, r.children[1] || null);
+  };
+  $("btnHome").onclick = function () { if ($("simview").style.display !== "none" && !SIM.done && SIM.idx < SIM.tasks.length && !confirm("Rời bài đang làm? Kết quả bài này sẽ không được lưu.")) return; if (SIM.timer) clearInterval(SIM.timer); SIM.done = true; drawHome(); show(true); };
+  window.addEventListener("load", function () { drawHome(); var m = /[?&#]bai=(\w+)/.exec(location.href); if (m && MODS[m[1]]) run(m[1], "learn"); });
+})();
+</script>
+</body>
+</html>
