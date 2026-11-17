@@ -5,7 +5,7 @@ AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC Motcap       -> chạy ứng dụng Một cấp nén (cổng 8501)
     AGVC KhoLanh | HaiCap | GhepTang | MoPhongAC_Inverter | MoPhongKhoLanh | MoPhongHapThu | MoPhongVRV |
                          MoPhongAC_Non_Inverter | DieuKhienSuCoKhoLanh | MoPhongWaterChiller | MoPhongMayDaVien | MoPhongTuLanhSBS | MoPhongTuLanhMono | MoPhongTuLanhInverter | MoPhongMoHinhKhoLanh |
-                         MoPhongNapGasTuLanh | MoPhongNapGasAC | MoPhongWL230 | MoPhongET411C | MoPhongET422 | MoPhongWL102 | MoPhongWL210 | MoPhongET431 | LapRapHeThongLanh | MoPhongLapDatRA | MoPhongLapDatSA
+                         MoPhongNapGasTuLanh | MoPhongNapGasAC | MoPhongWL230 | MoPhongET411C | MoPhongET422 | MoPhongWL102 | MoPhongWL210 | MoPhongET431 | LapRapHeThongLanh | MoPhongLapDatRA | MoPhongLapDatSA | MoPhongBaoTriSA
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
 Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đó, không hiện menu. Tài khoản HiveMQ do người dùng tự nhập
 ở thanh bên và lưu vào config.json.
@@ -59,6 +59,7 @@ APPS = {
     "LapRapHeThongLanh": ("AGVC_LapRapHeThongLanh", 8525, "Lắp ráp hệ thống lạnh – kéo thả thiết bị, nối ống, vận hành"),
     "MoPhongLapDatRA": ("AGVC_MoPhongLapDatRA", 8526, "Mô phỏng lắp đặt máy điều hòa Room Air – chấm điểm theo tiêu chuẩn Daikin"),
     "MoPhongLapDatSA": ("AGVC_MoPhongLapDatSA", 8527, "Mô phỏng lắp đặt máy điều hòa SkyAir – cassette âm trần, thử kín nitơ, Tightfit"),
+    "MoPhongBaoTriSA": ("AGVC_MoPhongBaoTriSA", 8528, "Mô phỏng bảo trì máy điều hòa SkyAir – 14 bước Daikin"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 

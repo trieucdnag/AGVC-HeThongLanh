@@ -53,6 +53,7 @@ MO_TA = {
     "lap-rap-he-thong-lanh": "Lắp ráp hệ thống lạnh – kéo thả thiết bị, nối ống, xem môi chất tuần hoàn",
     "mo-phong-lap-dat-ra": "Mô phỏng lắp đặt máy điều hòa Room Air theo tiêu chuẩn Daikin – chấm điểm 50 tiêu chí",
     "mo-phong-lap-dat-sa": "Mô phỏng lắp đặt máy điều hòa SkyAir (cassette âm trần, RZF71) – thử kín nitơ, Tightfit, chấm điểm 43 tiêu chí",
+    "mo-phong-bao-tri-sa": "Mô phỏng bảo trì máy điều hòa SkyAir theo 14 bước Daikin – chấm điểm 36 tiêu chí",
 }
 
 

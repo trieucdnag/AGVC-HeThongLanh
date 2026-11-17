@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGVC – Mô phỏng bảo trì máy điều hòa SkyAir</title>
+<style>
+__CSS__
+/* ---- giao diện ứng dụng ---- */
+header{flex-wrap:nowrap}
+header .logo{width:46px;height:46px;background:#fff;border-radius:50%;padding:2px;flex:none}
+header .tt{flex:1 1 auto;min-width:0}
+header .tt .au{font-size:12px;opacity:.9}
+header h1{flex:none}
+.hb{font:inherit;background:#fff;color:#0a4f8c;border:0;border-radius:16px;padding:6px 12px;font-weight:600;cursor:pointer}
+#simhead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#0a4f8c;color:#fff;padding:8px 18px}
+#simhead h2{font-size:16px;margin:0;flex:1 1 360px}#simhead .sub{font-size:12px;opacity:.9;flex-basis:100%}
+#simhead .r{display:flex;gap:12px;align-items:center;font-size:13px}
+#simhead .btn{margin:0;background:#ffd84d;color:#3b2f00;border-color:#ffd84d;font-weight:700}
+#home{max-width:1250px;margin:0 auto;padding:14px 18px}
+#home h2{color:#0a4f8c;margin:6px 0}
+#home p.lead{color:#41505c;margin:4px 0 14px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.mc2{background:#fff;border:1px solid #d5dde5;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(10,80,140,.06)}
+.mc2 .no{font-size:12px;font-weight:700;color:#0a6ebd;text-transform:uppercase}
+.mc2 h3{margin:0;font-size:16px;color:#0a4f8c}
+.mc2 .d{font-size:13px;color:#41505c;flex:1}
+.mc2 .k{font-size:12px;color:#6b7782}
+.mc2 .best{font-size:12.5px}
+.mc2 .bt{display:flex;gap:6px;flex-wrap:wrap}
+.mc2 .bt .btn{margin:0}
+.mc2.fin{border:2px solid #0a6ebd;background:linear-gradient(180deg,#f2f8ff,#fff)}
+.box2{background:#fff;border:1px solid #d5dde5;border-radius:12px;padding:10px 14px;margin-top:14px}
+.box2 summary{cursor:pointer;font-weight:700;color:#0a4f8c}
+table.hist{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}table.hist th,table.hist td{border:1px solid #e1e7ed;padding:4px 7px;text-align:left}table.hist th{background:#eaf1f8}
+.rbtn{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+@media print{header,#simhead,#steps,footer,.rbtn{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><img class="logo" src="__LOGO__" alt="Logo"><div class="tt"><h1>Mô phỏng bảo trì máy điều hòa SkyAir</h1><div class="au">Trường Cao đẳng nghề An Giang · Khoa Điện · Bộ môn Điện lạnh · Tác giả: ThS. Lê Vĩnh Triều</div></div><button class="hb" id="btnHome">🏠 Danh mục bài</button></header>
+
+<div id="home">
+  <h2>Bảo trì máy SkyAir theo 14 bước tiêu chuẩn Daikin – dàn lạnh cassette + dàn nóng RZF71</h2>
+  <p class="lead">Thực hành quy trình bảo trì <b>loại 2 – vệ sinh theo tiêu chuẩn Daikin (kỹ thuật viên)</b> theo «Tài liệu hướng dẫn bảo trì điều hòa không khí Sky Air – 14 bước bảo trì Daikin»:
+    liên hệ khách hàng, kiểm tra và <b>đo thông số trước bảo trì</b>, đọc cảm biến trên điều khiển, an toàn – bảo vệ tài sản, <b>tháo – vệ sinh – lắp lại dàn lạnh</b>, <b>vệ sinh dàn nóng</b>
+    bằng nước áp lực cao, <b>đo thông số sau bảo trì</b>, bàn giao. Chấm điểm tự động theo <b>36 tiêu chí – 100 điểm</b>. <b>Luyện tập</b>: có gợi ý, giải thích lỗi. <b>Kiểm tra</b>: không gợi ý, sai bị trừ điểm ngay.</p>
+  <div class="mods" id="mods"></div>
+  <details class="box2" open><summary>Lịch sử kết quả trên máy này</summary><div id="hist"></div></details>
+  <details class="box2"><summary>Bảng tiêu chí đánh giá (36 tiêu chí – 100 điểm) dùng để chấm điểm</summary><div id="crit"></div></details>
+  <details class="box2"><summary>Ghi chú</summary><ul style="font-size:13.5px;color:#41505c">
+    <li>Tiêu chí chấm do Bộ môn Điện lạnh xây dựng theo 14 bước bảo trì trong tài liệu Daikin (tài liệu không kèm bảng chấm điểm).</li>
+    <li>Mỗi lần làm, máy có tình trạng bẩn ngẫu nhiên: dàn lạnh bẩn, dàn nóng bẩn hoặc cả hai – nhận định qua bảng đo thông số trước bảo trì. Số liệu đo là số liệu mô phỏng để luyện kỹ năng ghi bảng và nhận định, không phải số liệu của model cụ thể.</li>
+    <li>Bài thi tổng hợp: vệ sinh dàn sai yêu cầu (khoảng cách, áp lực, hướng xịt) thì thông số sau bảo trì không cải thiện.</li>
+    <li>Ứng dụng cùng bộ: <b>AGVC_MoPhongLapDatSA</b> (lắp đặt máy SkyAir), <b>AGVC_MoPhongLapDatRA</b> (lắp đặt máy Room Air).</li>
+  </ul></details>
+</div>
+
+<div id="simview" style="display:none">
+<div id="simhead"><h2 id="ttl"></h2><div class="r"><span id="clock"></span><span id="scoreNow"></span><button class="btn" id="btnSubmit">📤 Nộp bài</button></div><div class="sub"><span id="sub"></span> · <span id="lmsState"></span></div></div>
+<div id="steps"></div>
+<div id="app"><div class="card" id="stagewrap"><svg id="stage" viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg"></svg><div id="log"></div></div>
+<div class="card" id="panelwrap"><div id="panel"></div><div id="msg" class="msg"></div></div></div>
+<div id="report"></div>
+</div>
+<footer>Bộ môn Điện lạnh – Khoa Điện – Trường Cao đẳng nghề An Giang · Nội dung kỹ thuật theo «Tài liệu hướng dẫn bảo trì điều hòa không khí Sky Air – 14 bước bảo trì Daikin» (Phòng Đào tạo Daikin Việt Nam)</footer>
+<script>__R32__</script>
+<script>__CORE__</script>
+<script>__SCENES__</script>
+<script>__TASKS__</script>
+<script>__SCENES_SA__</script>
+<script>__SCENES_BT__</script>
+<script>__TASKS_BT__</script>
+<script>__MODS_BT__</script>
+<script>
+(function () {
+  var LIST = [
+    { k: "cb", no: "Bài 1", t: "Chuẩn bị – kiểm tra trước bảo trì – an toàn", d: "Liên hệ khách hàng; dụng cụ, bảo hộ; kiểm tra trước bảo trì; xem cảm biến trên BRC1C (mã 41), BRC1E; tìm mã lỗi; đo thông số trước bảo trì, nhận định; tắt CB, biển cảnh báo, che phủ tài sản.", c: "Tiêu chí 1 – 10" },
+    { k: "dl", no: "Bài 2", t: "Bảo trì dàn lạnh cassette", d: "Tháo lưới lọc, mặt nạ, hộp điều khiển (X15A, X18A, X20A, X25A), máng nước, quạt; che chắn; vệ sinh phụ kiện; xịt dàn 10 – 15 cm; khử trùng hơi nước nóng; bơm nước ngưng – van phao; lắp lại; dàn lạnh giấu trần, áp trần, tủ đứng.", c: "Tiêu chí 11 – 22" },
+    { k: "dn", no: "Bài 3", t: "Bảo trì dàn nóng", d: "Kiểm tra không điện; che chắn, chụp hình tài sản; tháo nắp trên – nắp che quạt – vỏ trước – quạt; che bo mạch, máy nén, motor; xịt dàn micro channel ≤ 600 PSI, > 1,5 m, ≤ 25°; lắp lại, quay thử, siết ốc chân.", c: "Tiêu chí 23 – 29" },
+    { k: "sau", no: "Bài 4", t: "Kiểm tra sau bảo trì – bàn giao", d: "Báo người xung quanh, tay phải đóng CB, kiểm tra điện áp; vận hành 15 phút; đo thông số sau bảo trì; kiểm tra nước ngưng, rò gas, rò điện, thu hồi gas trên dây đồng hồ; cài lại tín hiệu lọc; dọn dẹp, báo cáo, bàn giao.", c: "Tiêu chí 30 – 36" },
+    { k: "final", no: "Thi tổng hợp", t: "Bảo trì máy SkyAir 14 bước", d: "22 công việc liên tiếp từ liên hệ khách hàng đến bàn giao, không gợi ý, 60 phút; vệ sinh sai thì thông số sau bảo trì không cải thiện.", c: "Tiêu chí 1 – 36", fin: true }];
+  var KEY = "agvc_btsa_hist";
+  function hist(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || "[]"); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return []; } }
+  var cur = null;
+  function show(home) { $("home").style.display = home ? "" : "none"; $("simview").style.display = home ? "none" : ""; window.scrollTo(0, 0); }
+  function run(k, mode) {
+    cur = { k: k, mode: mode }; show(false);
+    var c = MODS[k]({ partB: false }); if (k !== "final") c.mode = mode;
+    SIM.start(c);
+  }
+  function drawHome() {
+    var H = hist(), box = $("mods"); box.innerHTML = "";
+    LIST.forEach(function (m) {
+      var best = H.filter(function (h) { return h.k === m.k; }).reduce(function (a, h) { return Math.max(a, h.s); }, -1);
+      var d = E("div", { cls: "mc2" + (m.fin ? " fin" : "") }, "<div class='no'>" + m.no + "</div><h3>" + m.t + "</h3><div class='d'>" + m.d + "</div><div class='k'>" + m.c + "</div><div class='best'>" + (best >= 0 ? "Điểm cao nhất: <b>" + fmt(best, 1) + "</b>/10" : "Chưa làm") + "</div>");
+      var bt = E("div", { cls: "bt" });
+      if (m.fin) { var b = E("button", { cls: "btn pri" }, "📝 Thi (60 phút)"); b.onclick = function () { if (confirm("Bắt đầu thi tổng hợp 60 phút, không gợi ý?")) run(m.k, "exam"); }; bt.appendChild(b); }
+      else { var b1 = E("button", { cls: "btn pri" }, "▶ Luyện tập"); b1.onclick = function () { run(m.k, "learn"); }; var b2 = E("button", { cls: "btn" }, "📝 Kiểm tra"); b2.onclick = function () { run(m.k, "exam"); }; bt.appendChild(b1); bt.appendChild(b2); }
+      d.appendChild(bt); box.appendChild(d);
+    });
+    var hh = $("hist");
+    if (!H.length) hh.innerHTML = "<p style='font-size:13px;color:#6b7782'>Chưa có kết quả.</p>";
+    else { var t = "<table class='hist'><tr><th>Thời điểm</th><th>Bài</th><th>Chế độ</th><th>Điểm</th><th>Kết quả</th><th>Thời gian làm</th></tr>";
+      H.slice().reverse().slice(0, 30).forEach(function (h) { var m = LIST.filter(function (x) { return x.k === h.k; })[0]; t += "<tr><td>" + h.at + "</td><td>" + (m ? m.no + " – " + m.t : h.k) + "</td><td>" + (h.mode === "learn" ? "Luyện tập" : "Kiểm tra") + "</td><td><b>" + fmt(h.s, 1) + "</b></td><td>" + (h.s >= 5 ? "Đạt" : "Chưa đạt") + "</td><td>" + h.tm + "</td></tr>"; });
+      hh.innerHTML = t + "</table>"; var cb = E("button", { cls: "btn" }, "Xóa lịch sử"); cb.onclick = function () { if (confirm("Xóa toàn bộ lịch sử trên máy này?")) { hist([]); drawHome(); } }; hh.appendChild(cb); }
+    var cr = "<table class='hist'><tr><th>TT</th><th>Tiêu chí</th><th>Điểm</th><th>Nhóm</th></tr>"; for (var i = 1; i <= 36; i++) { var x = D["B" + i]; cr += "<tr><td>" + i + "</td><td>" + x[0] + "</td><td>" + x[1] + "</td><td>" + x[2] + "</td></tr>"; }
+    $("crit").innerHTML = cr + "</table>";
+  }
+  SIM.onReport = function (s10) {
+    var H = hist(); var d = new Date(); H.push({ k: cur.k, mode: SIM.mode, s: s10, at: d.toLocaleDateString("vi-VN") + " " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }), tm: SIM.sessionTime() }); hist(H.slice(-200));
+    var r = $("report"), bx = E("div", { cls: "rbtn" });
+    var a = E("button", { cls: "btn pri" }, "↺ Làm lại bài này"); a.onclick = function () { run(cur.k, cur.mode); };
+    var b = E("button", { cls: "btn" }, "🏠 Về danh mục bài"); b.onclick = function () { drawHome(); show(true); };
+    var c = E("button", { cls: "btn" }, "🖨 In / lưu PDF kết quả"); c.onclick = function () { window.print(); };
+    bx.appendChild(a); bx.appendChild(b); bx.appendChild(c); r.insertBefore(bx, r.children[1] || null);
+  };
+  $("btnHome").onclick = function () { if ($("simview").style.display !== "none" && !SIM.done && SIM.idx < SIM.tasks.length && !confirm("Rời bài đang làm? Kết quả bài này sẽ không được lưu.")) return; if (SIM.timer) clearInterval(SIM.timer); SIM.done = true; drawHome(); show(true); };
+  window.addEventListener("load", function () { drawHome(); var m = /[?&#]bai=(\w+)/.exec(location.href); if (m && MODS[m[1]]) run(m[1], "learn"); });
+})();
+</script>
+</body>
+</html>
