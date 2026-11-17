@@ -10,7 +10,7 @@ var D = {
   B5: ["Kiểm tra cách điện, chạy làm lạnh, kiểm tra chức năng điều khiển; ghi / chụp trạng thái điều khiển và CB", 3, "Chuẩn bị – kiểm tra trước bảo trì (bước 1)"],
   B6: ["Xem thông số cảm biến trên điều khiển (BRC1C: mã 41; BRC1E: chế độ giám sát)", 3, "Chuẩn bị – kiểm tra trước bảo trì (bước 1)"],
   B7: ["Kiểm tra mã lỗi trên điều khiển không dây / có dây", 2, "Chuẩn bị – kiểm tra trước bảo trì (bước 1)"],
-  B8: ["Đo thông số trước bảo trì, ghi bảng, nhận định và thông báo khách hàng", 4, "Chuẩn bị – kiểm tra trước bảo trì (bước 1)"],
+  B8: ["Đo thông số trước bảo trì, ghi Bảng đo thông số bảo trì (mẫu Daikin), nhận định, thông báo khách hàng", 4, "Chuẩn bị – kiểm tra trước bảo trì (bước 1)"],
   B9: ["Tắt CB, treo biển cảnh báo, kiểm tra chắc chắn không còn điện", 4, "An toàn – bảo vệ tài sản (bước 1 – 2)"],
   B10: ["Che phủ đồ đạc, sàn nhà; đặt dụng cụ trên bạt; đặt biển báo khu vực", 2, "An toàn – bảo vệ tài sản (bước 1 – 2)"],
   B11: ["Tháo lưới lọc, mặt nạ đúng cách (chốt, 4 nắp góc, giắc cánh đảo); đặt nơi bằng phẳng đã che chắn", 3, "Bảo trì dàn lạnh (bước 3 – 6)"],
@@ -34,7 +34,7 @@ var D = {
   B29: ["Lắp quạt, quay kiểm tra, gắn vỏ; kiểm tra khung đỡ, siết ốc chân dàn nóng", 3, "Bảo trì dàn nóng (bước 7 – 9)"],
   B30: ["Báo người xung quanh, tay khô, tay phải đóng CB; kiểm tra điện áp nguồn", 3, "Sau bảo trì (bước 10 – 14)"],
   B31: ["Vận hành 15 phút, kiểm tra chức năng máy và điều khiển", 2, "Sau bảo trì (bước 10 – 14)"],
-  B32: ["Đo thông số sau bảo trì, so sánh với trước bảo trì, kết luận", 4, "Sau bảo trì (bước 10 – 14)"],
+  B32: ["Đo thông số sau bảo trì, ghi cột Sau BT, so sánh với Trước BT, kết luận", 4, "Sau bảo trì (bước 10 – 14)"],
   B33: ["Kiểm tra thoát nước ngưng, rò rỉ ga, rò rỉ điện; thu hồi môi chất trên dây đồng hồ; gắn nắp chụp", 3, "Sau bảo trì (bước 10 – 14)"],
   B34: ["Cài đặt lại tín hiệu lọc (2 500 giờ) trên điều khiển", 2, "Sau bảo trì (bước 10 – 14)"],
   B35: ["Dọn dẹp, lau khô khu vực, đặt lại nội thất", 2, "Sau bảo trì (bước 10 – 14)"],
@@ -92,7 +92,7 @@ TK.errcode = function () { var L = ["Vào chế độ tìm mã sự cố", "Tìm
   return T.seq({ title: "Kiểm tra mã lỗi bằng điều khiển không dây", crit: ["B7"], hint: "Đèn hoạt động nhấp nháy → dùng điều khiển: 1 vào tìm mã → 2 tìm dàn lạnh (2 bíp) → 3 vào mã thứ nhất → 4 tìm mã thứ nhất (2 bíp) → 5 vào mã thứ hai → 6 tìm mã thứ hai (1 bíp dài).",
     scene: function (s, k) { sceneBoard(s, "Đèn báo hoạt động nhấp nháy – tìm mã lỗi", L, k, { icon: "📟", icon2: "🔔" }); },
     steps: orderSteps(L.map(function (t) { return [t, "B7"]; }), "B7", "Bước tiếp theo khi tìm mã lỗi:").concat([{ q: "Điều khiển có dây BRC1C62 hiển thị TEST nhấp nháy, đèn vận hành nhấp nháy; BRC1E báo «Error: Push Menu button»:", ok: "Có sự cố – BRC1E nhấn Menu để xem mã sự cố", bad: [["Bình thường, tiếp tục bảo trì", "B7", "Đèn vận hành nhấp nháy là có sự cố, phải xem mã lỗi"]] }]) }); };
-TK.measBefore = function () { return T.measureBT({ title: "Đo thông số trước bảo trì – nhận định tình trạng máy", crit: ["B8"], item: "B8", phase: "truoc", hint: "Δt DL = gió vào − gió ra; Δt DN = gió ra − gió vào; dòng % = I / Iđm × 100; sai lệch cảm biến = TH1 − nhiệt kế gió hồi. Dàn lạnh bẩn: Ps thấp, gió ra rất lạnh; dàn nóng bẩn: dòng cao, Δt DN lớn." }); };
+TK.measBefore = function () { return T.measureBT({ title: "Đo thông số trước bảo trì – nhận định tình trạng máy", crit: ["B8"], item: "B8", phase: "truoc", hint: "Ghi cột «Trước BT» của Bảng đo thông số bảo trì (mẫu Daikin): nhiệt độ gió vào / ra dàn lạnh, dàn nóng; áp suất đường về đổi MPa → kgf/cm² (× 10,2); dòng điện; điện áp; mã lỗi. Tổng quan: dàn lạnh bẩn – áp suất về thấp, gió ra rất lạnh; dàn nóng bẩn – dòng cao, gió ra dàn nóng rất nóng." }); };
 TK.safety = function () { var L = [["Thông báo khách hàng, tắt CB cấp nguồn cho máy", "B9", function (st) { st.cbOff = true; }], ["Treo biển cảnh báo tại các nguồn điện có liên quan (khóa aptomat nếu có)", "B9"],
     ["Kiểm tra nguồn điện tại dàn nóng / dàn lạnh bằng bút thử, đồng hồ – chắc chắn không còn điện", "B9"], ["Che phủ đồ đạc nội thất, sàn nhà bằng bạt", "B10"], ["Đặt biển báo khu vực; đặt tất cả dụng cụ lên giá đỡ hoặc bạt lót", "B10"]];
   return T.seq({ title: "An toàn công việc và bảo vệ tài sản khách hàng", crit: ["B9", "B10"], hint: "Tắt nguồn – treo biển cảnh báo – kiểm tra không còn điện – che phủ đồ đạc, sàn – biển báo, dụng cụ trên bạt.",
@@ -190,7 +190,7 @@ TK.powerOn = function () { var L = [["Thông báo cho mọi người xung quanh 
   return T.seq({ title: "Cấp điện lại – vận hành kiểm tra chức năng", crit: ["B30", "B31"], hint: "Thông báo người xung quanh → tay khô, tay phải đóng CB → kiểm tra điện áp → vận hành 15 phút kiểm tra chức năng → kiểm tra, vệ sinh điều khiển.",
     scene: function (s, k, st) { sceneBoard(s, "Sau bảo trì – cấp điện, vận hành", L.map(function (x) { return x[0].length > 46 ? x[0].slice(0, 44) + "…" : x[0]; }), k, { icon: "⚡" }); cbSign(s, 20, 280, k < 2); },
     steps: orderSteps(L, "B30").map(function (x, i) { if (i === 1) x.bad.push(["Dùng tay trái đóng CB khi tay còn ướt", "B30", "Tay khô, dùng tay phải đóng CB"]); if (i === 3) x.bad.push(["Chạy thử 1 phút thấy mát là xong", "B31", "Vận hành, kiểm tra chức năng trong 15 phút"]); return x; }) }); };
-TK.measAfter = function () { return T.measureBT({ title: "Đo thông số sau bảo trì – so sánh và kết luận", crit: ["B32"], item: "B32", phase: "sau", hint: "Ghi bảng như trước bảo trì; so sánh Δt dàn lạnh, Δt dàn nóng, áp suất hút, dòng điện với lần đo trước bảo trì." }); };
+TK.measAfter = function () { return T.measureBT({ title: "Đo thông số sau bảo trì – so sánh và kết luận", crit: ["B32"], item: "B32", phase: "sau", hint: "Ghi cột «Sau BT» của Bảng đo thông số bảo trì (mẫu Daikin), so sánh với cột «Trước BT»; áp suất đổi MPa → kgf/cm² (× 10,2). Bảng đo đầy đủ in ở cuối báo cáo kết quả." }); };
 TK.other = function () { return T.multi({ title: "Các kiểm tra khác sau bảo trì", crit: ["B33", "B34"], hint: "Chọn TẤT CẢ công việc ĐÚNG.", q: "Sau khi vận hành, cần:",
   makeChoices: function () { return [{ t: "Kiểm tra nước ngưng thoát ra từ dàn lạnh, dàn nóng; tư vấn nếu ống thoát gắn chưa phù hợp (võng, đưa vào cống)", pick: true, item: "B33" },
     { t: "Kiểm tra rò rỉ môi chất ở vị trí kết nối, đầu van dịch vụ; kiểm tra rò rỉ điện", pick: true, item: "B33" }, { t: "Thu hồi môi chất trên dây đồng hồ đúng kỹ thuật, gắn lại nắp chụp van, thử xì lại", pick: true, item: "B33" },

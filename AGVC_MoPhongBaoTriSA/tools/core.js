@@ -109,6 +109,7 @@ SIM.submit = function () {
   r.innerHTML = "<div class='rhead " + (passed ? "p" : "f") + "'><div class='big'>" + fmt(s10, 1) + "<small>/10</small></div><div><b>" + (passed ? "ĐẠT" : "CHƯA ĐẠT") + "</b><br>" + (SIM.extraNote || ("Điểm tiêu chí: " + s.got + "/" + s.tot)) + "<br>" + (sent ? "✅ Điểm đã được gửi về sổ điểm LMS." : "Kết quả được lưu vào lịch sử trên trình duyệt này.") + "<br>Thời gian làm bài: " + SIM.sessionTime() + "</div></div>" +
     "<h3>Bảng đánh giá chi tiết</h3><table class='rep'><tr><th>Tiêu chí</th><th>Điểm chuẩn</th><th>Đạt được</th><th>Nhận xét</th></tr>" + rows + "</table><p class='note'>Có thể đóng cửa sổ này. " + (SIM.mode === "learn" ? "Vào lại hoạt động để làm lần mới – LMS lấy lần có điểm cao nhất." : "") + "</p>";
   $("app").style.display = "none"; window.scrollTo(0, 0);
+  if (SIM.reportExtra) { try { r.insertAdjacentHTML("beforeend", SIM.reportExtra(SIM.st) || ""); } catch (e) {} }
   if (SIM.onReport) SIM.onReport(s10, passed, s);
 };
 

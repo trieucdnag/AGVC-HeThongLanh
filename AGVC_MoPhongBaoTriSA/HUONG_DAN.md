@@ -48,6 +48,11 @@ Cũng có thể mở thẳng `bao_tri_sa.html` bằng trình duyệt, không c�
 Mỗi bài có chế độ **Luyện tập** (gợi ý, giải thích lỗi) và **Kiểm tra** (không gợi ý). Sau khi nộp bài: bảng đánh giá chi tiết,
 **Làm lại**, **In / lưu PDF**; kết quả lưu trong lịch sử trên trình duyệt.
 
+**Bảng đo thông số bảo trì** theo mẫu tham khảo của Daikin (slide 98): thứ tự, vị trí, nhãn hiệu – model – serial; nhiệt độ gió vào / ra
+dàn lạnh và dàn nóng, áp suất đường về (kgf/cm²), dòng điện hoạt động (A), điện áp (V) – mỗi đại lượng có cột **Trước BT** và **Sau BT**;
+mã lỗi, tổng quan, ghi chú. Người học ghi cột Trước BT ở bài 1, cột Sau BT ở bài 4 (đồng hồ gas chỉ MPa, ghi bảng đổi sang kgf/cm²:
+1 MPa ≈ 10,2 kgf/cm²); bảng đầy đủ đúng mẫu Daikin được in ở cuối báo cáo kết quả.
+
 > Số liệu đo (nhiệt độ gió, áp suất hút, dòng điện) là số liệu mô phỏng để luyện kỹ năng ghi bảng và nhận định, không phải số liệu
 > kỹ thuật của một model cụ thể.
 
