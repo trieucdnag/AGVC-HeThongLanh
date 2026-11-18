@@ -1,8 +1,8 @@
-# AGVC_MoPhongMoiChat – Mô phỏng dòng môi chất trong hệ thống lạnh 4 thiết bị
+# AGVC_MoPhongHeThongLanhCoBan – Mô phỏng hệ thống lạnh cơ bản
 
 **Tác giả:** ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
-![](../docs/images/sodo_mophong_moichat.png)
+![](../docs/images/sodo_mophong_hethonglanh_coban.png)
 
 Hệ thống lạnh một cấp gồm 4 thiết bị: **máy nén** (pittông, rô-to lăn hoặc xoắn ốc), **dàn ngưng tụ giải nhiệt gió**,
 **van tiết lưu tay**, **dàn bay hơi làm lạnh không khí**.
@@ -29,21 +29,21 @@ tk = 48 °C, SH = 5 K, SC = 5 K; gió vào dàn lạnh 27 °C, dàn nóng 35 °C
 |---|---|
 | Repository | `trieucdnag/AGVC-HeThongLanh` |
 | Branch | `main` |
-| Main file path | `AGVC_MoPhongMoiChat/app.py` |
-| App URL (gợi ý) | `agvc-mophongmoichat` |
+| Main file path | `AGVC_MoPhongHeThongLanhCoBan/app.py` |
+| App URL (gợi ý) | `agvc-mophonghethonglanhcoban` |
 | Python version | 3.12 |
 
 ## Chạy trên máy
 ```bash
-cd AGVC_MoPhongMoiChat
+cd AGVC_MoPhongHeThongLanhCoBan
 pip install -r requirements.txt
 python -m streamlit run app.py --server.port 8530
 ```
-Hoặc mở thẳng `mophong_moichat.html` bằng trình duyệt.
+Hoặc mở thẳng `mophong_hethonglanh_coban.html` bằng trình duyệt.
 
 ## Dựng lại trang
 ```bash
 cd tools
 python gen.py     # bảng tính chất môi chất (CoolProp) → data.json
-python build.py   # template.html + model.js + data.json + logo → ../mophong_moichat.html
+python build.py   # template.html + model.js + data.json + logo → ../mophong_hethonglanh_coban.html
 ```

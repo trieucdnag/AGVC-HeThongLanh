@@ -1,6 +1,6 @@
-"""AGVC – Mô phỏng dòng môi chất trong hệ thống lạnh 4 thiết bị.
+"""AGVC – Mô phỏng hệ thống lạnh cơ bản (dòng môi chất trong hệ thống lạnh 4 thiết bị).
 
-Hiển thị trang mô phỏng dựng sẵn (mophong_moichat.html): máy nén (pittông / rô-to lăn / xoắn ốc, có mặt cắt bên trong),
+Hiển thị trang mô phỏng dựng sẵn (mophong_hethonglanh_coban.html): máy nén (pittông / rô-to lăn / xoắn ốc, có mặt cắt bên trong),
 dàn ngưng tụ giải nhiệt gió, van tiết lưu tay, dàn bay hơi làm lạnh không khí; màu ống theo trạng thái môi chất,
 áp suất – nhiệt độ từng điểm; chỉnh quạt, độ bẩn dàn, độ mở van, nhiệt độ không khí vào; đồ thị lgP-h, bảng điểm nút,
 so sánh với chế độ chuẩn, tính toán nhiệt thế số, chẩn đoán.
@@ -14,7 +14,7 @@ import streamlit.components.v1 as components
 
 HERE = Path(__file__).parent
 
-st.set_page_config(page_title="AGVC – Mô phỏng dòng môi chất trong hệ thống lạnh", page_icon="❄️",
+st.set_page_config(page_title="AGVC – Mô phỏng hệ thống lạnh cơ bản", page_icon="❄️",
                    layout="wide", initial_sidebar_state="collapsed")
 
 st.markdown(
@@ -30,7 +30,7 @@ st.markdown(
 
 @st.cache_data(show_spinner=False)
 def trang_mo_phong() -> str:
-    return (HERE / "mophong_moichat.html").read_text(encoding="utf-8")
+    return (HERE / "mophong_hethonglanh_coban.html").read_text(encoding="utf-8")
 
 
 if hasattr(st, "iframe"):
