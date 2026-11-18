@@ -667,8 +667,8 @@ function buildPit(g){
   CM.plD = el('rect', {x:cx + 6, y:32, width:PIT.bore/2 - 2, height:44, fill:'var(--hot)', opacity:.75}, g);
   el('rect', {x:cx - 4, y:28, width:8, height:56, fill:'var(--steel2)'}, g);
   tx(g, x0 - 20, 50, 'Khoang hút', 'sm', 'end'); tx(g, x1 + 20, 50, 'Khoang đẩy', 'sm');
-  CM.plSt = [tx(g, x0 + 34, 50, '', 'mono', 'middle'), tx(g, x0 + 34, 66, '', 'mono', 'middle')];
-  CM.plDt = [tx(g, x1 - 34, 50, '', 'mono', 'middle'), tx(g, x1 - 34, 66, '', 'mono', 'middle')];
+  CM.plSt = [tx(g, x0 + 34, 46, '', 'mono', 'middle'), tx(g, x0 + 34, 60, '', 'mono', 'middle')];
+  CM.plDt = [tx(g, x1 - 34, 46, '', 'mono', 'middle'), tx(g, x1 - 34, 60, '', 'mono', 'middle')];
   for(const t of [...CM.plSt, ...CM.plDt]){ t.style.fill = '#fff'; t.style.fontSize = '11.5px'; t.style.fontWeight = '700'; }
   el('path', {d:`M${x0-60} 54H${x0-14}`, stroke:'var(--suc)', 'stroke-width':6}, g);
   el('path', {d:`M${x1+14} 54H${x1+60}`, stroke:'var(--hot)', 'stroke-width':6}, g);
@@ -682,6 +682,7 @@ function buildPit(g){
   // lá van hút (mở xuống phía xi lanh), lá van đẩy (mở lên khoang đẩy)
   CM.vS = el('rect', {x:cx - 58, y:92, width:34, height:4, fill:'var(--ink)'}, g);
   CM.vD = el('rect', {x:cx + 24, y:80, width:34, height:4, fill:'var(--ink)'}, g);
+  el('path', {d:`M${cx + 58} 77L${cx + 33} 66`, stroke:'var(--steel2)', 'stroke-width':4, 'stroke-linecap':'round'}, g);   // cữ chặn lá van đẩy
   // pittông, thanh truyền, trục khuỷu
   CM.pis = el('g', {}, g);
   el('rect', {x:x0 + 2, y:0, width:PIT.bore - 4, height:62, rx:4, fill:'var(--steel2)', stroke:'var(--eqs)', 'stroke-width':1.5}, CM.pis);
@@ -800,7 +801,7 @@ function animCmp(dt){
     for(const r of [CM.rod, CM.rod2]){ r.setAttribute('x1', PIT.cx); r.setAttribute('y1', pinY); r.setAttribute('x2', PIT.cx + sx); r.setAttribute('y2', PIT.cy + sy); }
     CM.cp.setAttribute('cx', PIT.cx + sx); CM.cp.setAttribute('cy', PIT.cy + sy);
     CM.gas.setAttribute('height', Math.max(py - 92, 1).toFixed(1)); CM.gas.setAttribute('fill', run ? cylColor(fOf(st.p)) : 'var(--suc)');
-    CM.vS.setAttribute('transform', st.sO ? `rotate(22 ${PIT.cx - 58} 94)` : ''); CM.vD.setAttribute('transform', st.dO ? `rotate(-22 ${PIT.cx + 58} 82)` : '');
+    CM.vS.setAttribute('transform', st.sO ? `rotate(22 ${PIT.cx - 58} 94)` : ''); CM.vD.setAttribute('transform', st.dO ? `rotate(24 ${PIT.cx + 58} 82)` : '');
     CM.cylT.setAttribute('y', Math.min(py - 6, 92 + (py - 92)/2 + 5).toFixed(1));
     CM.cylT.textContent = (py - 92) > 18 ? `${fm(st.p, 1)} bar · ${fm(tOf(st.p), 0)} °C` : '';
     CM.plSt[0].textContent = `${fm(R.p0, 2)} bar`; CM.plSt[1].textContent = `${fm(R.T1a, 1)} °C`; CM.plDt[0].textContent = `${fm(R.pk, 2)} bar`; CM.plDt[1].textContent = `${fm(R.T2c, 1)} °C`;
