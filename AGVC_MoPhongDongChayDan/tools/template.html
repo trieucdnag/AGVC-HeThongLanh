@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AGVC – Mô phỏng dòng chảy môi chất trong dàn bay hơi và dàn ngưng tụ</title>
+<!-- Nguồn: tools/template.html + tools/model.js → python tools/gen.py → python tools/build.py → mophong_dongchay_dan.html -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#e9edf0; --surface:#ffffff; --ink:#18212a; --muted:#5a6873; --line:#c8d0d6; --accent:#245b8f; --accent-ink:#ffffff;
+  --svgbg:#f6f8f9; --eq:#e1e7ec; --eqs:#5f6e79; --pipeo:#4b5862; --tagb:#ffffff; --steel:#c3ccd3; --steel2:#9aa6af;
+  --hot:#e03131; --cond:#f76707; --liq:#f0a400; --wet:#1c7ed6; --suc:#0ca678; --mid:#d6336c; --cu:#b87333;
+  --lowsh:#d3f9e8; --highsh:#ffe3e3; --dirt:#7a5a2f;
+  --ok:#2f9e44; --warn:#e8900c; --crit:#e03131;
+  --f-disp:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#11161a; --surface:#192026; --ink:#e4eaee; --muted:#97a6b0; --line:#2b353d; --accent:#6ea8e0; --accent-ink:#0d1418;
+  --svgbg:#151b20; --eq:#26303a; --eqs:#8f9eaa; --pipeo:#0a0e11; --tagb:#1d252c; --steel:#3a4650; --steel2:#56636e;
+  --hot:#ff5f5f; --cond:#ff9a3c; --liq:#ffcd3c; --wet:#58b8ff; --suc:#3ae0a1; --mid:#ff7ad9; --cu:#c98549;
+  --lowsh:#123328; --highsh:#3a1a1d; --dirt:#a07a45;
+  --ok:#51cf66; --warn:#ffa94d; --crit:#ff6b6b; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;padding:18px 16px 32px}
+.wrap{max-width:1680px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-disp);font-weight:700;margin:0;letter-spacing:.01em;text-wrap:balance}
+h2{font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+h3{font-size:16px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+header.top h1{font-size:clamp(26px,3vw,38px);line-height:1.05;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.brand img{width:56px;height:56px;object-fit:contain}
+.school{font-family:var(--f-disp);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase}
+.eyebrow{font-size:12.5px;color:var(--muted)}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:92ch}
+.credit{font-size:12.5px;color:var(--muted);text-align:right}
+.credit b{color:var(--ink);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.pill{font-family:var(--f-disp);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:999px;border:2px solid currentColor;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill.s-run{color:var(--ok)} .pill.s-trans{color:var(--accent)} .pill.s-idle{color:var(--muted)} .pill.s-warn{color:var(--warn)} .pill.s-flt{color:var(--crit)}
+.pill.s-flt::before,.pill.s-warn::before{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 13px/1 var(--f-body);padding:8px 11px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.btn{font:600 13px/1 var(--f-body);padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{background:var(--crit);color:#fff;border-color:var(--crit)}
+.btn[hidden]{display:none}
+.sel{font:600 14px var(--f-body);padding:7px 30px 7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.refinfo{flex-basis:100%;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+.refinfo b{color:var(--ink)} .refinfo .w{color:var(--warn);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lbl{font-size:12.5px;color:var(--muted)}
+.row1{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;align-items:start}
+.row2{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;align-items:start}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:1180px){.row1,.row2,.row3{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.dia{background:var(--svgbg);border-radius:6px}
+/* bảng điều khiển */
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl section{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.ctl section:first-child{border-top:0;padding-top:0}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.sl label{font-size:13px;font-weight:600}
+.sl output{font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.ticks{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-4px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kpi div{background:var(--svgbg);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
+.kpi small{display:block;font-size:11px;color:var(--muted);line-height:1.2}
+.kpi b{font-family:var(--f-mono);font-size:15px;font-variant-numeric:tabular-nums}
+.kpi i{font-style:normal;font-size:11px;color:var(--muted)}
+ul.diag{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.diag li{border-left:4px solid var(--ok);background:var(--svgbg);padding:5px 8px;border-radius:0 6px 6px 0;font-size:13px}
+ul.diag li.w{border-color:var(--warn)} ul.diag li.c{border-color:var(--crit)}
+ul.diag li b{display:block}
+/* màu chế độ dòng chảy (thứ tự cố định, đã kiểm tra phân biệt mù màu) */
+:root{--r-Sl:#2a78d6;--r-SSW:#e87ba4;--r-I:#eb6834;--r-SW:#1baf7a;--r-S:#008300;--r-A:#6250d6;--r-D:#eda100;--r-M:#e34948;--r-L:#6b7780;--r-V:#b9c2c9;
+  --liqf:#3d8fe0;--liqf2:#1f5fa8;--vapw:#dde8f1;--vapsh:#f9cfcf;--vapss:#c6ecd8;--tube:#b87333;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--grid:#e3e8eb}
+@media (prefers-color-scheme: dark){:root{--r-Sl:#3987e5;--r-SSW:#d55181;--r-I:#d95926;--r-SW:#199e70;--r-S:#0ca30c;--r-A:#9085e9;--r-D:#c98500;--r-M:#e66767;--r-L:#8a969f;--r-V:#4c5861;
+  --liqf:#3987e5;--liqf2:#9cc7f5;--vapw:#2c3944;--vapsh:#4a272b;--vapss:#1b4030;--tube:#c98549;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--grid:#26303a}}
+.row1{grid-template-columns:minmax(0,1fr) 380px}
+.row4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:1180px){.row4{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.row4{grid-template-columns:1fr}}
+canvas#coil{display:block;width:100%;background:var(--svgbg);border-radius:6px;cursor:crosshair;touch-action:none}
+.ch{background:var(--svgbg);border-radius:6px}
+.ch .ax{stroke:var(--muted);stroke-width:1}
+.ch .gr{stroke:var(--grid);stroke-width:1}
+.ch .tk{font:500 11px var(--f-body);fill:var(--muted)}
+.ch .ttl{font:600 12.5px var(--f-body);fill:var(--ink)}
+.ch .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ch .pv{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+.ch .hv{stroke:var(--muted);stroke-width:1}
+.ch .lab{font:600 11.5px var(--f-body);fill:var(--ink)}
+.ch .lab2{font:500 11px var(--f-body);fill:var(--muted)}
+.ch .reg{font:700 12px var(--f-disp);letter-spacing:.04em;fill:var(--ink);opacity:.75}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;max-width:280px}
+#tip b{font-family:var(--f-mono)} #tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.rleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:8px}
+.rleg span{display:inline-flex;align-items:center;gap:5px}
+.rleg i{width:16px;height:9px;border-radius:2px;display:inline-block}
+.rleg b{font-family:var(--f-disp);font-size:13px;color:var(--ink);letter-spacing:.03em}
+.probe{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:760px){.probe{grid-template-columns:1fr}}
+.vt td{padding:3px 6px}
+.segbar{display:flex;height:22px;border-radius:4px;overflow:hidden;gap:2px;background:var(--surface)}
+.segbar div{height:100%;display:flex;align-items:center;justify-content:center;font:700 11px var(--f-disp);color:#fff;letter-spacing:.03em;min-width:2px}
+details.th{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details.th summary{cursor:pointer;font-family:var(--f-disp);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.04em}
+details.th h4{margin:14px 0 4px;font-size:14px}
+details.th p,details.th li{font-size:13.5px;max-width:110ch}
+.eqn{font-family:var(--f-mono);font-size:12.5px;background:var(--svgbg);border-left:3px solid var(--accent);padding:5px 9px;margin:4px 0;overflow-x:auto;white-space:nowrap}
+.mini{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kpi{grid-template-columns:repeat(3,1fr)} .kpi b{font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.hidden{display:none !important}
+/* bảng */
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:12px}
+td:first-child,th:first-child,td.l,th.l{text-align:left}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+td.up{color:var(--crit)} td.dn{color:var(--wet)}
+.tw{overflow-x:auto}
+.fx{display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.fx div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.fx b{font-family:var(--f-mono)}
+.fx .ok{color:var(--ok);font-weight:600}
+.note{font-size:12.5px;color:var(--muted)}
+.cmpnote{font-size:13px;display:flex;flex-direction:column;gap:4px;margin-top:8px}
+footer{font-size:12px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang">
+      <div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện – Bộ môn Điện lạnh · Bộ phần mềm AGVC</div></div></div>
+    <h1>Mô phỏng dòng chảy môi chất trong dàn bay hơi và dàn ngưng tụ</h1>
+    <p>Cơ học lưu chất dòng hai pha lỏng – hơi trong ống nằm ngang: chế độ dòng chảy (bản đồ Wojtan – Thome, El Hajal – Thome – Cavallini), hệ số rỗng, vận tốc từng pha, tổn thất áp suất ma sát – gia tốc – co chữ U, hệ số tỏa nhiệt và độ khô dọc một nhánh ống của dàn ống cánh giải nhiệt / làm lạnh không khí.</p>
+  </div>
+  <div class="credit">Tác giả: <b>ThS. Lê Vĩnh Triều</b><br>Trưởng bộ môn Điện lạnh</div>
+</header>
+
+<div class="card bar">
+  <span class="pill s-run" id="pill">Đang tính</span>
+  <div class="grp"><span class="lbl">Thiết bị</span><div class="seg" id="sMode"><button data-v="evap" aria-pressed="true">Dàn bay hơi</button><button data-v="cond" aria-pressed="false">Dàn ngưng tụ</button></div></div>
+  <div class="grp"><label class="lbl" for="selRef">Môi chất</label><select id="selRef" class="sel"></select></div>
+  <div class="grp"><label class="lbl" for="selDp">Tổn thất ma sát hai pha</label><select id="selDp" class="sel">
+    <option value="MSH">Müller-Steinhagen – Heck</option><option value="Friedel">Friedel</option><option value="LM">Lockhart – Martinelli (Chisholm)</option></select></div>
+  <div class="grp" id="gTxv"><span class="lbl">Lưu lượng</span><div class="seg" id="sTxv"><button data-v="0" aria-pressed="true">ṁ cố định</button><button data-v="1" aria-pressed="false">Van TXV giữ độ quá nhiệt</button></div></div>
+  <div class="grp"><button class="btn" id="bDef">Về mặc định</button><button class="btn" id="bCsv">Xuất CSV</button></div>
+  <div class="refinfo" id="refInfo"></div>
+</div>
+
+<div class="row1">
+  <div class="card">
+    <div class="mini" style="justify-content:space-between;margin-bottom:8px">
+      <h2 id="hCoil">Một nhánh ống của dàn bay hơi – hoạt cảnh dòng chảy bên trong</h2>
+      <div class="mini"><span class="lbl">Hoạt cảnh chậm</span><div class="seg" id="sSlow"><button data-v="10" aria-pressed="false">×10</button><button data-v="25" aria-pressed="false">×25</button><button data-v="50" aria-pressed="true">×50</button><button data-v="150" aria-pressed="false">×150</button></div>
+      <button class="btn" id="bPause">Tạm dừng</button></div>
+    </div>
+    <canvas id="coil" height="560" aria-label="Hoạt cảnh dòng môi chất hai pha trong các lượt ống của một nhánh dàn"></canvas>
+    <div class="rleg" id="rleg"></div>
+    <div class="sl" style="margin-top:10px"><label for="rProbe">Đầu dò – vị trí dọc ống (bấm lên hình để chọn)</label><output id="oProbe"></output>
+      <input type="range" id="rProbe" min="0" max="1000" value="300"></div>
+  </div>
+  <div class="card ctl" id="ctl"></div>
+</div>
+
+<div class="row2">
+  <div class="card">
+    <h2>Đầu dò: mặt cắt ống và thông số tại chỗ</h2>
+    <div class="probe" style="margin-top:8px">
+      <div><svg id="xsec" class="dia" viewBox="0 0 240 260" role="img" aria-label="Mặt cắt ngang ống tại vị trí đầu dò"></svg>
+        <div class="note" id="xsecNote" style="margin-top:4px"></div></div>
+      <div class="tw"><table class="vt" id="tProbe"></table></div>
+    </div>
+    <h3 style="margin-top:12px">Tính toán thế số tại đầu dò</h3>
+    <div class="fx" id="fxProbe" style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <h2 id="hMap">Bản đồ chế độ dòng chảy G – x</h2>
+    <div class="note" id="mapNote" style="margin:4px 0 8px"></div>
+    <svg id="map" class="ch" viewBox="0 0 640 430" role="img" aria-label="Bản đồ chế độ dòng chảy theo mật độ dòng khối G và độ khô x"></svg>
+    <div class="rleg" id="mapLeg"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Diễn biến dọc nhánh ống</h2>
+  <div class="note" style="margin:4px 0 10px">Dải màu phía trên mỗi đồ thị là chế độ dòng chảy; đường gạch đứng là vị trí đầu dò. Rà chuột để đọc giá trị.</div>
+  <div class="row4" id="charts"></div>
+</div>
+
+<div class="card">
+  <h2>Kết quả toàn dàn</h2>
+  <div class="row3" style="margin-top:8px">
+    <div><h3>Chiều dài các chế độ dòng chảy (1 nhánh)</h3><div class="segbar" id="segbar" style="margin:8px 0 4px"></div><div class="note" id="segnote"></div>
+      <h3 style="margin-top:12px">Tổn thất áp suất</h3><div class="tw"><table id="tDp"></table></div></div>
+    <div><h3>So sánh ba tương quan tổn thất ma sát (cùng ṁ)</h3><div class="tw"><table id="tCmp"></table></div>
+      <div class="note" style="margin-top:6px">Các tương quan thực nghiệm cho kết quả chênh nhau 10 – 30 %. Müller-Steinhagen – Heck và Friedel được khuyên dùng cho môi chất lạnh; Lockhart – Martinelli là phương pháp kinh điển, thường cho Δp lớn hơn.</div></div>
+  </div>
+</div>
+
+<div class="row2">
+  <div class="card"><h2>Nhận xét – chẩn đoán thiết kế</h2><ul class="diag" id="diag" style="margin-top:10px"></ul></div>
+  <div class="card">
+    <h2>Quá trình trên đồ thị lgP-h</h2>
+    <svg id="lgph" class="ch" viewBox="0 0 640 430" role="img" aria-label="Quá trình trong dàn trên đồ thị lgP-h"></svg>
+    <div class="note" id="lgphNote"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="mini" style="justify-content:space-between">
+    <h2>Khảo sát thiết kế</h2>
+    <div class="mini"><span class="lbl">Thay đổi</span><div class="seg" id="sSweep"><button data-v="nc" aria-pressed="true">Số nhánh</button><button data-v="od" aria-pressed="false">Đường kính ống</button><button data-v="L" aria-pressed="false">Chiều dài nhánh</button><button data-v="Qdm" aria-pressed="false">Năng suất định mức</button></div></div>
+  </div>
+  <div class="note" id="swNote" style="margin:4px 0 10px"></div>
+  <div class="row4" id="swCharts"></div>
+</div>
+
+<details class="th" id="theory">
+<summary>Cơ sở lý thuyết – cơ học lưu chất dòng hai pha trong ống</summary>
+<h4>1. Các đại lượng cơ bản</h4>
+<p>Mật độ dòng khối (lưu lượng khối lượng trên một đơn vị tiết diện) quyết định chế độ dòng chảy: tăng số nhánh thì G giảm, giảm đường kính thì G tăng.</p>
+<div class="eqn">G = ṁ<sub>nhánh</sub> / A ;  A = π·d²/4 ;  ṁ<sub>nhánh</sub> = ṁ / n<sub>nhánh</sub>   [kg/(m²·s)]</div>
+<div class="eqn">x = (h − h') / (h" − h') ;  ε = A<sub>hơi</sub> / A  (hệ số rỗng) ;  u<sub>L</sub> = G(1−x) / [ρ'(1−ε)] ;  u<sub>V</sub> = G·x / (ρ"·ε) ;  S = u<sub>V</sub> / u<sub>L</sub> (hệ số trượt)</div>
+<p>Hơi nhẹ hơn lỏng hàng chục lần nên chảy nhanh hơn lỏng (S &gt; 1): hệ số rỗng thực ε luôn nhỏ hơn hệ số rỗng đồng nhất ε<sub>H</sub>.</p>
+<div class="eqn">ε<sub>H</sub> = [1 + (1−x)/x · ρ"/ρ']⁻¹   (mô hình đồng nhất, S = 1)</div>
+<div class="eqn">ε<sub>RA</sub> = x/ρ" · { [1 + 0,12(1−x)]·[x/ρ" + (1−x)/ρ'] + 1,18(1−x)[g·σ(ρ'−ρ")]<sup>0,25</sup> / (G·ρ'<sup>0,5</sup>) }⁻¹   (Rouhani – Axelsson, dạng Steiner; dùng khi sôi)</div>
+<div class="eqn">ε = (ε<sub>H</sub> − ε<sub>RA</sub>) / ln(ε<sub>H</sub>/ε<sub>RA</sub>)   (El Hajal – Thome – Cavallini; dùng khi ngưng)</div>
+<h4>2. Chế độ dòng chảy trong ống nằm ngang</h4>
+<ul>
+<li><b>S – Phân tầng:</b> lỏng chảy dưới đáy, hơi phía trên, mặt phân cách phẳng (G nhỏ).</li>
+<li><b>SW – Phân tầng gợn sóng:</b> mặt phân cách có sóng; phần trên vách khô (sôi) hoặc chỉ có màng ngưng mỏng chảy xuống (ngưng).</li>
+<li><b>Sl – Dòng nút, Sl+SW, I – Gián đoạn:</b> nút lỏng lấp đầy tiết diện xen kẽ bọt hơi dài; x nhỏ hơn x<sub>IA</sub>.</li>
+<li><b>A – Hình khuyên:</b> màng lỏng bao quanh vách (dày ở đáy), lõi hơi tốc độ cao mang theo giọt lỏng; x ≥ x<sub>IA</sub>, G lớn.</li>
+<li><b>D – Khô vách, M – Sương mù:</b> màng lỏng bị xé, vách khô dần, chỉ còn giọt lỏng trong hơi; hệ số tỏa nhiệt giảm mạnh.</li>
+</ul>
+<div class="eqn">x<sub>IA</sub> = [0,2914·(ρ"/ρ')<sup>−1/1,75</sup>·(μ'/μ")<sup>−1/7</sup> + 1]⁻¹   (ứng với X<sub>tt</sub> = 0,34)</div>
+<div class="eqn">G<sub>wavy</sub> = {16·A<sub>VD</sub>³·g·d·ρ'·ρ" / [x²·π²·(1−(2h<sub>LD</sub>−1)²)<sup>0,5</sup>] · [π²/(25h<sub>LD</sub>²)·(1−x)<sup>−F1(q)</sup>·(We/Fr)<sub>L</sub><sup>−F2(q)</sup> + 1]}<sup>0,5</sup> + 50 − 75·e<sup>−(x²−0,97)²/[x(1−x)]</sup></div>
+<div class="eqn">G<sub>strat</sub> = {226,3²·A<sub>LD</sub>·A<sub>VD</sub>²·ρ"(ρ'−ρ")·μ'·g / [x²(1−x)·π³]}<sup>1/3</sup>   ; F1 = 646(q/q<sub>th</sub>)² + 64,8(q/q<sub>th</sub>) ; F2 = 18,8(q/q<sub>th</sub>) + 1,023</div>
+<p>A<sub>LD</sub>, A<sub>VD</sub>, h<sub>LD</sub> – diện tích pha lỏng, pha hơi, chiều cao lớp lỏng không thứ nguyên, tính từ ε và góc phân tầng θ<sub>strat</sub> (xấp xỉ Biberg). q<sub>th</sub> = 0,131·ρ"<sup>0,5</sup>[g(ρ'−ρ")σ]<sup>0,25</sup>·r – dòng nhiệt tới hạn Kutateladze. Khi ngưng (bản đồ El Hajal) bỏ ảnh hưởng của q và thêm đường sương mù G<sub>mist</sub>.</p>
+<h4>3. Phương trình động lượng – tổn thất áp suất</h4>
+<div class="eqn">−dp/dz = (dp/dz)<sub>ma sát</sub> + (dp/dz)<sub>gia tốc</sub> (+ (dp/dz)<sub>trọng lực</sub> = 0 với ống nằm ngang)</div>
+<div class="eqn">Δp<sub>gia tốc</sub> = G²·{ [x²/(ρ"ε) + (1−x)²/(ρ'(1−ε))]<sub>ra</sub> − [ ]<sub>vào</sub> }   (dàn bay hơi: hơi sinh ra làm dòng tăng tốc → mất áp; dàn ngưng: dòng giảm tốc → hồi áp)</div>
+<div class="eqn">Müller-Steinhagen – Heck:  (dp/dz)<sub>f</sub> = [A + 2(B−A)x]·(1−x)<sup>1/3</sup> + B·x³ ;  A = (dp/dz)<sub>lỏng toàn bộ</sub> ; B = (dp/dz)<sub>hơi toàn bộ</sub></div>
+<div class="eqn">Friedel:  (dp/dz)<sub>f</sub> = φ<sub>lo</sub>²·(dp/dz)<sub>lo</sub> ;  φ<sub>lo</sub>² = E + 3,24·F·H / (Fr<sub>H</sub><sup>0,045</sup>·We<sub>L</sub><sup>0,035</sup>)</div>
+<div class="eqn">Lockhart – Martinelli:  (dp/dz)<sub>f</sub> = φ<sub>L</sub>²·(dp/dz)<sub>L</sub> ;  φ<sub>L</sub>² = 1 + C/X + 1/X² ;  X² = (dp/dz)<sub>L</sub>/(dp/dz)<sub>V</sub> ;  C = 20 (rối – rối) … 5 (tầng – tầng)</div>
+<div class="eqn">Một pha: Δp = f·(L/d)·G²/(2ρ) ;  f – Churchill (mọi chế độ, có độ nhám) ;  co chữ U 180°: Δp = ζ·G²/(2ρ')·[1 + (ρ'/ρ" − 1)(B·x(1−x) + x²)] (Chisholm)</div>
+<div class="eqn">Tổn thất áp suất → giảm nhiệt độ bão hòa:  Δt<sub>s</sub> ≈ Δp·(dT/dp)<sub>s</sub> = Δp·T·(v" − v')/r   (Clapeyron)</div>
+<h4>4. Hệ số tỏa nhiệt phía môi chất</h4>
+<div class="eqn">Sôi (Wojtan – Ursenbacher – Thome):  α = [θ<sub>khô</sub>·α<sub>V</sub> + (2π − θ<sub>khô</sub>)·α<sub>ướt</sub>] / 2π ;  α<sub>ướt</sub> = (α<sub>nb</sub>³ + α<sub>cb</sub>³)<sup>1/3</sup></div>
+<div class="eqn">α<sub>nb</sub> = 0,8·55·p<sub>r</sub><sup>0,12</sup>(−lg p<sub>r</sub>)<sup>−0,55</sup>·M<sup>−0,5</sup>·q<sup>0,67</sup> (Cooper) ;  α<sub>cb</sub> = 0,0133·Re<sub>δ</sub><sup>0,69</sup>·Pr'<sup>0,4</sup>·λ'/δ ;  Re<sub>δ</sub> = 4G(1−x)δ / [(1−ε)μ']</div>
+<div class="eqn">θ<sub>khô</sub> (SW) = θ<sub>strat</sub>·[(G<sub>wavy</sub> − G)/(G<sub>wavy</sub> − G<sub>strat</sub>)]<sup>0,61</sup> ;  vùng khô vách: nội suy α(x<sub>di</sub>) → α<sub>mist</sub>(x<sub>de</sub>)</div>
+<div class="eqn">Ngưng (Thome – El Hajal – Cavallini):  α = [θ·α<sub>màng</sub> + (2π − θ)·α<sub>đối lưu</sub>] / 2π ;  α<sub>đối lưu</sub> = 0,003·Re<sub>L</sub><sup>0,74</sup>·Pr'<sup>0,5</sup>·(λ'/δ)·f<sub>i</sub></div>
+<div class="eqn">α<sub>màng</sub> = 0,728·[ρ'(ρ'−ρ")·g·r·λ'³ / (μ'·d·(t<sub>s</sub> − t<sub>w</sub>))]<sup>1/4</sup> (Nusselt) ;  f<sub>i</sub> = 1 + (u<sub>V</sub>/u<sub>L</sub>)<sup>1/2</sup>·[(ρ'−ρ")gδ²/σ]<sup>1/4</sup></div>
+<div class="eqn">Một pha (làm mát hơi, quá lạnh lỏng, quá nhiệt hơi): Nu = (f/8)(Re−1000)Pr / [1 + 12,7(f/8)<sup>0,5</sup>(Pr<sup>2/3</sup> − 1)] (Gnielinski) ; Re &lt; 2300: Nu = 4,36</div>
+<h4>5. Truyền nhiệt với không khí và cách giải</h4>
+<div class="eqn">q = |t<sub>kk</sub> − t| / (1/α<sub>tr</sub> + 1/(α<sub>kk</sub>·β·η<sub>c</sub>))  [W/m² mặt trong ống] ;  dQ = q·π·d·dz ;  ṁ<sub>nhánh</sub>·dh = ±dQ</div>
+<p>Nhánh ống được chia thành 200 đoạn. Từ trạng thái đầu vào (p, h), mỗi đoạn lần lượt: tra tính chất (bảng CoolProp), xác định chế độ dòng chảy, lặp tính α – q, cập nhật entanpi, trừ tổn thất ma sát, gia tốc và co chữ U để có áp suất đầu ra của đoạn. Giả thiết: các nhánh giống nhau và chia đều lưu lượng, nhiệt độ không khí bằng trung bình qua dàn, η<sub>c</sub> = 0,8, ống đồng trơn nhám 1,5 µm, ζ co U = 0,35; vùng làm mát hơi của dàn ngưng tính như một pha. Kết quả có tính minh họa cho giảng dạy, sai số các tương quan thực nghiệm khoảng ±20–30 %.</p>
+<p class="note">Tài liệu: Wojtan, Ursenbacher, Thome – Int. J. Heat Mass Transfer 48 (2005); El Hajal, Thome, Cavallini – IJHMT 46 (2003); Thome, El Hajal, Cavallini – IJHMT 46 (2003); Müller-Steinhagen, Heck – Chem. Eng. Process. 20 (1986); Friedel (1979); Lockhart, Martinelli (1949); Chisholm (1967, 1980); Gnielinski (1976); Churchill (1977); Thome – Engineering Data Book III (Wolverine Tube).</p>
+</details>
+
+<footer>AGVC – Trường Cao đẳng nghề An Giang · Khoa Điện – Bộ môn Điện lạnh · Tác giả: ThS. Lê Vĩnh Triều · Tính chất môi chất: CoolProp</footer>
+</div>
+<div id="tip"></div>
+
+<script>
+'use strict';
+const DATA = __DATA__;
+__MODEL__
+// =================================================================================================
+// Giao diện
+// =================================================================================================
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, d = 1) => (v == null || !isFinite(v)) ? '–' : v.toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtS = (v, n = 3) => { if (!isFinite(v)) return '–'; const a = Math.abs(v); const d = a === 0 ? 0 : Math.max(0, n - 1 - Math.floor(Math.log10(a))); return fmt(v, Math.min(d, 6)); };
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attr = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attr) e.setAttribute(k, attr[k]); if (parent) parent.appendChild(e); return e; };
+
+const FLUIDS = Object.keys(DATA);
+const FINFO = {
+  R22: 'HCFC, đã loại bỏ dần (Nghị định thư Montreal)', R32: 'HFC, GWP 675, nhóm A2L', R134a: 'HFC, GWP 1430, A1',
+  R410A: 'HFC hỗn hợp gần đẳng phí R32/R125, GWP 2088, A1', R404A: 'HFC hỗn hợp R125/R143a/R134a, GWP 3922, A1',
+  R407C: 'HFC hỗn hợp R32/R125/R134a, độ trượt ≈ 5 K, A1', R290: 'Propan, GWP 3, A3 – cháy được', R600a: 'Isobutan, GWP 3, A3',
+  R1234yf: 'HFO, GWP < 1, A2L', R717: 'Amôniắc, GWP 0, B2L – thực tế dùng ống thép (chỉ để so sánh)',
+};
+const TUBES = [{ od: 7, d: 6.3 }, { od: 9.52, d: 8.7 }, { od: 12.7, d: 11.5 }, { od: 15.88, d: 14.4 }];
+const REGORD = ['L', 'S', 'SW', 'SSW', 'Sl', 'I', 'A', 'D', 'M', 'V'];
+const DEF = {
+  evap: { fl: 'R410A', od: 9.52, L: 6, nc: 3, Lp: 0.6, tin: 7, t3: 40, Qdm: 3.5, tAir: 24, aAir: 55, beta: 18, SH: 5 },
+  cond: { fl: 'R410A', od: 9.52, L: 12, nc: 3, Lp: 0.6, tin: 45, dsh: 30, Qdm: 4.5, tAir: 35, aAir: 60, beta: 18 },
+};
+const UI = { mode: 'evap', dp: 'MSH', txv: false, slow: 50, pause: false, sweep: 'nc', probe: 0.3,
+  P: { evap: { ...DEF.evap }, cond: { ...DEF.cond } } };
+const fcache = {};
+const fluid = n => fcache[n] || (fcache[n] = makeFluid(n, DATA[n]));
+let RES = null, CFG = null;
+
+// ---------------- bảng điều khiển ----------------------------------------------------------------
+const CTL = {
+  evap: [
+    ['Nhánh ống và dàn', [
+      ['od', 'Ống đồng (đường kính ngoài)', 'tube'],
+      ['L', 'Chiều dài 1 nhánh L', 2, 20, 0.5, 'm', 1],
+      ['nc', 'Số nhánh song song', 1, 10, 1, 'nhánh', 0],
+      ['Lp', 'Chiều dài 1 lượt ống (giữa 2 co U)', 0.3, 1.5, 0.05, 'm', 2],
+    ]],
+    ['Môi chất', [
+      ['tin', 'Nhiệt độ bay hơi đầu vào dàn t₀', -30, 15, 0.5, '°C', 1],
+      ['t3', 'Nhiệt độ lỏng trước van tiết lưu t₃', 15, 55, 1, '°C', 0],
+      ['Qdm', 'Năng suất lạnh định mức (để tính ṁ)', 0.5, 15, 0.1, 'kW', 1],
+      ['SH', 'Độ quá nhiệt đặt của van TXV', 2, 12, 0.5, 'K', 1],
+    ]],
+    ['Không khí qua dàn', [
+      ['tAir', 'Nhiệt độ không khí trung bình t_kk', -20, 35, 0.5, '°C', 1],
+      ['aAir', 'Hệ số tỏa nhiệt phía không khí α_kk', 20, 120, 1, 'W/(m²K)', 0],
+      ['beta', 'Hệ số làm cánh β = F_ngoài / F_trong', 6, 30, 0.5, '', 1],
+    ]],
+  ],
+  cond: [
+    ['Nhánh ống và dàn', [
+      ['od', 'Ống đồng (đường kính ngoài)', 'tube'],
+      ['L', 'Chiều dài 1 nhánh L', 2, 30, 0.5, 'm', 1],
+      ['nc', 'Số nhánh song song', 1, 10, 1, 'nhánh', 0],
+      ['Lp', 'Chiều dài 1 lượt ống (giữa 2 co U)', 0.3, 1.5, 0.05, 'm', 2],
+    ]],
+    ['Môi chất', [
+      ['tin', 'Nhiệt độ ngưng tụ đầu vào dàn t_k', 25, 60, 0.5, '°C', 1],
+      ['dsh', 'Độ quá nhiệt hơi nén vào dàn (t₂ − t_k)', 5, 60, 1, 'K', 0],
+      ['Qdm', 'Năng suất nhiệt định mức (để tính ṁ)', 0.5, 20, 0.1, 'kW', 1],
+    ]],
+    ['Không khí qua dàn', [
+      ['tAir', 'Nhiệt độ không khí trung bình t_kk', 15, 50, 0.5, '°C', 1],
+      ['aAir', 'Hệ số tỏa nhiệt phía không khí α_kk', 20, 120, 1, 'W/(m²K)', 0],
+      ['beta', 'Hệ số làm cánh β = F_ngoài / F_trong', 6, 30, 0.5, '', 1],
+    ]],
+  ],
+};
+function buildCtl() {
+  const P = UI.P[UI.mode], box = $('ctl');
+  box.innerHTML = '';
+  for (const [title, items] of CTL[UI.mode]) {
+    const sec = document.createElement('section');
+    sec.innerHTML = `<h3>${title}</h3>`;
+    for (const it of items) {
+      const [k, lab] = it;
+      if (it[2] === 'tube') {
+        const d = document.createElement('div'); d.className = 'sl';
+        d.innerHTML = `<label>${lab}</label><output id="o_${k}"></output><div class="seg" style="grid-column:1/-1" id="seg_od">${TUBES.map(t => `<button data-v="${t.od}" aria-pressed="${t.od === P.od}">Ø${fmt(t.od, t.od % 1 ? 2 : 0)}</button>`).join('')}</div>`;
+        sec.appendChild(d);
+        d.querySelectorAll('button').forEach(b => b.onclick = () => { P.od = +b.dataset.v; d.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); recompute(); });
+        continue;
+      }
+      if (k === 'SH' && !UI.txv) continue;
+      const [, , mn, mx, st, un, dg] = it;
+      const d = document.createElement('div'); d.className = 'sl';
+      d.innerHTML = `<label for="i_${k}">${lab}</label><output id="o_${k}">${fmt(P[k], dg)} ${un}</output><input type="range" id="i_${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}">`;
+      sec.appendChild(d);
+      d.querySelector('input').oninput = e => { P[k] = +e.target.value; $('o_' + k).textContent = fmt(P[k], dg) + ' ' + un; recompute(); };
+    }
+    box.appendChild(sec);
+  }
+  const sec = document.createElement('section');
+  sec.innerHTML = `<h3>Kết quả chính</h3><div class="kpi" id="kpi"></div><div class="note" id="kpiNote"></div>`;
+  box.appendChild(sec);
+}
+
+// ---------------- cấu hình mô phỏng ----------------------------------------------------------------
+function makeCfg(P, mode, over = {}) {
+  P = { ...P, ...over };
+  const F = fluid(P.fl), tube = TUBES.find(t => t.od === P.od) || TUBES[1];
+  const D = tube.d / 1000;
+  let hin, mdot;
+  if (mode === 'evap') {
+    hin = F.liqT(Math.min(P.t3, F.tmax - 1)).hl;
+    const hout = F.sup(P.tin, 5).h;
+    mdot = P.Qdm * 1000 / Math.max(hout - hin, 1e3);
+  } else {
+    hin = F.sup(P.tin, P.dsh).h;
+    const h3 = F.liqT(P.tin - 5).hl;
+    mdot = P.Qdm * 1000 / Math.max(hin - h3, 1e3);
+  }
+  return { F, mode, D, od: P.od, L: P.L, nc: P.nc, Lp: Math.min(P.Lp, P.L), e: 1.5e-6, mdot, tin: P.tin, hin,
+    tAir: P.tAir, aAir: P.aAir, beta: P.beta, eta: 0.8, dp: UI.dp, N: over.N || 200 };
+}
+function run(P, mode, over = {}) {
+  const cfg = makeCfg(P, mode, over);
+  return mode === 'evap' && UI.txv ? simulateTXV(cfg, P.SH) : simulate(cfg);
+}
+
+let pending = false;
+function recompute() {
+  if (pending) return; pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    const P = UI.P[UI.mode];
+    RES = run(P, UI.mode); CFG = RES.cfg;
+    resetParticles();
+    renderAll();
+    scheduleSweep();
+  });
+}
+
+// ---------------- tiện ích vẽ đồ thị (SVG) -------------------------------------------------------------
+function nice(min, max, n = 5) {
+  if (!isFinite(min) || !isFinite(max)) { min = 0; max = 1; }
+  if (max - min < 1e-9) { const d = Math.abs(max) * 0.1 || 1; min -= d; max += d; }
+  const raw = (max - min) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => raw <= s);
+  return { lo: Math.floor(min / step) * step, hi: Math.ceil(max / step) * step, step };
+}
+const tip = $('tip');
+function showTip(ev, html) { tip.innerHTML = html; tip.style.display = 'block'; const x = ev.clientX + 14, y = ev.clientY + 12; tip.style.left = Math.min(x, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.min(y, innerHeight - tip.offsetHeight - 8) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+
+// cfg: {svg, W, H, title, xl, yl, series:[{name,color,pts,dash,fmt}], xr, yr, vline, strip, marks, xfmt, yfmt}
+function chart(o) {
+  const svg = o.svg; svg.innerHTML = '';
+  const W = o.W || 420, H = o.H || 250; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const leg = o.series.length > 1, m = { l: 60, r: 14, t: 24 + (leg ? 16 : 0) + (o.strip ? 12 : 0), b: 36 };
+  let xs = [], ys = [];
+  for (const s of o.series) for (const p of s.pts) { if (isFinite(p[0])) xs.push(p[0]); if (isFinite(p[1])) ys.push(p[1]); }
+  const xr = o.xr || [Math.min(...xs), Math.max(...xs)];
+  let yr = o.yr || [Math.min(...ys), Math.max(...ys)];
+  if (o.y0) yr = [Math.min(0, yr[0]), yr[1]];
+  const ny = nice(yr[0], yr[1], 4), nx = o.xr ? { lo: xr[0], hi: xr[1], step: o.xstep || nice(xr[0], xr[1], 5).step } : nice(xr[0], xr[1], 5);
+  const X = v => m.l + (v - nx.lo) / (nx.hi - nx.lo) * (W - m.l - m.r);
+  const Y = v => H - m.b - (v - ny.lo) / (ny.hi - ny.lo) * (H - m.t - m.b);
+  el('text', { x: m.l, y: 14, class: 'ttl' }, svg).textContent = o.title;
+  for (let v = ny.lo; v <= ny.hi + ny.step * 1e-6; v += ny.step) {
+    el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: 'gr' }, svg);
+    el('text', { x: m.l - 6, y: Y(v) + 4, class: 'tk', 'text-anchor': 'end' }, svg).textContent = (o.yfmt || (v => fmtS(v, 3)))(v);
+  }
+  for (let v = nx.lo; v <= nx.hi + nx.step * 1e-6; v += nx.step) {
+    el('text', { x: X(v), y: H - m.b + 15, class: 'tk', 'text-anchor': 'middle' }, svg).textContent = (o.xfmt || (v => fmtS(v, 3)))(v);
+  }
+  el('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: 'ax' }, svg);
+  el('text', { x: (m.l + W - m.r) / 2, y: H - 4, class: 'tk', 'text-anchor': 'middle' }, svg).textContent = o.xl;
+  el('text', { x: 11, y: (m.t + H - m.b) / 2, class: 'tk', 'text-anchor': 'middle', transform: `rotate(-90 11 ${(m.t + H - m.b) / 2})` }, svg).textContent = o.yl;
+  if (o.strip) for (const s of o.strip) el('rect', { x: X(s[0]), y: m.t - 12, width: Math.max(X(s[1]) - X(s[0]), 0.5), height: 6, fill: s[2] }, svg);
+  const cp = el('clipPath', { id: 'c' + svg.id }, el('defs', {}, svg));
+  el('rect', { x: m.l, y: m.t - 2, width: W - m.l - m.r, height: H - m.t - m.b + 4 }, cp);
+  const g = el('g', { 'clip-path': `url(#c${svg.id})` }, svg);
+  for (const s of o.series) {
+    let d = '', pen = false;
+    for (const p of s.pts) { if (!isFinite(p[1])) { pen = false; continue; } d += (pen ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); pen = true; }
+    el('path', { d, class: 'ln', stroke: s.color, 'stroke-dasharray': s.dash || '' }, g);
+    if (s.dots) for (const p of s.pts) if (isFinite(p[1])) el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4, fill: s.color, stroke: css('--svgbg'), 'stroke-width': 2 }, g);
+  }
+  if (o.marks) for (const k of o.marks) el('circle', { cx: X(k[0]), cy: Y(k[1]), r: 5.5, fill: 'none', stroke: css('--ink'), 'stroke-width': 2 }, g);
+  if (o.vline != null) el('line', { x1: X(o.vline), x2: X(o.vline), y1: m.t, y2: H - m.b, class: 'pv' }, svg);
+  // chú thích (≥ 2 chuỗi)
+  if (leg) {
+    let lx = m.l;
+    for (const s of o.series) {
+      el('line', { x1: lx, x2: lx + 16, y1: 27, y2: 27, stroke: s.color, 'stroke-width': 3, 'stroke-dasharray': s.dash || '' }, svg);
+      const t = el('text', { x: lx + 21, y: 31, class: 'lab2' }, svg); t.textContent = s.name;
+      lx += 21 + t.getComputedTextLength() + 16;
+    }
+  }
+  // lớp rà chuột
+  const hl = el('line', { y1: m.t, y2: H - m.b, class: 'hv', visibility: 'hidden' }, svg);
+  const hit = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
+  hit.addEventListener('mousemove', ev => {
+    const r = svg.getBoundingClientRect(), vx = (ev.clientX - r.left) / r.width * W;
+    const xv = nx.lo + (vx - m.l) / (W - m.l - m.r) * (nx.hi - nx.lo);
+    hl.setAttribute('x1', vx); hl.setAttribute('x2', vx); hl.setAttribute('visibility', 'visible');
+    let html = `<div>${o.xl}: <b>${(o.xfmt || (v => fmtS(v, 3)))(xv)}</b></div>`;
+    for (const s of o.series) {
+      let best = null, bd = 1e99; for (const p of s.pts) { const d = Math.abs(p[0] - xv); if (d < bd) { bd = d; best = p; } }
+      if (best) html += `<div><i style="background:${s.color}"></i>${s.name}: <b>${(s.fmt || (v => fmtS(v, 3)))(best[1])}</b></div>`;
+    }
+    if (o.tipExtra) html += o.tipExtra(xv);
+    showTip(ev, html);
+  });
+  hit.addEventListener('mouseleave', () => { hl.setAttribute('visibility', 'hidden'); hideTip(); });
+  if (o.onClick) hit.addEventListener('click', ev => { const r = svg.getBoundingClientRect(), vx = (ev.clientX - r.left) / r.width * W; o.onClick(nx.lo + (vx - m.l) / (W - m.l - m.r) * (nx.hi - nx.lo)); });
+  return { X, Y, m, W, H, nx, ny };
+}
+
+// ---------------- vẽ toàn bộ --------------------------------------------------------------------------
+const regColor = r => css('--r-' + r);
+const regName = r => REG[r] ? REG[r].ten : r;
+const regCode = r => REG[r] ? REG[r].c : r;
+function probeSeg() { const R = RES; const z = UI.probe * CFG.L; let i = Math.min(Math.floor(z / R.dz), R.seg.length - 1); return R.seg[Math.max(i, 0)]; }
+
+function renderAll() {
+  const R = RES, P = UI.P[UI.mode], ev = UI.mode === 'evap', F = CFG.F;
+  $('hCoil').textContent = `Một nhánh ống của ${ev ? 'dàn bay hơi' : 'dàn ngưng tụ'} – hoạt cảnh dòng chảy bên trong`;
+  $('gTxv').classList.toggle('hidden', !ev);
+  const s0 = F.sat(R.pin);
+  $('refInfo').innerHTML = `<b>${F.name}</b> – ${FINFO[F.name] || ''} · Tới hạn ${fmt(F.dome.tc, 1)} °C / ${fmt(F.dome.pc, 1)} bar · M = ${fmt(F.M, 2)} g/mol · Đầu vào: p = ${fmt(R.pin / 1e5, 2)} bar, ρ' = ${fmt(s0.rl, 0)} kg/m³, ρ" = ${fmt(s0.rv, 2)} kg/m³, ρ'/ρ" = ${fmt(s0.rl / s0.rv, 0)}, σ = ${fmt(s0.sg * 1000, 2)} mN/m`
+    + (F.name === 'R407C' ? ' · <span class="w">Môi chất có độ trượt nhiệt độ: t đầu vào là nhiệt độ điểm sương.</span>' : '');
+  // pill
+  const pill = $('pill');
+  const bad = R.warn || (ev && R.out.ph !== 'V') || (!ev && R.out.ph !== 'L');
+  pill.className = 'pill ' + (R.warn ? 's-flt' : bad ? 's-warn' : 's-run');
+  pill.textContent = R.warn ? 'Vượt giới hạn' : ev ? (R.out.ph === 'V' ? 'Ra hơi quá nhiệt' : 'Ra còn lỏng!') : (R.out.ph === 'L' ? 'Ra lỏng quá lạnh' : 'Ra chưa ngưng hết!');
+  kpis(); drawLegend(); renderProbe(); renderMap(); renderCharts(); renderSummary(); renderLgph();
+  $('oProbe').textContent = `z = ${fmt(UI.probe * CFG.L, 2)} m / ${fmt(CFG.L, 1)} m`;
+}
+
+function kpis() {
+  const R = RES, ev = UI.mode === 'evap', k = $('kpi'); if (!k) return;
+  const dts = R.tdIn - R.tdOut;
+  const outTxt = ev ? (R.out.ph === 'V' ? `SH = ${fmt(R.SH, 1)} K` : `x = ${fmt(R.out.x, 3)}`) : (R.out.ph === 'L' ? `SC = ${fmt(R.SC, 1)} K` : `x = ${fmt(R.out.x, 3)}`);
+  const items = [
+    [ev ? 'Năng suất lạnh Q₀' : 'Nhiệt thải Q_k', fmt(R.Q / 1000, 2), 'kW'],
+    ['Lưu lượng ṁ (cả dàn)', fmt(CFG.mdot * 1000, 1), 'g/s'],
+    ['Mật độ dòng khối G', fmt(R.G, 0), 'kg/(m²s)'],
+    ['Tổn thất áp suất Δp', fmt(R.dp / 1000, 2), 'kPa'],
+    ['Giảm t bão hòa Δt_s', fmt(dts, 2), 'K'],
+    ['Trạng thái ra', outTxt, ''],
+  ];
+  k.innerHTML = items.map(i => `<div><small>${i[0]}</small><b>${i[1]}</b> <i>${i[2]}</i></div>`).join('');
+  const P = UI.P[UI.mode];
+  $('kpiNote').innerHTML = `Ống Ø${fmt(CFG.od, 2)} × ${fmt((CFG.od - CFG.D * 1000) / 2, 2)} mm, d<sub>tr</sub> = ${fmt(CFG.D * 1000, 1)} mm; ${R.nPass} lượt × ${fmt(R.Lpe, 2)} m, ${R.nPass - 1} co U mỗi nhánh; tổng chiều dài ống ${fmt(CFG.L * CFG.nc, 1)} m. `
+    + `1/(α_kk·β·η_c) = ${fmt(R.Ro * 1e4, 2)}·10⁻⁴ m²K/W (quy về mặt trong).` + (ev && UI.txv ? ` Van TXV chỉnh ṁ để giữ SH = ${fmt(P.SH, 1)} K.` : '');
+}
+
+function drawLegend() {
+  const present = new Set(RES.seg.map(s => s.reg));
+  $('rleg').innerHTML = REGORD.filter(r => present.has(r)).map(r => `<span><i style="background:${regColor(r)}"></i><b>${regCode(r)}</b> ${regName(r)}</span>`).join('')
+    + `<span><i style="background:${css('--liqf')}"></i>lỏng</span><span><i style="background:${css('--vapw')};border:1px solid var(--line)"></i>hơi</span>`;
+}
+
+// ---------------- đầu dò: mặt cắt và bảng giá trị -----------------------------------------------------
+function renderProbe() {
+  const s = probeSeg(), ev = UI.mode === 'evap', svg = $('xsec'); svg.innerHTML = '';
+  const cx = 120, cy = 126, Rr = 90, liq = css('--liqf'), vap = s.ph === 'V' ? (ev ? css('--vapss') : css('--vapsh')) : css('--vapw');
+  el('circle', { cx, cy, r: Rr + 7, fill: css('--tube') }, svg);
+  el('circle', { cx, cy, r: Rr, fill: s.ph === 'L' ? liq : vap }, svg);
+  let note = '';
+  if (s.ph === 'TP') {
+    const inf = s.info, wet = 2 * PI - (inf.thDry || 0);
+    const dpx = Math.max(Math.min(inf.delta / CFG.D * 2 * Rr, Rr), 3);
+    // màng lỏng (hình học quy ước của mô hình): vành khăn dày δ trên góc ướt, tâm góc ở đáy ống
+    const a0 = PI / 2 - wet / 2, a1 = PI / 2 + wet / 2;      // góc đo từ trục x, chiều kim đồng hồ (y xuống)
+    const P1 = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    const ri = Rr - dpx, large = wet > PI ? 1 : 0;
+    if (wet > 2 * PI - 0.02) { el('circle', { cx, cy, r: Rr, fill: liq }, svg); el('circle', { cx, cy, r: ri, fill: vap }, svg); }
+    else {
+      const [x0, y0] = P1(Rr, a0), [x1, y1] = P1(Rr, a1), [x2, y2] = P1(ri, a1), [x3, y3] = P1(ri, a0);
+      el('path', { d: `M${x0} ${y0} A${Rr} ${Rr} 0 ${large} 1 ${x1} ${y1} L${x2} ${y2} A${ri} ${ri} 0 ${large} 0 ${x3} ${y3}Z`, fill: liq }, svg);
+    }
+    // mức lỏng phân tầng tương đương (đường gạch)
+    const hLD = s.info.m ? s.info.m.hLD : 0;
+    if (hLD > 0) { const yy = cy + Rr - 2 * Rr * hLD, half = Math.sqrt(Math.max(Rr * Rr - (yy - cy) ** 2, 0)); el('line', { x1: cx - half, x2: cx + half, y1: yy, y2: yy, stroke: css('--ink'), 'stroke-dasharray': '4 3', 'stroke-width': 1.2 }, svg); }
+    if (inf.thDry > 0.02) {   // cung phía trên: khô (sôi) hoặc màng ngưng mỏng chảy xuống (ngưng)
+      const b0 = -PI / 2 - inf.thDry / 2, b1 = -PI / 2 + inf.thDry / 2, big = inf.thDry > PI ? 1 : 0;
+      if (!ev) { const [f0, g0_] = P1(Rr - 3, b0), [f1, g1] = P1(Rr - 3, b1); el('path', { d: `M${f0} ${g0_} A${Rr - 3} ${Rr - 3} 0 ${big} 1 ${f1} ${g1}`, fill: 'none', stroke: liq, 'stroke-width': 5 }, svg); }
+      const [u0, v0] = P1(Rr + 12, b0), [u1, v1] = P1(Rr + 12, b1);
+      el('path', { d: `M${u0} ${v0} A${Rr + 12} ${Rr + 12} 0 ${big} 1 ${u1} ${v1}`, fill: 'none', stroke: ev ? css('--crit') : css('--accent'), 'stroke-width': 2 }, svg);
+      el('text', { x: cx, y: 11, class: 'sm', 'text-anchor': 'middle' }, svg).textContent = ev ? `θ khô = ${fmt(inf.thDry * 180 / PI, 0)}°` : `θ màng ngưng Nusselt = ${fmt(inf.thDry * 180 / PI, 0)}°`;
+    }
+    if (['A', 'D', 'M', 'I', 'SW'].includes(s.reg) && s.x > 0.3) for (let k = 0; k < (s.reg === 'M' ? 40 : 14); k++) {
+      const a = (k * 2.399) % (2 * PI), r = Math.sqrt((k * 0.618) % 1) * (ri - 6);
+      el('circle', { cx: cx + r * Math.cos(a), cy: cy + r * Math.sin(a) * 0.9 - 6, r: 2.2, fill: liq }, svg);
+    }
+    note = `Mặt cắt quy ước của mô hình: lỏng phân bố thành màng dày δ = ${fmt(inf.delta * 1000, 3)} mm trên phần chu vi ướt (2π − θ). Đường gạch: mức lỏng nếu phân tầng hoàn toàn (h<sub>L</sub>/d = ${fmt(hLD, 3)}). Độ dày màng phóng đại để dễ thấy.`;
+  } else note = s.ph === 'L' ? 'Lỏng một pha chiếm toàn bộ tiết diện.' : 'Hơi một pha chiếm toàn bộ tiết diện.';
+  el('circle', { cx, cy, r: Rr, fill: 'none', stroke: css('--ink'), 'stroke-width': 1 }, svg);
+  el('text', { x: cx, y: 250, class: 'lb', 'text-anchor': 'middle', fill: regColor(s.reg) }, svg).textContent = `${regCode(s.reg)} – ${regName(s.reg)}`;
+  $('xsecNote').innerHTML = note;
+  // bảng
+  const rows = [
+    ['Vị trí z', fmt(s.z, 2), 'm'], ['Áp suất p', fmt(s.p / 1e5, 3), 'bar'], ['Nhiệt độ bão hòa t_s (điểm sương)', fmt(s.td, 2), '°C'],
+    ['Nhiệt độ môi chất t', fmt(s.t, 2), '°C'], ['Nhiệt độ vách trong t_w', fmt(s.tw, 2), '°C'], ['Độ khô x', s.ph === 'TP' ? fmt(s.x, 3) : (s.ph === 'L' ? '< 0 (lỏng)' : '> 1 (hơi)'), ''],
+    ['Hệ số rỗng ε', fmt(s.e, 3), ''], ['Vận tốc lỏng u_L', s.uL ? fmt(s.uL, 3) : '–', 'm/s'], ['Vận tốc hơi u_V', s.uV ? fmt(s.uV, 2) : '–', 'm/s'],
+    ['Hệ số trượt S = u_V/u_L', fmt(s.S, 1), ''], ['Re lỏng / Re hơi', `${s.ReL ? fmt(s.ReL, 0) : '–'} / ${s.ReV ? fmt(s.ReV, 0) : '–'}`, ''],
+    ['Hệ số tỏa nhiệt α', fmt(s.a, 0), 'W/(m²K)'], ['Mật độ dòng nhiệt q', fmt(s.q, 0), 'W/m²'],
+    ['Gradient áp suất ma sát', fmt(s.dpdz, 0), 'Pa/m'], ['Gradient áp suất gia tốc', fmt(s.dmdz, 0), 'Pa/m'],
+  ];
+  $('tProbe').innerHTML = rows.map(r => `<tr><td class="l">${r[0]}</td><td class="n">${r[1]}</td><td class="l">${r[2]}</td></tr>`).join('');
+  fxProbe(s);
+}
+
+function fxProbe(s) {
+  const D = CFG.D, G = RES.G, A = RES.A, ev = UI.mode === 'evap', box = $('fxProbe');
+  let h = `<div>Tiết diện A = π·d²/4 = π·${fmt(D, 4)}²/4 = <b>${fmtS(A * 1e6, 4)} mm²</b>; G = ṁ<sub>nhánh</sub>/A = ${fmt(RES.mc * 1000, 2)}·10⁻³ / ${fmtS(A, 4)} = <b>${fmt(G, 1)} kg/(m²s)</b></div>`;
+  if (s.ph === 'TP') {
+    const st = s.info, ss = CFG.F.sat(s.p), x = s.x;
+    const eH = epsHom(x, ss), eRA = epsRA(x, G, ss);
+    h += `<div>ε<sub>H</sub> = [1 + (1−${fmt(x, 3)})/${fmt(x, 3)}·${fmt(ss.rv, 2)}/${fmt(ss.rl, 0)}]⁻¹ = <b>${fmt(eH, 3)}</b>; ε<sub>RA</sub> = <b>${fmt(eRA, 3)}</b>${ev ? '' : `; ε (El Hajal) = (ε<sub>H</sub> − ε<sub>RA</sub>)/ln(ε<sub>H</sub>/ε<sub>RA</sub>) = <b>${fmt(s.e, 3)}</b>`}</div>`;
+    h += `<div>u<sub>L</sub> = G(1−x)/[ρ'(1−ε)] = ${fmt(G, 1)}·${fmt(1 - x, 3)}/(${fmt(ss.rl, 0)}·${fmt(1 - s.e, 3)}) = <b>${fmt(s.uL, 3)} m/s</b>; u<sub>V</sub> = G·x/(ρ"·ε) = ${fmt(G, 1)}·${fmt(x, 3)}/(${fmt(ss.rv, 2)}·${fmt(s.e, 3)}) = <b>${fmt(s.uV, 2)} m/s</b> → S = <b>${fmt(s.S, 1)}</b></div>`;
+    h += `<div>x<sub>IA</sub> = <b>${fmt(st.xia, 3)}</b>; G<sub>strat</sub> = <b>${fmt(st.Gs, 0)}</b>, G<sub>wavy</sub> = <b>${fmt(st.Gw, 0)}</b> kg/(m²s)${ev ? `; x<sub>di</sub> = ${fmt(st.xdi, 3)}, x<sub>de</sub> = ${fmt(st.xde, 3)}` : `; G<sub>mist</sub> = ${fmt(st.Gmist, 0)}`} → G = ${fmt(G, 0)} ${G < st.Gs ? '&lt; G<sub>strat</sub>' : G < st.Gw ? 'nằm giữa G<sub>strat</sub> và G<sub>wavy</sub>' : '&gt; G<sub>wavy</sub>'}, x ${x < st.xia ? '&lt;' : '≥'} x<sub>IA</sub> ⇒ <b class="ok">${regName(s.reg)}</b></div>`;
+    const fr = s.fr;
+    const dname = { MSH: 'Müller-Steinhagen – Heck', Friedel: 'Friedel', LM: 'Lockhart – Martinelli' }[CFG.dp];
+    h += `<div>(dp/dz)<sub>lỏng toàn bộ</sub> = f<sub>lo</sub>·G²/(2ρ'd) = <b>${fmt(fr.lo, 1)} Pa/m</b>; ${dname}: ${CFG.dp === 'LM' ? `X = ${fmt(fr.X, 3)}, C = ${fr.C}, φ<sub>L</sub>² = ${fmt(fr.phi2, 2)}, ` : CFG.dp === 'Friedel' ? `φ<sub>lo</sub>² = ${fmt(fr.phi2, 2)}, ` : ''}(dp/dz)<sub>f</sub> = <b>${fmt(s.dpdz, 1)} Pa/m</b> (gấp ${fmt(s.dpdz / fr.lo, 1)} lần lỏng)</div>`;
+    if (ev) h += `<div>α<sub>nb</sub> (Cooper, p<sub>r</sub> = ${fmt(s.p / CFG.F.pc, 3)}) = <b>${fmt(st.anb, 0)}</b>; α<sub>cb</sub> = 0,0133·Re<sub>δ</sub><sup>0,69</sup>·Pr'<sup>0,4</sup>·λ'/δ = 0,0133·${fmt(st.Red, 0)}<sup>0,69</sup>·${fmt(st.PrL, 2)}<sup>0,4</sup>·${fmt(ss.kl, 4)}/${fmtS(st.delta, 3)} = <b>${fmt(st.acb, 0)}</b>; α<sub>ướt</sub> = <b>${fmt(st.awet, 0)}</b>; α<sub>V</sub> = ${fmt(st.av, 0)} W/(m²K)</div>`;
+    else h += `<div>α<sub>đối lưu</sub> = 0,003·Re<sub>L</sub><sup>0,74</sup>·Pr'<sup>0,5</sup>·(λ'/δ)·f<sub>i</sub> = 0,003·${fmt(st.ReL, 0)}<sup>0,74</sup>·${fmt(st.PrL, 2)}<sup>0,5</sup>·(${fmt(ss.kl, 4)}/${fmtS(st.delta, 3)})·${fmt(st.fi, 2)} = <b>${fmt(st.ac, 0)}</b>; α<sub>màng</sub> (Nusselt) = <b>${fmt(st.af, 0)}</b> W/(m²K)</div>`;
+    h += `<div>α = [θ·${ev ? 'α<sub>V</sub>' : 'α<sub>màng</sub>'} + (2π − θ)·${ev ? 'α<sub>ướt</sub>' : 'α<sub>đối lưu</sub>'}]/2π, θ = ${fmt(st.thDry, 3)} rad ⇒ <b class="ok">α = ${fmt(s.a, 0)} W/(m²K)</b>${st.dry ? ' (vùng khô vách: nội suy theo x)' : ''}</div>`;
+  } else {
+    const inf = s.info, fr = s.fr;
+    h += `<div>Re = G·d/μ = ${fmt(G, 1)}·${fmt(D, 4)}/${fmtS(G * D / inf.Re, 3)} = <b>${fmt(inf.Re, 0)}</b> (${inf.Re < 2300 ? 'chảy tầng' : inf.Re < 3000 ? 'chuyển tiếp' : 'chảy rối'}); Pr = <b>${fmt(inf.Pr, 2)}</b></div>`;
+    h += `<div>f (Churchill, ε/d = ${fmtS(CFG.e / D, 2)}) = <b>${fmt(fr.f, 4)}</b>; dp/dz = f·G²/(2ρd) = ${fmt(fr.f, 4)}·${fmt(G, 1)}²/(2·${fmtS(s.rhoH, 4)}·${fmt(D, 4)}) = <b>${fmt(s.dpdz, 1)} Pa/m</b></div>`;
+    h += `<div>Nu (${inf.Re < 2300 ? 'chảy tầng' : 'Gnielinski'}) = <b>${fmt(nuSingle(inf.Re, inf.Pr), 1)}</b> ⇒ α = Nu·λ/d = <b class="ok">${fmt(s.a, 0)} W/(m²K)</b></div>`;
+  }
+  h += `<div>q = |t<sub>kk</sub> − t|/(1/α + 1/(α<sub>kk</sub>βη<sub>c</sub>)) = |${fmt(CFG.tAir, 1)} − ${fmt(s.t, 2)}|/(1/${fmt(s.a, 0)} + ${fmt(RES.Ro, 6)}) = <b>${fmt(s.q, 0)} W/m²</b> → t<sub>w</sub> = ${fmt(s.tw, 2)} °C</div>`;
+  box.innerHTML = h;
+}
+
+// ---------------- bản đồ chế độ dòng chảy -----------------------------------------------------------------
+function renderMap() {
+  const R = RES, s = probeSeg(), ev = UI.mode === 'evap', F = CFG.F, D = CFG.D, G = R.G, svg = $('map');
+  const tp = R.seg.filter(z => z.ph === 'TP');
+  const ref = s.ph === 'TP' ? s : (tp[Math.floor(tp.length / 2)] || s);
+  const ss = F.sat(ref.p), q = Math.max(ref.q, 100);
+  const xia = xIA(ss), Gsia = ev ? curvesEvap(xia, G, q, ss, D).Gs : curvesCond(xia, G, ss, D).Gs;
+  const Gwia = ev ? curvesEvap(xia, G, q, ss, D).Gw : 0;
+  const pts = { w: [], s: [], d: [], m: [] };
+  for (let i = 1; i < 200; i++) {
+    const x = i / 200;
+    const c = ev ? curvesEvap(x, G, q, ss, D) : curvesCond(x, G, ss, D);
+    pts.w.push([x, c.Gw]); pts.s.push([x, x < xia ? Gsia : c.Gs]);
+    if (ev) { pts.d.push([x, c.Gdry]); pts.m.push([x, c.Gmist]); } else pts.m.push([x, x >= xia ? c.Gmist : NaN]);
+  }
+  const ymax = Math.max(ev ? 600 : 800, G * 1.6);
+  const clip = a => a.map(p => [p[0], p[1] > ymax * 1.5 || p[1] < 0 ? NaN : p[1]]);
+  const series = [
+    { name: 'G_wavy', color: css('--s1'), pts: clip(pts.w) },
+    { name: 'G_strat', color: css('--s2'), pts: clip(pts.s) },
+  ];
+  if (ev) series.push({ name: 'G_dryout', color: css('--s3'), pts: clip(pts.d) }, { name: 'G_mist', color: css('--s3'), pts: clip(pts.m), dash: '6 4' });
+  else series.push({ name: 'G_mist', color: css('--s3'), pts: clip(pts.m), dash: '6 4' });
+  const c = chart({ svg, W: 640, H: 430, title: `${ev ? 'Wojtan – Ursenbacher – Thome (sôi)' : 'El Hajal – Thome – Cavallini (ngưng)'} · ${F.name}, d = ${fmt(D * 1000, 1)} mm`,
+    xl: 'Độ khô x', yl: 'Mật độ dòng khối G, kg/(m²s)', series, xr: [0, 1], xstep: 0.1, yr: [0, ymax], xfmt: v => fmt(v, 2), yfmt: v => fmt(v, 0) });
+  const { X, Y } = c;
+  // đường x_IA
+  el('line', { x1: X(xia), x2: X(xia), y1: Y(0), y2: Y(ymax), stroke: css('--muted'), 'stroke-dasharray': '2 4', 'stroke-width': 1.5 }, svg);
+  el('text', { x: X(xia) + 4, y: Y(ymax) + 14, class: 'lab2' }, svg).textContent = `x_IA = ${fmt(xia, 2)}`;
+  if (ev) { const y = Y(Math.min(Gwia, ymax)); el('line', { x1: X(0), x2: X(xia), y1: y, y2: y, stroke: css('--s1'), 'stroke-dasharray': '2 3', 'stroke-width': 1.2 }, svg); }
+  // nhãn vùng
+  const lab = (x, gv, t) => { if (!(gv > 0 && gv < ymax)) return; let y = Y(gv); if (Math.abs(y - Y(G)) < 18) y = Y(G) + (y > Y(G) ? 24 : -18); el('text', { x: X(x), y, class: 'reg', 'text-anchor': 'middle' }, svg).textContent = t; };
+  lab(0.55, Math.min(Gsia, ymax) * 0.45, 'S');
+  if (ev) { lab(xia * 0.55, (Gsia + Math.min(Gwia, ymax)) / 2, 'Sl+SW'); lab(Math.min(xia + 0.22, 0.85), (Gsia + Math.min(curvesEvap(Math.min(xia + 0.22, 0.85), G, q, ss, D).Gw, ymax)) / 2, 'SW'); }
+  else lab(0.6, (Gsia + Math.min(curvesCond(0.6, G, ss, D).Gw, ymax)) / 2, 'SW');
+  lab(xia * 0.5, ymax * 0.9, 'I'); lab(Math.min(xia + 0.15, 0.8), ymax * 0.9, ev ? 'A' : 'A / M');
+  // đường đi của môi chất
+  let prev = null;
+  for (const z of tp) {
+    const px = X(z.x), py = Y(G);
+    if (prev) el('line', { x1: prev[0], y1: prev[1], x2: px, y2: py, stroke: regColor(z.reg), 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
+    prev = [px, py];
+  }
+  if (s.ph === 'TP') { el('circle', { cx: X(s.x), cy: Y(G), r: 7, fill: css('--surface'), stroke: css('--ink'), 'stroke-width': 2.5 }, svg); }
+  if (tp.length) {
+    el('text', { x: X(tp[0].x), y: Y(G) - 10, class: 'lab', 'text-anchor': 'middle' }, svg).textContent = 'vào';
+    el('text', { x: X(tp[tp.length - 1].x), y: Y(G) - 10, class: 'lab', 'text-anchor': 'middle' }, svg).textContent = 'ra';
+  }
+  $('mapNote').innerHTML = `Đường chuyển chế độ tính tại ${s.ph === 'TP' ? 'vị trí đầu dò' : 'giữa vùng hai pha'} (p = ${fmt(ref.p / 1e5, 2)} bar${ev ? `, q = ${fmt(q, 0)} W/m²` : ''}). Dải màu ngang là quá trình của môi chất trong nhánh ống (G không đổi, x ${ev ? 'tăng' : 'giảm'} dần); vòng tròn là đầu dò.`;
+  $('mapLeg').innerHTML = REGORD.filter(r => r !== 'L' && r !== 'V' && (ev || !['SSW', 'Sl', 'D'].includes(r))).map(r => `<span><i style="background:${regColor(r)}"></i><b>${regCode(r)}</b> ${regName(r)}</span>`).join('');
+}
+
+// ---------------- các đồ thị dọc ống ------------------------------------------------------------------
+function strip() { return RES.seg.map(s => [s.z0, s.z1, regColor(s.reg)]); }
+function renderCharts() {
+  const R = RES, box = $('charts'), ev = UI.mode === 'evap';
+  if (!box.children.length) for (let i = 0; i < 6; i++) { const s = el('svg', { id: 'ch' + i, class: 'ch', role: 'img' }); box.appendChild(s); }
+  const S = R.seg, z = UI.probe * CFG.L, st = strip(), c1 = css('--s1'), c2 = css('--s2'), c3 = css('--s3');
+  const tipReg = zv => { const s = S[Math.min(Math.max(Math.floor(zv / R.dz), 0), S.length - 1)]; return `<div>Chế độ: <b>${regCode(s.reg)}</b> ${regName(s.reg)}</div>`; };
+  const common = { xl: 'Chiều dài ống z, m', xr: [0, CFG.L], xstep: nice(0, CFG.L, 6).step, vline: z, strip: st, tipExtra: tipReg, onClick: zv => setProbe(zv / CFG.L), xfmt: v => fmt(v, CFG.L < 5 ? 1 : 0) };
+  chart({ ...common, svg: $('ch0'), title: 'Độ khô x và hệ số rỗng ε', yl: '–', yr: [0, 1], series: [
+    { name: 'x', color: c1, pts: S.map(s => [s.z, Math.min(Math.max(s.x, 0), 1)]), fmt: v => fmt(v, 3) },
+    { name: 'ε', color: c2, pts: S.map(s => [s.z, s.e]), fmt: v => fmt(v, 3) }] });
+  chart({ ...common, svg: $('ch1'), title: 'Nhiệt độ môi chất, vách, không khí', yl: '°C', series: [
+    { name: 't môi chất', color: c1, pts: S.map(s => [s.z, s.t]), fmt: v => fmt(v, 2) },
+    { name: 't vách', color: c2, pts: S.map(s => [s.z, s.tw]), fmt: v => fmt(v, 2) },
+    { name: 't không khí', color: c3, pts: S.map(s => [s.z, CFG.tAir]), dash: '6 4', fmt: v => fmt(v, 1) }] });
+  chart({ ...common, svg: $('ch2'), title: `Áp suất tuyệt đối p (tổng Δp = ${fmt(R.dp / 1000, 2)} kPa)`, yl: 'bar', series: [
+    { name: 'p', color: c1, pts: [...S.map(s => [s.z0, s.p / 1e5]), [CFG.L, R.pout / 1e5]], fmt: v => fmt(v, 4) }], yfmt: v => fmt(v, 3) });
+  chart({ ...common, svg: $('ch3'), title: 'Hệ số tỏa nhiệt phía môi chất α', yl: 'W/(m²K)', y0: true, series: [
+    { name: 'α', color: c1, pts: S.map(s => [s.z, s.a]), fmt: v => fmt(v, 0) }] });
+  chart({ ...common, svg: $('ch4'), title: 'Vận tốc thực của pha lỏng và pha hơi', yl: 'm/s', y0: true, series: [
+    { name: 'u lỏng', color: c1, pts: S.map(s => [s.z, s.uL || NaN]), fmt: v => fmt(v, 3) },
+    { name: 'u hơi', color: c2, pts: S.map(s => [s.z, s.uV || NaN]), fmt: v => fmt(v, 2) },
+    { name: 'u đồng nhất', color: c3, pts: S.map(s => [s.z, s.uH]), dash: '6 4', fmt: v => fmt(v, 2) }] });
+  chart({ ...common, svg: $('ch5'), title: 'Gradient áp suất: ma sát và gia tốc', yl: 'Pa/m', y0: true, series: [
+    { name: 'ma sát', color: c1, pts: S.map(s => [s.z, s.dpdz]), fmt: v => fmt(v, 0) },
+    { name: 'gia tốc', color: c2, pts: S.map(s => [s.z, s.dmdz]), fmt: v => fmt(v, 0) }] });
+}
+
+// ---------------- tổng kết ---------------------------------------------------------------------------------
+function renderSummary() {
+  const R = RES, ev = UI.mode === 'evap', L = CFG.L;
+  const runs = []; for (const s of R.seg) { const l = runs[runs.length - 1]; if (l && l.r === s.reg) l.z1 = s.z1; else runs.push({ r: s.reg, z0: s.z0, z1: s.z1 }); }
+  $('segbar').innerHTML = runs.map(u => { const w = (u.z1 - u.z0) / L * 100; return `<div style="flex:${w} 1 0;background:${regColor(u.r)}" title="${regName(u.r)}: ${fmt(u.z1 - u.z0, 2)} m">${w > 6 ? regCode(u.r) : ''}</div>`; }).join('');
+  const zn = R.zone, zt = k => fmt(zn[k] || 0, 2) + ' m';
+  $('segnote').innerHTML = ev ? `Vùng sôi ${zt('TP')}, quá nhiệt ${zt('V')}${zn.L ? `, lỏng ${zt('L')}` : ''}. α trung bình: sôi ${fmt(R.aTP, 0)}, hơi ${fmt(R.aV, 0)} W/(m²K).`
+    : `Làm mát hơi ${zt('V')}, ngưng tụ ${zt('TP')}, quá lạnh ${zt('L')}. α trung bình: hơi ${fmt(R.aV, 0)}, ngưng ${fmt(R.aTP, 0)}, lỏng ${fmt(R.aL, 0)} W/(m²K).`;
+  const dts = R.tdIn - R.tdOut;
+  $('tDp').innerHTML = `<tr><th class="l">Thành phần</th><th>kPa</th><th>%</th></tr>`
+    + [['Ma sát thành ống', R.dpF], ['Gia tốc (động lượng)', R.dpM], [`Co chữ U (${R.nPass - 1} co)`, R.dpB], ['Tổng Δp vào – ra', R.dp]]
+      .map((r, i) => `<tr${i === 3 ? ' style="font-weight:600"' : ''}><td class="l">${r[0]}</td><td class="n">${fmt(r[1] / 1000, 2)}</td><td class="n">${fmt(r[1] / R.dp * 100, 0)}</td></tr>`).join('')
+    + `<tr><td class="l">p vào → p ra</td><td class="n" colspan="2">${fmt(R.pin / 1e5, 3)} → ${fmt(R.pout / 1e5, 3)} bar</td></tr>`
+    + `<tr><td class="l">t bão hòa vào → ra (Δt<sub>s</sub>)</td><td class="n" colspan="2">${fmt(R.tdIn, 2)} → ${fmt(R.tdOut, 2)} °C (${fmt(dts, 2)} K)</td></tr>`;
+  // so sánh 3 tương quan (giữ nguyên ṁ của lần tính hiện tại)
+  const cmp = ['MSH', 'Friedel', 'LM'].map(m => { const r = simulate({ ...CFG, dp: m, N: 120 }); return [m, r]; });
+  const nm = { MSH: 'Müller-Steinhagen – Heck', Friedel: 'Friedel', LM: 'Lockhart – Martinelli' };
+  $('tCmp').innerHTML = `<tr><th class="l">Tương quan</th><th>Δp ma sát</th><th>Δp tổng</th><th>Δt<sub>s</sub></th><th>${ev ? 'Q₀' : 'Q_k'}</th></tr>`
+    + cmp.map(([m, r]) => `<tr${m === CFG.dp ? ' style="font-weight:600"' : ''}><td class="l">${nm[m]}</td><td class="n">${fmt(r.dpF / 1000, 2)} kPa</td><td class="n">${fmt(r.dp / 1000, 2)} kPa</td><td class="n">${fmt(r.tdIn - r.tdOut, 2)} K</td><td class="n">${fmt(r.Q / 1000, 2)} kW</td></tr>`).join('');
+  diag(dts);
+}
+function diag(dts) {
+  const R = RES, ev = UI.mode === 'evap', out = [], S = R.seg;
+  if (R.warn) out.push(['c', 'Vượt giới hạn tính toán', R.warn]);
+  if (ev && R.out.ph !== 'V') out.push(['c', 'Môi chất ra khỏi dàn còn lỏng', `x ra = ${fmt(R.out.x, 3)}: dàn không đủ diện tích hoặc lưu lượng quá lớn – nguy cơ ngập lỏng máy nén. Giảm ṁ (đóng bớt van tiết lưu), tăng chiều dài nhánh hoặc tăng nhiệt độ / lưu lượng gió.`]);
+  if (ev && R.out.ph === 'V' && R.SH > 12) out.push(['w', 'Độ quá nhiệt ra lớn', `SH = ${fmt(R.SH, 1)} K: vùng quá nhiệt chiếm ${fmt((R.zone.V || 0) / CFG.L * 100, 0)} % chiều dài với α hơi thấp – dàn dùng chưa hiệu quả; có thể tăng ṁ.`]);
+  if (!ev && R.out.ph !== 'L') out.push(['c', 'Môi chất ra khỏi dàn ngưng chưa ngưng hết', `x ra = ${fmt(R.out.x, 3)}: thiếu diện tích giải nhiệt hoặc không khí nóng – lỏng lẫn hơi vào van tiết lưu làm giảm năng suất.`]);
+  if (!ev && R.out.ph === 'L') out.push([R.SC < 2 ? 'w' : 'ok', 'Độ quá lạnh', `SC = ${fmt(R.SC, 1)} K; vùng quá lạnh dài ${fmt(R.zone.L || 0, 2)} m.`]);
+  if (dts > (ev ? 1.5 : 1)) out.push(['w', 'Tổn thất áp suất lớn', `Δt<sub>s</sub> = ${fmt(dts, 2)} K: nhiệt độ bão hòa đầu ra giảm đáng kể${ev ? ' → máy nén hút ở áp suất thấp hơn, năng suất và COP giảm' : ''}. Tăng số nhánh song song, dùng ống lớn hơn hoặc rút ngắn nhánh.`]);
+  else out.push(['ok', 'Tổn thất áp suất', `Δp = ${fmt(R.dp / 1000, 2)} kPa ứng với Δt<sub>s</sub> = ${fmt(dts, 2)} K – trong giới hạn thường dùng khi thiết kế (≤ 1 – 1,5 K).`]);
+  const tp = S.filter(s => s.ph === 'TP'), share = r => tp.filter(s => s.reg === r).length / Math.max(tp.length, 1);
+  if (share('S') + share('SW') + share('SSW') > 0.6) out.push(['w', 'Dòng phân tầng chiếm ưu thế', `G = ${fmt(R.G, 0)} kg/(m²s) thấp: phần trên ống ${ev ? 'khô, α giảm' : 'chỉ có màng ngưng mỏng'}; ${ev ? 'dầu dễ đọng lại trong dàn' : ''}. Giảm số nhánh hoặc dùng ống nhỏ hơn để tăng G (đổi lại Δp tăng).`]);
+  if (share('A') + share('I') > 0.5) out.push(['ok', 'Dòng hình khuyên / gián đoạn chiếm ưu thế', 'Toàn bộ chu vi ống được làm ướt – hệ số tỏa nhiệt cao, hồi dầu tốt.']);
+  if (ev && (share('D') + share('M')) > 0.1) out.push(['w', 'Có vùng khô vách', 'Ở độ khô cao màng lỏng bị xé, α giảm mạnh trước khi hết lỏng.']);
+  const uout = S[S.length - 1].uV;
+  if (ev && uout < 2) out.push(['w', 'Vận tốc hơi đầu ra thấp', `u hơi ra ≈ ${fmt(uout, 2)} m/s: khó mang dầu về máy nén theo ống hút (khuyến nghị ≥ 2,5 – 4 m/s trên đường ống hút nằm ngang).`]);
+  $('diag').innerHTML = out.map(o => `<li class="${o[0] === 'ok' ? '' : o[0]}"><b>${o[1]}</b>${o[2]}</li>`).join('');
+}
+
+// ---------------- lgP-h --------------------------------------------------------------------------------------
+function renderLgph() {
+  const R = RES, F = CFG.F, svg = $('lgph'); svg.innerHTML = '';
+  const W = 640, H = 430, m = { l: 58, r: 16, t: 26, b: 40 };
+  const d = F.dome, hs = R.seg.map(s => s.h).concat([R.hout]), ps = R.seg.map(s => s.p).concat([R.pout]);
+  const hmin = Math.min(...d.hl.slice(0, 1), ...hs) - 20e3, hmax = Math.max(...hs, d.hv[Math.floor(d.hv.length * 0.6)]) + 30e3;
+  const pmin = Math.min(...ps) / 2.2, pmax = Math.min(Math.max(...ps) * 2.2, d.pc * 1e5 * 1.1);
+  const X = h => m.l + (h - hmin) / (hmax - hmin) * (W - m.l - m.r), Y = p => H - m.b - (Math.log(p) - Math.log(pmin)) / (Math.log(pmax) - Math.log(pmin)) * (H - m.t - m.b);
+  el('text', { x: m.l, y: 16, class: 'ttl' }, svg).textContent = `Đồ thị lgP-h ${F.name} – quá trình trong một nhánh ống`;
+  const hn = nice(hmin / 1000, hmax / 1000, 6);
+  for (let v = hn.lo; v <= hn.hi; v += hn.step) { if (v * 1000 < hmin) continue; el('line', { x1: X(v * 1000), x2: X(v * 1000), y1: m.t, y2: H - m.b, class: 'gr' }, svg); el('text', { x: X(v * 1000), y: H - m.b + 15, class: 'tk', 'text-anchor': 'middle' }, svg).textContent = fmt(v, 0); }
+  for (const pv of [0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 50, 70, 100]) { const p = pv * 1e5; if (p < pmin || p > pmax) continue; el('line', { x1: m.l, x2: W - m.r, y1: Y(p), y2: Y(p), class: 'gr' }, svg); el('text', { x: m.l - 6, y: Y(p) + 4, class: 'tk', 'text-anchor': 'end' }, svg).textContent = fmt(pv, pv < 1 ? 1 : 0); }
+  el('text', { x: (m.l + W) / 2, y: H - 6, class: 'tk', 'text-anchor': 'middle' }, svg).textContent = 'Entanpi h, kJ/kg';
+  el('text', { x: 14, y: H / 2, class: 'tk', 'text-anchor': 'middle', transform: `rotate(-90 14 ${H / 2})` }, svg).textContent = 'Áp suất p, bar (thang log)';
+  const cp = el('clipPath', { id: 'clg' }, el('defs', {}, svg)); el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, cp);
+  const g = el('g', { 'clip-path': 'url(#clg)' }, svg);
+  let dl = '', dv = '';
+  d.p.forEach((p, i) => { dl += (i ? 'L' : 'M') + X(d.hl[i]) + ' ' + Y(p * 1e5); dv += (i ? 'L' : 'M') + X(d.hv[i]) + ' ' + Y(p * 1e5); });
+  el('path', { d: dl, class: 'ln', stroke: css('--muted') }, g); el('path', { d: dv, class: 'ln', stroke: css('--muted') }, g);
+  // đường x = const
+  for (const xq of [0.2, 0.4, 0.6, 0.8]) { let dd = ''; d.p.forEach((p, i) => { dd += (i ? 'L' : 'M') + X(d.hl[i] + xq * (d.hv[i] - d.hl[i])) + ' ' + Y(p * 1e5); }); el('path', { d: dd, fill: 'none', stroke: css('--grid'), 'stroke-width': 1, 'stroke-dasharray': '3 3' }, g); }
+  // quá trình, tô theo chế độ
+  for (let i = 0; i < R.seg.length; i++) { const a = R.seg[i], b = R.seg[i + 1] || { h: R.hout, p: R.pout }; el('line', { x1: X(a.h), y1: Y(a.p), x2: X(b.h), y2: Y(b.p), stroke: regColor(a.reg), 'stroke-width': 4, 'stroke-linecap': 'round' }, g); }
+  const s = probeSeg(); el('circle', { cx: X(s.h), cy: Y(s.p), r: 6, fill: css('--surface'), stroke: css('--ink'), 'stroke-width': 2 }, g);
+  const ev = UI.mode === 'evap', a0 = R.seg[0];
+  el('text', { x: X(a0.h), y: Y(a0.p) - 10, class: 'lab', 'text-anchor': 'middle' }, svg).textContent = 'vào';
+  el('text', { x: X(R.hout), y: Y(R.pout) + (ev ? 18 : -10), class: 'lab', 'text-anchor': 'middle' }, svg).textContent = 'ra';
+  $('lgphNote').innerHTML = `Đường quá trình tô màu theo chế độ dòng chảy. Trên thang log áp suất, độ nghiêng của đường quá trình do tổn thất áp suất rất nhỏ (Δp = ${fmt(R.dp / 1000, 2)} kPa so với p = ${fmt(R.pin / 1e5, 2)} bar) – xem đồ thị áp suất dọc ống để thấy rõ.`;
+}
+
+// ---------------- khảo sát thiết kế --------------------------------------------------------------------------
+let swTimer = 0;
+function scheduleSweep() { clearTimeout(swTimer); swTimer = setTimeout(renderSweep, 120); }
+function renderSweep() {
+  const P = UI.P[UI.mode], ev = UI.mode === 'evap', k = UI.sweep, box = $('swCharts');
+  if (!box.children.length) for (let i = 0; i < 3; i++) box.appendChild(el('svg', { id: 'sw' + i, class: 'ch', role: 'img' }));
+  let vals, lab, fx = v => fmt(v, 0);
+  if (k === 'nc') { vals = [1, 2, 3, 4, 5, 6, 7, 8, 10]; lab = 'Số nhánh song song'; }
+  else if (k === 'od') { vals = TUBES.map(t => t.od); lab = 'Đường kính ngoài ống, mm'; fx = v => fmt(v, 1); }
+  else if (k === 'L') { vals = [0.4, 0.6, 0.8, 1, 1.25, 1.5, 1.75, 2].map(f => Math.round(P.L * f * 2) / 2); lab = 'Chiều dài 1 nhánh, m'; fx = v => fmt(v, 1); }
+  else { vals = [0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6].map(f => Math.round(P.Qdm * f * 10) / 10); lab = 'Năng suất định mức, kW'; fx = v => fmt(v, 1); }
+  vals = [...new Set(vals)];
+  const rs = vals.map(v => run(P, UI.mode, { [k]: v, N: 100 }));
+  const cur = P[k];
+  const mk = (f) => vals.map((v, i) => [v, f(rs[i])]);
+  const curIdx = vals.indexOf(cur);
+  const mark = f => curIdx >= 0 ? [[cur, f(rs[curIdx])]] : [];
+  const fQ = r => r.warn ? NaN : r.Q / 1000, fP = r => r.warn ? NaN : r.dp / 1000, fA = r => r.warn ? NaN : r.aTP;
+  const xr = [Math.min(...vals), Math.max(...vals)];
+  const base = { xl: lab, xr, xstep: nice(xr[0], xr[1], 6).step, xfmt: fx };
+  chart({ ...base, svg: $('sw0'), title: `${ev ? 'Năng suất lạnh Q₀' : 'Nhiệt thải Q_k'}, kW`, yl: 'kW', y0: true, series: [{ name: 'Q', color: css('--s1'), pts: mk(fQ), dots: true, fmt: v => fmt(v, 2) }], marks: mark(fQ) });
+  chart({ ...base, svg: $('sw1'), title: 'Tổn thất áp suất Δp, kPa', yl: 'kPa', y0: true, series: [{ name: 'Δp', color: css('--s1'), pts: mk(fP), dots: true, fmt: v => fmt(v, 2) }], marks: mark(fP),
+    tipExtra: xv => { let b = 0; vals.forEach((v, i) => { if (Math.abs(v - xv) < Math.abs(vals[b] - xv)) b = i; }); const r = rs[b]; return `<div>Δt<sub>s</sub>: <b>${fmt(r.tdIn - r.tdOut, 2)} K</b>, G: <b>${fmt(r.G, 0)}</b> kg/(m²s)</div>`; } });
+  chart({ ...base, svg: $('sw2'), title: `α trung bình vùng ${ev ? 'sôi' : 'ngưng'}, W/(m²K)`, yl: 'W/(m²K)', y0: true, series: [{ name: 'α', color: css('--s1'), pts: mk(fA), dots: true, fmt: v => fmt(v, 0) }], marks: mark(fA) });
+  $('swNote').innerHTML = `Giữ nguyên các thông số khác, chỉ thay đổi <b>${lab.toLowerCase()}</b>${ev && UI.txv ? ' (van TXV chỉnh ṁ giữ độ quá nhiệt)' : ' (ṁ theo năng suất định mức)'}; vòng tròn là phương án đang chọn. Nhiều nhánh / ống lớn → G nhỏ → Δp giảm nhưng α giảm và dễ phân tầng; ít nhánh / ống nhỏ → ngược lại.`;
+}
+
+// =================================================================================================
+// Hoạt cảnh nhánh ống (canvas)
+// =================================================================================================
+const cv = $('coil'), ctx = cv.getContext('2d');
+let LAY = null, PARTS = [], tAnim = 0, lastT = 0;
+function layout() {
+  const W = cv.clientWidth, n = RES.nPass;
+  const sp = Math.max(18, Math.min(52, 470 / n)), top = 46, H = top + n * sp + 46;
+  const dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px'; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const xL = 120, xR = W - 70;
+  LAY = { W, H, n, sp, top, xL, xR, r: sp * 0.39, len: xR - xL };
+}
+function zToXY(z) {
+  const { n, sp, top, xL, xR } = LAY, Lp = RES.Lpe;
+  let k = Math.min(Math.floor(z / Lp), n - 1); const f = Math.min(Math.max((z - k * Lp) / Lp, 0), 1);
+  return { x: k % 2 === 0 ? xL + f * (xR - xL) : xR - f * (xR - xL), y: top + k * sp + sp / 2, k };
+}
+function segAt(z) { const i = Math.min(Math.max(Math.floor(z / RES.dz), 0), RES.seg.length - 1); return RES.seg[i]; }
+function resetParticles() {
+  PARTS = [];
+  for (let i = 0; i < 520; i++) PARTS.push({ z: Math.random() * CFG.L, y: Math.random(), k: i % 3 === 0 ? 'b' : 'd', th: Math.random(), r: 0.8 + Math.random() * 1.4 });
+}
+// trạng thái hình học tại 1 lát cắt: trả về [đáy lớp lỏng (px từ đáy), màng trên (px), nút lỏng?]
+function sliceGeom(s, sflow, t) {
+  const H = 2 * LAY.r, ev = UI.mode === 'evap';
+  const pxm = LAY.len / RES.Lpe, slow = UI.slow;   // px trên 1 m ống
+  if (s.ph === 'L') return { liq: H, top: 0 };
+  if (s.ph === 'V') return { liq: 0, top: 0 };
+  const hLD = s.info.m ? s.info.m.hLD : 0.2;
+  let liq = hLD * H, top = 0, plug = false;
+  const dpx = s.info.delta / CFG.D * H;
+  const uL = s.uL * pxm / slow, uH = s.uH * pxm / slow;
+  const ph = sflow - t * uL * 1.4;
+  switch (s.reg) {
+    case 'S': if (!ev) top = 0.8; break;
+    case 'SW': liq *= 1 + 0.28 * Math.sin(ph / 13) + 0.12 * Math.sin(ph / 5.3); if (!ev) top = 0.9; break;
+    case 'SSW': case 'Sl': case 'I': {
+      const per = s.reg === 'I' ? 70 : s.reg === 'Sl' ? 110 : 170, fp = s.reg === 'I' ? Math.min(Math.max((1 - s.e) * 1.5, 0.15), 0.5) : s.reg === 'Sl' ? 0.24 : 0.14;
+      const u = ((sflow - t * uH) % per + per) % per;
+      if (u < fp * per) { plug = true; liq = H; }
+      else { const w = (u - fp * per) / ((1 - fp) * per); liq = Math.max(hLD * H * (0.5 + 0.8 * w), 1.5); liq *= 1 + 0.12 * Math.sin(ph / 6); top = s.reg === 'I' ? 1.2 : 0.6; }
+      break;
+    }
+    case 'A': { liq = Math.max(dpx * 2.6, 2.2) * (1 + 0.25 * Math.sin(ph / 7)); top = Math.max(dpx, 1.1); break; }
+    case 'D': { const f = s.info.xdi != null ? Math.min(Math.max((s.x - s.info.xdi) / Math.max(s.info.xde - s.info.xdi, 1e-3), 0), 1) : 0.5; liq = Math.max(2.2 * (1 - f), 0.6) * (1 + 0.3 * Math.sin(ph / 5)); top = 0; break; }
+    case 'M': liq = 0; top = 0; break;
+  }
+  return { liq: Math.min(liq, H), top: Math.min(top, H), plug };
+}
+function drawCoil(t) {
+  if (!RES) return;
+  layout();
+  const { W, H, n, sp, top, xL, xR, r } = LAY, ev = UI.mode === 'evap';
+  const C = { bg: css('--svgbg'), ink: css('--ink'), mut: css('--muted'), line: css('--line'), tube: css('--tube'), liq: css('--liqf'), liq2: css('--liqf2'),
+    vw: css('--vapw'), vsh: css('--vapsh'), vss: css('--vapss') };
+  ctx.clearRect(0, 0, W, H);
+  // cánh tản nhiệt (nền)
+  ctx.strokeStyle = C.line; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
+  for (let x = xL; x <= xR; x += 7) { ctx.beginPath(); ctx.moveTo(x, top - 8); ctx.lineTo(x, top + n * sp + 8); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  ctx.font = `600 12px ${css('--f-body')}`; ctx.fillStyle = C.mut; ctx.textAlign = 'left';
+  ctx.fillText(`Cánh tản nhiệt nhôm – không khí ${fmt(CFG.tAir, 1)} °C đi xuyên qua dàn (vuông góc mặt hình)  ⊗`, xL, top - 16);
+  // co chữ U
+  for (let k = 0; k < n - 1; k++) {
+    const y0 = top + k * sp + sp / 2, y1 = y0 + sp, right = k % 2 === 0, cx = right ? xR : xL;
+    const s = segAt((k + 1) * RES.Lpe - 1e-6);
+    ctx.lineWidth = 2 * r + 3; ctx.strokeStyle = C.tube;
+    ctx.beginPath(); ctx.arc(cx, (y0 + y1) / 2, sp / 2, -PI / 2, PI / 2, !right); ctx.stroke();
+    ctx.lineWidth = 2 * r - 1; ctx.strokeStyle = s.ph === 'L' ? C.liq : s.ph === 'V' ? (ev ? C.vss : C.vsh) : C.vw;
+    ctx.beginPath(); ctx.arc(cx, (y0 + y1) / 2, sp / 2, -PI / 2, PI / 2, !right); ctx.stroke();
+    if (s.ph === 'TP') { ctx.lineWidth = Math.max(2 * r * (1 - s.e) * 1.6, 1.5); ctx.strokeStyle = C.liq; ctx.beginPath(); ctx.arc(cx, (y0 + y1) / 2, sp / 2 + r - ctx.lineWidth / 2 - 0.5, -PI / 2, PI / 2, !right); ctx.stroke(); }
+  }
+  // các lượt ống
+  const step = 2;
+  for (let k = 0; k < n; k++) {
+    const yc = top + k * sp + sp / 2, yt = yc - r, yb = yc + r, dir = k % 2 === 0 ? 1 : -1;
+    ctx.fillStyle = C.tube; ctx.fillRect(xL, yt - 1.5, xR - xL, 2 * r + 3);
+    for (let px = 0; px < xR - xL; px += step) {
+      const f = px / (xR - xL), z = (k + f) * RES.Lpe;
+      const s = segAt(z), sflow = (k + f) * LAY.len;
+      const X0 = dir > 0 ? xL + px : xR - px - step;
+      ctx.fillStyle = s.ph === 'V' ? (ev ? C.vss : C.vsh) : (s.ph === 'L' ? C.liq : C.vw);
+      ctx.fillRect(X0, yt, step + 0.4, 2 * r);
+      if (s.ph === 'TP') {
+        const gm = sliceGeom(s, sflow, t);
+        ctx.fillStyle = C.liq;
+        if (gm.liq > 0) ctx.fillRect(X0, yb - gm.liq, step + 0.4, gm.liq);
+        if (gm.top > 0) ctx.fillRect(X0, yt, step + 0.4, gm.top);
+      }
+    }
+    // dải chế độ dòng chảy dưới ống
+    for (let px = 0; px < xR - xL; px += step) {
+      const z = (k + px / (xR - xL)) * RES.Lpe, s = segAt(z); const X0 = dir > 0 ? xL + px : xR - px - step;
+      ctx.fillStyle = css('--r-' + s.reg); ctx.fillRect(X0, yb + 2.5, step + 0.4, 3);
+    }
+    ctx.fillStyle = C.mut; ctx.font = `500 11px ${css('--f-mono')}`; ctx.textAlign = 'right';
+    const arrowRow = k === 0 || (k === n - 1 && k % 2 === 1);
+    if (!arrowRow && (sp >= 22 || k % 2 === 0)) ctx.fillText(String(k + 1), xL - sp / 2 - r - 6, yc + 4);
+  }
+  // hạt: bọt hơi trong lỏng, giọt lỏng trong lõi hơi
+  for (const p of PARTS) {
+    const s = segAt(p.z); if (s.ph !== 'TP') continue;
+    const { x, y: yc, k } = zToXY(p.z), f = (p.z / RES.Lpe - k), sflow = (k + f) * LAY.len;
+    const gm = sliceGeom(s, sflow, t), yb = yc + r, yt = yc - r;
+    if (p.k === 'b') {
+      if (!ev || gm.liq < 3 || s.q < 500) continue;
+      const dens = s.reg === 'A' || s.reg === 'D' ? 0.25 : Math.min(1, s.q / 12000);
+      if (p.th > dens) continue;
+      const yy = yb - 1 - p.y * Math.max(gm.liq - 2, 1);
+      ctx.beginPath(); ctx.arc(x, yy, Math.min(p.r, gm.liq / 3), 0, 2 * PI); ctx.fillStyle = C.vw; ctx.fill();
+    } else {
+      if (gm.plug) continue;
+      const dens = { M: 1, D: 0.7, A: 0.35, I: 0.12, SW: Math.max(s.x - 0.5, 0) * 0.2 }[s.reg] || 0;
+      if (p.th > dens) continue;
+      const y0 = yt + gm.top + 1, y1 = yb - gm.liq - 1; if (y1 - y0 < 2) continue;
+      ctx.beginPath(); ctx.arc(x, y0 + p.y * (y1 - y0), p.r * 0.8, 0, 2 * PI); ctx.fillStyle = C.liq2; ctx.fill();
+    }
+  }
+  // đầu vào / đầu ra
+  const R = RES, inP = zToXY(0), outP = zToXY(CFG.L);
+  ctx.strokeStyle = C.ink; ctx.fillStyle = C.ink; ctx.lineWidth = 2;
+  const arrow = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); const a = Math.atan2(y1 - y0, x1 - x0); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - 9 * Math.cos(a - 0.4), y1 - 9 * Math.sin(a - 0.4)); ctx.lineTo(x1 - 9 * Math.cos(a + 0.4), y1 - 9 * Math.sin(a + 0.4)); ctx.fill(); };
+  arrow(14, inP.y, xL - 4, inP.y);
+  ctx.font = `700 12px ${css('--f-body')}`; ctx.textAlign = 'left';
+  ctx.fillText('VÀO', 12, inP.y - 22);
+  ctx.font = `500 11px ${css('--f-mono')}`;
+  const a0 = R.seg[0];
+  ctx.fillText(`${fmt(R.pin / 1e5, 2)} bar`, 12, inP.y - 9);
+  ctx.fillText(a0.ph === 'TP' ? `x = ${fmt(a0.x, 2)}` : `${fmt(a0.t, 1)} °C`, 12, inP.y + 17);
+  const outRight = (n - 1) % 2 === 0;
+  if (outRight) arrow(xR + 4, outP.y, W - 6, outP.y); else arrow(xL - 4, outP.y, 14, outP.y);
+  ctx.font = `700 12px ${css('--f-body')}`; ctx.textAlign = outRight ? 'right' : 'left';
+  const ox = outRight ? W - 6 : 12;
+  ctx.fillText('RA', ox, outP.y - 22);
+  ctx.font = `500 11px ${css('--f-mono')}`;
+  ctx.fillText(`${fmt(R.pout / 1e5, 2)} bar`, ox, outP.y - 9);
+  ctx.fillText(R.out.ph === 'TP' ? `x = ${fmt(R.out.x, 2)}` : `${fmt(R.out.t, 1)} °C`, ox, outP.y + 17);
+  // nhãn chế độ ở đầu mỗi đoạn chạy (trong lòng ống, nền mờ)
+  ctx.font = `700 11px ${css('--f-disp')}`; ctx.textAlign = 'left';
+  let prev = null;
+  for (const s of R.seg) {
+    if (s.reg === prev) continue; prev = s.reg;
+    const p = zToXY(s.z0), tx = regCode(s.reg), w = ctx.measureText(tx).width + 8;
+    const x0 = p.k % 2 === 0 ? p.x + 2 : p.x - 2 - w, y0 = p.y - r + 2;
+    ctx.fillStyle = css('--surface'); ctx.globalAlpha = 0.85; ctx.fillRect(x0, y0, w, 14); ctx.globalAlpha = 1;
+    ctx.fillStyle = css('--r-' + s.reg); ctx.fillRect(x0, y0, 3, 14);
+    ctx.fillStyle = C.ink; ctx.fillText(tx, x0 + 5, y0 + 11);
+  }
+  // đầu dò
+  const pz = UI.probe * CFG.L, pp = zToXY(pz);
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(pp.x, pp.y - r - 8); ctx.lineTo(pp.x, pp.y + r + 8); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(pp.x, pp.y - r - 12, 4.5, 0, 2 * PI); ctx.fillStyle = C.ink; ctx.fill();
+  // chú thích dưới
+  ctx.font = `500 11.5px ${css('--f-body')}`; ctx.fillStyle = C.mut; ctx.textAlign = 'left';
+  ctx.fillText(`Nhánh 1 / ${CFG.nc} nhánh song song (giống nhau) · ${n} lượt × ${fmt(R.Lpe, 2)} m · d = ${fmt(CFG.D * 1000, 1)} mm · G = ${fmt(R.G, 0)} kg/(m²s) · hoạt cảnh chậm ×${UI.slow} so với thực`, xL, H - 14);
+}
+function tick(ts) {
+  const dt = Math.min((ts - lastT) / 1000, 0.05); lastT = ts;
+  if (RES && !UI.pause) {
+    tAnim += dt;
+    const L = CFG.L;
+    for (const p of PARTS) {
+      const s = segAt(p.z);
+      const u = (p.k === 'b' ? (s.uL || s.uH) : (s.uV || s.uH)) / UI.slow;
+      p.z += u * dt * (p.k === 'b' ? 1 : 0.85 + 0.3 * p.th);
+      if (p.z >= L) { p.z -= L; p.y = Math.random(); }
+    }
+  }
+  drawCoil(tAnim);
+  requestAnimationFrame(tick);
+}
+function setProbe(f) {
+  UI.probe = Math.min(Math.max(f, 0), 0.9999); $('rProbe').value = Math.round(UI.probe * 1000);
+  $('oProbe').textContent = `z = ${fmt(UI.probe * CFG.L, 2)} m / ${fmt(CFG.L, 1)} m`;
+  renderProbe(); renderMap(); renderCharts(); renderLgph();
+}
+cv.addEventListener('pointerdown', ev => {
+  if (!LAY) return;
+  const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  const k = Math.min(Math.max(Math.floor((y - LAY.top) / LAY.sp), 0), LAY.n - 1);
+  let f = (x - LAY.xL) / LAY.len; f = Math.min(Math.max(f, 0), 1); if (k % 2) f = 1 - f;
+  setProbe((k + f) * RES.Lpe / CFG.L);
+});
+cv.addEventListener('mousemove', ev => {
+  if (!LAY) return;
+  const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  const k = Math.floor((y - LAY.top) / LAY.sp); if (k < 0 || k >= LAY.n || x < LAY.xL || x > LAY.xR) { hideTip(); return; }
+  let f = (x - LAY.xL) / LAY.len; if (k % 2) f = 1 - f;
+  const s = segAt((k + f) * RES.Lpe);
+  showTip(ev, `<div>Lượt ${k + 1}, z = <b>${fmt(s.z, 2)} m</b></div><div><b>${regCode(s.reg)}</b> – ${regName(s.reg)}</div><div>x = <b>${s.ph === 'TP' ? fmt(s.x, 3) : '–'}</b>, ε = <b>${fmt(s.e, 3)}</b></div><div>t = <b>${fmt(s.t, 2)} °C</b>, p = <b>${fmt(s.p / 1e5, 3)} bar</b></div><div>u<sub>L</sub> = <b>${s.uL ? fmt(s.uL, 3) : '–'}</b>, u<sub>V</sub> = <b>${s.uV ? fmt(s.uV, 2) : '–'}</b> m/s</div><div>α = <b>${fmt(s.a, 0)}</b> W/(m²K)</div>`);
+});
+cv.addEventListener('mouseleave', hideTip);
+
+// ---------------- sự kiện thanh công cụ ---------------------------------------------------------------
+function segGroup(id, cb) { $(id).querySelectorAll('button').forEach(b => b.onclick = () => { $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); cb(b.dataset.v); }); }
+segGroup('sMode', v => { UI.mode = v; $('selRef').value = UI.P[v].fl; buildCtl(); recompute(); });
+segGroup('sTxv', v => { UI.txv = v === '1'; buildCtl(); recompute(); });
+segGroup('sSlow', v => { UI.slow = +v; });
+segGroup('sSweep', v => { UI.sweep = v; renderSweep(); });
+$('selRef').innerHTML = FLUIDS.map(f => `<option value="${f}">${f}</option>`).join('');
+$('selRef').value = UI.P.evap.fl;
+$('selRef').onchange = e => { UI.P.evap.fl = UI.P.cond.fl = e.target.value; recompute(); };
+$('selDp').onchange = e => { UI.dp = e.target.value; recompute(); };
+$('rProbe').oninput = e => setProbe(+e.target.value / 1000);
+$('bPause').onclick = () => { UI.pause = !UI.pause; $('bPause').textContent = UI.pause ? 'Chạy tiếp' : 'Tạm dừng'; };
+$('bDef').onclick = () => { const fl = UI.P[UI.mode].fl; UI.P[UI.mode] = { ...DEF[UI.mode], fl }; buildCtl(); recompute(); };
+$('bCsv').onclick = () => {
+  const hdr = ['z_m', 'p_bar', 't_bh_C', 't_C', 't_vach_C', 'x', 'eps', 'che_do', 'uL_m_s', 'uV_m_s', 'alpha_W_m2K', 'q_W_m2', 'dpdz_ma_sat_Pa_m', 'dpdz_gia_toc_Pa_m'];
+  const rows = RES.seg.map(s => [s.z, s.p / 1e5, s.td, s.t, s.tw, s.x, s.e, regCode(s.reg), s.uL, s.uV, s.a, s.q, s.dpdz, s.dmdz].map(v => typeof v === 'number' ? +v.toPrecision(6) : v).join(','));
+  const blob = new Blob(['﻿' + hdr.join(',') + '\n' + rows.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `dongchay_${UI.mode === 'evap' ? 'danbayhoi' : 'danngungtu'}_${CFG.F.name}.csv`; a.click();
+};
+addEventListener('resize', () => { LAY = null; });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderAll());
+
+buildCtl();
+recompute();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
