@@ -5,6 +5,8 @@ dàn ngưng đối lưu tự nhiên, phin lọc, ống mao hàn ống hút, dàn
 đồng hồ chân không (micron), bơm chân không, bình nitơ có van giảm áp, bình gas đặt trên cân điện tử.
 Sáu nút thao tác: kết nối đồng hồ, thử xì bằng nitơ, hút chân không, sạc gas, chạy test hệ thống, hàn bấm ống;
 4 tình huống (kín – khô, xì mối hàn phin lọc, xì dàn lạnh, hệ thống bị ẩm) và chế độ ngẫu nhiên ẩn; đánh giá quy trình.
+Máy hút chân không 1,5 – 10 CFM (1/4 – 1 HP), 1 / 2 cấp, ống 1/4" + lõi van hoặc 3/8" tháo lõi; lượng nước đọng 0 – 30 g:
+nước sôi trong chân không theo cân bằng nhiệt hóa hơi, bảng dự tính thời gian hút hết nước – đạt 500 micron.
 Mô phỏng chạy theo thời gian ngay trong trình duyệt nên thao tác không làm tải lại trang.
 Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang.
 Bảng tính chất môi chất được tính trước bằng CoolProp trong tools/gen.py.

@@ -15,7 +15,41 @@ Chọn **Tủ lạnh 2 cửa** (ngăn đông trên, ngăn mát dưới, dàn ng�
 R600a, R290: dễ cháy (A3) – xả ra ngoài trời, nơi thoáng, xa lửa; R134a: không cháy, GWP 1430 – phải thu hồi.
 
 ## Trạng thái ban đầu
-Tủ vừa sửa xong: đã thay phin lọc, đã hàn ống nạp có **van nạp** vào ống nạp máy nén (phía hút). Trong hệ thống là **không khí ẩm** ở áp suất khí quyển (có khoảng 0,25 g hơi nước, thêm ẩm ngấm trong dầu máy nén). Không chọn tình huống: sự cố phát sinh theo lượng không khí, hơi nước thực tế còn lại do thao tác.
+Tủ vừa sửa xong: đã thay phin lọc, đã hàn ống nạp có **van nạp** vào ống nạp máy nén (phía hút). Trong hệ thống là **không khí ẩm** ở áp suất khí quyển, cộng **lượng nước đọng chọn được** (mặc định 0,2 g, xem mục dưới) và ẩm ngấm trong dầu máy nén. Không chọn tình huống: sự cố phát sinh theo lượng không khí, hơi nước thực tế còn lại do thao tác.
+
+## Máy hút chân không – nước đọng trong hệ thống
+Nhóm điều khiển **Máy hút chân không – nước đọng trong hệ thống**:
+
+| Tùy chọn | Giá trị |
+|---|---|
+| **Máy hút** (lưu lượng danh định – động cơ) | 1,5 CFM – 1/4 HP · 2,5 CFM – 1/4 HP (mặc định) · 3,5 CFM – 1/3 HP · 5 CFM – 1/2 HP · 6 CFM – 1/2 HP · 8 CFM – 3/4 HP · 10 CFM – 1 HP (1 CFM = 0,472 L/s = 1,699 m³/h) |
+| **Số cấp** | 1 cấp – chân không tới hạn ≈ 150 micron; 2 cấp – ≈ 15 micron (mặc định) |
+| **Đường hút** | Ống nạp 1/4" qua bộ đồng hồ + lõi van nạp (mặc định) · ống chân không 3/8" + dụng cụ tháo lõi van |
+| **Nước đọng trong hệ thống** | 0 – 30 g (nhanh: khô · 0,2 · 1 · 2 · 5 · 10 · 20 g); đổi giá trị là làm lại từ đầu |
+
+Đổi máy hút, số cấp, đường hút được ngay trong lúc mô phỏng (như thay máy). Dưới nhóm điều khiển là dòng **dự tính** cho máy đang chọn: nước sôi ở bao nhiêu °C, đồng hồ đứng quanh bao nhiêu micron, tốc độ hút ẩm (g/h), thời gian **hút hết nước** và thời gian **đạt 500 micron**.
+
+**Mô hình (tính theo thời gian, cùng mô hình với phần mô phỏng):**
+1. **Máy hút**: S_b = S₀·(1 − p_gh/p), S₀ = CFM × 0,472 L/s.
+2. **Độ dẫn đường ống** (L/s, không khí 20 °C): C = 135·d⁴·p̄/L + 12,1·d³/L (d, L: cm; p̄: mbar) – dòng nhớt khi áp suất còn cao, dòng phân tử khi chân không sâu; hơi nước dẫn tốt hơn (×1,86 dòng nhớt, ×1,27 dòng phân tử). Lõi van: dòng nhớt nghẹt tới hạn C ≤ 20·A.
+3. **Lưu lượng hiệu dụng**: 1/S_hd = 1/S_b + 1/C_ống nạp + 1/C_lõi van (+ 1/C_ống trong hệ thống: dàn lạnh → ống hút → máy nén, Ø 7 mm dài ≈ 8 m, với hơi nước từ chỗ nước đọng).
+4. **Nước sôi trong chân không**: máy hút chỉ lấy được **hơi**; nước đọng bay hơi, nhiệt hóa hơi (≈ 2.500 J/g; băng thăng hoa ≈ 2.830 J/g) lấy từ môi trường qua vách ống (UA ≈ 0,5 W/K): ṁ·r = UA·(t_phòng − t_nước). Nước lạnh dần tới nhiệt độ cân bằng, **đồng hồ micron đứng ở áp suất hơi bão hòa** theo nhiệt độ nước (≈ 16.500 micron, nước ≈ 19 °C với máy mặc định ở 30 °C) cho tới khi nước hóa hơi hết rồi mới xuống sâu. Xuống tới 0 °C nước **đóng băng** (≤ 4.580 micron), băng thăng hoa rất chậm.
+5. Tốc độ hút ẩm ṁ = S_hd·ρ_hơi; thời gian ≈ khối lượng nước / ṁ.
+
+Kết quả dự tính ở 30 °C, máy 2 cấp (hút ngay từ đầu):
+
+| Nước đọng | 2,5 CFM, ống 1/4" + lõi van | 10 CFM, ống 1/4" + lõi van | 2,5 CFM, ống 3/8" tháo lõi van |
+|---|---|---|---|
+| khô | đạt 500 micron ≈ 32 phút | ≈ 32 phút | ≈ 20 phút |
+| 5 g | nước sôi ≈ 19 °C (16.500 micron); hết nước ≈ 37 phút, 500 micron ≈ 42 phút | ≈ 18,5 °C; 36 / 40 phút | ≈ 13 °C (11.100 micron); 24 / 25 phút |
+
+**Bài học:** qua ống 1/4" có lõi van, lưu lượng hiệu dụng chỉ còn ≈ 0,1 L/s ở 15.000 micron (khoảng 10 % máy 2,5 CFM) – **máy hút lớn gần như không rút ngắn thời gian**; muốn hút nhanh phải dùng ống ngắn, đường kính lớn, tháo lõi van. Khi đã thông thoáng, nhiệt cấp cho nước bay hơi và ống trong hệ thống trở thành giới hạn.
+
+Phần **Máy hút chân không và hút ẩm** (dưới sơ đồ) có **bảng dự tính** cho 7 cỡ máy hút (lưu lượng danh định, hiệu dụng tại van nạp ở 15.000 và 1.000 micron, nhiệt độ – áp suất sôi của nước, tốc độ hút ẩm, thời gian hút hết nước, thời gian đạt 500 micron), so sánh với đường hút còn lại, và **cơ sở tính toán** kèm bảng thể tích hơi của 1 g nước ở các nhiệt độ (0 °C: 207 L/g).
+
+Trên sơ đồ: **vạch nước xanh** ở hàng ống dưới của dàn lạnh (dài theo lượng nước, chuyển xanh băng khi đóng băng) kèm khối lượng, nhiệt độ nước; thân máy hút ghi CFM, tên máy ghi 1 / 2 cấp; bảng đo có thêm **lưu lượng hiệu dụng tại van nạp** và **nước đọng trong hệ thống**. Thẻ số liệu: nước đọng còn lại, nhiệt độ nước, tốc độ hút ẩm, thời gian hút hết nước, áp suất sôi của nước, lưu lượng hiệu dụng. Đồ thị có thêm nhiệt độ nước và lượng nước còn lại.
+
+**Khóa van khi còn nước**: áp suất tăng nhanh rồi **đứng ở áp suất hơi bão hòa** của nước theo nhiệt độ phòng (≈ 32.000 micron ở 30 °C) – nhật ký ghi “hệ thống còn nước, phải hút tiếp”; tăng vượt mức đó mãi là hệ thống hở.
 
 ## Thao tác thực tế
 Trên sơ đồ, **vòng nét đứt nhấp nháy** đánh dấu đầu nối ống (van nạp, cổng giữa đồng hồ, máy hút, đầu ra van giảm áp nitơ, chai gas, van điện từ) – bấm để nối / tháo; **nhãn viền xanh** (⏻ BẬT/TẮT máy hút, VAN chai nitơ, VAN chai gas, MỞ TAY van điện từ) – bấm để vận hành. Bấm nút trên bảng điều khiển, hoặc bấm trực tiếp trên sơ đồ: núm van đồng hồ, máy nén, van nạp; **đầu nối** của máy hút, van giảm áp nitơ, chai gas và **cổng giữa bộ đồng hồ** để nối / tháo ống vàng; **thân máy hút, tay van chai** để chạy máy / mở van.
@@ -46,7 +80,7 @@ Mở van thấp áp khi chưa đuổi gió → không khí trong ống bị đ�
 ## Dòng khí theo chênh lệch áp suất
 Hạt khí trong ống xanh, ống vàng chạy **mỗi khi có khí đi qua** (không khí, nitơ, gas), **đúng chiều**: hút chân không – từ van nạp về bộ đồng hồ rồi theo ống vàng về máy hút; nạp nitơ, nạp gas – từ chai theo ống vàng về bộ đồng hồ rồi theo ống xanh vào van nạp; xả – từ hệ thống ra đầu ống hở.
 Khi van thấp áp mở và ống xanh đã lắp, hệ thống thông với thiết bị nối ở ống vàng (và ra ngoài nếu van đỏ mở):
-- **Máy hút đang chạy** (ống vàng nối máy hút và cổng giữa): **phía thấp áp (ống hút, dàn lạnh) hết khí trước**, khí phía dàn nóng (ống đẩy, dàn ngưng, ống sưởi) **đi qua ống mao về phía thấp áp từ từ** – chân không càng sâu, khí qua ống mao càng chậm – nên đồng hồ giảm chậm dần cho đến khi hết hẳn; khóa van giữ chân không mà phía dàn nóng còn khí thì khí tràn về làm đồng hồ micron tăng (hút vừa chạm 500 micron đã khóa thì độ tăng gần sát 500 micron); khí, hơi nước, gas bị hút ra (chỉ hút một phía qua ống mao nên lâu; hơi nước làm chân không đứng ở khoảng 10 000 micron).
+- **Máy hút đang chạy** (ống vàng nối máy hút và cổng giữa): **phía thấp áp (ống hút, dàn lạnh) hết khí trước**, khí phía dàn nóng (ống đẩy, dàn ngưng, ống sưởi) **đi qua ống mao về phía thấp áp từ từ** – chân không càng sâu, khí qua ống mao càng chậm – nên đồng hồ giảm chậm dần cho đến khi hết hẳn; khóa van giữ chân không mà phía dàn nóng còn khí thì khí tràn về làm đồng hồ micron tăng (hút vừa chạm 500 micron đã khóa thì độ tăng gần sát 500 micron); khí, hơi nước, gas bị hút ra (chỉ hút một phía qua ống mao nên lâu; nước đọng làm chân không đứng ở áp suất hơi bão hòa của nước, khoảng 10.000 – 20.000 micron, cho tới khi hóa hơi hết).
 - **Bộ đồng hồ**: van xanh mở thông ống xanh với ống vàng, van đỏ mở thông ống đỏ với ống vàng. Ống xanh chưa lắp vào van nạp (hoặc ống đỏ để treo) thì đầu ống hở ra ngoài trời:
   - ống vàng nối chai nitơ / chai gas đang mở van → nitơ / gas **thoát ra ngoài ở đầu ống xanh** (ống đỏ);
   - ống vàng nối máy hút đang chạy → **không khí bên ngoài bị hút vào ống xanh** (ống đỏ) đến máy hút.
@@ -93,7 +127,8 @@ Thông số mô hình ở hằng `P` đầu phần script trong `template.html`.
 
 ## Giả thiết
 - Thể tích trong hệ thống 1,6 L; ống nạp + đồng hồ 0,15 L; dàn ngưng 0,5 L. Áp suất tĩnh = tổng áp suất riêng phần không khí / nitơ + hơi nước + môi chất (bão hòa nếu còn lỏng).
-- Máy hút chân không qua van nạp và ống mao: tốc độ hút giảm mạnh khi chân không sâu; khí hòa tan trong dầu máy nén, ẩm ngấm trong dầu thoát ra từ từ; nước sôi ở khoảng 10 °C khi đang hút.
+- Máy hút chân không: lưu lượng theo CFM và chân không tới hạn (1 / 2 cấp), nối tiếp độ dẫn ống nạp và lõi van (dòng nhớt – dòng phân tử); phía cao áp chỉ hút được qua ống mao; khí hòa tan trong dầu máy nén, ẩm ngấm trong dầu thoát ra từ từ.
+- Nước đọng ở dàn lạnh – ống hút: cân bằng nhiệt hóa hơi với nhiệt từ môi trường (UA 0,5 W/K, nhiệt dung vách 10 J/K), đông đặc ở 0 °C, thăng hoa dưới 0 °C; hằng số mô hình ở `BOM_DS`, `BOM_CAP`, `DUONG`, `DAN`, `NUOC` trong `template.html`.
 - Không khí ẩm lọt vào có khoảng 2,5 % mol hơi nước. Gas xả qua van mở hé tỉ lệ căn bậc hai chênh áp.
 - Phía cao áp cân bằng với phía thấp áp qua ống mao theo hằng số thời gian 90 s khi máy dừng (thể hiện màu, dòng khí; đồng hồ đo phía thấp áp).
 - Chu trình khi chạy thử: mô hình máy nén – ống mao – dàn lạnh – dàn ngưng của `AGVC_MoPhongTuLanhMono`; lượng gas ảnh hưởng lưu lượng qua ống mao, độ quá lạnh, dàn ngưng ngập lỏng; khí không ngưng làm tăng áp suất ngưng.
