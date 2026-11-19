@@ -2,21 +2,29 @@
    Ẩn số: t0 (cân bằng lưu lượng máy nén = van tiết lưu tay) và tk (cân bằng nhiệt dàn ngưng).
    Dàn bay hơi: vùng sôi (phần diện tích w) + vùng quá nhiệt; dàn ngưng: vùng làm mát hơi – ngưng tụ + vùng quá lạnh (zs).
    Lượng môi chất nạp cố định: lỏng dồn về dàn bay hơi (w tăng) thì lỏng trong dàn ngưng giảm (zs giảm) và ngược lại.
-   Giá trị danh định giả định cho giảng dạy: Q0 = 3,5 kW ở t0 = 7 °C, tk = 48 °C, SH = 5 K, SC = 5 K,
-   không khí vào dàn lạnh 27 °C, vào dàn nóng 35 °C, quạt 100 %, dàn sạch, van mở 40 %. */
+   Ba loại hệ thống (giá trị danh định giả định cho giảng dạy, quạt 100 %, dàn sạch):
+     ac – điều hòa không khí: Q0 = 3,5 kW, t0 = 7 °C, tk = 48 °C, gió vào dàn lạnh 27 °C, dàn nóng 35 °C, van mở 40 %
+     tm – tủ mát:             Q0 = 0,8 kW, t0 = −8 °C, tk = 45 °C, gió trong tủ 4 °C,  dàn nóng 32 °C, van mở 34 %
+     td – tủ đông:            Q0 = 0,6 kW, t0 = −28 °C, tk = 45 °C, gió trong tủ −18 °C, dàn nóng 32 °C, van mở 26 %
+   Lưu lượng qua van tăng theo độ quá lạnh trước van (KAPPA), lượng nạp phân bố giữa hai dàn theo BETA. */
 'use strict';
 const MODEL = (function(){
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const NOM = {Q0:3500, Te:7, Tk:48, SH:5, SC:5, Tae:27, Tak:35, Ce:350, Ck:550, op:40, W0:0.80, ZS0:0.12};
+  const SYS = {
+    ac:{ten:'Điều hòa không khí', Q0:3500, Te:7, Tk:48, SH:5, SC:5, Tae:27, Tak:35, dTe:10, dTk:8.5, op:40, ref:'R410A', TaeR:[18, 32], cho:'phòng', pi:6},
+    tm:{ten:'Tủ mát', Q0:800, Te:-8, Tk:45, SH:6, SC:4, Tae:4, Tak:32, dTe:5, dTk:7, op:34, ref:'R134a', TaeR:[-2, 12], cho:'tủ mát', pi:8},
+    td:{ten:'Tủ đông', Q0:600, Te:-28, Tk:45, SH:6, SC:4, Tae:-18, Tak:32, dTe:5, dTk:7, op:26, ref:'R404A', TaeR:[-28, -8], cho:'tủ đông', pi:11},
+  };
+  const NOM = {W0:0.65, ZS0:0.12};
   const FOUL = {UA:[1, 0.8, 0.6], AIR:[1, 0.9, 0.75]};          // sạch – bẩn ít – bẩn nhiều
-  const BETA = 0.45;                                                // phân bố lượng nạp dàn bay hơi ↔ dàn ngưng
+  let BETA = 0.45, KAPPA = 0.08;                                                // phân bố lượng nạp dàn bay hơi ↔ dàn ngưng
   const CT = {
     pit:{ten:'Pittông', vo:'kín, vỏ hạ áp', shell:'low', em:0.80,
          ev:pi => 0.93*(1 - 0.045*(Math.pow(pi, 1/1.1) - 1)), ei:pi => 0.76 - 0.012*Math.max(0, pi - 3)},
     rot:{ten:'Rô-to lăn', vo:'kín, vỏ cao áp', shell:'high', em:0.82,
          ev:pi => 0.97 - 0.022*pi, ei:pi => 0.78 - 0.010*Math.max(0, pi - 3)},
     scr:{ten:'Xoắn ốc (scroll)', vo:'kín, vỏ hạ áp', shell:'low', em:0.84,
-         ev:pi => 0.98 - 0.012*pi, ei:pi => 0.82 - 0.022*Math.pow(pi - 3.0, 2)},
+         ev:pi => 0.98 - 0.012*pi, ei:pi => 0.82 - 0.008*Math.pow(pi - 3.0, 2)},
   };
   function props(F){
     const SA = F.sat, SU = F.sup, n = SA.T.length, T0 = SA.T[0];
@@ -52,7 +60,7 @@ const MODEL = (function(){
   // Máy nén: trạng thái 1 (cửa hút) → 1a (vào buồng nén) → 2c (cuối nén) → 2 (cửa đẩy)
   function comp(P, ct, VD, Te, Tk, h1){
     const c = CT[ct], p0 = P.psat(Te), pk = P.psat(Tk), pi = pk/p0;
-    const ev = clamp(c.ev(pi), 0.05, 1), ei = clamp(c.ei(pi), 0.45, 0.9);
+    const ev = clamp(c.ev(pi), 0.05, 1), ei = clamp(c.ei(pi), 0.5, 0.9);
     const hlk = P.hl(Tk), hvk = P.hv(Tk), hle = P.hl(Te), hve = P.hv(Te);
     let h1a = h1, wi = 0, L = 0, m = 0, xa = 1, rho = 0, h2s = 0;
     for(let k = 0; k < (c.shell === 'low' ? 5 : 1); k++){
@@ -88,9 +96,9 @@ const MODEL = (function(){
 
   // Một điểm làm việc khi đã biết t0, tk
   function point(P, K, inp, Te, Tk, guess){
-    let w = guess ? guess.w : K.W0, h1 = guess ? guess.h1 : P.sup('h', Te, NOM.SH), r = null;
+    let w = guess ? guess.w : K.W0, h1 = guess ? guess.h1 : P.sup('h', Te, K.S.SH), r = null;
     for(let it = 0; it < 8; it++){
-      const zr = K.ZS0 + BETA*(K.W0 - w), zs = Math.max(0, zr), x3 = zr < 0 ? Math.min(0.3, -zr*0.8) : 0;
+      const zr = K.ZS0 + BETA*(K.W0 - w), zs = clamp(zr, 0, 0.4), x3 = zr < 0 ? Math.min(0.3, -zr*0.8) : 0;
       const c = comp(P, inp.ct, K.VD, Te, Tk, h1);
       const SC = x3 > 0 ? 0 : subcool(P, c.m, Tk, inp.Tak, inp.UAk, inp.Ck, zs, K.KSC);
       const h3 = x3 > 0 ? P.hl(Tk) + x3*(P.hv(Tk) - P.hl(Tk)) : P.hlT(P.tb(Tk) - SC);
@@ -100,11 +108,12 @@ const MODEL = (function(){
     }
     const dp = Math.max(P.psat(Tk) - P.psat(Te), 0)*1e5, T3 = P.tb(Tk) - r.SC;
     const rho3 = 1/(r.x3/P.rv(Tk) + (1 - r.x3)/P.rl(T3));
-    r.mv = K.KV*fOpen(inp.op)*Math.sqrt(rho3*dp); r.w = w; r.h1 = h1; r.rho3 = rho3;
+    // lưu lượng qua van tăng theo độ quá lạnh (lỏng quá lạnh khó hóa hơi trong van hơn): hệ số KAPPA 1/K
+    r.mv = K.KV*fOpen(inp.op)*Math.sqrt(rho3*dp)*(1 + KAPPA*r.SC)/(1 + KAPPA*K.SC0); r.w = w; r.h1 = h1; r.rho3 = rho3;
     return r;
   }
   function solve(P, K, inp){
-    const Tlo = -40, TkHi = 68;
+    const Tlo = -44, TkHi = 68;
     let last = null;
     const solveTe = Tk => {
       let a = Tlo, b = Math.min(inp.Tae, Tk) - 0.3, r = null;
@@ -135,31 +144,33 @@ const MODEL = (function(){
       Teo:inp.Tae - Q0/inp.Ce, Tko:inp.Tak + Qk/inp.Ck, Vtt:m/c.rho1a*3600, err:Math.abs(r.c.m - r.mv)/Math.max(m, 1e-9)};
   }
   // Hiệu chỉnh theo chế độ danh định
-  function calibrate(P, ct){
-    const K = {}, Te = NOM.Te, Tk = NOM.Tk;
-    const h3 = P.hlT(P.tb(Tk) - NOM.SC), h1 = P.sup('h', Te, NOM.SH), m = NOM.Q0/(h1 - h3);
+  function calibrate(P, ct, sys){
+    const S = SYS[sys || 'ac'], K = {sys:sys || 'ac', S}, Te = S.Te, Tk = S.Tk;
+    K.Ce = S.Q0/S.dTe;
+    const h3 = P.hlT(P.tb(Tk) - S.SC), h1 = P.sup('h', Te, S.SH), m = S.Q0/(h1 - h3);
     K.VD = m/comp(P, ct, 1, Te, Tk, h1).m;
     const c = comp(P, ct, K.VD, Te, Tk, h1);
-    const x4 = (h3 - P.hl(Te))/(P.hv(Te) - P.hl(Te)), need = m*(P.hv(Te) - h3), dT = NOM.Tae - (Te - 0.5*(1 - x4)*(Te - P.tb(Te)));
-    K.UAe = -NOM.Ce*Math.log(1 - need/(NOM.W0*NOM.Ce*dT)); K.W0 = NOM.W0;
+    K.Ck = m*(c.h2 - h3)/S.dTk;     // lưu lượng gió dàn ngưng theo độ tăng nhiệt độ gió danh định
+    const x4 = (h3 - P.hl(Te))/(P.hv(Te) - P.hl(Te)), need = m*(P.hv(Te) - h3), dT = S.Tae - (Te - 0.5*(1 - x4)*(Te - P.tb(Te)));
+    K.UAe = -K.Ce*Math.log(1 - need/(NOM.W0*K.Ce*dT)); K.W0 = NOM.W0;
     let a = 0.005, b = 3;
-    for(let i = 0; i < 50; i++){ const k = (a+b)/2, e = evap(P, m, h3, Te, NOM.Tae, K.UAe, NOM.Ce, k); if(P.invSup('h', Te, e.h1) < NOM.SH) a = k; else b = k; }
+    for(let i = 0; i < 50; i++){ const k = (a+b)/2, e = evap(P, m, h3, Te, S.Tae, K.UAe, K.Ce, k); if(P.invSup('h', Te, e.h1) < S.SH) a = k; else b = k; }
     K.KSH = (a+b)/2;
     K.ZS0 = NOM.ZS0;
-    K.UAk = -NOM.Ck*Math.log(1 - m*(c.h2 - P.hl(Tk))/(NOM.Ck*(1 - K.ZS0)*(Tk - 0.5*(Tk - P.tb(Tk)) - NOM.Tak)));
+    K.UAk = -K.Ck*Math.log(1 - m*(c.h2 - P.hl(Tk))/(K.Ck*(1 - K.ZS0)*(Tk - 0.5*(Tk - P.tb(Tk)) - S.Tak)));
     a = 0.005; b = 5;
-    for(let i = 0; i < 50; i++){ const k = (a+b)/2; if(subcool(P, m, Tk, NOM.Tak, K.UAk, NOM.Ck, K.ZS0, k) < NOM.SC) a = k; else b = k; }
+    for(let i = 0; i < 50; i++){ const k = (a+b)/2; if(subcool(P, m, Tk, S.Tak, K.UAk, K.Ck, K.ZS0, k) < S.SC) a = k; else b = k; }
     K.KSC = (a+b)/2;
-    const dp = (P.psat(Tk) - P.psat(Te))*1e5; K.KV = m/(fOpen(NOM.op)*Math.sqrt(P.rl(P.tb(Tk) - NOM.SC)*dp));
+    K.SC0 = S.SC; const dp = (P.psat(Tk) - P.psat(Te))*1e5; K.KV = m/(fOpen(S.op)*Math.sqrt(P.rl(P.tb(Tk) - S.SC)*dp));
     return K;
   }
   // Đầu vào hiệu dụng từ thao tác: quạt (%), độ bẩn (0, 1, 2), độ mở van (%), nhiệt độ không khí vào
   function inputs(K, u){
     const ak = u.fk/100*FOUL.AIR[u.dk], ae = u.fe/100*FOUL.AIR[u.de];
     return {ct:u.ct, op:u.op, Tak:u.Tak, Tae:u.Tae,
-      Ck:NOM.Ck*ak, UAk:K.UAk*Math.pow(ak, 0.6)*FOUL.UA[u.dk],
-      Ce:NOM.Ce*ae, UAe:K.UAe*Math.pow(ae, 0.6)*FOUL.UA[u.de]};
+      Ck:K.Ck*ak, UAk:K.UAk*Math.pow(ak, 0.6)*FOUL.UA[u.dk],
+      Ce:K.Ce*ae, UAe:K.UAe*Math.pow(ae, 0.6)*FOUL.UA[u.de]};
   }
-  return {NOM, CT, FOUL, props, calibrate, inputs, solve, stateTh, clamp};
+  return {NOM, SYS, CT, FOUL, props, calibrate, inputs, solve, stateTh, clamp, setBeta:b => { BETA = b; }, setKappa:k => { KAPPA = k; }, setW0:w => { NOM.W0 = w; }};
 })();
 if(typeof module !== 'undefined') module.exports = MODEL;

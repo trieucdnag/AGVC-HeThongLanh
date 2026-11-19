@@ -90,13 +90,17 @@ ul.diag li b{display:block}
 .pf{fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round;opacity:.9}
 .eq{fill:var(--eq);stroke:var(--eqs);stroke-width:2}
 .tag rect{fill:var(--tagb);stroke:var(--line);stroke-width:1}
-.tag .t1{font:600 12px var(--f-body);fill:var(--ink)}
-.tag .t2{font:600 12.5px var(--f-mono);fill:var(--ink)}
+.tag .t1{font:600 14px var(--f-body);fill:var(--muted)}
+.tag .t2{font:700 17px var(--f-mono);fill:var(--ink)}
+.gv{font:700 14.5px var(--f-mono);fill:var(--ink)}
+.av{font:600 14.5px var(--f-body);fill:var(--ink)}
+.cap{font:500 13.5px var(--f-body);fill:var(--muted)}
+.boxl{font:700 15px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;fill:var(--wet)}
 .sm{font:500 12px var(--f-body);fill:var(--muted)}
 .lb{font:700 15px var(--f-disp);letter-spacing:.05em;text-transform:uppercase;fill:var(--ink)}
 .mono{font-family:var(--f-mono);fill:var(--ink)}
 .node circle{fill:var(--tagb);stroke:var(--ink);stroke-width:1.6}
-.node text{font:700 11px var(--f-mono);fill:var(--ink);text-anchor:middle}
+.node text{font:700 12.5px var(--f-mono);fill:var(--ink);text-anchor:middle}
 .air{fill:none;stroke-width:5;stroke-linecap:round;marker-end:url(#ah)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -132,6 +136,7 @@ footer{font-size:12px;color:var(--muted);text-align:center}
 
 <div class="card bar">
   <span class="pill s-run" id="pill">Đang chạy</span>
+  <div class="grp"><span class="lbl">Hệ thống</span><div class="seg" id="sSys"></div></div>
   <div class="grp"><button class="btn primary" id="bRun">Dừng máy</button><button class="btn danger" id="bReset" hidden>Reset rơ-le HP</button></div>
   <div class="grp"><label class="lbl" for="selRef">Môi chất</label><select id="selRef" class="sel"></select></div>
   <div class="grp"><span class="lbl">Máy nén</span><div class="seg" id="sCt"></div></div>
@@ -163,7 +168,8 @@ footer{font-size:12px;color:var(--muted);text-align:center}
       <div class="grp"><span class="lbl">Dàn ngưng tụ</span><div class="seg" id="sDk"></div></div>
       <div class="sl"><label for="iFe">Quạt dàn bay hơi</label><output id="oFe"></output><input type="range" id="iFe" min="30" max="100" step="5"><div class="ticks"><span>Yếu</span><span>Trung bình</span><span>Mạnh</span></div></div>
       <div class="grp"><span class="lbl">Dàn bay hơi</span><div class="seg" id="sDe"></div></div>
-      <div class="sl"><label for="iOp">Độ mở van tiết lưu tay</label><output id="oOp"></output><input type="range" id="iOp" min="10" max="100" step="2"><div class="ticks"><span>Đóng bớt</span><span>Mở thêm</span></div></div>
+      <div class="sl"><label for="iOp">Độ mở van tiết lưu tay</label><output id="oOp"></output><input type="range" id="iOp" min="10" max="100" step="1"><div class="ticks"><span>Đóng bớt</span><span>Mở thêm</span></div></div>
+      <div class="grp"><button class="btn" id="bTune">Tự chỉnh van theo SH đặt</button><span class="note" id="tuneNote"></span></div>
       <div class="sl"><label for="iTak">Không khí vào dàn ngưng</label><output id="oTak"></output><input type="range" id="iTak" min="25" max="45" step="1"></div>
       <div class="sl"><label for="iTae">Không khí vào dàn bay hơi</label><output id="oTae"></output><input type="range" id="iTae" min="18" max="32" step="1"></div>
     </section>
@@ -216,21 +222,29 @@ footer{font-size:12px;color:var(--muted);text-align:center}
    Ẩn số: t0 (cân bằng lưu lượng máy nén = van tiết lưu tay) và tk (cân bằng nhiệt dàn ngưng).
    Dàn bay hơi: vùng sôi (phần diện tích w) + vùng quá nhiệt; dàn ngưng: vùng làm mát hơi – ngưng tụ + vùng quá lạnh (zs).
    Lượng môi chất nạp cố định: lỏng dồn về dàn bay hơi (w tăng) thì lỏng trong dàn ngưng giảm (zs giảm) và ngược lại.
-   Giá trị danh định giả định cho giảng dạy: Q0 = 3,5 kW ở t0 = 7 °C, tk = 48 °C, SH = 5 K, SC = 5 K,
-   không khí vào dàn lạnh 27 °C, vào dàn nóng 35 °C, quạt 100 %, dàn sạch, van mở 40 %. */
+   Ba loại hệ thống (giá trị danh định giả định cho giảng dạy, quạt 100 %, dàn sạch):
+     ac – điều hòa không khí: Q0 = 3,5 kW, t0 = 7 °C, tk = 48 °C, gió vào dàn lạnh 27 °C, dàn nóng 35 °C, van mở 40 %
+     tm – tủ mát:             Q0 = 0,8 kW, t0 = −8 °C, tk = 45 °C, gió trong tủ 4 °C,  dàn nóng 32 °C, van mở 34 %
+     td – tủ đông:            Q0 = 0,6 kW, t0 = −28 °C, tk = 45 °C, gió trong tủ −18 °C, dàn nóng 32 °C, van mở 26 %
+   Lưu lượng qua van tăng theo độ quá lạnh trước van (KAPPA), lượng nạp phân bố giữa hai dàn theo BETA. */
 'use strict';
 const MODEL = (function(){
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const NOM = {Q0:3500, Te:7, Tk:48, SH:5, SC:5, Tae:27, Tak:35, Ce:350, Ck:550, op:40, W0:0.80, ZS0:0.12};
+  const SYS = {
+    ac:{ten:'Điều hòa không khí', Q0:3500, Te:7, Tk:48, SH:5, SC:5, Tae:27, Tak:35, dTe:10, dTk:8.5, op:40, ref:'R410A', TaeR:[18, 32], cho:'phòng', pi:6},
+    tm:{ten:'Tủ mát', Q0:800, Te:-8, Tk:45, SH:6, SC:4, Tae:4, Tak:32, dTe:5, dTk:7, op:34, ref:'R134a', TaeR:[-2, 12], cho:'tủ mát', pi:8},
+    td:{ten:'Tủ đông', Q0:600, Te:-28, Tk:45, SH:6, SC:4, Tae:-18, Tak:32, dTe:5, dTk:7, op:26, ref:'R404A', TaeR:[-28, -8], cho:'tủ đông', pi:11},
+  };
+  const NOM = {W0:0.65, ZS0:0.12};
   const FOUL = {UA:[1, 0.8, 0.6], AIR:[1, 0.9, 0.75]};          // sạch – bẩn ít – bẩn nhiều
-  const BETA = 0.45;                                                // phân bố lượng nạp dàn bay hơi ↔ dàn ngưng
+  let BETA = 0.45, KAPPA = 0.08;                                                // phân bố lượng nạp dàn bay hơi ↔ dàn ngưng
   const CT = {
     pit:{ten:'Pittông', vo:'kín, vỏ hạ áp', shell:'low', em:0.80,
          ev:pi => 0.93*(1 - 0.045*(Math.pow(pi, 1/1.1) - 1)), ei:pi => 0.76 - 0.012*Math.max(0, pi - 3)},
     rot:{ten:'Rô-to lăn', vo:'kín, vỏ cao áp', shell:'high', em:0.82,
          ev:pi => 0.97 - 0.022*pi, ei:pi => 0.78 - 0.010*Math.max(0, pi - 3)},
     scr:{ten:'Xoắn ốc (scroll)', vo:'kín, vỏ hạ áp', shell:'low', em:0.84,
-         ev:pi => 0.98 - 0.012*pi, ei:pi => 0.82 - 0.022*Math.pow(pi - 3.0, 2)},
+         ev:pi => 0.98 - 0.012*pi, ei:pi => 0.82 - 0.008*Math.pow(pi - 3.0, 2)},
   };
   function props(F){
     const SA = F.sat, SU = F.sup, n = SA.T.length, T0 = SA.T[0];
@@ -266,7 +280,7 @@ const MODEL = (function(){
   // Máy nén: trạng thái 1 (cửa hút) → 1a (vào buồng nén) → 2c (cuối nén) → 2 (cửa đẩy)
   function comp(P, ct, VD, Te, Tk, h1){
     const c = CT[ct], p0 = P.psat(Te), pk = P.psat(Tk), pi = pk/p0;
-    const ev = clamp(c.ev(pi), 0.05, 1), ei = clamp(c.ei(pi), 0.45, 0.9);
+    const ev = clamp(c.ev(pi), 0.05, 1), ei = clamp(c.ei(pi), 0.5, 0.9);
     const hlk = P.hl(Tk), hvk = P.hv(Tk), hle = P.hl(Te), hve = P.hv(Te);
     let h1a = h1, wi = 0, L = 0, m = 0, xa = 1, rho = 0, h2s = 0;
     for(let k = 0; k < (c.shell === 'low' ? 5 : 1); k++){
@@ -302,9 +316,9 @@ const MODEL = (function(){
 
   // Một điểm làm việc khi đã biết t0, tk
   function point(P, K, inp, Te, Tk, guess){
-    let w = guess ? guess.w : K.W0, h1 = guess ? guess.h1 : P.sup('h', Te, NOM.SH), r = null;
+    let w = guess ? guess.w : K.W0, h1 = guess ? guess.h1 : P.sup('h', Te, K.S.SH), r = null;
     for(let it = 0; it < 8; it++){
-      const zr = K.ZS0 + BETA*(K.W0 - w), zs = Math.max(0, zr), x3 = zr < 0 ? Math.min(0.3, -zr*0.8) : 0;
+      const zr = K.ZS0 + BETA*(K.W0 - w), zs = clamp(zr, 0, 0.4), x3 = zr < 0 ? Math.min(0.3, -zr*0.8) : 0;
       const c = comp(P, inp.ct, K.VD, Te, Tk, h1);
       const SC = x3 > 0 ? 0 : subcool(P, c.m, Tk, inp.Tak, inp.UAk, inp.Ck, zs, K.KSC);
       const h3 = x3 > 0 ? P.hl(Tk) + x3*(P.hv(Tk) - P.hl(Tk)) : P.hlT(P.tb(Tk) - SC);
@@ -314,11 +328,12 @@ const MODEL = (function(){
     }
     const dp = Math.max(P.psat(Tk) - P.psat(Te), 0)*1e5, T3 = P.tb(Tk) - r.SC;
     const rho3 = 1/(r.x3/P.rv(Tk) + (1 - r.x3)/P.rl(T3));
-    r.mv = K.KV*fOpen(inp.op)*Math.sqrt(rho3*dp); r.w = w; r.h1 = h1; r.rho3 = rho3;
+    // lưu lượng qua van tăng theo độ quá lạnh (lỏng quá lạnh khó hóa hơi trong van hơn): hệ số KAPPA 1/K
+    r.mv = K.KV*fOpen(inp.op)*Math.sqrt(rho3*dp)*(1 + KAPPA*r.SC)/(1 + KAPPA*K.SC0); r.w = w; r.h1 = h1; r.rho3 = rho3;
     return r;
   }
   function solve(P, K, inp){
-    const Tlo = -40, TkHi = 68;
+    const Tlo = -44, TkHi = 68;
     let last = null;
     const solveTe = Tk => {
       let a = Tlo, b = Math.min(inp.Tae, Tk) - 0.3, r = null;
@@ -349,32 +364,34 @@ const MODEL = (function(){
       Teo:inp.Tae - Q0/inp.Ce, Tko:inp.Tak + Qk/inp.Ck, Vtt:m/c.rho1a*3600, err:Math.abs(r.c.m - r.mv)/Math.max(m, 1e-9)};
   }
   // Hiệu chỉnh theo chế độ danh định
-  function calibrate(P, ct){
-    const K = {}, Te = NOM.Te, Tk = NOM.Tk;
-    const h3 = P.hlT(P.tb(Tk) - NOM.SC), h1 = P.sup('h', Te, NOM.SH), m = NOM.Q0/(h1 - h3);
+  function calibrate(P, ct, sys){
+    const S = SYS[sys || 'ac'], K = {sys:sys || 'ac', S}, Te = S.Te, Tk = S.Tk;
+    K.Ce = S.Q0/S.dTe;
+    const h3 = P.hlT(P.tb(Tk) - S.SC), h1 = P.sup('h', Te, S.SH), m = S.Q0/(h1 - h3);
     K.VD = m/comp(P, ct, 1, Te, Tk, h1).m;
     const c = comp(P, ct, K.VD, Te, Tk, h1);
-    const x4 = (h3 - P.hl(Te))/(P.hv(Te) - P.hl(Te)), need = m*(P.hv(Te) - h3), dT = NOM.Tae - (Te - 0.5*(1 - x4)*(Te - P.tb(Te)));
-    K.UAe = -NOM.Ce*Math.log(1 - need/(NOM.W0*NOM.Ce*dT)); K.W0 = NOM.W0;
+    K.Ck = m*(c.h2 - h3)/S.dTk;     // lưu lượng gió dàn ngưng theo độ tăng nhiệt độ gió danh định
+    const x4 = (h3 - P.hl(Te))/(P.hv(Te) - P.hl(Te)), need = m*(P.hv(Te) - h3), dT = S.Tae - (Te - 0.5*(1 - x4)*(Te - P.tb(Te)));
+    K.UAe = -K.Ce*Math.log(1 - need/(NOM.W0*K.Ce*dT)); K.W0 = NOM.W0;
     let a = 0.005, b = 3;
-    for(let i = 0; i < 50; i++){ const k = (a+b)/2, e = evap(P, m, h3, Te, NOM.Tae, K.UAe, NOM.Ce, k); if(P.invSup('h', Te, e.h1) < NOM.SH) a = k; else b = k; }
+    for(let i = 0; i < 50; i++){ const k = (a+b)/2, e = evap(P, m, h3, Te, S.Tae, K.UAe, K.Ce, k); if(P.invSup('h', Te, e.h1) < S.SH) a = k; else b = k; }
     K.KSH = (a+b)/2;
     K.ZS0 = NOM.ZS0;
-    K.UAk = -NOM.Ck*Math.log(1 - m*(c.h2 - P.hl(Tk))/(NOM.Ck*(1 - K.ZS0)*(Tk - 0.5*(Tk - P.tb(Tk)) - NOM.Tak)));
+    K.UAk = -K.Ck*Math.log(1 - m*(c.h2 - P.hl(Tk))/(K.Ck*(1 - K.ZS0)*(Tk - 0.5*(Tk - P.tb(Tk)) - S.Tak)));
     a = 0.005; b = 5;
-    for(let i = 0; i < 50; i++){ const k = (a+b)/2; if(subcool(P, m, Tk, NOM.Tak, K.UAk, NOM.Ck, K.ZS0, k) < NOM.SC) a = k; else b = k; }
+    for(let i = 0; i < 50; i++){ const k = (a+b)/2; if(subcool(P, m, Tk, S.Tak, K.UAk, K.Ck, K.ZS0, k) < S.SC) a = k; else b = k; }
     K.KSC = (a+b)/2;
-    const dp = (P.psat(Tk) - P.psat(Te))*1e5; K.KV = m/(fOpen(NOM.op)*Math.sqrt(P.rl(P.tb(Tk) - NOM.SC)*dp));
+    K.SC0 = S.SC; const dp = (P.psat(Tk) - P.psat(Te))*1e5; K.KV = m/(fOpen(S.op)*Math.sqrt(P.rl(P.tb(Tk) - S.SC)*dp));
     return K;
   }
   // Đầu vào hiệu dụng từ thao tác: quạt (%), độ bẩn (0, 1, 2), độ mở van (%), nhiệt độ không khí vào
   function inputs(K, u){
     const ak = u.fk/100*FOUL.AIR[u.dk], ae = u.fe/100*FOUL.AIR[u.de];
     return {ct:u.ct, op:u.op, Tak:u.Tak, Tae:u.Tae,
-      Ck:NOM.Ck*ak, UAk:K.UAk*Math.pow(ak, 0.6)*FOUL.UA[u.dk],
-      Ce:NOM.Ce*ae, UAe:K.UAe*Math.pow(ae, 0.6)*FOUL.UA[u.de]};
+      Ck:K.Ck*ak, UAk:K.UAk*Math.pow(ak, 0.6)*FOUL.UA[u.dk],
+      Ce:K.Ce*ae, UAe:K.UAe*Math.pow(ae, 0.6)*FOUL.UA[u.de]};
   }
-  return {NOM, CT, FOUL, props, calibrate, inputs, solve, stateTh, clamp};
+  return {NOM, SYS, CT, FOUL, props, calibrate, inputs, solve, stateTh, clamp, setBeta:b => { BETA = b; }, setKappa:k => { KAPPA = k; }, setW0:w => { NOM.W0 = w; }};
 })();
 if(typeof module !== 'undefined') module.exports = MODEL;
 
@@ -405,14 +422,15 @@ const REFI = {
   R1234yf:['HFO, tetrafluoropropene', 'GWP < 1', 'A2L', 'Thay R134a trong điều hòa ô tô; tính chất gần R134a.'],
   'R1234ze(E)':['HFO, trans-tetrafluoropropene', 'GWP < 1', 'A2L', 'Áp suất thấp hơn R134a; dùng cho chiller, bơm nhiệt.'],
   R717:['Amoniac (NH₃)', 'GWP 0', 'B2L', 'Độc, cháy nhẹ; nhiệt độ đầu đẩy rất cao. Thực tế dùng máy nén hở, thiết bị bằng thép (không dùng đồng) – trang này chỉ để so sánh tính chất nhiệt động.']};
-const NOMU = {fk:100, fe:100, dk:0, de:0, op:40, Tak:35, Tae:27};
-const U = Object.assign({ref:'R410A', ct:'rot', run:true}, NOMU);
+const nomU = (sys = U.sys) => { const S = MODEL.SYS[sys]; return {fk:100, fe:100, dk:0, de:0, op:S.op, Tak:S.Tak, Tae:S.Tae}; };
+const U = {sys:'ac', ref:'R410A', ct:'rot', run:true, fk:100, fe:100, dk:0, de:0, op:40, Tak:35, Tae:27};
+let opT = null, opWhy = '';          // độ mở van đích khi van đang tự chỉnh
 const THP = 63;                     // rơ-le áp suất cao tác động khi t bão hòa ngưng tụ vượt 63 °C (≈ áp suất cài đặt HP)
 let P, K, RN, RT, D = null, trip = false, dirty = true, lastSolve = 0, ani = 1;
 
 function setup(){
-  P = MODEL.props(W[U.ref]); K = MODEL.calibrate(P, U.ct);
-  RN = MODEL.solve(P, K, MODEL.inputs(K, Object.assign({ct:U.ct}, NOMU)));
+  P = MODEL.props(W[U.ref]); K = MODEL.calibrate(P, U.ct, U.sys);
+  RN = MODEL.solve(P, K, MODEL.inputs(K, Object.assign({ct:U.ct}, nomU())));
   K.HP = P.psat(THP) - 1.013;
   buildLgph(); buildCmp(); dirty = true;
 }
@@ -456,8 +474,8 @@ function pipe(k, d, c, parent){
   flow[k] = el('path', {d, class:'pf'}, parent); flow[k].off = 0;
 }
 function tag(k, x, y, w, title){
-  const g = el('g', {class:'tag'}, $('mTags')); el('rect', {x, y, width:w, height:40, rx:4}, g);
-  tx(g, x + 7, y + 15, title, 't1'); tags[k] = tx(g, x + 7, y + 32, '', 't2');
+  const g = el('g', {class:'tag'}, $('mTags')); el('rect', {x, y, width:w, height:52, rx:5}, g);
+  tx(g, x + 8, y + 18, title, 't1'); tags[k] = tx(g, x + 8, y + 42, '', 't2');
 }
 function gauge(g, cx, cy, max, label){
   el('circle', {cx, cy, r:34, fill:'var(--tagb)', stroke:'var(--eqs)', 'stroke-width':3}, g);
@@ -478,6 +496,9 @@ let needleLP, needleHP, fanK = [], fanE = [], wheel, plug, airK = [], airE = [];
 function buildMain(){
   for(const id of ['mHx', 'mPipes', 'mCoils', 'mEq', 'mAir', 'mTags', 'mNodes']) $(id).innerHTML = '';
   const gh = $('mHx'), gc = $('mCoils');
+  // không gian được làm lạnh (phòng / tủ) bao quanh dàn bay hơi
+  el('rect', {x:282, y:500, width:646, height:314, rx:14, fill:'var(--wet)', 'fill-opacity':.05, stroke:'var(--wet)', 'stroke-width':1.6, 'stroke-dasharray':'8 6'}, gh);
+  tx(gh, 296, 524, '', 'boxl').id = 'boxE';
   // hai dàn trao đổi nhiệt: khung, cánh tản nhiệt, quạt, lớp bẩn
   for(const [c, id, fans, name] of [[CK, 'K', [450, 750], 'DÀN NGƯNG TỤ'], [CE, 'E', [450, 750], 'DÀN BAY HƠI']]){
     el('rect', {x:c.x0, y:c.y0, width:c.x1 - c.x0, height:c.y1 - c.y0, rx:5, fill:'var(--eq)', opacity:.55}, gh);
@@ -492,12 +513,12 @@ function buildMain(){
     }
     el('rect', {x:c.x0, y:c.y0, width:c.x1 - c.x0, height:c.y1 - c.y0, rx:5, fill:'url(#dirt)', id:'dirt' + id, opacity:0}, gh);
     el('rect', {x:c.x0, y:c.y0, width:c.x1 - c.x0, height:c.y1 - c.y0, rx:5, fill:'none', stroke:'var(--eqs)', 'stroke-width':2.5}, gh);
-    tx(gh, c.x0, id === 'K' ? c.y0 - 26 : c.y1 + 24, name, 'lb');
-    tx(gh, c.x0, id === 'K' ? c.y0 - 8 : c.y1 + 42, '', 'sm').id = 'cap' + id;
+    tx(gh, c.x0, id === 'K' ? c.y0 - 28 : c.y1 + 24, name, 'lb');
+    tx(gh, c.x0, id === 'K' ? c.y0 - 9 : c.y1 + 44, '', 'cap').id = 'cap' + id;
     const d = coilPath(c, id === 'K');
     el('path', {d, fill:'none', stroke:'var(--pipeo)', 'stroke-width':12, 'stroke-linecap':'round', opacity:.8}, gc);
     for(const z of [0, 1, 2]) coil[id + z] = el('path', {d, fill:'none', 'stroke-width':8, 'stroke-linecap':'butt', pathLength:100}, gc);
-    flow['coil' + id] = el('path', {d, class:'pf'}, gc); flow['coil' + id].off = 0;
+    for(const z of [0, 1, 2]){ const f = el('path', {d:'', class:'pf'}, gc); f.off = 0; f.key = ''; flow[id + z] = f; }
     coil[id + 'path'] = el('path', {d, fill:'none', stroke:'none'}, gc);
     el('rect', {x:c.x0, y:c.y0, width:c.x1 - c.x0, height:c.y1 - c.y0, rx:5, fill:'url(#dirt)', id:'dirt' + id + 'b', opacity:0, 'pointer-events':'none'}, gc);
   }
@@ -516,8 +537,8 @@ function buildMain(){
   wheel = el('g', {}, plug);
   el('ellipse', {cx:vx, cy:vy - 98, rx:30, ry:8, fill:'none', stroke:'#1971c2', 'stroke-width':5}, wheel);
   wheel.spk = el('path', {d:'', stroke:'#1971c2', 'stroke-width':3}, wheel);
-  tx(ge, vx + 40, vy - 44, 'VAN TIẾT LƯU TAY', 'lb');
-  tx(ge, vx + 40, vy - 26, '', 'sm').id = 'capV';
+  tx(ge, vx + 40, vy - 46, 'VAN TIẾT LƯU TAY', 'lb');
+  tx(ge, vx + 40, vy - 27, '', 'cap').id = 'capV';
   // máy nén (mặt cắt thu nhỏ, chi tiết ở khung dưới)
   const gk = el('g', {id:'mComp'}, ge);
   el('rect', {x:CMPX - 62, y:CMPY - 105, width:124, height:210, rx:52, class:'eq', id:'mShell'}, gk);
@@ -527,29 +548,29 @@ function buildMain(){
   el('circle', {cx:CMPX, cy:CMPY - 52, r:26, fill:'var(--steel2)', stroke:'var(--eqs)'}, rot);
   el('circle', {cx:CMPX + 9, cy:CMPY - 52, r:14, fill:'var(--steel)', stroke:'var(--eqs)'}, rot);
   tx(ge, CMPX, CMPY + 132, 'MÁY NÉN', 'lb', 'middle');
-  tx(ge, CMPX, CMPY + 150, '', 'sm', 'middle').id = 'capC';
+  tx(ge, CMPX, CMPY + 152, '', 'cap', 'middle').id = 'capC';
   // đồng hồ áp suất
   needleHP = gauge(el('g', {}, ge), 990, 150, nice(1.15*(P.psat(66) - 1.013)), 'Áp suất đẩy');
   el('path', {d:'M1024 150H1070', stroke:'var(--pipeo)', 'stroke-width':4}, ge);
   needleLP = gauge(el('g', {}, ge), 1130, 620, nice(1.1*(P.psat(Math.max(U.Tak, 35)) - 1.013)), 'Áp suất hút');
   el('path', {d:'M1164 620H1180', stroke:'var(--pipeo)', 'stroke-width':4}, ge);
-  tx(ge, 990, 205, '', 'sm', 'middle').id = 'gHPt';
-  tx(ge, 1168, 675, '', 'sm', 'end').id = 'gLPt';
+  tx(ge, 990, 204, '', 'gv', 'middle').id = 'gHPt'; tx(ge, 990, 222, '', 'gv', 'middle').id = 'gHPt2';
+  tx(ge, 1120, 676, '', 'gv', 'middle').id = 'gLPt'; tx(ge, 1120, 694, '', 'gv', 'middle').id = 'gLPt2';
   // mũi tên gió
   const ga = $('mAir');
-  airK = [560, 700, 840].map(x => ({inn:el('path', {d:`M${x} 300V238`, class:'air'}, ga), out:el('path', {d:`M${x} 56V14`, class:'air'}, ga)}));
-  airE = [560, 700, 840].map(x => ({inn:el('path', {d:`M${x} 812V748`, class:'air'}, ga), out:el('path', {d:`M${x} 562V510`, class:'air'}, ga)}));
-  tx(ga, 545, 284, '', 'sm', 'end').id = 'airKi'; tx(ga, 856, 24, '', 'sm').id = 'airKo';
-  tx(ga, 545, 808, '', 'sm', 'end').id = 'airEi'; tx(ga, 545, 530, '', 'sm', 'end').id = 'airEo';
+  airK = [700, 790, 880].map(x => ({inn:el('path', {d:`M${x} 300V238`, class:'air'}, ga), out:el('path', {d:`M${x} 56V12`, class:'air'}, ga)}));
+  airE = [700, 790, 880].map(x => ({inn:el('path', {d:`M${x} 810V748`, class:'air'}, ga), out:el('path', {d:`M${x} 564V512`, class:'air'}, ga)}));
+  tx(ga, 686, 290, '', 'av', 'end').id = 'airKi'; tx(ga, 686, 28, '', 'av', 'end').id = 'airKo';
+  tx(ga, 686, 806, '', 'av', 'end').id = 'airEi'; tx(ga, 686, 548, '', 'av', 'end').id = 'airEo';
   // thẻ trạng thái
-  tag('t2', 908, 222, 150, '2 · Ra máy nén');
-  tag('t3', 132, 236, 150, '3 · Trước van tiết lưu');
-  tag('t4', 132, 470, 150, '4 · Sau van tiết lưu');
-  tag('t1', 948, 748, 150, '1 · Vào máy nén');
+  tag('t2', 862, 236, 200, '2 · Ra máy nén');
+  tag('t3', 162, 238, 200, '3 · Trước van tiết lưu');
+  tag('t4', 164, 444, 200, '4 · Sau van tiết lưu');
+  tag('t1', 944, 752, 200, '1 · Vào máy nén');
   // điểm nút
   const gn = $('mNodes');
   for(const k of ['2', "2'", "3'", '3', '4', "1'", '1']){
-    const g = el('g', {class:'node'}, gn); nodes[k] = g; g.c = el('circle', {r:10}, g); g.t = tx(g, 0, 4, k, ''); g.ti = el('title', {}, g);
+    const g = el('g', {class:'node'}, gn); nodes[k] = g; g.c = el('circle', {r:11.5}, g); g.t = tx(g, 0, 4.5, k, ''); g.ti = el('title', {}, g);
   }
 }
 const ptOn = (k, f) => coil[k + 'path'].getPointAtLength(clamp(f, 0, 1)*coil[k + 'path'].getTotalLength());
@@ -563,6 +584,16 @@ function phase(t, Ts, x, high){
   return x >= 0.995 ? (high ? 'hot' : 'suc') : (high ? 'liq' : 'wet');
 }
 const DSTY = {hot:'vap', suc:'vap', mid:'vap', cond:'wet', wet:'wet', liq:'liq'};
+function zoneFlow(k, a, b, ph, speed){   // vẽ lại đoạn vệt dòng trên dàn từ phân số a đến b của chiều dài ống xoắn
+  const f = flow[k], id = k[0], key = a.toFixed(3) + '|' + b.toFixed(3);
+  if(f.key !== key){
+    f.key = key; const pth = coil[id + 'path'], Lt = pth.getTotalLength(); let d = '';
+    if(b - a > 0.004){ const n = Math.max(2, Math.ceil((b - a)*Lt/5)); for(let i = 0; i <= n; i++){ const q = pth.getPointAtLength((a + (b - a)*i/n)*Lt); d += (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); } }
+    f.setAttribute('d', d);
+  }
+  const st = DSTY[ph]; f.setAttribute('stroke-dasharray', DASH[st]); f.setAttribute('stroke-linecap', st === 'wet' ? 'round' : 'butt');
+  f.setAttribute('stroke-width', st === 'wet' ? 4.2 : 2.6); f.sp = b - a > 0.004 ? speed : 0;
+}
 function setPipe(k, ph, speed){
   pin[k].setAttribute('stroke', `var(--${ph})`);
   const f = flow[k]; f.setAttribute('stroke-dasharray', DASH[DSTY[ph]]); f.setAttribute('stroke-linecap', DSTY[ph] === 'wet' ? 'round' : 'butt');
@@ -909,8 +940,9 @@ function drawCmpChart(st, run){
 const L = $('lgph'); let LG = {};
 function buildLgph(){
   L.innerHTML = ''; const dm = P.dome;
-  const hmin = (P.hl(-30) - 25e3)/1000, hmax = (P.sup('h', 66, 100))/1000 + 10;
-  const pmin = P.psat(-25)*0.7, pmax = Math.min(dm.pc*1.25, P.psat(68)*2.4);
+  const tlo = Math.max(-44, Math.min(-25, K.S.Te - 15));
+  const hmin = (P.hl(tlo - 5) - 25e3)/1000, hmax = (P.sup('h', 66, 100))/1000 + 10;
+  const pmin = P.psat(tlo)*0.7, pmax = Math.min(dm.pc*1.25, P.psat(68)*2.4);
   const hst = [10, 20, 25, 50, 100, 200, 250, 500].find(v => (hmax - hmin)/v <= 11);
   const x0 = 64, x1 = 664, y0 = 14, y1 = 452;
   const X = h => x0 + (h/1000 - hmin)/(hmax - hmin)*(x1 - x0), Y = p => y1 - (Math.log(p) - Math.log(pmin))/(Math.log(pmax) - Math.log(pmin))*(y1 - y0);
@@ -985,7 +1017,27 @@ function segInit(id, items, get, set){
   for(const [v, t] of items){ const b = document.createElement('button'); b.textContent = t; b.dataset.v = v; b.onclick = () => { set(v); segSync(); }; s.appendChild(b); }
   s.sync = () => { for(const b of s.children) b.setAttribute('aria-pressed', String(b.dataset.v === String(get()))); };
 }
-function segSync(){ for(const id of ['sCt', 'sDk', 'sDe', 'sAni']) $(id).sync(); }
+function segSync(){ for(const id of ['sSys', 'sCt', 'sDk', 'sDe', 'sAni']) $(id).sync(); }
+function syncSl(){ const S = MODEL.SYS[U.sys], t = $('iTae'); t.min = S.TaeR[0]; t.max = S.TaeR[1]; for(const k of ['Fk', 'Fe', 'Op', 'Tak', 'Tae']) $('i' + k).sync(); }
+// Chọn hệ thống: đặt chế độ chuẩn của hệ thống, môi chất mặc định; van tiết lưu tự xoay đến độ mở thiết kế
+function applySys(v){
+  const S = MODEL.SYS[v], op0 = U.op;
+  U.sys = v; U.ref = S.ref; $('selRef').value = U.ref; Object.assign(U, nomU()); U.op = op0; U.run = true; trip = false;
+  setup(); buildMain(); D = null; chartKey = ''; refInfo();
+  opT = S.op; opWhy = `Van tự chỉnh để đạt t0 = ${S.Te} °C, SH = ${S.SH} K`; $('tuneNote').textContent = opWhy;
+  syncSl(); segSync(); RT = target(); stepD(0);
+}
+// Tìm độ mở van cho SH bằng giá trị đặt của hệ thống ở điều kiện hiện tại (chia đôi theo độ mở)
+function tuneValve(){
+  if(!U.run || trip) return;
+  $('tuneNote').textContent = 'Đang tính…';
+  setTimeout(() => {
+    const S = K.S; let a = 8, b = 100;
+    for(let i = 0; i < 11; i++){ const m = (a + b)/2; const r = MODEL.solve(P, K, MODEL.inputs(K, Object.assign({}, U, {op:m})));
+      if((r.x1 < 0.995 ? -1 : r.SH) > S.SH) a = m; else b = m; }
+    opT = Math.round((a + b)/2); $('tuneNote').textContent = `Van tự chỉnh để SH = ${S.SH} K → mở ${opT} %`;
+  }, 30);
+}
 function refInfo(){
   const i = REFI[U.ref], gl = P.psat(7) > 0 ? 7 - P.tb(7) : 0;
   $('refInfo').innerHTML = `<b>${U.ref}</b>: ${i[0]} · ${i[1]} · nhóm an toàn <b>${i[2]}</b> · độ trượt nhiệt độ ở 7 °C: ${fm(gl, 1)} K · tới hạn ${fm(P.dome.tc, 1)} °C / ${fm(P.dome.pc, 1)} bar. ` +
@@ -1003,11 +1055,14 @@ function initCtl(){
   segInit('sDk', FOULT.map((t, i) => [i, t]), () => U.dk, v => { U.dk = +v; dirty = true; });
   segInit('sDe', FOULT.map((t, i) => [i, t]), () => U.de, v => { U.de = +v; dirty = true; });
   segInit('sAni', [[1, 'Vừa'], [2, 'Chậm'], [0, 'Dừng hình']], () => ani, v => { ani = +v; });
-  bindSl('Fk', 'fk', fanTxt); bindSl('Fe', 'fe', fanTxt); bindSl('Op', 'op', v => v + ' %');
+  bindSl('Fk', 'fk', fanTxt); bindSl('Fe', 'fe', fanTxt); bindSl('Op', 'op', v => fm(v, 0) + ' %');
   bindSl('Tak', 'Tak', v => v + ' °C'); bindSl('Tae', 'Tae', v => v + ' °C');
   $('bRun').onclick = () => { U.run = !U.run; dirty = true; };
+  $('iOp').addEventListener('input', () => { opT = null; $('tuneNote').textContent = ''; });
   $('bReset').onclick = () => { trip = false; dirty = true; };
-  $('bNom').onclick = () => { Object.assign(U, NOMU); U.run = true; trip = false; for(const k of ['Fk', 'Fe', 'Op', 'Tak', 'Tae']) $('i' + k).sync(); segSync(); dirty = true; };
+  $('bNom').onclick = () => { opT = null; Object.assign(U, nomU()); U.run = true; trip = false; syncSl(); segSync(); dirty = true; };
+  segInit('sSys', Object.entries(MODEL.SYS).map(([k, v]) => [k, v.ten]), () => U.sys, v => applySys(v));
+  $('bTune').onclick = tuneValve;
   segSync();
 }
 
@@ -1038,12 +1093,19 @@ function render(dt, dev){
   const s2 = MODEL.stateTh(P, R.Tk, R.h2), s3 = MODEL.stateTh(P, R.Tk, R.h3), s4 = MODEL.stateTh(P, R.Te, R.h4), s1 = MODEL.stateTh(P, R.Te, R.h1);
   const ph2 = run ? phase(s2.t, R.Tk, s2.x, hi) : 'hot', ph3 = R.x3 > 0.003 ? 'cond' : 'liq', ph1 = run ? (R.x1 < 0.995 ? 'wet' : 'suc') : 'suc';
   // tốc độ vệt dòng ∝ lưu lượng thể tích
-  const vs = (m, v) => run ? clamp(70*m*v/(RN.m*RN.v1), 2, 150) : 0;
-  setPipe('dis', ph2, vs(R.m, 1/s2.r)); setPipe('liq', ph3, vs(R.m, 1/s3.r)*6); setPipe('exp', 'wet', vs(R.m, 1/s4.r)*1.6); setPipe('suc', ph1, vs(R.m, 1/s1.r));
-  for(const k of ['coilK', 'coilE']){ const f = flow[k]; f.setAttribute('stroke-dasharray', DASH.wet); f.setAttribute('stroke-linecap', 'round'); f.setAttribute('stroke-width', 4); f.sp = run ? (k === 'coilK' ? vs(R.m, 1/s2.r)*0.6 : vs(R.m, 1/s1.r)*0.6) : 0; }
+  // tốc độ vệt dòng ∝ vận tốc môi chất = lưu lượng × thể tích riêng (căn bậc hai để lỏng chậm vẫn còn thấy chuyển động)
+  const vs = (m, v) => run ? clamp(95*Math.sqrt(Math.max(m*v, 0)/(RN.m*RN.v1)), 2, 150) : 0;
+  const vvk = 1/P.rv(R.Tk), vlk = 1/P.rl(P.tb(R.Tk)), vve = 1/P.rv(R.Te);
+  setPipe('dis', ph2, vs(R.m, 1/s2.r)); setPipe('liq', ph3, vs(R.m, 1/s3.r)); setPipe('exp', 'wet', vs(R.m, 1/s4.r)); setPipe('suc', ph1, vs(R.m, 1/s1.r));
+  // vùng trong hai dàn (theo chiều dòng): mỗi vùng một kiểu vệt và tốc độ riêng
+  const zd = R.zd, zs = R.zs, zc = 1 - zd - zs, fl1 = run && R.x1 < 0.995;
+  zoneFlow('K0', 0, zd, 'hot', vs(R.m, (1/s2.r + vvk)/2));
+  zoneFlow('K1', zd, zd + zc, 'cond', vs(R.m, (vvk + vlk)/2));
+  zoneFlow('K2', zd + zc, 1, R.x3 > 0.003 ? 'cond' : 'liq', vs(R.m, R.x3 > 0.003 ? (vvk + vlk)/2 : 1/s3.r));
+  zoneFlow('E0', 0, R.w, 'wet', vs(R.m, (1/s4.r + vve)/2));
+  zoneFlow('E1', R.w, 1, fl1 ? 'wet' : 'suc', vs(R.m, (vve + 1/s1.r)/2));
+  zoneFlow('E2', 0, 0, 'wet', 0);
   for(const k in flow){ const f = flow[k]; f.off -= (f.sp || 0)*dt; f.setAttribute('stroke-dashoffset', f.off.toFixed(1)); f.style.display = f.sp > 0.5 ? '' : 'none'; }
-  // vùng trong hai dàn (theo chiều dòng)
-  const zd = R.zd, zs = R.zs, zc = 1 - zd - zs;
   const zone = (k, c, a, b) => { coil[k].setAttribute('stroke', c); coil[k].setAttribute('stroke-dasharray', `0 ${(a*100).toFixed(2)} ${((b - a)*100).toFixed(2)} 200`); };
   zone('K0', 'var(--hot)', 0, zd); zone('K1', 'var(--cond)', zd, zd + zc); zone('K2', R.x3 > 0.003 ? 'var(--cond)' : 'var(--liq)', zd + zc, 1);
   zone('E0', 'var(--wet)', 0, R.w); zone('E1', run && R.x1 >= 0.995 ? 'var(--suc)' : 'var(--wet)', R.w, 1); zone('E2', 'none', 0, 0);
@@ -1065,7 +1127,8 @@ function render(dt, dev){
   T('t2', R.T2, R.pk); T('t3', s3.t, R.pk); T('t4', s4.t, R.p0); T('t1', run ? s1.t : R.Te, R.p0);
   // đồng hồ
   needleHP(R.pk - 1.013); needleLP(R.p0 - 1.013);
-  $('gHPt').textContent = `${fm(R.pk - 1.013, 1)} bar dư · tk ${fm(R.Tk, 1)} °C`; $('gLPt').textContent = `${fm(R.p0 - 1.013, 2)} bar dư · t0 ${fm(R.Te, 1)} °C`;
+  $('gHPt').textContent = `${fm(R.pk - 1.013, 1)} bar dư`; $('gHPt2').textContent = `tk ${fm(R.Tk, 1)} °C`;
+  $('gLPt').textContent = `${fm(R.p0 - 1.013, 2)} bar dư`; $('gLPt2').textContent = `t0 ${fm(R.Te, 1)} °C`;
   // quạt, máy nén, van
   const fk = U.run && !trip || true ? U.fk/100 : 0;
   for(const f of fanK){ f.a = (f.a + 520*fk*dt) % 360; f.g.setAttribute('transform', `rotate(${f.a.toFixed(0)} ${f.cx} ${f.cy})`); }
@@ -1076,7 +1139,9 @@ function render(dt, dev){
   const lift = 14*U.op/100; plug.setAttribute('transform', `translate(0 ${-lift.toFixed(1)})`);
   let spk = ''; const wa = U.op*7.2*Math.PI/180; for(const k of [0, 1]){ const a = wa + k*Math.PI/2; spk += `M${120 - 30*Math.cos(a)} ${384 - 98 - 8*Math.sin(a)}L${120 + 30*Math.cos(a)} ${384 - 98 + 8*Math.sin(a)}`; }
   wheel.spk.setAttribute('d', spk);
-  $('capV').textContent = `Độ mở ${U.op} % · ΔP = ${fm(R.pk - R.p0, 2)} bar`;
+  $('capV').textContent = opT !== null ? `Đang tự chỉnh: ${fm(U.op, 0)} % → ${fm(opT, 0)} %` : `Độ mở ${fm(U.op, 0)} % · ΔP = ${fm(R.pk - R.p0, 2)} bar`;
+  $('capV').style.fill = opT !== null ? 'var(--accent)' : '';
+  $('boxE').textContent = `Trong ${K.S.cho} · ${fm(U.Tae, 0)} °C`;
   $('capC').textContent = MODEL.CT[U.ct].ten + (run ? ` · N = ${fm(R.N/1000, 2)} kW` : ' · dừng');
   $('capK').textContent = `Quạt ${U.fk} % · ${FOULT[U.dk].toLowerCase()} · Qk = ${fm(R.Qk/1000, 2)} kW`;
   $('capE').textContent = `Quạt ${U.fe} % · ${FOULT[U.de].toLowerCase()} · Q0 = ${fm(R.Q0/1000, 2)} kW`;
@@ -1088,8 +1153,8 @@ function render(dt, dev){
   aw(U.fk/100*MODEL.FOUL.AIR[U.dk], airK); aw(U.fe/100*MODEL.FOUL.AIR[U.de], airE);
   for(const a of airK){ a.inn.setAttribute('stroke', tcol(U.Tak)); a.out.setAttribute('stroke', tcol(R.Tko)); }
   for(const a of airE){ a.inn.setAttribute('stroke', tcol(U.Tae)); a.out.setAttribute('stroke', tcol(R.Teo)); }
-  $('airKi').textContent = `Không khí vào ${fm(U.Tak, 1)} °C`; $('airKo').textContent = `Không khí ra ${fm(R.Tko, 1)} °C`;
-  $('airEi').textContent = `Không khí trong phòng vào ${fm(U.Tae, 1)} °C`; $('airEo').textContent = `Không khí lạnh ra ${fm(R.Teo, 1)} °C`;
+  $('airKi').textContent = `Gió ngoài trời vào ${fm(U.Tak, 1)} °C`; $('airKo').textContent = `Gió nóng ra ${fm(R.Tko, 1)} °C`;
+  $('airEi').textContent = `Gió trong ${K.S.cho} vào ${fm(U.Tae, 1)} °C`; $('airEo').textContent = `Gió lạnh ra ${fm(R.Teo, 1)} °C`;
   animCmp(dt);
   tSlow += dt; if(tSlow > 0.25){ tSlow = 0; slow(warn); }
 }
@@ -1106,8 +1171,9 @@ function diagList(){
   if(R.T2 > (U.ref === 'R717' ? 140 : 110)) out.push({c:'c', t:`Nhiệt độ đầu đẩy cao: t2 = ${fm(R.T2, 1)} °C`, d:'Dầu bôi trơn dễ bị phân hủy, cuộn dây động cơ quá nhiệt. Nguyên nhân: SH hút lớn, tỷ số nén lớn.'});
   if(R.Tk - U.Tak > 18) out.push({c:'w', t:`Áp suất ngưng tụ cao: tk − t gió vào = ${fm(R.Tk - U.Tak, 1)} K`, d:'Dàn ngưng giải nhiệt kém: quạt yếu, dàn bẩn hoặc không khí vào nóng.'});
   if(R.Tk > THP - 4) out.push({c:'c', t:'Gần ngưỡng ngắt rơ-le áp suất cao', d:`Pk = ${fm(R.pk - 1.013, 1)} bar dư; rơ-le HP ngắt ở ${fm(K.HP, 1)} bar dư.`});
-  if(R.Te < 0) out.push({c:'w', t:`Nhiệt độ bay hơi dưới 0 °C: t0 = ${fm(R.Te, 1)} °C`, d:'Bề mặt dàn lạnh có thể đóng băng, làm gió càng giảm, dàn càng nhận nhiệt kém.'});
-  if(R.pi > 6) out.push({c:'w', t:`Tỷ số nén lớn: π = ${fm(R.pi, 2)}`, d:'Hiệu suất thể tích giảm, công nén riêng tăng.'});
+  if(U.sys === 'ac' && R.Te < 0) out.push({c:'w', t:`Nhiệt độ bay hơi dưới 0 °C: t0 = ${fm(R.Te, 1)} °C`, d:'Bề mặt dàn lạnh có thể đóng băng, làm gió càng giảm, dàn càng nhận nhiệt kém.'});
+  if(U.sys !== 'ac' && R.Te < K.S.Te - 6) out.push({c:'w', t:`Nhiệt độ bay hơi thấp hơn thiết kế: t0 = ${fm(R.Te, 1)} °C`, d:`Thiết kế ${fm(K.S.Te, 0)} °C. Dàn lạnh nhận nhiệt kém (quạt yếu, bẩn, bám tuyết dày cần xả đá) hoặc van mở nhỏ.`});
+  if(R.pi > K.S.pi) out.push({c:'w', t:`Tỷ số nén lớn: π = ${fm(R.pi, 2)}`, d:'Hiệu suất thể tích giảm, công nén riêng tăng.'});
   if(!out.length) out.push({c:'ok', t:'Các thông số trong giới hạn bình thường', d:`SH = ${fm(R.SH, 1)} K, SC = ${fm(R.SC, 1)} K, t2 = ${fm(R.T2, 1)} °C, ε = ${fm(R.COP, 2)}.`});
   return out;
 }
@@ -1145,7 +1211,7 @@ function slow(warn){
     `Tỷ số nén: π = Pk / P0 = ${fm(R.pk, 2)} / ${fm(R.p0, 2)} = <b>${fm(R.pi, 2)}</b>; thể tích hút thực Vtt = ${fm(R.Vtt, 3)} m³/h`,
     `Kiểm tra cân bằng: Q0 + N = ${fm((R.Q0 + R.N)/1000, 3)} kW; Qk = ${fm(R.Qk/1000, 3)} kW <span class="ok">${Math.abs(R.Q0 + R.N - R.Qk) <= 0.005*R.Qk ? '✓' : '✗'}</span>`,
   ].map(s => `<div>${s}</div>`).join('') : '<div>Máy nén đang dừng – không có dòng môi chất.</div>';
-  $('assume').textContent = `Giả thiết mô hình: chế độ chuẩn Q0 = 3,5 kW ở t0 = 7 °C, tk = 48 °C, SH = 5 K, SC = 5 K (gió vào dàn lạnh 27 °C, dàn nóng 35 °C, quạt 100 %, dàn sạch, van mở 40 %). Lượng môi chất nạp cố định, không có bình chứa cao áp. Thể tích quét máy nén Vlt = ${fm(K.VD*3600, 3)} m³/h. Toàn bộ tổn thất động cơ, cơ khí truyền vào môi chất (máy nén kín).`;
+  const S = K.S; $('assume').textContent = `Giả thiết mô hình (${S.ten.toLowerCase()}): chế độ chuẩn Q0 = ${fm(S.Q0/1000, 2)} kW ở t0 = ${S.Te} °C, tk = ${S.Tk} °C, SH = ${S.SH} K, SC = ${S.SC} K (gió vào dàn lạnh ${S.Tae} °C, dàn nóng ${S.Tak} °C, quạt 100 %, dàn sạch, van mở ${S.op} %). Lượng môi chất nạp cố định, không có bình chứa cao áp. Thể tích quét máy nén Vlt = ${fm(K.VD*3600, 3)} m³/h. Toàn bộ tổn thất động cơ, cơ khí truyền vào môi chất (máy nén kín).`;
   // bảng máy nén
   const cs = [['1', 'Cửa hút', R.Te, R.p0, R.h1], ['1a', 'Vào buồng nén', R.Te, R.p0, R.h1a], ['2c', 'Cuối nén (cửa đẩy buồng nén)', R.Tk, R.pk, R.h2c], ['2', 'Cửa đẩy (ra khỏi vỏ)', R.Tk, R.pk, R.h2]];
   $('tCmp').innerHTML = '<tr><th class="l">Điểm</th><th class="l">Vị trí trong máy nén</th><th>t, °C</th><th>P, bar</th><th>h, kJ/kg</th><th class="l">Trạng thái</th></tr>' + (run ? cs.map(([k, n, Ts, p, h]) => {
@@ -1163,6 +1229,7 @@ function slow(warn){
 let tPrev = performance.now();
 function loop(now){
   const dt = Math.min(0.1, (now - tPrev)/1000); tPrev = now;
+  if(opT !== null){ const d = opT - U.op, st = 8*dt; U.op = Math.abs(d) <= st ? opT : U.op + Math.sign(d)*st; $('iOp').sync(); dirty = true; if(U.op === opT) opT = null; }
   if(dirty && now - lastSolve > 120){ dirty = false; lastSolve = now; RT = target(); }
   let dev = stepD(dt);
   if(U.run && !trip && D.run && D.Tk > THP){ trip = true; RT = target(); }
