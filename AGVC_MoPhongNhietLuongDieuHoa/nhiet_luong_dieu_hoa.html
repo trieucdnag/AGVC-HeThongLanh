@@ -49,7 +49,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #clock{font:600 15px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
 .fig{position:relative;min-height:260px;border-radius:10px;overflow:hidden;background:var(--cv-out)}
-.fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
 #tip{position:absolute;pointer-events:none;background:rgba(11,31,75,.92);color:#fff;font:500 13px "Red Hat Text",sans-serif;padding:5px 9px;border-radius:8px;white-space:nowrap;display:none;z-index:2}
 .legend{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
 .cbar{width:min(340px,70vw)}.cbar .g{height:10px;border-radius:5px}.cbar .t{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
@@ -139,6 +139,7 @@ details li{margin:3px 0}
         <span class="key"><i style="background:#43d3ff"></i>Gió cấp (lạnh)</span>
         <span class="key"><i style="background:#ffad3b"></i>Gió hồi</span>
         <span class="key"><i style="background:var(--acc)"></i>Khói thử (bấm vào phòng)</span>
+        <span class="key"><i style="background:#0b1f4b"></i>Rê chuột kéo người, bàn máy tính</span>
         <span class="key"><i style="background:#e4572e"></i>Luồng nhiệt vào phòng</span>
         <span class="key"><i style="background:#ffd23f"></i>Bức xạ mặt trời</span>
       </div>
@@ -222,6 +223,7 @@ details li{margin:3px 0}
         <li>Bật/tắt người và bàn: vật cản làm lệch luồng, tạo vùng gió quẩn (vùng chết) ra sao?</li>
         <li>Dấu trần không ống gió: vì sao miệng hồi đặt quá gần miệng cấp gây ngắn mạch gió (gió cấp bị hút ngược về)?</li>
         <li>Bấm vào các điểm trong phòng để thả khói thử, quan sát quỹ đạo không khí.</li>
+        <li>Rê chuột kéo người và bàn máy tính tới ngay dưới luồng gió thổi, rồi ra cuối phòng: so sánh vận tốc, nhiệt độ quanh người và nguy cơ gió lùa.</li>
         <li>Đổi hướng tường có kính từ Tây sang Bắc, rồi thêm rèm hoặc lam che nắng: tải bức xạ giảm bao nhiêu? Công suất máy đề xuất thay đổi thế nào?</li>
         <li>Chọn công suất máy nhỏ hơn đề xuất một cấp: máy nén chạy 100 % mà vùng làm việc vẫn không đạt nhiệt độ cài đặt. Quan sát luồng khí nóng bốc lên từ người, thiết bị và sát kính.</li>
       </ol>
@@ -319,7 +321,7 @@ const SIZES={wall:[9000,12000,18000,24000],ceiling:[18000,24000,28000,36000,4200
  ducted:[18000,24000,28000,36000,42000,48000,60000,100000],concealed:[9000,12000,18000,24000],floor:[24000,28000,36000,42000,48000,60000,100000],console:[9000,12000,18000]};
 const HPN={9000:'1',12000:'1,5',18000:'2',24000:'2,5',28000:'3',36000:'4',42000:'4,5',48000:'5',60000:'6',100000:'10'};
 const LD={tN:35,phiN:60,tT:25,phiT:55,dir:'W',nwall:1,wall:'b220',roof:'rc',ag:3,glass:'clear',shade:'curtain',np:4,act:'office',light:10,equip:300,fa:25,ach:0.5,sf:10};
-const DTR=11;let RES=[];
+const DTR=11;let RES=[];const LAY={};
 const psat=t=>610.78*Math.exp(17.27*t/(t+237.3)),dwat=(t,f)=>{const pw=f/100*psat(t);return 0.622*pw/(101325-pw)};
 const btu=w=>w*3.412,kw=(w,d=2)=>fmt(w/1000,d)+' kW',nf0=x=>Math.round(x).toLocaleString('vi-VN');
 function calcLoad(W,D,H){
@@ -450,7 +452,7 @@ function planUnit(t,r,pl){
 function flux(e,uu,vv){let s=0;for(const[f,cp,sg,fn]of e.faces)if(fn)s+=sg*(cp?vv:uu);return s}
 function beta(c,A){return G.sec?(c.dir>0?-A:180+A):c.base+c.sgn*c.sp*c.rel+(c.st||0)*A}
 
-function build(){
+function build(keep){const old=keep&&G?G:null;
  if(S.type==='multi'&&S.W<6){S.W=8;$('W').value=8}
  const sec=S.view==='section',Lx=S.W,Ly=sec?S.H:S.D;h=Math.min(sec?0.1:0.15,Math.max(0.05,Math.sqrt(Lx*Ly/(sec?14000:16000))));
  const NX=Math.round(Lx/h)+2,NY=Math.round(Ly/h)+2,n=NX*NY,F=()=>new Float32Array(n);
@@ -466,7 +468,7 @@ function build(){
   pls.forEach((pl,i)=>{const u=sec?secUnit(r.t,r,pl):planUnit(r.t,r,pl);u.first=i===0;u.nRoom=q.n;G.units.push(u)})});
  G.units.forEach(u=>u.sol.forEach(q=>cells(...q,c=>G.ty[c]=1)));
  G.ppl=[];
- if(sec&&S.ppl)R.forEach(r=>{const xp=r.x0+r.w*0.66,xd=r.x0+r.w*0.3,dw=Math.min(0.6,0.12*r.w),pr=[xp-0.14,0,xp+0.14,1.72],dr=[xd-dw,0.70,xd+dw,0.75];
+ if(sec&&S.ppl)R.forEach(r=>{const L=LAY['s'+r.k]||(LAY['s'+r.k]={sp:0.66,sd:0.3}),xp=r.x0+r.w*L.sp,xd=r.x0+r.w*L.sd,dw=Math.min(0.6,0.12*r.w),pr=[xp-0.14,0,xp+0.14,1.72],dr=[xd-dw,0.70,xd+dw,0.75];
   cells(...pr,c=>G.ty[c]=1);cells(...dr,c=>G.ty[c]=1);G.ppl.push({k:r.k,xp,xd,dw,pr})});
  G.sc=[];G.rc=[];
  G.units.forEach((u,k)=>{
@@ -498,6 +500,11 @@ function build(){
   for(const c of G.flR[r.k]){const i=c%NX,j=(c/NX)|0,x=(i-0.5)*h,y=(NY-1.5-j)*h;if(x<o.x1||x>o.x2)continue;
    if(y>=0.1&&y<=1.8)o.all.push(c);if(Math.abs(y-1.1)<h/2+1e-6)o.r11.push(c);if(Math.abs(y-0.1)<h/2+1e-6)o.r01.push(c)}return o});
  G.img=new ImageData(NX-2,NY-2);G.off=document.createElement('canvas');G.off.width=NX-2;G.off.height=NY-2;
+ if(old&&old.NX===NX&&old.NY===NY&&old.R.length===R.length){
+  G.T.set(old.T);G.u.set(old.u);G.v.set(old.v);G.ctl=old.ctl;G.Troom=old.Troom;G.ctlN=old.ctlN;
+  for(let j=0;j<NY;j++)for(let i=0;i<=NX;i++)if((i>0&&G.ty[i-1+j*NX]===1)||(i<NX&&G.ty[i+j*NX]===1))G.u[i+j*NU]=0;
+  for(let j=0;j<=NY;j++)for(let i=0;i<NX;i++)if((j>0&&G.ty[i+(j-1)*NX]===1)||(j<NY&&G.ty[i+j*NX]===1))G.v[i+j*NX]=0;
+  calHeat();force();control();return}
  const T0i=LD.tN-3;G.T.fill(T0i);Tref=T0i;G.ctl=null;G.Troom=R.map(()=>T0i);
  S.np=Math.round(Math.max(1000,Math.min(2600,1400*G.fl.length/8000)));calHeat();force();control();force();initParticles();simT=0;hist=R.map(()=>[]);lastH=-1;
  layout();metrics();
@@ -532,9 +539,11 @@ function calHeat(){
   // người
   const pp=G.ppl.find(p=>p.k===k);
   if(sec){add(pp?fluid(pp.pr[0]-h,0,pp.pr[2]+h,pp.pr[3]+h,k):fluid(x0+0.5,0.1,x0+w-0.5,1.8,k),c.ppl.s,null);if(pp)V.desk=[pp.xd,0.76]}
-  else{const np=Math.min(LD.np,16),cols=Math.max(1,Math.ceil(Math.sqrt(np*w/Ly))),rows_=Math.max(1,Math.ceil(np/cols)),L=[];
-   for(let q=0;q<np;q++){const ci=q%cols,ri=(q/cols)|0,px=x0+1.3+(w-1.9)*(ci+0.5)/cols,py=0.6+(Ly-1.2)*(ri+0.5)/rows_;V.ppl.push([px,py]);L.push(...disk(px,py,0.3,k))}
-   add(L.length?L:all,c.ppl.s,null);V.desk=[x0+w*0.45,Ly*0.2]}
+  else{const np=Math.min(LD.np,16),LY=LAY['p'+k]||(LAY['p'+k]={pp:[],pd:[0.45,0.2]}),L=[];
+   if(LY.pp.length!==np){const cols=Math.max(1,Math.ceil(Math.sqrt(np*w/Ly))),rows_=Math.max(1,Math.ceil(np/cols));LY.pp=[];
+    for(let q=0;q<np;q++){const ci=q%cols,ri=(q/cols)|0;LY.pp.push([(1.3+(w-1.9)*(ci+0.5)/cols)/w,(0.6+(Ly-1.2)*(ri+0.5)/rows_)/Ly])}}
+   for(const[fx,fy]of LY.pp){const px=x0+fx*w,py=fy*Ly;V.ppl.push([px,py]);L.push(...disk(px,py,0.3,k))}
+   add(L.length?L:all,c.ppl.s,null);V.desk=[x0+w*LY.pd[0],Ly*LY.pd[1]]}
   // đèn
   const nx=Math.max(1,Math.round(w/2.2)),ny=sec?1:Math.max(1,Math.round(Ly/2.2)),LL=[];
   for(let a=0;a<nx;a++)for(let b2=0;b2<ny;b2++){const lx=x0+w*(a+0.5)/nx;let ly=sec?Ly-0.12:Ly*(b2+0.5)/ny;let lx2=lx;if(!sec&&UR.some(u=>u.body.some(q=>lx>q[0]-0.4&&lx<q[2]+0.4&&ly>q[1]-0.4&&ly<q[3]+0.4)))ly+=ly<Ly/2?-0.9:0.9;
@@ -696,6 +705,10 @@ function drawEquip(){
   ctx.fillRect(X(p.xd-p.dw),Y(0.76),2*p.dw*s,0.06*s);ctx.fillRect(X(p.xd-p.dw+0.05),Y(0.72),0.04*s,0.72*s);ctx.fillRect(X(p.xd+p.dw-0.09),Y(0.72),0.04*s,0.72*s);
   const x=p.xp;ctx.beginPath();ctx.arc(X(x),Y(1.6),0.11*s,0,7);ctx.fill();ctx.stroke();rr(x-0.15,0.85,x+0.15,1.47,0.06);ctx.fill();ctx.stroke();
   ctx.fillRect(X(x-0.12),Y(0.88),0.1*s,0.88*s);ctx.fillRect(X(x+0.02),Y(0.88),0.1*s,0.88*s)}
+ if(!G.sec&&S.ppl)for(const V of G.viz||[]){if(!V)continue;
+  if(V.desk){const[xd,yd]=V.desk;ctx.fillStyle='rgba(11,31,75,.85)';ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=d;ctx.fillRect(X(xd-0.6),Y(yd+0.35),1.2*s,0.7*s);ctx.strokeRect(X(xd-0.6),Y(yd+0.35),1.2*s,0.7*s);ctx.fillStyle='#7fd3ff';ctx.fillRect(X(xd-0.2),Y(yd+0.25),0.4*s,0.08*s)}
+  for(const[px,py]of V.ppl){ctx.fillStyle='rgba(11,31,75,.9)';ctx.strokeStyle='#fff';ctx.lineWidth=d;ctx.beginPath();ctx.ellipse(X(px),Y(py),0.22*s,0.13*s,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(X(px),Y(py),0.09*s,0,7);ctx.fillStyle='#e9c9a8';ctx.fill();ctx.stroke()}}
+ if(drag){ctx.save();ctx.strokeStyle=PAL.acc;ctx.lineWidth=2*d;ctx.setLineDash([5*d,4*d]);const b=dragBox(drag);if(b)ctx.strokeRect(X(b[0]),Y(b[3]),(b[2]-b[0])*s,(b[3]-b[1])*s);ctx.restore()}
  // dàn nóng + ống
  const ox=Lx+0.35,top=G.sec?0.85:Ly/2+0.45;
  ctx.lineCap='round';G.units.forEach((u,k)=>{const off=(k%6)*0.09,[cx,cy]=u.conn;let pts;
@@ -763,8 +776,7 @@ function drawHeat(){
     for(const yy of[y1+0.15,(y1+y2)/2,y2-0.15])flow(xs-io*0.35,yy,xs+io*0.6,yy,SUN,lw(c.sun.s/3))}
    if(c.wall.sf)for(const yy of[0.5,Ly-0.5])flow(xs-io*0.35,yy,xs+io*0.3,yy,RED,lw(c.wall.sf/2));
    if(c.wall.ss)for(const xx of[x0+w*0.3,x0+w*0.7]){flow(xx,-0.3,xx,0.25,RED,lw(c.wall.ss/4));flow(xx,Ly+0.3,xx,Ly-0.25,RED,lw(c.wall.ss/4))}
-   for(const[px,py]of V.ppl){ctx.fillStyle='rgba(11,31,75,.9)';ctx.strokeStyle='#fff';ctx.lineWidth=d;ctx.beginPath();ctx.ellipse(X(px),Y(py),0.22*s,0.13*s,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(X(px),Y(py),0.09*s,0,7);ctx.fillStyle='#e9c9a8';ctx.fill();ctx.stroke()}
-   if(V.desk&&c.equip.s>0){const[xd,yd]=V.desk;ctx.fillStyle='rgba(11,31,75,.85)';ctx.fillRect(X(xd-0.6),Y(yd+0.35),1.2*s,0.7*s);ctx.fillStyle='#7fd3ff';ctx.fillRect(X(xd-0.2),Y(yd+0.25),0.4*s,0.08*s)}
+   
    for(const[lx_,ly_]of V.lamps){const g=ctx.createRadialGradient(X(lx_),Y(ly_),1,X(lx_),Y(ly_),0.45*s);g.addColorStop(0,'rgba(255,240,150,.7)');g.addColorStop(1,'rgba(255,240,150,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(X(lx_),Y(ly_),0.45*s,0,7);ctx.fill();ctx.fillStyle='#fff6c2';ctx.fillRect(X(lx_-0.15),Y(ly_+0.15),0.3*s,0.3*s)}
    if(S.lab){if(c.sun.s+c.gl.s>1)lab(xs+io*0.2,y2+0.35,`Kính ${kw(c.sun.s+c.gl.s)}`,al);if(c.wall.s>1)lab(xs+io*0.2,0.9,`Tường ${kw(c.wall.s)}`,al);
     if(c.roof.s>1)lab(x0+0.3,Ly-0.3,`Mái/trần (phân bố đều) ${kw(c.roof.s)}`,'left');
@@ -831,7 +843,7 @@ $('fan').innerHTML=FANN.map((n,k)=>`<button data-v="${k}" aria-pressed="${k===S.
 const opts=ORDER.filter(k=>k!=='multi').map(k=>`<option value="${k}">${TY[k].n}</option>`).join('');$('m1').innerHTML=opts;$('m2').innerHTML=opts;$('m1').value=S.m1;$('m2').value=S.m2;
 function syncUI(){for(const k of['tset','W','H','D'])$(k).value=S[k];$('tsetO').textContent=fmt(S.tset)+' °C';
  $('WO').textContent=fmt(S.W)+' m';$('HO').textContent=fmt(S.H)+' m';$('DO').textContent=fmt(S.D)+' m';$('gMulti').hidden=S.type!=='multi';applyLoads();
- $('ppl').disabled=S.view!=='section';$('oz').disabled=S.view!=='section';setAngleUI();legend();infoHTML()}
+ $('oz').disabled=S.view!=='section';setAngleUI();legend();infoHTML()}
 $('types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.type=b.dataset.k;S.cap='auto';S.nu='auto';const T=TY[S.type];S.ang=S.view==='section'?(T.ang?T.ang[2]:0):0;S.swing=false;
  document.querySelectorAll('#types button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));syncUI();build()});
 $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;pressSeg('view',S.view);const T=TY[S.type];S.ang=S.view==='section'&&T.ang?T.ang[2]:0;syncUI();build()});
@@ -852,20 +864,43 @@ $('pause').addEventListener('click',()=>{S.paused=!S.paused;$('pause').textConte
 $('reset').addEventListener('click',()=>build());
 // đầu dò & khói
 function toGrid(e){const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*VW.dpr,py=(e.clientY-r.top)*VW.dpr,x=(px-VW.ox)/VW.s,y=(VW.oy-py)/VW.s;return{x,y,gx:x/h+1,gy:G.NY-1-y/h,px:e.clientX-r.left,py:e.clientY-r.top}}
-cv.addEventListener('pointermove',e=>{const q=toGrid(e),tip=$('tip');if(q.x<0||q.x>G.Lx||q.y<0||q.y>G.Ly){tip.style.display='none';return}
+let drag=null,noClick=false,tGeo=0,tmGeo=null;
+function hitObj(x,y){if(!G||!S.ppl)return null;
+ if(G.sec){for(const p of G.ppl){const hd=x>p.xd-p.dw-0.05&&x<p.xd+p.dw+0.05&&y>-0.1&&y<1.15,hp=Math.abs(x-p.xp)<0.3&&y>-0.1&&y<1.85;if(hd&&(!hp||y<0.9))return{t:'d',k:p.k};if(hp)return{t:'p',k:p.k};if(hd)return{t:'d',k:p.k}}return null}
+ for(const V of G.viz||[]){if(!V)continue;for(let i=0;i<V.ppl.length;i++){const[px,py]=V.ppl[i];if(Math.hypot(x-px,y-py)<0.35)return{t:'p',k:V.k,i}}
+  if(V.desk){const[xd,yd]=V.desk;if(Math.abs(x-xd)<0.65&&Math.abs(y-yd)<0.4)return{t:'d',k:V.k}}}return null}
+function dragBox(o){if(G.sec){const p=G.ppl.find(q=>q.k===o.k);if(!p)return null;return o.t==='p'?[p.xp-0.25,0,p.xp+0.25,1.78]:[p.xd-p.dw-0.05,0,p.xd+p.dw+0.05,1.12]}
+ const V=G.viz[o.k];if(!V)return null;if(o.t==='p'){const[px,py]=V.ppl[o.i]||[0,0];return[px-0.3,py-0.3,px+0.3,py+0.3]}const[xd,yd]=V.desk;return[xd-0.65,yd-0.4,xd+0.65,yd+0.4]}
+function geo(final){clearTimeout(tmGeo);const now=performance.now();
+ if(final||now-tGeo>(G.sec?220:90)){tGeo=now;if(G.sec)build(true);else{calHeat()}}else tmGeo=setTimeout(()=>geo(true),G.sec?240:100)}
+function moveObj(o,x,y){const r=G.R[o.k],x0=r.x0,w=r.w;
+ if(G.sec){const L=LAY['s'+o.k],p=G.ppl.find(q=>q.k===o.k);if(!p)return;
+  if(o.t==='p'){p.xp=Math.max(x0+0.55,Math.min(x0+w-0.55,x));L.sp=(p.xp-x0)/w}
+  else{p.xd=Math.max(x0+p.dw+0.45,Math.min(x0+w-p.dw-0.45,x));L.sd=(p.xd-x0)/w}}
+ else{const L=LAY['p'+o.k],cx=Math.max(x0+0.35,Math.min(x0+w-0.35,x)),cy=Math.max(0.35,Math.min(G.Ly-0.35,y)),V=G.viz[o.k];
+  if(o.t==='p'){L.pp[o.i]=[(cx-x0)/w,cy/G.Ly];V.ppl[o.i]=[cx,cy]}else{L.pd=[(cx-x0)/w,cy/G.Ly];V.desk=[cx,cy]}}
+ geo(false)}
+cv.addEventListener('pointerdown',e=>{if(!G)return;const q=toGrid(e),o=hitObj(q.x,q.y);if(!o)return;
+ drag={...o,dx:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.style.cursor='grabbing';$('tip').style.display='none';e.preventDefault()});
+const endDrag=()=>{if(!drag)return;drag=null;noClick=true;cv.style.cursor='';geo(true)};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('pointermove',e=>{const q=toGrid(e),tip=$('tip');
+ if(drag){moveObj(drag,q.x,q.y);return}
+ cv.style.cursor=hitObj(q.x,q.y)?'grab':'';
+ if(q.x<0||q.x>G.Lx||q.y<0||q.y>G.Ly){tip.style.display='none';return}
  const c=(q.gx|0)+(q.gy|0)*G.NX;if(G.ty[c]===1){tip.style.display='none';return}
  const t=sC(G.T,q.gx,q.gy),w=Math.hypot(sU(G.u,q.gx,q.gy),sV(G.v,q.gx,q.gy))*h;
  tip.textContent=`x ${fmt(q.x,2)} m · ${G.sec?'h':'y'} ${fmt(q.y,2)} m · ${fmt(t)} °C · ${fmt(w,2)} m/s`;tip.style.display='block';
  const fw=fig.clientWidth;tip.style.left=Math.min(fw-tip.offsetWidth-6,q.px+14)+'px';tip.style.top=Math.max(4,q.py-34)+'px'});
 cv.addEventListener('pointerleave',()=>$('tip').style.display='none');
-cv.addEventListener('click',e=>{const q=toGrid(e);if(q.x>0&&q.x<G.Lx&&q.y>0&&q.y<G.Ly)smoke(q.gx,q.gy)});
+cv.addEventListener('click',e=>{if(noClick){noClick=false;return}const q=toGrid(e);if(q.x>0&&q.x<G.Lx&&q.y>0&&q.y<G.Ly)smoke(q.gx,q.gy)});
 const ro=new ResizeObserver(()=>{layout();drawChart()});ro.observe(fig);
 const mo=new MutationObserver(()=>{readPal();legend();drawChart()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>readPal());
 
 function loop(){if(G){if(!S.paused){const t0=performance.now();let k=0;for(;k<S.spd;k++){step();if(performance.now()-t0>26)break}stepParticles(DT*Math.min(S.spd,k+1))}render();if(++frameN%12===0)metrics()}requestAnimationFrame(loop)}
 buildForm();syncUI();build();requestAnimationFrame(loop);
-window.__sim={S,get G(){return G},step,metrics,build};
+window.__sim={S,get G(){return G},step,metrics,build,px:(x,y)=>[(VW.ox+x*VW.s)/VW.dpr,(VW.oy-y*VW.s)/VW.dpr],LAY};
 }
 </script>
 </body>

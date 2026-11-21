@@ -16,6 +16,7 @@ Mô phỏng động phân bố vận tốc và nhiệt độ không khí trong p
 - **Luồng nhiệt trên hình:** bức xạ mặt trời qua kính (tia nắng, vệt nắng trên sàn), truyền nhiệt qua kính – tường bao – mái/trần (mũi tên đỏ chuyển động), luồng khí nóng bốc lên từ người, máy tính, đèn; gió tươi + rò lọt; mỗi nguồn ghi công suất (kW) lấy từ bảng tính tải.
 - **Máy inverter:** bộ điều khiển PI theo nhiệt độ gió hồi điều chỉnh công suất máy nén 15 – 100 %, ngắt máy nén khi thấp hơn nhiệt độ cài đặt 1 K; nhiệt độ gió cấp tính theo năng suất lạnh đang cấp. Chọn máy nhỏ hơn đề xuất để thấy trạng thái **thiếu công suất**.
 - **Tính tải lạnh và chọn công suất máy** (rút gọn theo Carrier): khí hậu t<sub>N</sub>, φ<sub>N</sub>, t<sub>T</sub>, φ<sub>T</sub>; hướng tường có kính (8 hướng), số mặt tường ngoài, loại tường, mái/trần; diện tích – loại kính – che nắng; số người – mức hoạt động, chiếu sáng W/m², thiết bị W; gió tươi m³/h·người, rò lọt lần/h, hệ số an toàn. Kết quả: bảng Q hiện – Q ẩn từng thành phần, SHR, năng suất lạnh yêu cầu kW – Btu/h – HP – W/m², **đề xuất cỡ máy** theo dãy công suất phổ biến của kiểu dàn lạnh đang chọn (nhiều máy khi vượt cỡ lớn nhất), so sánh 7 kiểu dàn lạnh; hệ Multi: đề xuất từng dàn lạnh và tổng dàn nóng.
+- **Kéo thả người và bàn máy tính:** rê chuột (hoặc kéo ngang bằng ngón tay) để di chuyển người và bàn máy tính trên mặt sàn – dọc chiều dài phòng ở mặt cắt đứng (vật cản và nguồn nhiệt đổi vị trí ngay, mô phỏng chạy tiếp không khởi động lại), tự do trên mặt bằng; vị trí được giữ khi đổi chế độ xem hoặc kiểu máy.
 - **Hiển thị:** nền màu nhiệt độ / vận tốc / không màu, hạt gió theo đường dòng, véc-tơ vận tốc, nhãn thiết bị, tốc độ mô phỏng 1× – 4×; **bấm vào phòng để thả khói thử**; rê chuột đọc nhiệt độ – vận tốc tại điểm.
 - **Số đo:** nhiệt độ gió cấp – gió hồi, ΔT cấp – hồi, nhiệt độ TB cả phòng và vùng làm việc (đồ thị theo thời gian), vận tốc TB vùng làm việc, **% diện tích có gió lùa (v > 0,25 m/s)**, **ΔT đầu – cổ chân (1,1 m – 0,1 m)**; tô đỏ khi vượt khuyến nghị tiện nghi ASHRAE 55.
 - **Thẻ thông tin** từng kiểu máy: dải công suất tham khảo, đặc điểm phân bố gió, ưu – nhược điểm, ứng dụng, lưu ý lắp đặt; 7 bài thực hành gợi ý.
@@ -28,8 +29,9 @@ Mô phỏng động phân bố vận tốc và nhiệt độ không khí trong p
 5. Bật / tắt người và bàn: vật cản làm lệch luồng, tạo vùng gió quẩn.
 6. Dấu trần không ống gió: vì sao miệng hồi đặt quá gần miệng cấp gây ngắn mạch gió.
 7. Thả khói thử ở nhiều điểm, quan sát quỹ đạo không khí.
-8. Đổi hướng tường có kính Tây → Bắc, thêm rèm hoặc lam che nắng: tải bức xạ và cỡ máy đề xuất thay đổi thế nào?
-9. Chọn công suất máy nhỏ hơn đề xuất một cấp: máy nén chạy 100 %, vùng làm việc không đạt nhiệt độ cài đặt; quan sát luồng khí nóng bốc lên từ người, thiết bị và sát kính.
+8. Kéo người và bàn máy tính tới ngay dưới luồng gió thổi, rồi ra cuối phòng: so sánh vận tốc, nhiệt độ quanh người và nguy cơ gió lùa.
+9. Đổi hướng tường có kính Tây → Bắc, thêm rèm hoặc lam che nắng: tải bức xạ và cỡ máy đề xuất thay đổi thế nào?
+10. Chọn công suất máy nhỏ hơn đề xuất một cấp: máy nén chạy 100 %, vùng làm việc không đạt nhiệt độ cài đặt; quan sát luồng khí nóng bốc lên từ người, thiết bị và sát kính.
 
 ## Giả thiết mô hình
 - Phương trình Navier–Stokes không nén 2D, lưới so le (MAC) bước 5 cm, phương pháp *stable fluids* (bán Lagrange), áp suất giải bằng gradient liên hợp có tiền điều kiện; lực nổi Boussinesq (β = 1/300 K⁻¹), khuếch tán nhiệt rối 0,0075 m²/s.
