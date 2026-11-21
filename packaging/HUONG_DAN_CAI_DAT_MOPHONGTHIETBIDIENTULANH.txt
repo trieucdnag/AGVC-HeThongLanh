@@ -1,0 +1,23 @@
+AGVC – MÔ PHỎNG THIẾT BỊ ĐIỆN TỦ LẠNH MONO
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Mô phỏng cấu tạo và nguyên lý làm việc 8 thiết bị điện tủ lạnh mono 2 cửa: thermostat, timer xả đá 4 chân, cảm biến nóng, cảm biến lạnh, thermic PTC, rơ le khởi động kiểu dòng điện, capa chạy, capa đề; sơ đồ mạch điện tổng thể. Không cần Internet.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng thiết bị điện tủ lạnh mono" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong thiet bi dien tu lanh" → file "AGVC - Mo phong thiet bi dien tu lanh.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8532).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
+- Windows: Start Menu → "AGVC - Mô phỏng thiết bị điện tủ lạnh mono (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong thiet bi dien tu lanh/AGVC" MoPhongThietBiDienTuLanh --lan
+- Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8532 (dùng được trên máy tính bảng, điện thoại).
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
