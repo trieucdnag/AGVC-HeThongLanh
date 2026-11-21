@@ -1,4 +1,4 @@
-"""Dựng mophong_dongchay_dan.html từ tools/template.html: nhúng logo trường (base64), mô hình model.js và bảng tính chất môi chất.
+"""Dựng mophong_dongchay_moichat.html từ tools/template.html: nhúng logo trường (base64), mô hình model.js và bảng tính chất môi chất.
 
 Chạy trong thư mục tools:  python gen.py  →  python build.py
 """
@@ -19,5 +19,5 @@ t = t.replace('__LOGO__', 'data:image/png;base64,' + base64.b64encode(_buf.getva
 t = t.replace('__MODEL__', (HERE / 'model.js').read_text(encoding='utf-8'))
 t = t.replace('__DATA__', (HERE / 'data.json').read_text(encoding='utf-8'))
 
-(HERE.parent / 'mophong_dongchay_dan.html').write_text(t, encoding='utf-8')
-print('Đã ghi mophong_dongchay_dan.html –', len(t), 'ký tự')
+(HERE.parent / 'mophong_dongchay_moichat.html').write_text(t, encoding='utf-8')
+print('Đã ghi mophong_dongchay_moichat.html –', len(t), 'ký tự')

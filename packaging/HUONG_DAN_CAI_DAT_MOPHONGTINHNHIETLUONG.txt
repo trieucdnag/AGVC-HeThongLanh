@@ -1,18 +1,18 @@
-AGVC – MÔ PHỎNG NHIỆT LƯỢNG ĐIỀU HOÀ
+AGVC – MÔ PHỎNG TÍNH NHIỆT LƯỢNG
 Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
 Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
 
 Mô phỏng luồng gió lạnh và luồng nhiệt trong không gian điều hoà của 8 kiểu dàn lạnh máy 2 cụm (treo tường, áp trần, cassette, dấu trần nối ống gió, dấu trần không ống gió, tủ đứng, đặt sàn, Multi); tính tải lạnh, chọn công suất và số lượng máy bố trí cách đều; máy inverter điều khiển theo nhiệt độ cài đặt; kéo thả người và bàn máy tính. Không cần Internet.
 
 CÁCH DÙNG
-- Windows: mở biểu tượng "AGVC - Mô phỏng nhiệt lượng điều hoà" trên Desktop hoặc Start Menu.
-- macOS: mở Applications → "AGVC Mo phong nhiet luong dieu hoa" → file "AGVC - Mo phong nhiet luong dieu hoa.command".
+- Windows: mở biểu tượng "AGVC - Mô phỏng tính nhiệt lượng" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong tinh nhiet luong" → file "AGVC - Mo phong tinh nhiet luong.command".
 - Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8533).
 - ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
 
 WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
-- Windows: Start Menu → "AGVC - Mô phỏng nhiệt lượng điều hoà (phòng lab, mạng LAN)".
-- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong nhiet luong dieu hoa/AGVC" MoPhongNhietLuongDieuHoa --lan
+- Windows: Start Menu → "AGVC - Mô phỏng tính nhiệt lượng (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong tinh nhiet luong/AGVC" MoPhongTinhNhietLuong --lan
 - Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8533 (dùng được trên máy tính bảng, điện thoại).
 - Lần đầu, Windows hỏi tường lửa: chọn Allow.
 

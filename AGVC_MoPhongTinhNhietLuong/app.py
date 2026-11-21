@@ -1,6 +1,6 @@
-"""AGVC – Mô phỏng nhiệt lượng điều hoà: luồng gió lạnh, luồng nhiệt và tải lạnh của không gian điều hoà, máy 2 cụm.
+"""AGVC – Mô phỏng tính nhiệt lượng: luồng gió lạnh, luồng nhiệt và tải lạnh của không gian điều hoà, máy 2 cụm.
 
-Hiển thị trang mô phỏng dựng sẵn (nhiet_luong_dieu_hoa.html): 8 kiểu dàn lạnh – treo tường, áp trần,
+Hiển thị trang mô phỏng dựng sẵn (tinh_nhiet_luong.html): 8 kiểu dàn lạnh – treo tường, áp trần,
 cassette âm trần, dấu trần nối ống gió, dấu trần không ống gió, tủ đứng, đặt sàn (console) và Multi.
 Giải Navier–Stokes không nén 2D trên lưới so le 5 cm (stable fluids, áp suất giải bằng gradient liên hợp),
 lực nổi Boussinesq; mặt cắt đứng và mặt bằng sát trần; bản đồ nhiệt độ / vận tốc, hạt gió, khói thử;
@@ -17,7 +17,7 @@ import streamlit.components.v1 as components
 
 HERE = Path(__file__).parent
 
-st.set_page_config(page_title="AGVC – Mô phỏng nhiệt lượng điều hoà", page_icon="🌬️",
+st.set_page_config(page_title="AGVC – Mô phỏng tính nhiệt lượng", page_icon="🌬️",
                    layout="wide", initial_sidebar_state="collapsed")
 
 st.markdown(
@@ -33,7 +33,7 @@ st.markdown(
 
 @st.cache_data(show_spinner=False)
 def trang_mo_phong() -> str:
-    return (HERE / "nhiet_luong_dieu_hoa.html").read_text(encoding="utf-8")
+    return (HERE / "tinh_nhiet_luong.html").read_text(encoding="utf-8")
 
 
 # Streamlit mới: st.iframe tự co giãn theo chiều cao trang; bản cũ dùng components.html chiều cao cố định.

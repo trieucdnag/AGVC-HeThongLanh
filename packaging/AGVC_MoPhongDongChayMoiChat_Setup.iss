@@ -1,12 +1,12 @@
 ﻿; Bộ cài RIÊNG ứng dụng Mô phỏng dòng chảy môi chất trong dàn – biên dịch bằng Inno Setup 6:
-;   python packaging/build.py --version 1.0.0 --target windows --goi mo-phong-dong-chay-dan
+;   python packaging/build.py --version 1.0.0 --target windows --goi mo-phong-dong-chay-moi-chat
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "dist\AGVC"
 #endif
-#define MyAppName "AGVC Mo phong dong chay trong dan"
+#define MyAppName "AGVC Mo phong dong chay moi chat"
 #define MyPublisher "Truong Cao dang nghe An Giang - Bo mon Dien lanh - ThS. Le Vinh Trieu"
 
 [Setup]
@@ -16,13 +16,13 @@ AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyPublisher}
 VersionInfoVersion={#MyAppVersion}
-DefaultDirName={localappdata}\Programs\AGVC_MoPhongDongChayDan
+DefaultDirName={localappdata}\Programs\AGVC_MoPhongDongChayMoiChat
 DefaultGroupName=AGVC Mô phỏng dòng chảy môi chất trong dàn
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-OutputBaseFilename=AGVC_MoPhongDongChayDan_Setup_Windows_{#MyAppVersion}
+OutputBaseFilename=AGVC_MoPhongDongChayMoiChat_Setup_Windows_{#MyAppVersion}
 SetupIconFile=agvc.ico
 WizardImageFile=wizard_large.bmp
 WizardSmallImageFile=wizard_small.bmp
@@ -43,14 +43,14 @@ Name: "desktopicon"; Description: "Tạo biểu tượng trên Desktop"; GroupDe
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\AGVC - Mô phỏng dòng chảy môi chất trong dàn";          Filename: "{app}\AGVC.exe"; Parameters: "MoPhongDongChayDan";       WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"
-Name: "{group}\AGVC - Mô phỏng dòng chảy môi chất trong dàn (phòng lab, mạng LAN)"; Filename: "{app}\AGVC.exe"; Parameters: "MoPhongDongChayDan --lan"; WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"
+Name: "{group}\AGVC - Mô phỏng dòng chảy môi chất trong dàn";          Filename: "{app}\AGVC.exe"; Parameters: "MoPhongDongChayMoiChat";       WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"
+Name: "{group}\AGVC - Mô phỏng dòng chảy môi chất trong dàn (phòng lab, mạng LAN)"; Filename: "{app}\AGVC.exe"; Parameters: "MoPhongDongChayMoiChat --lan"; WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"
 Name: "{group}\Hướng dẫn cài đặt";                     Filename: "{app}\HUONG_DAN_CAI_DAT.txt"
 Name: "{group}\Gỡ cài đặt AGVC Mô phỏng dòng chảy môi chất trong dàn";              Filename: "{uninstallexe}"
-Name: "{autodesktop}\AGVC - Mô phỏng dòng chảy môi chất trong dàn";    Filename: "{app}\AGVC.exe"; Parameters: "MoPhongDongChayDan";       WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"; Tasks: desktopicon
+Name: "{autodesktop}\AGVC - Mô phỏng dòng chảy môi chất trong dàn";    Filename: "{app}\AGVC.exe"; Parameters: "MoPhongDongChayMoiChat";       WorkingDir: "{app}"; IconFilename: "{app}\agvc.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\AGVC.exe"; Parameters: "MoPhongDongChayDan"; WorkingDir: "{app}"; Description: "Chạy AGVC - Mô phỏng dòng chảy môi chất trong dàn ngay"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\AGVC.exe"; Parameters: "MoPhongDongChayMoiChat"; WorkingDir: "{app}"; Description: "Chạy AGVC - Mô phỏng dòng chảy môi chất trong dàn ngay"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

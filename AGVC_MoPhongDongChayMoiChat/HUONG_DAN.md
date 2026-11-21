@@ -1,8 +1,8 @@
-# AGVC_MoPhongDongChayDan – Mô phỏng dòng chảy môi chất trong dàn bay hơi và dàn ngưng tụ
+# AGVC_MoPhongDongChayMoiChat – Mô phỏng dòng chảy môi chất trong dàn bay hơi và dàn ngưng tụ
 
 **Tác giả:** ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
-![](../docs/images/mophong_dongchay_dan.png)
+![](../docs/images/mophong_dongchay_moichat.png)
 
 Ứng dụng mô phỏng **cơ học lưu chất dòng hai pha lỏng – hơi** của môi chất lạnh chảy trong **một nhánh ống nằm ngang** của dàn
 ống cánh làm lạnh / giải nhiệt không khí. Chọn **dàn bay hơi** hoặc **dàn ngưng tụ**; 10 môi chất: R22, R32, R134a, R410A,
@@ -35,21 +35,21 @@ Gnielinski (một pha); f một pha: Churchill. Giả thiết: các nhánh giố
 |---|---|
 | Repository | `trieucdnag/AGVC-HeThongLanh` |
 | Branch | `main` |
-| Main file path | `AGVC_MoPhongDongChayDan/app.py` |
+| Main file path | `AGVC_MoPhongDongChayMoiChat/app.py` |
 | App URL (gợi ý) | `agvc-mophongdongchaydan` |
 | Python version | 3.12 |
 
 ## Chạy trên máy
 ```bash
-cd AGVC_MoPhongDongChayDan
+cd AGVC_MoPhongDongChayMoiChat
 pip install -r requirements.txt
 python -m streamlit run app.py --server.port 8531
 ```
-Hoặc mở thẳng `mophong_dongchay_dan.html` bằng trình duyệt.
+Hoặc mở thẳng `mophong_dongchay_moichat.html` bằng trình duyệt.
 
 ## Dựng lại trang
 ```bash
 cd tools
 python gen.py     # bảng tính chất môi chất (CoolProp) → data.json
-python build.py   # template.html + model.js + data.json + logo → ../mophong_dongchay_dan.html
+python build.py   # template.html + model.js + data.json + logo → ../mophong_dongchay_moichat.html
 ```

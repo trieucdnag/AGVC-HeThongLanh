@@ -56,9 +56,9 @@ MO_TA = {
     "mo-phong-bao-tri-sa": "Mô phỏng bảo trì máy điều hòa SkyAir theo 14 bước Daikin – chấm điểm 36 tiêu chí",
     "mo-phong-bao-tri-ra": "Mô phỏng bảo trì máy điều hòa Room Air theo 15 bước Daikin – chấm điểm 36 tiêu chí",
     "mo-phong-he-thong-lanh-co-ban": "Mô phỏng hệ thống lạnh cơ bản – dòng môi chất qua 4 thiết bị chính",
-    "mo-phong-dong-chay-dan": "Mô phỏng dòng chảy môi chất trong dàn bay hơi và dàn ngưng tụ",
+    "mo-phong-dong-chay-moi-chat": "Mô phỏng dòng chảy môi chất trong dàn bay hơi và dàn ngưng tụ",
     "mo-phong-thiet-bi-dien-tu-lanh": "Mô phỏng thiết bị điện tủ lạnh mono – cấu tạo và nguyên lý làm việc",
-    "mo-phong-nhiet-luong-dieu-hoa": "Mô phỏng nhiệt lượng điều hoà – luồng gió, luồng nhiệt, tính tải lạnh, chọn máy",
+    "mo-phong-tinh-nhiet-luong": "Mô phỏng tính nhiệt lượng – luồng gió, luồng nhiệt, tính tải lạnh, chọn máy",
 }
 
 

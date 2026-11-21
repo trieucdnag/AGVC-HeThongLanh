@@ -73,6 +73,35 @@ def logo_base64() -> str:
     return base64.b64encode(LOGO.read_bytes()).decode() if LOGO.exists() else ""
 
 
+# Tiêu đề trang chính – thống nhất với các ứng dụng mô phỏng AGVC (logo, trường, khoa – bộ môn, tên ứng dụng, tác giả)
+AGVC_CSS = ("<style>@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap');"
+            ".agvc-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin:0 0 10px}"
+            ".agvc-top .agvc-l{min-width:0;flex:1 1 520px}"
+            ".agvc-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}"
+            ".agvc-brand img{width:56px;height:56px;object-fit:contain;flex:none}"
+            ".agvc-school{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:18px;"
+            "letter-spacing:.04em;text-transform:uppercase;line-height:1.15}"
+            ".agvc-eyebrow{font-size:12.5px;opacity:.72}"
+            ".agvc-h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:clamp(26px,3vw,38px);"
+            "line-height:1.05;text-transform:uppercase;letter-spacing:.01em;margin:0;text-wrap:balance}"
+            ".agvc-lede{margin:4px 0 0;opacity:.78;max-width:92ch;font-size:14px;line-height:1.5}"
+            ".agvc-credit{font-size:12.5px;text-align:right;line-height:1.45;opacity:.85}"
+            "@media(max-width:640px){.agvc-credit{text-align:left}}"
+            "[data-testid='stMainBlockContainer'],.block-container{padding-top:3.5rem !important}</style>")
+
+
+def agvc_header(ten, mo_ta=""):
+    import re as _re
+    _logo = logo_base64()
+    _img = f"<img src='data:image/png;base64,{_logo}' alt='Logo {TRUONG}'>" if _logo else ""
+    mo_ta = _re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", mo_ta)
+    _p = f"<p class='agvc-lede'>{mo_ta}</p>" if mo_ta else ""
+    st.markdown(AGVC_CSS + f"<div class='agvc-top'><div class='agvc-l'><div class='agvc-brand'>{_img}<div>"
+                f"<div class='agvc-school'>{TRUONG}</div><div class='agvc-eyebrow'>Khoa Điện – Bộ môn Điện lạnh · "
+                f"Bộ phần mềm AGVC</div></div></div><div class='agvc-h1' role='heading' aria-level='1'>{ten}</div>{_p}</div>"
+                f"<div class='agvc-credit'>Tác giả: <b>{TAC_GIA}</b><br>{CHUC_VU}</div></div>", unsafe_allow_html=True)
+
+
 def fmt(v, n=1):
     return f"{v:,.{n}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -149,17 +178,12 @@ def ve_thoi_gian():
 # --------------------------------------------------------------------------
 sb = st.sidebar
 with sb:
-    _logo = logo_base64()
-    _img = f"<img src='data:image/png;base64,{_logo}' style='width:46px;height:46px;flex:0 0 46px'>" if _logo else ""
-    st.markdown(
-        f"<div style='display:flex;align-items:center;gap:10px;line-height:1.3'>{_img}"
-        f"<div style='font-size:.86em'><b>{TRUONG}</b><br>{DON_VI}</div></div>"
-        f"<div style='text-align:center;line-height:1.45;margin-top:10px'>"
-        f"<span style='font-size:1.05em'><b>Mô phỏng máy điều hòa Non-Inverter</b></span><br>"
-        f"Tác giả: <b>{TAC_GIA}</b><br><span style='font-size:.9em'>{CHUC_VU}</span></div>", unsafe_allow_html=True)
     st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
                 f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
     st.divider()
+
+agvc_header('Mô phỏng hoạt động máy điều hòa không khí Non-Inverter',
+            'Hoạt cảnh máy điều hòa Non-Inverter (mono) tiết lưu ống mao: máy nén rôto tốc độ cố định, quạt dàn nóng 1 tốc độ, quạt dàn lạnh 3 tốc độ, remote; chế độ theo thời gian và trạng thái xác lập, so sánh với máy chuẩn, kịch bản sự cố.')
 
 sb.markdown("### ⚙️ Cấu hình hệ thống")
 moi_chat = sb.selectbox("Môi chất lạnh", MOI_CHAT, index=0)
@@ -254,8 +278,6 @@ rơ-le máy nén + quạt dàn nóng (cùng một dây cấp ra cầu đấu dà
    không tự quay (kêu ù), dòng điện bằng dòng khóa rôto (≈ 5,5 lần định mức).""")
 
 
-
-
 # ==========================================================================
 # ⏱️ TRANG MÔ PHỎNG THEO THỜI GIAN (mặc định)
 # ==========================================================================
@@ -271,7 +293,6 @@ if not XAC_LAP:
         luoi_tay = dict(tp=tp_, tn=tn_, bl=bl_, bn=bn_, qn=qn_, f=LUOI_QTAY,
                         v=lay_luoi_tay(moi_chat, cong_suat, tp_, tn_, tt_tay),
                         sc=dict(ban_lanh=hl["ban_dan_lanh"], quat_nong=hl["quat_nong"]))
-    st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Non-Inverter")
     st.caption("Bấm **ON/OFF** trên remote để bật máy. Máy nén tốc độ cố định chạy – dừng theo thermostat (có trễ bảo vệ 3 phút); "
                "quạt dàn nóng 1 tốc độ chạy cùng máy nén; quạt dàn lạnh 3 tốc độ (L – M – H, Auto, Turbo); tiết lưu bằng ống mao. "
                "Đổi tình trạng thiết bị ở thanh bên khi máy đang chạy để quan sát phản ứng của hệ thống. "
@@ -314,7 +335,6 @@ def doi_ap(P):
 DV, SO_LE = "bar", 2
 fl = may.mc.fl
 
-st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Non-Inverter")
 st.button("⏱️ Quay lại mô phỏng theo thời gian", on_click=ve_thoi_gian,
           help="Trang này phân tích trạng thái xác lập (lgP-h, điểm trạng thái, so sánh). Quay lại mô phỏng theo thời gian "
                "(remote, bo mạch, Chế độ Auto / Manual) – mô phỏng bắt đầu lại từ đầu.")

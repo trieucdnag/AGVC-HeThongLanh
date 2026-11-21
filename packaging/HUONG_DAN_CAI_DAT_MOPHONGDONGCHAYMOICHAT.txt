@@ -6,13 +6,13 @@ Mô phỏng cơ học lưu chất dòng hai pha lỏng – hơi trong một nhá
 
 CÁCH DÙNG
 - Windows: mở biểu tượng "AGVC - Mô phỏng dòng chảy môi chất trong dàn" trên Desktop hoặc Start Menu.
-- macOS: mở Applications → "AGVC Mo phong dong chay trong dan" → file "AGVC - Mo phong dong chay trong dan.command".
+- macOS: mở Applications → "AGVC Mo phong dong chay moi chat" → file "AGVC - Mo phong dong chay moi chat.command".
 - Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8531).
 - ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
 
 WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
 - Windows: Start Menu → "AGVC - Mô phỏng dòng chảy môi chất trong dàn (phòng lab, mạng LAN)".
-- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong dong chay trong dan/AGVC" MoPhongDongChayDan --lan
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong dong chay moi chat/AGVC" MoPhongDongChayMoiChat --lan
 - Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8531 (dùng được trên máy tính bảng, điện thoại).
 - Lần đầu, Windows hỏi tường lửa: chọn Allow.
 

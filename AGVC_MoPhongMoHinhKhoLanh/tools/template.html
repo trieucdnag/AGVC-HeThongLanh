@@ -1,3 +1,20 @@
+<style id="agvc-hdr">@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap');
+.agvc-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;box-sizing:border-box;color:inherit;margin:0 0 6px}
+.agvc-top.agvc-pad{padding:16px max(16px,2vw) 10px}
+.agvc-top .agvc-l{min-width:0;flex:1 1 520px}
+.agvc-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.agvc-brand img{width:56px;height:56px;object-fit:contain;flex:none;background:none;border:0;border-radius:0;padding:0}
+.agvc-school{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;line-height:1.15}
+.agvc-eyebrow{font-size:12.5px;opacity:.72;line-height:1.35}
+.agvc-top .agvc-h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:clamp(26px,3vw,38px);line-height:1.05;text-transform:uppercase;letter-spacing:.01em;margin:0;color:inherit;text-wrap:balance;background:none;padding:0;border:0}
+.agvc-top p.agvc-lede{margin:4px 0 0;opacity:.78;max-width:92ch;font-size:14px;line-height:1.5}
+.agvc-credit{font-size:12.5px;text-align:right;line-height:1.45}
+.agvc-credit .agvc-tg{opacity:.8}.agvc-credit b{font-weight:600;opacity:1}
+.agvc-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px}
+.agvc-act .hb,.agvc-act label{font:inherit;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;border:1px solid currentColor;border-radius:16px;padding:6px 12px;background:transparent;color:inherit;cursor:pointer}
+@media(max-width:640px){.agvc-credit{text-align:left}.agvc-act{justify-content:flex-start}}
+@media print{.agvc-act{display:none!important}}
+</style>
 <style>
 #agvc{--nen:#eef1f4;--giay:#ffffff;--chu:#1a1a1a;--phu:#5c6670;--vien:#c9d1d9;--nhan:#1c5fae;
   --day:#d6332f;--ngung:#ef7d22;--long:#f5b301;--haipha:#66b2ec;--hut:#1c5fae;--bypass:#c2255c;--hg:#9c36b5;--none:#dfe3e8;
@@ -105,17 +122,14 @@
 </style>
 
 <div id="agvc">
-<header>
-  <div class="ben-trai">
-    <div class="brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang">
-      <div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh · AGVC</div></div></div>
-    <p class="author">Tác giả: <b>ThS. Lê Vĩnh Triều</b> – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang</p>
+<div class="agvc-top agvc-pad" role="banner">
+  <div class="agvc-l">
+    <div class="agvc-brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang"><div><div class="agvc-school">Trường Cao đẳng nghề An Giang</div><div class="agvc-eyebrow">Khoa Điện – Bộ môn Điện lạnh · Bộ phần mềm AGVC</div></div></div>
+    <h1 class="agvc-h1">Mô phỏng mô hình kho lạnh</h1>
+    <p class="agvc-lede">Mô hình thực hành <b>buồng đông và mát</b> dùng chung một máy nén kín 3 pha, môi chất R404A. Xả đá điện trở hoặc gas nóng. Mô phỏng theo thời gian <b>hệ thống lạnh, mạch điện, đồ thị logP-h</b>.</p>
   </div>
-  <div class="ben-phai">
-    <h1>Mô phỏng <span>mô hình kho lạnh</span></h1>
-    <p class="lede">Mô hình thực hành <b>buồng đông và mát</b> dùng chung một máy nén kín 3 pha, môi chất R404A. Xả đá điện trở hoặc gas nóng. Mô phỏng theo thời gian <b>hệ thống lạnh, mạch điện, đồ thị logP-h</b>.</p>
-  </div>
-</header>
+  <div class="agvc-credit"><span class="agvc-tg">Tác giả: <b>ThS. Lê Vĩnh Triều</b><br>Trưởng bộ môn Điện lạnh</span></div>
+</div>
 <main>
   <div class="khung-ve" id="khungVe">
     <div class="thanh-tg">

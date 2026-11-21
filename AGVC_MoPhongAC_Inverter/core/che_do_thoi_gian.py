@@ -131,7 +131,6 @@ def hien_thi(st_, sb, moi_chat, cong_suat, don_vi, nen, lay_he_thong, KICH_BAN, 
     D = tg.du_lieu(ht, kq_dm, luoi, phong, su_co, kt, nen, dv, ss.tg_reset, cong_suat, luoi_tay)
 
     # ------------------------------ giao diện chính ------------------------------
-    st.markdown("## ❄️ Mô phỏng hoạt động máy điều hòa không khí Inverter")
     st.caption("Bấm **ON/OFF** trên remote để bật máy. Bo mạch dàn lạnh so sánh nhiệt độ phòng với nhiệt độ đặt và gửi lệnh "
                "tần số qua dây truyền thông; bo mạch dàn nóng khởi động mềm máy nén biến tần, đổi tần số dần dần, điều khiển "
                "van EEV giữ độ quá nhiệt, quạt DC theo tần số và nhiệt độ ngoài trời, bảo vệ áp thấp – áp cao – nhiệt độ đầu đẩy. "

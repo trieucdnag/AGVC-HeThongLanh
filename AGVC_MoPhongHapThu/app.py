@@ -38,7 +38,6 @@ st.markdown("""
 </style>""", unsafe_allow_html=True)
 
 
-
 def nhung_html(html: str, height: int, scrolling: bool = False):
     """Nhúng trang HTML hoạt cảnh: st.iframe (Streamlit mới), dự phòng components.html (bản cũ)."""
     if hasattr(st, "iframe"):
@@ -66,6 +65,35 @@ def chay_mo_phong(cd: CaiDat) -> dict:
 def logo_base64() -> str:
     import base64
     return base64.b64encode(LOGO.read_bytes()).decode() if LOGO.exists() else ""
+
+
+# Tiêu đề trang chính – thống nhất với các ứng dụng mô phỏng AGVC (logo, trường, khoa – bộ môn, tên ứng dụng, tác giả)
+AGVC_CSS = ("<style>@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap');"
+            ".agvc-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin:0 0 10px}"
+            ".agvc-top .agvc-l{min-width:0;flex:1 1 520px}"
+            ".agvc-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}"
+            ".agvc-brand img{width:56px;height:56px;object-fit:contain;flex:none}"
+            ".agvc-school{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:18px;"
+            "letter-spacing:.04em;text-transform:uppercase;line-height:1.15}"
+            ".agvc-eyebrow{font-size:12.5px;opacity:.72}"
+            ".agvc-h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:clamp(26px,3vw,38px);"
+            "line-height:1.05;text-transform:uppercase;letter-spacing:.01em;margin:0;text-wrap:balance}"
+            ".agvc-lede{margin:4px 0 0;opacity:.78;max-width:92ch;font-size:14px;line-height:1.5}"
+            ".agvc-credit{font-size:12.5px;text-align:right;line-height:1.45;opacity:.85}"
+            "@media(max-width:640px){.agvc-credit{text-align:left}}"
+            "[data-testid='stMainBlockContainer'],.block-container{padding-top:3.5rem !important}</style>")
+
+
+def agvc_header(ten, mo_ta=""):
+    import re as _re
+    _logo = logo_base64()
+    _img = f"<img src='data:image/png;base64,{_logo}' alt='Logo {TRUONG}'>" if _logo else ""
+    mo_ta = _re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", mo_ta)
+    _p = f"<p class='agvc-lede'>{mo_ta}</p>" if mo_ta else ""
+    st.markdown(AGVC_CSS + f"<div class='agvc-top'><div class='agvc-l'><div class='agvc-brand'>{_img}<div>"
+                f"<div class='agvc-school'>{TRUONG}</div><div class='agvc-eyebrow'>Khoa Điện – Bộ môn Điện lạnh · "
+                f"Bộ phần mềm AGVC</div></div></div><div class='agvc-h1' role='heading' aria-level='1'>{ten}</div>{_p}</div>"
+                f"<div class='agvc-credit'>Tác giả: <b>{TAC_GIA}</b><br>{CHUC_VU}</div></div>", unsafe_allow_html=True)
 
 
 MD = CaiDat()
@@ -107,16 +135,6 @@ def thoat_kiem_tra():
 # --------------------------------------------------------------------------
 sb = st.sidebar
 with sb:
-    _logo = logo_base64()
-    _img = (f"<img src='data:image/png;base64,{_logo}' style='width:46px;height:46px;flex:0 0 46px'>"
-            if _logo else "")
-    st.markdown(
-        f"<div style='display:flex;align-items:center;gap:10px;line-height:1.3'>{_img}"
-        f"<div style='font-size:.86em'><b>{TRUONG}</b><br>{DON_VI}</div></div>"
-        f"<div style='text-align:center;line-height:1.45;margin-top:10px'>"
-        f"<span style='font-size:1.05em'><b>Mô phỏng chiller hấp thụ LiBr – nước</b></span><br>"
-        f"Tác giả: <b>{TAC_GIA}</b><br><span style='font-size:.9em'>{CHUC_VU}</span></div>",
-        unsafe_allow_html=True)
     st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
                 f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
     st.divider()
@@ -188,9 +206,9 @@ g["gio"] = g["t"] / 3600
 tk = kq["thong_ke"]
 su_kien = [e for e in kq["su_kien"] if not (kt and e[3] == "an")]
 
-st.title("❄️ Mô phỏng hệ thống điều hòa trung tâm dùng chiller hấp thụ")
-st.caption(f"Chiller hấp thụ LiBr – nước hai cấp {Q_DM / 3.517:.0f} RT, gia nhiệt bằng hơi {fmt(cd.p_hoi)} bar · "
-           f"tháp giải nhiệt · phụ tải tòa nhà theo giờ · mô phỏng {ss.thoi_gian} giờ, bước tính {DT:.0f} s")
+agvc_header('Mô phỏng hệ thống điều hòa trung tâm dùng chiller hấp thụ',
+            f"Chiller hấp thụ LiBr – nước hai cấp {Q_DM / 3.517:.0f} RT, gia nhiệt bằng hơi {fmt(cd.p_hoi)} bar · "
+            f"tháp giải nhiệt · phụ tải tòa nhà theo giờ · mô phỏng {ss.thoi_gian} giờ, bước tính {DT:.0f} s")
 if not ss.chay_lien_tuc and gio_bat >= gio_tat:
     st.warning("Giờ bật phải nhỏ hơn giờ tắt – chiller sẽ không chạy.", icon="⚠️")
 

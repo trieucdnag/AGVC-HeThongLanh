@@ -1,6 +1,6 @@
 """AGVC – Mô phỏng dòng chảy môi chất trong dàn bay hơi và dàn ngưng tụ (cơ học lưu chất dòng hai pha).
 
-Hiển thị trang mô phỏng dựng sẵn (mophong_dongchay_dan.html): một nhánh ống của dàn ống cánh nằm ngang, hoạt cảnh dòng chảy
+Hiển thị trang mô phỏng dựng sẵn (mophong_dongchay_moichat.html): một nhánh ống của dàn ống cánh nằm ngang, hoạt cảnh dòng chảy
 hai pha bên trong ống (phân tầng, gợn sóng, nút, gián đoạn, hình khuyên, khô vách, sương mù), đầu dò mặt cắt ống, bản đồ chế độ
 dòng chảy G – x (Wojtan – Ursenbacher – Thome khi sôi, El Hajal – Thome – Cavallini khi ngưng), hệ số rỗng, vận tốc từng pha,
 tổn thất áp suất ma sát – gia tốc – co chữ U (Müller-Steinhagen – Heck / Friedel / Lockhart – Martinelli), hệ số tỏa nhiệt dọc
@@ -15,7 +15,7 @@ import streamlit.components.v1 as components
 
 HERE = Path(__file__).parent
 
-st.set_page_config(page_title="AGVC – Mô phỏng dòng chảy trong dàn bay hơi, dàn ngưng tụ", page_icon="❄️",
+st.set_page_config(page_title="AGVC – Mô phỏng dòng chảy môi chất", page_icon="❄️",
                    layout="wide", initial_sidebar_state="collapsed")
 
 st.markdown(
@@ -31,7 +31,7 @@ st.markdown(
 
 @st.cache_data(show_spinner=False)
 def trang_mo_phong() -> str:
-    return (HERE / "mophong_dongchay_dan.html").read_text(encoding="utf-8")
+    return (HERE / "mophong_dongchay_moichat.html").read_text(encoding="utf-8")
 
 
 if hasattr(st, "iframe"):

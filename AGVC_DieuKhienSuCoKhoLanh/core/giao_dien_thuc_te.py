@@ -159,10 +159,15 @@ def che_do_thuc_te(st, ss, cd, kn, feed, ti):
     fmt = ti["fmt"]
     topic, dv_ap, refresh, keys = kn["topic"], kn["dv_ap"], kn["refresh"], kn["keys"]
 
-    st.title("❄️ Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh")
-    st.caption("Chế độ **thông số thực tế**: số đo của mô hình gửi qua MQTT (HiveMQ Cloud) được dựng lại thành chu "
+    _tieu_de = ti.get("tieu_de")
+    _mo_ta = ("Chế độ **thông số thực tế**: số đo của mô hình gửi qua MQTT (HiveMQ Cloud) được dựng lại thành chu "
                "trình trên sơ đồ hoạt cảnh, đồ thị lgP-h và đồ thị diễn biến; lưu lượng gas nóng KVC và phun lỏng được "
                "ước tính từ đặc tính máy nén; mô hình chuẩn (không sự cố) được giải với cùng điều kiện để so sánh.")
+    if _tieu_de:
+        _tieu_de("Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh", _mo_ta)
+    else:
+        st.title("Mô hình điều khiển và giả lập sự cố hệ thống kho lạnh")
+        st.caption(_mo_ta)
 
     def khung():
         vals, last, hist = feed.snapshot()
