@@ -1,0 +1,216 @@
+<title>Mô phỏng thiết bị điện tủ lạnh mono</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f2f5f7; --surface:#ffffff; --fg:#13202a; --muted:#5b6c78; --line:#d3dce2; --accent:#0a6a85; --accent-soft:#dcedf2;
+  --ok:#2b8a3e; --warn:#c77700; --bad:#d6293e;
+  --L:#e03131; --N:#1c7ed6; --idle:#c3ccd2; --hot:#f76707; --cold:#1c7ed6; --c1:#0ca678; --c2:#ae3ec9; --c3:#f08c00;
+  --metal:#cfd6dc; --metal2:#9aa5ae; --copper:#c8743a; --brass:#d4a72c; --invar:#8aa0b0; --plastic:#e9e4d6; --ceramic:#6c5f55; --iron:#7b8794;
+  --glass:#151b1f; --glass-ink:#dff3ff; --led:#4fd1ff;
+  --f-disp:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"Be Vietnam Pro",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1318; --surface:#131d24; --fg:#e2eaef; --muted:#8fa2ae; --line:#263540; --accent:#4cc0dd; --accent-soft:#16303a;
+  --ok:#51cf66; --warn:#fcc419; --bad:#ff6b6b; --L:#ff5f5f; --N:#58b8ff; --idle:#3b4a55; --hot:#ff9a3c; --cold:#58b8ff; --c1:#3ae0a1; --c2:#da77f2; --c3:#ffc04d;
+  --metal:#4a5660; --metal2:#6d7a85; --copper:#d98b52; --brass:#e0b84a; --invar:#7d93a3; --plastic:#3a372f; --ceramic:#8c7d70; --iron:#8d99a5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1318; --surface:#131d24; --fg:#e2eaef; --muted:#8fa2ae; --line:#263540; --accent:#4cc0dd; --accent-soft:#16303a;
+  --ok:#51cf66; --warn:#fcc419; --bad:#ff6b6b; --L:#ff5f5f; --N:#58b8ff; --idle:#3b4a55; --hot:#ff9a3c; --cold:#58b8ff; --c1:#3ae0a1; --c2:#da77f2; --c3:#ffc04d;
+  --metal:#4a5660; --metal2:#6d7a85; --copper:#d98b52; --brass:#e0b84a; --invar:#7d93a3; --plastic:#3a372f; --ceramic:#8c7d70; --iron:#8d99a5; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px;display:flex;flex-direction:column;gap:26px}
+header{display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.brand img{width:56px;height:56px;object-fit:contain;flex:none}
+.school{font-family:var(--f-disp);font-weight:600;font-size:18px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.author{font-size:14px;color:var(--muted);margin:-2px 0 4px}
+.author b{color:var(--fg);font-weight:600}
+h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1 span{color:var(--accent)}
+.lede{max-width:82ch;color:var(--muted);margin:4px 0 0}
+h2{font-family:var(--f-disp);font-weight:600;font-size:26px;margin:0;letter-spacing:.02em;text-wrap:balance}
+h2 small{font-family:var(--f-body);font-weight:400;font-size:14px;color:var(--muted);margin-left:8px;letter-spacing:0}
+h3{font-size:15px;margin:0 0 6px;font-weight:600}
+section{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.pad{padding:14px 16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer;text-align:left}
+.seg button small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.seg button[aria-pressed="true"],.btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.seg button.bad[aria-pressed="true"]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface));box-shadow:inset 0 0 0 1px var(--bad)}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn.go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.stop{border-color:var(--bad);color:var(--bad);font-weight:600}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lab{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.rng{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;font-size:14px}
+.rng input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.rng b{font-family:var(--f-mono);font-weight:600}
+select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:5px 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:13.5px;color:var(--muted)}
+.grp{display:flex;flex-direction:column;gap:7px;min-width:0}
+/* Tabs thiết bị */
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px}
+.tabs button{font:inherit;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:9px 12px;cursor:pointer;min-height:64px}
+.tabs button b{font-family:var(--f-disp);font-size:18px;font-weight:600;letter-spacing:.02em;line-height:1.1}
+.tabs button span{font-size:12px;color:var(--muted);line-height:1.25}
+.tabs button i{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--accent)}
+.tabs button:hover{border-color:var(--accent)}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs button[aria-selected="true"] span,.tabs button[aria-selected="true"] i{color:#e6f6fb}
+/* Khung thiết bị */
+.dev{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.dev{grid-template-columns:1fr}}
+.svgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.svgwrap svg{display:block;width:100%;height:auto}
+.side{display:flex;flex-direction:column;gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.card{background:var(--surface);padding:8px 12px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.card .k{font-size:12px;color:var(--muted)}
+.card .v{font-family:var(--f-body);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .v i{font-style:normal;font-weight:400;font-size:12px;color:var(--muted);margin-left:3px}
+.card.on .v{color:var(--ok)} .card.off .v{color:var(--muted)} .card.al .v{color:var(--bad)}
+.state{display:flex;flex-direction:column;gap:3px;padding:10px 14px;border-left:4px solid var(--accent)}
+.state b{font-family:var(--f-disp);font-size:21px;letter-spacing:.03em;line-height:1.15}
+.state span{color:var(--muted);font-size:14px}
+.state.w{border-left-color:var(--warn)} .state.b{border-left-color:var(--bad)} .state.g{border-left-color:var(--ok)}
+/* Đồng hồ vạn năng */
+.dmm{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;background:#f4c430;border-radius:12px;padding:12px 14px;color:#1a1a1a;border:2px solid #b08a10}
+:root[data-theme="dark"] .dmm{background:#b8901a;border-color:#7a5d08}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dmm{background:#b8901a;border-color:#7a5d08}}
+.dmm .scr{grid-column:1/-1;background:#c9d4b8;border-radius:6px;padding:6px 12px;font-family:var(--f-mono),var(--f-body);display:flex;justify-content:space-between;align-items:baseline;border:2px solid #555;color:#111}
+.dmm .scr b{font-size:30px;font-weight:600;letter-spacing:.04em}
+.dmm .scr small{font-size:12px}
+.dmm label{font-size:13px;font-weight:600}
+.dmm select{background:#fff8dc;color:#111;border-color:#806010}
+.dmm .hint{grid-column:1/-1;font-size:12.5px;line-height:1.4}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:14px}
+.chartbox{padding:10px 12px 6px}
+.chartbox h3{margin:0 0 2px}
+.chartbox .sub{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.chart{display:block;width:100%;height:auto}
+.txt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.txt .panel{padding:12px 16px}
+.txt h3{color:var(--accent);font-family:var(--f-disp);font-size:19px;font-weight:600;letter-spacing:.02em;margin-bottom:4px}
+ul.k{margin:4px 0 0;padding-left:20px} ul.k li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12.5px;background:color-mix(in srgb,var(--accent-soft) 45%,var(--surface))}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{overflow-x:auto}
+.log{display:flex;flex-direction:column;max-height:250px;overflow:auto}
+.log div{display:flex;gap:10px;font-size:13.5px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.log span{font-family:var(--f-mono);color:var(--muted);flex:none;font-size:12.5px;min-width:70px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 22px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+/* Hình vẽ */
+.agvs text{font-family:var(--f-body);fill:var(--fg)}
+.agvs .t-s{font-size:12px}
+.agvs .t-xs{font-size:10.5px}
+.agvs .t-m{font-family:var(--f-body);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.agvs .t-v{font-size:12.5px;font-weight:600}
+.agvs .t-l{font-family:var(--f-disp);font-size:17px;font-weight:600;letter-spacing:.04em}
+.agvs .t-mu{fill:var(--muted)}
+.agvs .eq{fill:var(--surface);stroke:var(--fg);stroke-width:1.6}
+.agvs .ln{fill:none;stroke:var(--fg);stroke-width:1.4}
+.agvs .w{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.agvs .wf{fill:none;stroke:#fff;stroke-width:4.4;stroke-dasharray:0.1 15.9;stroke-linecap:round}
+.agvs .call{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.agvs .pill rect{stroke-width:1.2}
+.agvs .pill text{font-family:var(--f-mono);font-size:11px;font-weight:600}
+.agvs .pv rect{fill:var(--accent-soft);stroke:var(--accent)} .agvs .pv text{fill:var(--accent)}
+.agvs .pi rect{fill:color-mix(in srgb,var(--warn) 16%,var(--surface));stroke:var(--warn)} .agvs .pi text{fill:var(--warn)}
+.agvs .pv.off rect{fill:var(--surface);stroke:var(--line)} .agvs .pv.off text{fill:var(--muted)}
+.agvs .hl{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:7 5;rx:10}
+.agvs .dv{cursor:pointer}
+.agvs .dv:hover .hb{stroke:var(--accent);stroke-opacity:.6}
+.agvs .hb{fill:transparent;stroke:transparent;stroke-width:2}
+@keyframes agvs-blink{0%,100%{opacity:1}50%{opacity:.25}}
+.agvs .blink{animation:agvs-blink .9s ease-in-out infinite}
+.chart text{font-family:var(--f-body);fill:var(--muted);font-size:11px}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .gr{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.chart .lg text{fill:var(--fg);font-size:11.5px}
+</style>
+
+<div class="wrap" id="app">
+<header>
+  <div class="brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang">
+    <div><div class="school">Trường Cao đẳng nghề An Giang</div><div class="eyebrow">Khoa Điện · Bộ môn Điện lạnh · AGVC</div></div></div>
+  <p class="author">Tác giả: <b>ThS. Lê Vĩnh Triều</b> – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang</p>
+  <h1>Thiết bị điện <span>tủ lạnh mono</span> – cấu tạo và nguyên lý làm việc</h1>
+  <p class="lede">Mô phỏng theo thời gian 8 thiết bị điện của tủ lạnh mono 2 cửa (cùng mạch với app <b>Mô phỏng tủ lạnh mono 2 cửa</b>): <b>thermostat</b>, <b>timer xả đá 4 chân</b>, <b>cảm biến nóng</b> (cầu chì nhiệt), <b>cảm biến lạnh</b> (sò lạnh), <b>thermic PTC</b>, <b>rơ le khởi động kiểu dòng điện</b>, <b>capa chạy</b>, <b>capa đề</b>. Mỗi thiết bị có hình cắt cấu tạo chuyển động theo trạng thái, đặc tính làm việc, đồng hồ đo kiểm và các hư hỏng thường gặp. Phần cuối mô phỏng quá trình khởi động máy nén với 4 kiểu mạch khởi động trên cùng một mô hình động cơ một pha.</p>
+</header>
+
+<section aria-label="Chọn thiết bị">
+  <h2>Chọn thiết bị <small>bấm vào thiết bị, hoặc bấm trực tiếp lên thiết bị trong sơ đồ mạch điện tổng thể ở cuối trang</small></h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</section>
+
+<section aria-label="Thiết bị" id="secDev">
+  <h2 id="dvTen">–</h2>
+  <div class="dev">
+    <div class="panel svgwrap"><svg id="dvSvg" class="agvs" viewBox="0 0 640 470" role="img" aria-label="Cấu tạo và nguyên lý thiết bị"></svg></div>
+    <div class="side">
+      <div class="panel state" id="dvState"><b>–</b><span>–</span></div>
+      <div class="panel pad grp" id="dvCtl"></div>
+      <div class="cards" id="dvCards"></div>
+      <div class="dmm" id="dmm"><div class="scr"><b id="dmmV">–</b><small id="dmmU">Ω</small></div>
+        <label for="dmmSel">Đồng hồ vạn năng – đo</label><select id="dmmSel"></select>
+        <div class="hint" id="dmmH">–</div></div>
+    </div>
+  </div>
+  <div class="charts" id="dvCharts"></div>
+  <div class="txt" id="dvTxt"></div>
+</section>
+
+<section aria-label="Mạch khởi động máy nén" id="secKD">
+  <h2>Mạch khởi động máy nén <small>động cơ một pha 2 cực (cuộn chạy C–R 18 Ω, cuộn đề C–S 28 Ω) · thermic PTC, rơ le dòng, capa chạy, capa đề trên cùng một mô hình</small></h2>
+  <div class="panel pad ctl">
+    <div class="grp" style="grid-column:1/-1"><span class="lab">Kiểu mạch khởi động</span><div class="seg" id="segKieu"></div></div>
+    <div class="grp"><span class="lab">Vận hành</span>
+      <div class="row"><button type="button" class="btn go" id="bCap">⚡ Cấp điện</button><button type="button" class="btn stop" id="bNgat">⏻ Ngắt điện</button><button type="button" class="btn" id="bNguoi" title="Đặt lại: PTC, OLP nguội, áp suất hai phía cân bằng">↺ Đặt lại</button></div>
+      <label class="row note">Tốc độ mô phỏng <select id="selToc"><option value="0">Tự động (chậm 10 lần trong 1,6 s đầu)</option><option value="0.05">×0,05</option><option value="0.2">×0,2</option><option value="1">×1 (thời gian thực)</option><option value="10">×10</option><option value="60">×60</option></select></label>
+    </div>
+    <div class="grp"><span class="lab">Điều kiện</span>
+      <label class="rng">Điện áp nguồn <b id="vU"></b><input type="range" id="iU" min="170" max="245" step="5"></label>
+      <label class="rng">Chênh áp đẩy – hút lúc khởi động <b id="vDP"></b><input type="range" id="iDP" min="0" max="8" step="0.5"></label>
+      <span class="note">Máy vừa dừng ≈ 7 bar; sau 3 – 5 phút áp suất cân bằng qua ống mao ≈ 0 bar.</span>
+    </div>
+    <div class="grp"><span class="lab">Thông số thiết bị khởi động</span>
+      <label class="rng">PTC – điện trở nguội R25 <b id="vR25"></b><input type="range" id="iR25" min="10" max="47" step="1"></label>
+      <label class="rng">Capa chạy <b id="vCr"></b><input type="range" id="iCr" min="1" max="10" step="0.5"></label>
+      <label class="rng">Capa đề <b id="vCd"></b><input type="range" id="iCd" min="20" max="160" step="5"></label>
+    </div>
+    <div class="grp" style="grid-column:1/-1"><span class="lab">Giả lập hư hỏng thiết bị khởi động</span><div class="seg" id="segLoi"></div></div>
+  </div>
+  <div class="panel state" id="kdState"><b>–</b><span>–</span></div>
+  <div class="panel svgwrap"><svg id="kdSvg" class="agvs" viewBox="0 0 1200 520" role="img" aria-label="Sơ đồ mạch khởi động máy nén"></svg></div>
+  <div class="cards" id="kdCards"></div>
+  <div class="charts">
+    <div class="panel chartbox"><h3>Dòng điện khi khởi động</h3><div class="sub" id="kdSub1">0 – 3 s sau khi cấp điện</div><svg id="chKd1" class="chart" viewBox="0 0 600 300"></svg></div>
+    <div class="panel chartbox"><h3>Tốc độ rô to và thiết bị khởi động</h3><div class="sub">tốc độ (vg/ph) · trạng thái cuộn đề · điện trở PTC (thang log)</div><svg id="chKd2" class="chart" viewBox="0 0 600 300"></svg></div>
+    <div class="panel chartbox"><h3>Giản đồ vectơ (phasor) tức thời</h3><div class="sub">U nguồn, I cuộn chạy, I cuộn đề, I tổng (chân C) – góc lệch pha quyết định mômen khởi động</div><svg id="chPh" class="chart" viewBox="0 0 600 300"></svg></div>
+    <div class="panel chartbox"><h3>Theo dõi nhiệt độ PTC và OLP</h3><div class="sub">5 phút gần nhất · OLP nhảy 120 °C, đóng lại 80 °C · PTC điện trở tăng vọt trên 110 °C</div><svg id="chKd3" class="chart" viewBox="0 0 600 300"></svg></div>
+  </div>
+  <div class="panel pad"><h3>Nhật ký sự kiện</h3><div class="log" id="kdLog"></div></div>
+  <div class="panel tbl"><table id="tbSoSanh"></table></div>
+</section>
+
+<section aria-label="Sơ đồ mạch điện tổng thể">
+  <h2>Vị trí các thiết bị trong mạch điện tủ lạnh mono <small>timer 4 chân: 3–1 motor timer, 3–4 chạy lạnh, 3–2 xả đá · bấm lên thiết bị để xem chi tiết</small></h2>
+  <div class="panel svgwrap"><svg id="tqSvg" class="agvs" viewBox="0 0 1200 560" role="img" aria-label="Sơ đồ mạch điện tủ lạnh mono"></svg></div>
+</section>
+
+<footer>AGVC – Mô phỏng thiết bị điện tủ lạnh mono · Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang · Mô hình phục vụ giảng dạy: đúng xu hướng, định lượng gần đúng; thông số thực tế đối chiếu nhãn và tài liệu của hãng.</footer>
+</div>
+
+<script>
+__JS__
+</script>
