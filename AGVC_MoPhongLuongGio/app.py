@@ -5,6 +5,8 @@ cassette âm trần, dấu trần nối ống gió, dấu trần không ống gi
 Giải Navier–Stokes không nén 2D trên lưới so le 5 cm (stable fluids, áp suất giải bằng gradient liên hợp),
 lực nổi Boussinesq; mặt cắt đứng và mặt bằng sát trần; bản đồ nhiệt độ / vận tốc, hạt gió, khói thử;
 số đo vùng làm việc (nhiệt độ, vận tốc, gió lùa, ΔT đầu – cổ chân theo ASHRAE 55).
+Luồng nhiệt qua kết cấu bao che và sinh ra bên trong; tính tải lạnh (rút gọn Carrier), chọn công suất máy;
+máy inverter điều khiển PI theo nhiệt độ cài đặt.
 Mô phỏng chạy ngay trong trình duyệt, không cần Internet.
 Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang.
 """
