@@ -1,10 +1,10 @@
-# AGVC_MoPhongLuongGio – Mô phỏng luồng gió lạnh trong không gian điều hòa
+# AGVC_MoPhongNhietLuongDieuHoa – Mô phỏng nhiệt lượng điều hoà
 
 **Tác giả:** ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
 Mô phỏng động phân bố vận tốc và nhiệt độ không khí trong phòng điều hòa theo kiểu dàn lạnh của máy điều hòa 2 cụm (split), kèm **luồng nhiệt** xâm nhập qua kết cấu bao che và sinh ra bên trong, **tính tải lạnh và chọn công suất máy** cho không gian điều hòa.
 
-![](../docs/images/mophong_luonggio_dieuhoa.png)
+![](../docs/images/mophong_nhietluong_dieuhoa.png)
 
 ## Nội dung
 - **8 kiểu dàn lạnh:** treo tường, áp trần, cassette âm trần (4 hướng), dấu trần nối ống gió (2 – 3 miệng khuếch tán + miệng hồi), dấu trần không ống gió (hộp trần giật cấp, cửa gió trực tiếp), tủ đứng, đặt sàn (console), **Multi** (1 dàn nóng – 2 dàn lạnh khác kiểu ở 2 phòng, chọn kiểu từng phòng).
@@ -40,5 +40,5 @@ Mô phỏng động phân bố vận tốc và nhiệt độ không khí trong p
 - Mô hình phục vụ giảng dạy: kết quả dùng để so sánh định tính giữa các phương án, không thay thế CFD 3D hay catalog của hãng.
 
 ## Chạy
-- Mở thẳng `luong_gio_dieu_hoa.html` bằng trình duyệt (không cần Internet; có mạng thì tải thêm font Red Hat), hoặc
+- Mở thẳng `nhiet_luong_dieu_hoa.html` bằng trình duyệt (không cần Internet; có mạng thì tải thêm font Red Hat), hoặc
 - `pip install -r requirements.txt` rồi `streamlit run app.py --server.port 8533`.
