@@ -258,7 +258,7 @@ footer{font-size:12px;color:var(--muted);text-align:center}
     </ol></section>
   <section class="card"><h2>Giả thiết mô hình</h2>
     <ul class="note" style="font-size:13px">
-      <li>Phòng mô hình hai nút nhiệt: không khí + đồ đạc (nhiệt dung 5 lần nhiệt dung không khí) và kết cấu bao che (150 kJ/K trên 1 m² sàn), trao đổi nhiệt đối lưu 15 W/K trên 1 m² sàn. Tích phân Euler bước 5 s; mô phỏng 3 ngày liên tiếp, hiển thị ngày thứ 3 (phòng – kết cấu đã đạt chu kỳ ổn định).</li>
+      <li>Phòng mô hình hai nút nhiệt: không khí + đồ đạc (nhiệt dung 5 lần nhiệt dung không khí) và kết cấu bao che (150 kJ/K trên 1 m² sàn), trao đổi nhiệt đối lưu 15 W/K trên 1 m² sàn. Tích phân Euler; mô phỏng 3 ngày liên tiếp – 2 ngày đầu bước 10 s để phòng – kết cấu đạt chu kỳ ổn định, ngày thứ 3 bước 5 s được hiển thị.</li>
       <li>Truyền nhiệt qua bao che UA = 5 / 7 / 10 W/K trên 1 m² sàn (35 % trực tiếp vào không khí qua kính, khe hở; 65 % qua kết cấu), thông gió rò lọt 0,7 lần/h. Nhiệt độ tổng ngoài trời của kết cấu tăng thêm 3 K (hoặc 12 K với mái nhận nắng) lúc đỉnh nắng.</li>
       <li>Nhiệt độ ngoài trời theo biên độ ngày của ASHRAE (thấp nhất lúc 5 giờ, cao nhất lúc 15 giờ). Bức xạ qua kính đỉnh 450 W/m² (hướng Đông đỉnh 9 giờ, Tây 15 giờ, Nam 35 %, Bắc 18 %), nhân hệ số che nắng; 30 % vào không khí, 70 % vào kết cấu.</li>
       <li>Người 70 W nhiệt hiện, thiết bị + đèn theo số nhập, chỉ có khi máy bật. Máy lạnh lấy nhiệt hiện bằng SHR = 0,8 năng suất lạnh (phần còn lại khử ẩm).</li>
@@ -343,8 +343,14 @@ $('preset').onchange = () => { if ($('preset').value !== 'tuy') { applyPreset($(
 $('size').onchange = () => { setSize($('size').value); markCustom(); recompute(); };
 document.querySelectorAll('#settings input, #settings select').forEach(e => {
   if (['size', 'season'].includes(e.id)) return;
-  e.addEventListener(e.type === 'range' ? 'input' : 'change', () => { if (!e.closest('#p-tar')) markCustom(); recompute(); });
+  const touch = () => { if (!e.closest('#p-tar')) markCustom(); };
+  if (e.type === 'range') {
+    // đang kéo: chỉ cập nhật số hiển thị, tính lại khi dừng kéo 0,35 s hoặc thả tay
+    e.addEventListener('input', () => { touch(); labels(); clearTimeout(deb); deb = setTimeout(recompute, 350); });
+    e.addEventListener('change', () => { clearTimeout(deb); recompute(); });
+  } else e.addEventListener('change', () => { touch(); recompute(); });
 });
+let deb = 0;
 function markCustom() { $('preset').value = 'tuy'; }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
@@ -373,12 +379,16 @@ function tariff() {
 
 // ---------- Tính toán ----------
 let P, SIM, ST, TAR, SENS, idx = 0;
-function recompute() {
-  P = params(); TAR = tariff();
+function labels() {
+  P = params();
   $('o-area').textContent = P.area + ' m²'; $('o-height').textContent = nf(P.height) + ' m'; $('o-glass').textContent = nf(P.glass) + ' m²';
   $('o-people').textContent = P.people; $('o-equip').textContent = P.equip + ' W'; $('o-tset').textContent = nf(P.tset) + ' °C';
   $('o-diff').textContent = nf(P.diff) + ' K'; $('o-Qr').textContent = nf(P.Qr, 2) + ' kW (' + (+$('size').value * 1000).toLocaleString('vi-VN') + ' Btu/h)';
   $('o-nonEER').textContent = nf(P.Qr / P.nonP, 2) + ' W/W'; $('o-invEER').textContent = nf(P.Qr / P.invP, 2) + ' W/W';
+}
+function recompute() {
+  clearTimeout(deb);
+  labels(); TAR = tariff();
   SIM = M.simulate(P); ST = M.stats(SIM, P);
   // Tải lạnh hiện lớn nhất (ước tính) để nhận xét chọn máy
   // Tải lạnh hiện xác lập lớn nhất trong khung giờ sử dụng (bỏ qua nhiệt tích trong kết cấu)
@@ -393,18 +403,27 @@ function recompute() {
   $('loadNote').innerHTML = `Ước tính tải lạnh hiện lớn nhất trong giờ sử dụng (lúc ${hhmm(hq)}) ≈ <b>${nf(qn / 1000, 2)} kW</b> so với nhiệt hiện máy cấp được ≈ <b>${nf(P.Qr * P.shr, 2)} kW</b> (Q<sub>đm</sub> × SHR) – ` +
     (r > 1.15 ? '<span class="negv">máy có thể thiếu công suất lúc tải lớn nhất</span>.' : r > 1 ? '<span class="pos">gần đầy tải, nhiệt tích trong kết cấu hỗ trợ</span>.'
       : r < 0.35 ? '<span class="negv">tải nhỏ hơn nhiều so với máy – máy nén Non-Inverter sẽ đóng – ngắt nhiều</span>.' : '<span class="pos">phù hợp</span>.');
-  sensitivity();
   renderTables();
   drawAll();
+  sensitivity();
 }
+// Đồ thị nhiệt độ cài đặt: tính sau, mỗi mức một lượt rảnh của trình duyệt, không bắt người dùng chờ
+let sensJob = 0, sensBusy = false;
 function sensitivity() {
-  const arr = [];
-  const t0 = Math.round(P.tset);
-  for (let t = Math.max(18, t0 - 3); t <= Math.min(30, t0 + 3); t++) {
-    const s = M.simulate({ ...P, tset: t }, { record: false });
+  const job = ++sensJob, p = P, arr = [], t0 = Math.round(p.tset), list = [];
+  for (let t = Math.max(18, t0 - 3); t <= Math.min(30, t0 + 3); t++) list.push(t);
+  sensBusy = true; $('ch-sens').style.opacity = 0.45;
+  $('sensNote').textContent = 'Đang tính ảnh hưởng của nhiệt độ cài đặt…';
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 200 }) : f => setTimeout(f, 0);
+  const next = () => {
+    if (job !== sensJob) return;            // thông số đã đổi – bỏ lượt tính cũ
+    const t = list[arr.length];
+    const s = t === p.tset ? SIM : M.simulate({ ...p, tset: t }, { record: false });
     arr.push({ t, non: s.res.non.E, inv: s.res.inv.E });
-  }
-  SENS = arr;
+    if (arr.length < list.length) idle(next);
+    else { SENS = arr; sensBusy = false; $('ch-sens').style.opacity = 1; drawSens(); }
+  };
+  idle(next);
 }
 function costs(E) { // E kWh/ngày → tiền / tháng
   const m = E * TAR.days, b0 = M.bill(TAR.base, TAR.tiers), b1 = M.bill(TAR.base + m, TAR.tiers);
@@ -730,7 +749,7 @@ function barChart(key, cats, groups, cfg) {
 function drawSens() {
   const cats = SENS.map(s => nf(s.t, 0) + ' °C'), hl = SENS.findIndex(s => s.t === Math.round(P.tset));
   barChart('sens', cats, [{ name: 'Non-Inverter', y: SENS.map(s => s.non), c: C.non }, { name: 'Inverter', y: SENS.map(s => s.inv), c: C.inv }],
-    { title: 'Điện năng theo nhiệt độ cài đặt', unit: 'kWh/ngày', hl, labels: true, ld: 2, sub: SENS.map(s => '−' + nf((1 - s.inv / s.non) * 100, 0) + ' %') });
+    { title: 'Điện năng theo nhiệt độ cài đặt', unit: 'kWh/ngày', hl, labels: true, ld: 2, sub: SENS.map(s => { const v = (1 - s.inv / s.non) * 100; return (v >= 0 ? '−' : '+') + nf(Math.abs(v), 0) + ' %'; }) });
   const f = SENS[0], l = SENS[SENS.length - 1], n = l.t - f.t;
   const pn = (1 - Math.pow(l.non / f.non, 1 / n)) * 100, pi = (1 - Math.pow(l.inv / f.inv, 1 / n)) * 100;
   $('sensNote').innerHTML = `Mỗi lần tăng nhiệt độ cài đặt 1 °C (trong khoảng ${f.t} – ${l.t} °C), điện năng giảm trung bình <b style="color:var(--non)">${nf(pn, 1)} %</b> (Non-Inverter) và <b style="color:var(--inv)">${nf(pi, 1)} %</b> (Inverter). Số xanh dưới trục: tỉ lệ Inverter tiết kiệm so với Non-Inverter ở từng mức cài đặt.`;
@@ -767,7 +786,7 @@ function drawCop() {
 }
 function drawAll() {
   if (!SIM) return;
-  drawTime(); drawSens(); drawHourly(); drawCop(); updateLive();
+  drawTime(); if (SENS && !sensBusy) drawSens(); drawHourly(); drawCop(); updateLive();
 }
 
 // ---------- Chạy hoạt cảnh ----------

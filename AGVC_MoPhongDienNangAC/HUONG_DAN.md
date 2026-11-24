@@ -34,7 +34,8 @@ so sánh nhiệt độ phòng, công suất điện, dòng điện, điện năn
 8. Tăng điện năng các thiết bị khác của hộ: vì sao cùng số kWh máy lạnh mà tiền điện tăng?
 
 ## Giả thiết mô hình
-- Phòng hai nút nhiệt (không khí + đồ đạc; kết cấu bao che), tích phân Euler bước 5 s, mô phỏng 3 ngày liên tiếp và hiển thị ngày thứ 3 (đã ổn định chu kỳ).
+- Phòng hai nút nhiệt (không khí + đồ đạc; kết cấu bao che), tích phân Euler, mô phỏng 3 ngày liên tiếp (2 ngày đầu bước 10 s để ổn định chu kỳ, ngày thứ 3 bước 5 s được hiển thị).
+- Kéo thanh trượt chỉ cập nhật số hiển thị, mô phỏng tính lại khi dừng kéo hoặc thả tay; đồ thị ảnh hưởng nhiệt độ cài đặt tính sau, không làm chậm thao tác.
 - UA bao che 5 / 7 / 10 W/K trên 1 m² sàn, rò lọt 0,7 lần/h; nhiệt độ ngoài trời theo biên độ ngày ASHRAE; bức xạ qua kính đỉnh 450 W/m² theo hướng, nhân hệ số che nắng; người 70 W nhiệt hiện; SHR = 0,8.
 - Năng suất lạnh – điện năng hiệu chỉnh theo nhiệt độ ngoài trời và trong phòng (như nhau cho hai máy), điều kiện định mức 35 / 27 °C.
 - Non-Inverter: máy nén 100 %, năng suất lạnh tăng dần sau khởi động (hằng số thời gian 60 s) trong khi điện năng đủ ngay – tổn thất đóng – ngắt; trễ 3 phút; quạt dàn lạnh 35 W chạy liên tục; dòng khởi động ≈ 4,5 lần dòng định mức.

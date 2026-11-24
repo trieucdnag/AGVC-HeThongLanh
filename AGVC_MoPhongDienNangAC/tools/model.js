@@ -114,7 +114,7 @@ const MODEL = (() => {
   function simulate(p, opt = {}) {
     const record = opt.record !== false;
     const days = 3; // 2 ngày khởi động để phòng – kết cấu đạt chu kỳ ổn định, ghi ngày cuối
-    const nSt = 86400 / DT, k = REC / DT;
+    const k = REC / DT;
     const rooms = { non: room(p), inv: room(p) };
     const T0 = outT(0, p.w) + 1.5;
     for (const r of Object.values(rooms)) { r.Ta = T0; r.Tm = T0 + 0.5; }
@@ -132,19 +132,21 @@ const MODEL = (() => {
     for (let d = 0; d < days; d++) {
       const last = d === days - 1;
       if (last) for (const id of ['non', 'inv']) { mach[id].starts = 0; mach[id].run = 0; }
+      // 2 ngày khởi động chỉ để phòng – kết cấu ổn định nhiệt: bước 10 s; ngày hiển thị: bước 5 s
+      const dt = last ? DT : 2 * DT, nSt = 86400 / dt;
       for (let s = 0; s < nSt; s++) {
-        const h = s * DT / 3600, To = outT(h, p.w), sn = sun(h);
+        const h = s * dt / 3600, To = outT(h, p.w), sn = sun(h);
         const on = inWin(p.win, h);
         const qsol = p.glass * 450 * p.shade * glassG(p.orient, h);
         const qint = on ? p.people * 70 + p.equip : 0;
         const Tsa = To + p.solAir * sn;
         for (const id of ['non', 'inv']) {
           const r = rooms[id], m = mach[id];
-          const [Q, P, st] = id === 'non' ? stepNon(m, on, To, r.Ta, p, DT) : stepInv(m, on, To, r.Ta, p, DT);
+          const [Q, P, st] = id === 'non' ? stepNon(m, on, To, r.Ta, p, dt) : stepInv(m, on, To, r.Ta, p, dt);
           const Qs = p.shr * Q * 1000;
           const dTa = (r.UAa * (To - r.Ta) + r.hAm * (r.Tm - r.Ta) + 0.5 * qint + 0.3 * qsol - Qs) / r.Ca;
           const dTm = (r.UAm * (Tsa - r.Tm) + r.hAm * (r.Ta - r.Tm) + 0.5 * qint + 0.7 * qsol) / r.Cm;
-          r.Ta += dTa * DT; r.Tm += dTm * DT;
+          r.Ta += dTa * dt; r.Tm += dTm * dt;
           if (last) {
             const a = acc[id]; a[0] += P; a[1] += Q; a[2] += st;
             tot[id].E += P * DT / 3600; tot[id].Q += Q * DT / 3600;
