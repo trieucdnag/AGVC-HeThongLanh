@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<style id="agvc-hdr">@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap');
+.agvc-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;box-sizing:border-box;color:inherit;margin:0 0 6px}
+.agvc-top.agvc-pad{padding:16px max(16px,2vw) 10px}
+.agvc-top .agvc-l{min-width:0;flex:1 1 520px}
+.agvc-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.agvc-brand img{width:56px;height:56px;object-fit:contain;flex:none;background:none;border:0;border-radius:0;padding:0}
+.agvc-school{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;line-height:1.15}
+.agvc-eyebrow{font-size:12.5px;opacity:.72;line-height:1.35}
+.agvc-top .agvc-h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:clamp(26px,3vw,38px);line-height:1.05;text-transform:uppercase;letter-spacing:.01em;margin:0;color:inherit;text-wrap:balance;background:none;padding:0;border:0}
+.agvc-top p.agvc-lede{margin:4px 0 0;opacity:.78;max-width:92ch;font-size:14px;line-height:1.5}
+.agvc-credit{font-size:12.5px;text-align:right;line-height:1.45}
+.agvc-credit .agvc-tg{opacity:.8}.agvc-credit b{font-weight:600;opacity:1}
+.agvc-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px}
+.agvc-act .hb,.agvc-act label{font:inherit;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;border:1px solid currentColor;border-radius:16px;padding:6px 12px;background:transparent;color:inherit;cursor:pointer}
+@media(max-width:640px){.agvc-credit{text-align:left}.agvc-act{justify-content:flex-start}}
+@media print{.agvc-act{display:none!important}}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mô phỏng tiêu hao điện năng máy lạnh Inverter và Non-Inverter</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f4f8,#0a1020);--panel:light-dark(#ffffff,#111a2e);--ink:light-dark(#0f1e3d,#e6ebf5);
+--muted:light-dark(#5a6782,#97a3bd);--line:light-dark(#dbe1ec,#25304a);--soft:light-dark(#f6f8fb,#0e1628);
+--non:light-dark(#d9480f,#ff9156);--inv:light-dark(#1764d6,#6aa8ff);--out:light-dark(#8a94a6,#8792a8);
+--set:light-dark(#2b8a3e,#5fd27a);--acc:light-dark(#1764d6,#6aa8ff);--warn:light-dark(#c92a2a,#ff7a7a);--ok:light-dark(#2b8a3e,#5fd27a);
+--grid:light-dark(#e8ecf3,#1c2740);--band:light-dark(#eef3fb,#14203a);--wall:light-dark(#b6c0d2,#3a4766);
+--f-mono:ui-monospace,"SF Mono",Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:14px max(12px,1.6vw) 30px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+h3{font-size:14.5px;margin:12px 0 6px;font-weight:700}
+.muted{color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted)}
+.mono{font-family:var(--f-mono)}
+button,select,input{font:inherit;color:inherit}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.bar .grp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+select,input[type=number]{border:1px solid var(--line);background:var(--soft);border-radius:7px;padding:5px 7px}
+input[type=number]{width:84px}
+input[type=range]{accent-color:var(--acc)}
+.clock{font-family:var(--f-mono);font-size:22px;font-weight:700;letter-spacing:.02em;min-width:5ch}
+#seek{flex:1 1 260px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+@media(max-width:1100px){.main{grid-template-columns:1fr}}
+.live{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.live{grid-template-columns:1fr}}
+.unit{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft)}
+.unit.non{border-top:4px solid var(--non)}.unit.inv{border-top:4px solid var(--inv)}
+.unit h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.unit h3 .tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;border:1px solid currentColor}
+.non .ttl{color:var(--non)}.inv .ttl{color:var(--inv)}
+.unit svg{width:100%;height:auto;display:block}
+.rd{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-top:6px}
+.rd div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 7px}
+.rd b{display:block;font-family:var(--f-mono);font-size:17px}
+.rd span{font-size:11.5px;color:var(--muted)}
+.save{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:14px}
+.save .big{font-size:20px;font-weight:700;font-family:var(--f-mono);color:var(--ok)}
+.save .big.neg{color:var(--warn)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:var(--soft);border-radius:8px 8px 0 0;padding:5px 10px;cursor:pointer;font-size:13.5px}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pane{display:none}.pane.on{display:block}
+.fr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin:6px 0;font-size:14px}
+.fr .v{display:flex;gap:6px;align-items:center}
+.fr output{font-family:var(--f-mono);min-width:5.5ch;text-align:right}
+.sub{font-size:12.5px;color:var(--muted);margin:-2px 0 6px}
+hr.sp{border:0;border-top:1px dashed var(--line);margin:10px 0}
+.charts{display:grid;gap:10px}
+.ch{position:relative}
+.ch canvas{width:100%;display:block;cursor:crosshair}
+.ch .lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin:2px 0 2px}
+.ch .lg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.ch .lg i.d{background:none!important;border-top:2px dashed}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;white-space:nowrap;z-index:5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:1000px){.g2{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:12.5px;color:var(--muted);font-weight:600}
+td.c-non,th.c-non{color:var(--non)}td.c-inv,th.c-inv{color:var(--inv)}
+tr.hl td{font-weight:700;background:var(--band)}
+.pos{color:var(--ok);font-weight:600}.negv{color:var(--warn);font-weight:600}
+.fx{font-size:13.5px;line-height:1.7}
+.fx .eq{font-family:var(--f-mono);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:4px 8px;display:block;margin:3px 0 8px;overflow-x:auto;white-space:nowrap}
+.tiers{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 8px;align-items:center;font-size:13px}
+.tiers input{width:100%}
+ol,ul{margin:4px 0;padding-left:22px}
+li{margin:3px 0}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:600;background:var(--band)}
+footer{font-size:12px;color:var(--muted);text-align:center}
+.spin{transform-box:fill-box;transform-origin:center}
+.flow{stroke-dasharray:6 7}
+@media print{.bar,.tabs{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="agvc-top" role="banner">
+  <div class="agvc-l">
+    <div class="agvc-brand"><img src="__LOGO__" alt="Logo Trường Cao đẳng nghề An Giang"><div><div class="agvc-school">Trường Cao đẳng nghề An Giang</div><div class="agvc-eyebrow">Khoa Điện – Bộ môn Điện lạnh · Bộ phần mềm AGVC</div></div></div>
+    <h1 class="agvc-h1">Mô phỏng tiêu hao điện năng máy lạnh Inverter và Non-Inverter</h1>
+    <p class="agvc-lede">Hai máy điều hòa cùng công suất lắp cho hai căn phòng giống hệt nhau, cùng thời tiết, cùng lịch sử dụng: máy Non-Inverter đóng – ngắt máy nén theo thermostat, máy Inverter điều chỉnh tần số máy nén theo tải. So sánh nhiệt độ phòng, công suất điện, điện năng, tiền điện theo biểu giá bậc thang, phát thải CO₂ và thời gian hoàn vốn.</p>
+  </div>
+  <div class="agvc-credit"><span class="agvc-tg">Tác giả: <b>ThS. Lê Vĩnh Triều</b><br>Trưởng bộ môn Điện lạnh</span>
+    <div class="agvc-act"><button class="hb" id="btnTheme" type="button">◐ Sáng / Tối</button></div></div>
+</div>
+
+<div class="card bar">
+  <div class="grp"><label for="preset"><b>Tình huống</b></label>
+    <select id="preset">
+      <option value="dem">1. Phòng ngủ ban đêm (22:00 – 06:00)</option>
+      <option value="vp">2. Văn phòng ban ngày (07:30 – 17:00)</option>
+      <option value="khach">3. Phòng khách buổi tối (17:00 – 23:00)</option>
+      <option value="hoc">4. Phòng học 2 ca, 24 người (07:00 – 11:00, 13:00 – 17:00)</option>
+      <option value="du">5. Chọn máy dư công suất (phòng 12 m², máy 2 HP)</option>
+      <option value="thieu">6. Chọn máy thiếu công suất (phòng hướng Tây 28 m², máy 1 HP)</option>
+      <option value="tuy">7. Tùy chỉnh</option>
+    </select></div>
+  <div class="grp">
+    <button class="btn pri" id="btnPlay" type="button">▶ Chạy</button>
+    <label for="speed" class="note">Tốc độ</label>
+    <select id="speed">
+      <option value="60">×60 (1 phút/giây)</option>
+      <option value="300" selected>×300 (5 phút/giây)</option>
+      <option value="900">×900 (15 phút/giây)</option>
+      <option value="3600">×3600 (1 giờ/giây)</option>
+    </select>
+    <button class="btn" id="btnStart" type="button">⏮ Đầu ngày</button>
+    <button class="btn" id="btnEnd" type="button">⏭ Cả ngày</button>
+  </div>
+  <input type="range" id="seek" min="0" max="2880" value="0" step="1" aria-label="Thời điểm trong ngày">
+  <div class="clock" id="clock">00:00</div>
+</div>
+
+<div class="main">
+  <section class="card">
+    <h2>Hoạt cảnh hai máy <span class="note" id="liveNote"></span></h2>
+    <div class="live">
+      <div class="unit non"><h3><span class="ttl">NON-INVERTER</span><span class="tag ttl" id="tag-non">TẮT</span></h3><svg id="svg-non" viewBox="0 0 420 250"></svg>
+        <div class="rd"><div><span>Nhiệt độ phòng</span><b id="r-non-T">–</b></div><div><span>Công suất điện</span><b id="r-non-P">–</b></div><div><span>Dòng điện</span><b id="r-non-I">–</b></div><div><span>Điện năng</span><b id="r-non-E">–</b></div></div></div>
+      <div class="unit inv"><h3><span class="ttl">INVERTER</span><span class="tag ttl" id="tag-inv">TẮT</span></h3><svg id="svg-inv" viewBox="0 0 420 250"></svg>
+        <div class="rd"><div><span>Nhiệt độ phòng</span><b id="r-inv-T">–</b></div><div><span>Công suất điện</span><b id="r-inv-P">–</b></div><div><span>Dòng điện</span><b id="r-inv-I">–</b></div><div><span>Điện năng</span><b id="r-inv-E">–</b></div></div></div>
+    </div>
+    <div class="save" id="saveLive"></div>
+    <div class="charts" style="margin-top:12px">
+      <div class="ch" id="ch-T"><div class="lg"></div><canvas height="210"></canvas><div class="tip"></div></div>
+      <div class="ch" id="ch-P"><div class="lg"></div><canvas height="190"></canvas><div class="tip"></div></div>
+      <div class="ch" id="ch-S"><div class="lg"></div><canvas height="150"></canvas><div class="tip"></div></div>
+      <div class="ch" id="ch-E"><div class="lg"></div><canvas height="170"></canvas><div class="tip"></div></div>
+    </div>
+    <p class="note">Rê chuột trên đồ thị để đọc số liệu, bấm để nhảy tới thời điểm đó. Vùng nền xanh nhạt: khung giờ bật máy.</p>
+  </section>
+
+  <aside class="card" id="settings">
+    <div class="tabs" role="tablist">
+      <button class="on" data-p="p-room" type="button">Phòng</button>
+      <button data-p="p-use" type="button">Sử dụng</button>
+      <button data-p="p-ac" type="button">Máy lạnh</button>
+      <button data-p="p-tar" type="button">Giá điện</button>
+    </div>
+
+    <div class="pane on" id="p-room">
+      <div class="fr"><label for="area">Diện tích sàn</label><span class="v"><input type="range" id="area" min="8" max="60" step="1"><output id="o-area"></output></span></div>
+      <div class="fr"><label for="height">Chiều cao trần</label><span class="v"><input type="range" id="height" min="2.6" max="4.2" step="0.1"><output id="o-height"></output></span></div>
+      <div class="fr"><label for="ins">Kết cấu bao che</label><select id="ins"><option value="5">Cách nhiệt tốt</option><option value="7">Trung bình</option><option value="10">Kém (tường mỏng, kín kém)</option></select></div>
+      <div class="fr"><label for="top">Mái / trần nhận nắng</label><select id="top"><option value="3">Không (tầng dưới)</option><option value="12">Có (tầng trên cùng, mái tôn)</option></select></div>
+      <hr class="sp">
+      <div class="fr"><label for="glass">Diện tích kính</label><span class="v"><input type="range" id="glass" min="0" max="10" step="0.5"><output id="o-glass"></output></span></div>
+      <div class="fr"><label for="orient">Hướng kính</label><select id="orient"><option value="E">Đông</option><option value="W">Tây</option><option value="S">Nam</option><option value="N">Bắc</option></select></div>
+      <div class="fr"><label for="shade">Che nắng</label><select id="shade"><option value="1">Không che</option><option value="0.6">Rèm cửa</option><option value="0.35">Rèm + lam che nắng</option></select></div>
+      <hr class="sp">
+      <div class="fr"><label for="people">Số người</label><span class="v"><input type="range" id="people" min="0" max="40" step="1"><output id="o-people"></output></span></div>
+      <div class="fr"><label for="equip">Thiết bị + đèn</label><span class="v"><input type="range" id="equip" min="0" max="3000" step="20"><output id="o-equip"></output></span></div>
+      <hr class="sp">
+      <div class="fr"><label for="season">Thời tiết</label><select id="season"><option value="35,26">Mùa khô nóng (26 – 35 °C)</option><option value="32,25">Mùa mưa (25 – 32 °C)</option><option value="29,22">Mát (22 – 29 °C)</option><option value="c">Tùy chỉnh</option></select></div>
+      <div class="fr"><label for="tmax">Nhiệt độ ngoài trời cao nhất / thấp nhất</label><span class="v"><input type="number" id="tmax" min="20" max="45" step="0.5"><input type="number" id="tmin" min="15" max="35" step="0.5"></span></div>
+      <p class="note" id="loadNote"></p>
+    </div>
+
+    <div class="pane" id="p-use">
+      <div class="fr"><label for="w1a">Khung giờ 1: bật – tắt</label><span class="v"><select id="w1a"></select><select id="w1b"></select></span></div>
+      <div class="fr"><label><input type="checkbox" id="w2on"> Khung giờ 2</label><span class="v"><select id="w2a"></select><select id="w2b"></select></span></div>
+      <hr class="sp">
+      <div class="fr"><label for="tset">Nhiệt độ cài đặt</label><span class="v"><input type="range" id="tset" min="18" max="30" step="0.5"><output id="o-tset"></output></span></div>
+      <div class="fr"><label for="diff">Vi sai thermostat máy Non-Inverter (±)</label><span class="v"><input type="range" id="diff" min="0.5" max="2" step="0.1"><output id="o-diff"></output></span></div>
+      <p class="sub">Máy Non-Inverter: ngắt máy nén khi t<sub>phòng</sub> ≤ t<sub>cài</sub> − vi sai, chạy lại khi t<sub>phòng</sub> ≥ t<sub>cài</sub> + vi sai và đã dừng ≥ 3 phút. Máy Inverter: điều khiển PI theo t<sub>cài</sub>; khi tải nhỏ hơn năng suất tối thiểu thì dừng ở t<sub>cài</sub> − 0,6 °C, chạy lại ở t<sub>cài</sub> + 0,4 °C.</p>
+    </div>
+
+    <div class="pane" id="p-ac">
+      <div class="fr"><label for="size">Công suất máy (cả hai máy)</label><select id="size"><option value="9">1 HP – 9.000 Btu/h</option><option value="12">1,5 HP – 12.000 Btu/h</option><option value="18">2 HP – 18.000 Btu/h</option><option value="24">2,5 HP – 24.000 Btu/h</option></select></div>
+      <div class="fr"><span>Năng suất lạnh định mức Q<sub>đm</sub></span><b class="mono" id="o-Qr"></b></div>
+      <h3 style="color:var(--non)">Máy Non-Inverter</h3>
+      <div class="fr"><label for="nonP">Công suất điện định mức (W)</label><input type="number" id="nonP" min="300" max="4000" step="10"></div>
+      <div class="fr"><span>EER định mức</span><b class="mono" id="o-nonEER"></b></div>
+      <h3 style="color:var(--inv)">Máy Inverter</h3>
+      <div class="fr"><label for="invP">Công suất điện tại Q<sub>đm</sub> (W)</label><input type="number" id="invP" min="300" max="4000" step="10"></div>
+      <div class="fr"><label for="invQmin">Năng suất lạnh nhỏ nhất (kW)</label><input type="number" id="invQmin" min="0.3" max="5" step="0.05"></div>
+      <div class="fr"><label for="invQmax">Năng suất lạnh lớn nhất (kW)</label><input type="number" id="invQmax" min="1" max="10" step="0.05"></div>
+      <div class="fr"><span>EER định mức</span><b class="mono" id="o-invEER"></b></div>
+      <p class="note">Số liệu mặc định là giá trị tham khảo của máy treo tường phổ biến trên thị trường; nhập số liệu trên nhãn máy cụ thể để so sánh. Điều kiện định mức: ngoài trời 35 °C, trong nhà 27 °C.</p>
+      <canvas id="cv-cop" height="230" style="width:100%"></canvas>
+      <p class="note">COP theo tỉ lệ tải: Inverter có COP cao nhất khi chạy 40 – 60 % tải (dàn trao đổi nhiệt "dư" so với lưu lượng gas); Non-Inverter tải từng phần bằng đóng – ngắt nên COP giảm theo hệ số PLF = 1 − C<sub>D</sub>(1 − PLR), C<sub>D</sub> = 0,25. Chấm tròn: điểm vận hành trung bình trong ngày mô phỏng.</p>
+    </div>
+
+    <div class="pane" id="p-tar">
+      <p class="sub">Biểu giá bán lẻ điện sinh hoạt 5 bậc áp dụng từ 01/11/2026 (Quyết định 2892/QĐ-BCT), chưa gồm VAT. Sửa được khi giá điện thay đổi.</p>
+      <div class="tiers" id="tiers"></div>
+      <div class="fr"><label for="vat">Thuế GTGT (%)</label><input type="number" id="vat" min="0" max="15" step="1"></div>
+      <div class="fr"><label for="base">Điện năng các thiết bị khác của hộ (kWh/tháng)</label><input type="number" id="base" min="0" max="2000" step="10"></div>
+      <div class="fr"><label for="days">Số ngày dùng máy lạnh / tháng</label><input type="number" id="days" min="1" max="31" step="1"></div>
+      <div class="fr"><label for="months">Số tháng dùng / năm</label><input type="number" id="months" min="1" max="12" step="1"></div>
+      <div class="fr"><label for="dprice">Máy Inverter đắt hơn (đồng)</label><input type="number" id="dprice" min="0" max="50000000" step="100000" style="width:120px"></div>
+      <div class="fr"><label for="ef">Hệ số phát thải lưới điện (kg CO₂/kWh)</label><input type="number" id="ef" min="0" max="1.5" step="0.001"></div>
+      <p class="note">Tiền điện của máy lạnh tính theo phần tăng thêm của hóa đơn: hóa đơn (thiết bị khác + máy lạnh) − hóa đơn (thiết bị khác), nên máy lạnh rơi vào các bậc giá cao. Hệ số phát thải mặc định 0,681 kg CO₂/kWh (lưới điện Việt Nam năm 2024).</p>
+    </div>
+  </aside>
+</div>
+
+<div class="g2">
+  <section class="card"><h2>Kết quả so sánh trong ngày và quy ra tháng – năm</h2><div id="kpi"></div></section>
+  <section class="card"><h2>Tiền điện tăng thêm do máy lạnh – tính theo bậc thang (1 tháng)</h2><div id="billT"></div></section>
+</div>
+
+<div class="g2">
+  <section class="card"><h2>Ảnh hưởng của nhiệt độ cài đặt đến điện năng</h2>
+    <div class="ch" id="ch-sens"><div class="lg"></div><canvas height="230"></canvas><div class="tip"></div></div>
+    <p class="note" id="sensNote"></p></section>
+  <section class="card"><h2>Diễn biến theo giờ – điện năng mỗi giờ</h2>
+    <div class="ch" id="ch-H"><div class="lg"></div><canvas height="230"></canvas><div class="tip"></div></div>
+    <p class="note">Giờ đầu sau khi bật máy (kéo nhiệt) tốn điện nhất: máy Inverter chạy vượt tần số định mức để hạ nhiệt nhanh, máy Non-Inverter chạy liên tục.</p></section>
+</div>
+
+<section class="card fx"><h2>Tính toán thế số</h2><div id="fx"></div></section>
+
+<div class="g2">
+  <section class="card"><h2>Gợi ý bài thực hành</h2>
+    <ol>
+      <li>Tình huống 1: đếm số lần khởi động máy nén của máy Non-Inverter trong đêm; quan sát dao động nhiệt độ phòng của hai máy, giải thích vì sao máy Inverter êm hơn, ít dao động hơn.</li>
+      <li>Phóng to đồ thị công suất lúc vừa bật máy: so sánh công suất lúc kéo nhiệt và lúc ổn định của từng máy. Vì sao máy Inverter lúc đầu tốn điện hơn máy Non-Inverter?</li>
+      <li>Tình huống 2 và 6: máy chạy gần đầy tải hoặc thiếu công suất thì tỉ lệ tiết kiệm của Inverter thay đổi thế nào? Liên hệ đồ thị COP theo tỉ lệ tải.</li>
+      <li>Tình huống 5: máy dư công suất – máy Non-Inverter đóng ngắt liên tục, hiệu suất thực tế giảm bao nhiêu so với EER định mức?</li>
+      <li>Tăng nhiệt độ cài đặt từ 25 °C lên 27 °C: điện năng giảm bao nhiêu % mỗi 1 °C? So sánh với khuyến cáo cài đặt 26 – 28 °C.</li>
+      <li>Đổi kết cấu bao che từ "kém" sang "cách nhiệt tốt", thêm rèm che kính hướng Tây: tiết kiệm được bao nhiêu kWh/tháng cho mỗi loại máy?</li>
+      <li>Nhập số liệu trên nhãn năng lượng của hai máy thực tế trong xưởng, đổi số ngày dùng, giá chênh lệch: tính thời gian hoàn vốn khi mua máy Inverter.</li>
+      <li>Tăng điện năng các thiết bị khác của hộ từ 100 lên 400 kWh/tháng: vì sao cùng số kWh máy lạnh mà tiền điện tăng?</li>
+    </ol></section>
+  <section class="card"><h2>Giả thiết mô hình</h2>
+    <ul class="note" style="font-size:13px">
+      <li>Phòng mô hình hai nút nhiệt: không khí + đồ đạc (nhiệt dung 5 lần nhiệt dung không khí) và kết cấu bao che (150 kJ/K trên 1 m² sàn), trao đổi nhiệt đối lưu 15 W/K trên 1 m² sàn. Tích phân Euler bước 5 s; mô phỏng 3 ngày liên tiếp, hiển thị ngày thứ 3 (phòng – kết cấu đã đạt chu kỳ ổn định).</li>
+      <li>Truyền nhiệt qua bao che UA = 5 / 7 / 10 W/K trên 1 m² sàn (35 % trực tiếp vào không khí qua kính, khe hở; 65 % qua kết cấu), thông gió rò lọt 0,7 lần/h. Nhiệt độ tổng ngoài trời của kết cấu tăng thêm 3 K (hoặc 12 K với mái nhận nắng) lúc đỉnh nắng.</li>
+      <li>Nhiệt độ ngoài trời theo biên độ ngày của ASHRAE (thấp nhất lúc 5 giờ, cao nhất lúc 15 giờ). Bức xạ qua kính đỉnh 450 W/m² (hướng Đông đỉnh 9 giờ, Tây 15 giờ, Nam 35 %, Bắc 18 %), nhân hệ số che nắng; 30 % vào không khí, 70 % vào kết cấu.</li>
+      <li>Người 70 W nhiệt hiện, thiết bị + đèn theo số nhập, chỉ có khi máy bật. Máy lạnh lấy nhiệt hiện bằng SHR = 0,8 năng suất lạnh (phần còn lại khử ẩm).</li>
+      <li>Năng suất lạnh – điện năng hiệu chỉnh theo nhiệt độ: Q ∝ [1 + 0,012(35 − t<sub>N</sub>)]·[1 + 0,025(t<sub>T</sub> − 27)], P ∝ [1 − 0,011(35 − t<sub>N</sub>)]·[1 + 0,004(t<sub>T</sub> − 27)], áp dụng như nhau cho hai máy.</li>
+      <li>Non-Inverter: máy nén chạy 100 %, sau khởi động năng suất lạnh tăng dần theo hằng số thời gian 60 s (áp suất, nhiệt độ dàn chưa ổn định) trong khi điện năng đủ ngay – nguồn gốc tổn thất đóng – ngắt; quạt dàn lạnh 35 W chạy liên tục, quạt dàn nóng 55 W theo máy nén; chạy tối thiểu 2 phút, dừng tối thiểu 3 phút; dòng khởi động ≈ 4,5 lần dòng định mức.</li>
+      <li>Inverter: bộ điều khiển PI (K<sub>p</sub> = 0,5 /K, T<sub>i</sub> = 10 phút), khởi động mềm, tăng tải 1 %/s; khi phòng còn nóng hơn cài đặt 1,5 °C thì chạy Q<sub>max</sub> để kéo nhiệt đến khi còn 0,6 °C; COP tải từng phần theo đường đặc tính (cao nhất 1,45 lần COP định mức ở 50 % tải); quạt dàn lạnh DC 20 W; hệ số công suất 0,98 (có PFC). Tần số hiển thị f ≈ 72 Hz × Q/Q<sub>đm</sub>.</li>
+      <li>Công suất chờ khi tắt máy 2 W. Điện áp lưới 230 V. Kết quả dùng cho giảng dạy, so sánh xu hướng; điện năng thực tế phụ thuộc máy cụ thể, lắp đặt, bảo trì.</li>
+    </ul></section>
+</div>
+
+<div class="card bar"><button class="btn" id="btnCsv" type="button">⬇ Xuất số liệu CSV (mỗi 30 s)</button><span class="note">Gồm nhiệt độ ngoài trời, nhiệt độ phòng, công suất điện, năng suất lạnh, trạng thái máy nén, dòng điện, điện năng cộng dồn của hai máy.</span></div>
+<footer>AGVC – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang · ThS. Lê Vĩnh Triều</footer>
+</div>
+
+<span id="probe" style="display:none"><i data-c="non" style="color:var(--non)"></i><i data-c="inv" style="color:var(--inv)"></i><i data-c="out" style="color:var(--out)"></i><i data-c="set" style="color:var(--set)"></i><i data-c="ink" style="color:var(--ink)"></i><i data-c="muted" style="color:var(--muted)"></i><i data-c="grid" style="color:var(--grid)"></i><i data-c="band" style="color:var(--band)"></i><i data-c="panel" style="color:var(--panel)"></i><i data-c="line" style="color:var(--line)"></i><i data-c="ok" style="color:var(--ok)"></i><i data-c="warn" style="color:var(--warn)"></i><i data-c="wall" style="color:var(--wall)"></i></span>
+
+<script>
+__MODEL__
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const M = MODEL, N = M.NDAY, REC = M.REC;
+const nf = (x, d = 1) => Number.isFinite(x) ? x.toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+const money = x => Number.isFinite(x) ? Math.round(x).toLocaleString('vi-VN') + ' đ' : '–';
+const hhmm = h => { h = ((h % 24) + 24) % 24; const m = Math.round(h * 60); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+// ---------- Màu theo theme ----------
+let C = {};
+function readColors() { document.querySelectorAll('#probe i').forEach(e => C[e.dataset.c] = getComputedStyle(e).color); }
+$('btnTheme').onclick = () => {
+  const r = document.documentElement, cur = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  r.dataset.theme = cur === 'dark' ? 'light' : 'dark'; readColors(); drawAll();
+};
+
+// ---------- Dữ liệu cài sẵn ----------
+const SIZES = {
+  9: { Qr: 2.64, nonP: 820, invP: 700, invQmin: 0.9, invQmax: 3.3 },
+  12: { Qr: 3.52, nonP: 1090, invP: 960, invQmin: 1.0, invQmax: 4.0 },
+  18: { Qr: 5.28, nonP: 1640, invP: 1500, invQmin: 1.3, invQmax: 6.0 },
+  24: { Qr: 7.03, nonP: 2200, invP: 2100, invQmin: 1.9, invQmax: 7.8 }
+};
+const BASE = { area: 16, height: 3, ins: '7', top: '3', glass: 2, orient: 'W', shade: '0.6', people: 2, equip: 60, season: '35,26',
+  w1a: 22, w1b: 6, w2on: false, w2a: 13, w2b: 17, tset: 26, diff: 1, size: '9' };
+const PRESETS = {
+  dem: {},
+  vp: { area: 20, glass: 3, people: 3, equip: 350, w1a: 7.5, w1b: 17, tset: 25, size: '12' },
+  khach: { area: 25, glass: 4, orient: 'W', people: 4, equip: 300, w1a: 17, w1b: 23, tset: 26, size: '12' },
+  hoc: { area: 40, height: 3.4, glass: 6, orient: 'E', shade: '0.35', people: 24, equip: 400, w1a: 7, w1b: 11, w2on: true, w2a: 13, w2b: 17, tset: 26, size: '24' },
+  du: { area: 12, glass: 1.5, size: '18' },
+  thieu: { area: 28, glass: 5, orient: 'W', shade: '1', top: '12', people: 3, equip: 300, w1a: 9, w1b: 18, tset: 25, size: '9' }
+};
+const TIERS = [{ to: 100, price: 1901 }, { to: 200, price: 2289 }, { to: 400, price: 2894 }, { to: 700, price: 3456 }, { to: Infinity, price: 3844 }];
+
+// ---------- Khởi tạo điều khiển ----------
+for (const id of ['w1a', 'w1b', 'w2a', 'w2b']) {
+  const s = $(id);
+  for (let h = 0; h < 24; h += 0.5) { const o = document.createElement('option'); o.value = h; o.textContent = hhmm(h); s.appendChild(o); }
+}
+$('tiers').innerHTML = '<b>Bậc</b><b>Đến (kWh/tháng)</b><b>Giá (đ/kWh)</b>' + TIERS.map((t, i) =>
+  `<span>Bậc ${i + 1}</span><input type="number" id="tt${i}" value="${t.to === Infinity ? '' : t.to}" ${t.to === Infinity ? 'disabled placeholder="trở lên"' : ''} min="1" step="1"><input type="number" id="tp${i}" value="${t.price}" min="0" step="1">`).join('');
+$('vat').value = 8; $('base').value = 150; $('days').value = 30; $('months').value = 9; $('dprice').value = 2000000; $('ef').value = 0.681;
+
+function setVal(id, v) { const e = $(id); if (e.type === 'checkbox') e.checked = !!v; else e.value = v; }
+function applyPreset(k) {
+  const p = { ...BASE, ...(PRESETS[k] || {}) };
+  for (const [id, v] of Object.entries(p)) setVal(id, v);
+  setSize(p.size);
+  $('season').dispatchEvent(new Event('change'));
+}
+function setSize(s) {
+  const z = SIZES[s]; $('size').value = s;
+  $('nonP').value = z.nonP; $('invP').value = z.invP; $('invQmin').value = z.invQmin; $('invQmax').value = z.invQmax;
+}
+$('season').onchange = () => {
+  const v = $('season').value;
+  if (v !== 'c') { const [a, b] = v.split(','); $('tmax').value = a; $('tmin').value = b; }
+  $('tmax').disabled = $('tmin').disabled = v !== 'c';
+  recompute();
+};
+$('preset').onchange = () => { if ($('preset').value !== 'tuy') { applyPreset($('preset').value); recompute(); } };
+$('size').onchange = () => { setSize($('size').value); markCustom(); recompute(); };
+document.querySelectorAll('#settings input, #settings select').forEach(e => {
+  if (['size', 'season'].includes(e.id)) return;
+  e.addEventListener(e.type === 'range' ? 'input' : 'change', () => { if (!e.closest('#p-tar')) markCustom(); recompute(); });
+});
+function markCustom() { $('preset').value = 'tuy'; }
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === b.dataset.p));
+  if (b.dataset.p === 'p-ac') drawCop();
+});
+
+function params() {
+  const g = id => parseFloat($(id).value);
+  const win = [[g('w1a'), g('w1b')]];
+  if ($('w2on').checked) win.push([g('w2a'), g('w2b')]);
+  const z = SIZES[$('size').value];
+  return {
+    area: g('area'), height: g('height'), uaPer: g('ins'), solAir: g('top'), glass: g('glass'), orient: $('orient').value,
+    shade: g('shade'), people: g('people'), equip: g('equip'), w: { tmax: g('tmax'), tmin: Math.min(g('tmin'), g('tmax')) },
+    win, tset: g('tset'), diff: g('diff'), Qr: z.Qr, nonP: g('nonP') / 1000, invP: g('invP') / 1000,
+    invQmin: g('invQmin'), invQmax: Math.max(g('invQmax'), g('invQmin') + 0.1), shr: 0.8
+  };
+}
+function tariff() {
+  const t = TIERS.map((x, i) => ({ to: i < TIERS.length - 1 ? parseFloat($('tt' + i).value) || x.to : Infinity, price: parseFloat($('tp' + i).value) || 0 }));
+  return { tiers: t, vat: (parseFloat($('vat').value) || 0) / 100, base: parseFloat($('base').value) || 0,
+    days: parseFloat($('days').value) || 30, months: parseFloat($('months').value) || 12,
+    dprice: parseFloat($('dprice').value) || 0, ef: parseFloat($('ef').value) || 0 };
+}
+
+// ---------- Tính toán ----------
+let P, SIM, ST, TAR, SENS, idx = 0;
+function recompute() {
+  P = params(); TAR = tariff();
+  $('o-area').textContent = P.area + ' m²'; $('o-height').textContent = nf(P.height) + ' m'; $('o-glass').textContent = nf(P.glass) + ' m²';
+  $('o-people').textContent = P.people; $('o-equip').textContent = P.equip + ' W'; $('o-tset').textContent = nf(P.tset) + ' °C';
+  $('o-diff').textContent = nf(P.diff) + ' K'; $('o-Qr').textContent = nf(P.Qr, 2) + ' kW (' + (+$('size').value * 1000).toLocaleString('vi-VN') + ' Btu/h)';
+  $('o-nonEER').textContent = nf(P.Qr / P.nonP, 2) + ' W/W'; $('o-invEER').textContent = nf(P.Qr / P.invP, 2) + ' W/W';
+  SIM = M.simulate(P); ST = M.stats(SIM, P);
+  // Tải lạnh hiện lớn nhất (ước tính) để nhận xét chọn máy
+  // Tải lạnh hiện xác lập lớn nhất trong khung giờ sử dụng (bỏ qua nhiệt tích trong kết cấu)
+  const UA = P.uaPer * P.area, UAa = 0.35 * UA + 1.2 * 1005 * 0.7 * P.area * P.height / 3600, UAm = 0.65 * UA;
+  let qn = 0, hq = 0;
+  for (let h = 0; h < 24; h += 0.25) if (M.inWin(P.win, h)) {
+    const To = M.outT(h, P.w);
+    const q = UAa * (To - P.tset) + UAm * (To + P.solAir * M.sun(h) - P.tset) + P.people * 70 + P.equip + P.glass * 450 * P.shade * M.glassG(P.orient, h);
+    if (q > qn) { qn = q; hq = h; }
+  }
+  const r = qn / 1000 / (P.Qr * P.shr);
+  $('loadNote').innerHTML = `Ước tính tải lạnh hiện lớn nhất trong giờ sử dụng (lúc ${hhmm(hq)}) ≈ <b>${nf(qn / 1000, 2)} kW</b> so với nhiệt hiện máy cấp được ≈ <b>${nf(P.Qr * P.shr, 2)} kW</b> (Q<sub>đm</sub> × SHR) – ` +
+    (r > 1.15 ? '<span class="negv">máy có thể thiếu công suất lúc tải lớn nhất</span>.' : r > 1 ? '<span class="pos">gần đầy tải, nhiệt tích trong kết cấu hỗ trợ</span>.'
+      : r < 0.35 ? '<span class="negv">tải nhỏ hơn nhiều so với máy – máy nén Non-Inverter sẽ đóng – ngắt nhiều</span>.' : '<span class="pos">phù hợp</span>.');
+  sensitivity();
+  renderTables();
+  drawAll();
+}
+function sensitivity() {
+  const arr = [];
+  const t0 = Math.round(P.tset);
+  for (let t = Math.max(18, t0 - 3); t <= Math.min(30, t0 + 3); t++) {
+    const s = M.simulate({ ...P, tset: t }, { record: false });
+    arr.push({ t, non: s.res.non.E, inv: s.res.inv.E });
+  }
+  SENS = arr;
+}
+function costs(E) { // E kWh/ngày → tiền / tháng
+  const m = E * TAR.days, b0 = M.bill(TAR.base, TAR.tiers), b1 = M.bill(TAR.base + m, TAR.tiers);
+  return { kwhM: m, money: (b1.total - b0.total) * (1 + TAR.vat), b0, b1 };
+}
+
+// ---------- Bảng kết quả ----------
+function renderTables() {
+  const a = ST.non, b = ST.inv, ca = costs(a.E), cb = costs(b.E);
+  const sv = 1 - b.E / a.E, yA = ca.money * TAR.months, yB = cb.money * TAR.months, dy = yA - yB;
+  const row = (k, x, y, d = 2, u = '', better = 'low', hl = false) => {
+    let dd = '';
+    if (Number.isFinite(x) && Number.isFinite(y) && better) {
+      const diff = y - x, good = better === 'low' ? diff < 0 : diff > 0;
+      dd = `<td class="${Math.abs(diff) < 1e-9 ? '' : good ? 'pos' : 'negv'}">${diff > 0 ? '+' : ''}${nf(diff, d)}</td>`;
+    } else dd = '<td></td>';
+    return `<tr${hl ? ' class="hl"' : ''}><td>${k}</td><td class="c-non">${typeof x === 'string' ? x : nf(x, d)}${u}</td><td class="c-inv">${typeof y === 'string' ? y : nf(y, d)}${u}</td>${dd}</tr>`;
+  };
+  const pull = r => r.pull == null ? 'chưa đạt' : nf(r.pull, 1) + ' phút';
+  $('kpi').innerHTML = `<table><thead><tr><th>Chỉ tiêu</th><th class="c-non">Non-Inverter</th><th class="c-inv">Inverter</th><th>Inverter − Non</th></tr></thead><tbody>
+    ${row('Điện năng tiêu thụ (kWh/ngày)', a.E, b.E, 2, '', 'low', true)}
+    ${row('Nhiệt lượng lấy khỏi phòng (kWh/ngày)', a.Q, b.Q, 2, '', null)}
+    ${row('Hiệu suất thực tế trong ngày Q/E (W/W)', a.cop, b.cop, 2, '', 'high')}
+    ${row('EER định mức trên nhãn (W/W)', P.Qr / P.nonP, P.Qr / P.invP, 2, '', null)}
+    ${row('Thời gian máy nén chạy (h)', a.run, b.run, 1, '', null)}
+    ${row('Số lần khởi động máy nén', a.starts, b.starts, 0, '', 'low')}
+    ${row('Công suất điện lớn nhất (W, TB 30 s)', a.Pmax * 1000, b.Pmax * 1000, 0, '', 'low')}
+    ${row('Dòng khởi động máy nén (A)', a.Ilra, '≈ 0 (khởi động mềm)', 1, '', null)}
+    ${row('Thời gian kéo nhiệt về t<sub>cài</sub> + 0,5 °C', pull(a), pull(b), 1, '', null)}
+    ${row('Nhiệt độ phòng TB khi sử dụng (°C)', a.Tavg, b.Tavg, 2, '', null)}
+    ${row('Dao động nhiệt độ phòng (K)', a.swing, b.swing, 2, '', 'low')}
+    ${row('Thời gian giữ trong t<sub>cài</sub> ± 0,5 °C (%)', a.inband * 100, b.inband * 100, 0, '', 'high')}
+    ${row('Điện năng (kWh/tháng)', ca.kwhM, cb.kwhM, 1, '', 'low', true)}
+    ${row('Tiền điện tăng thêm (đ/tháng)', money(ca.money), money(cb.money), 0, '', null, true)}
+    ${row('Tiền điện (đ/năm)', money(yA), money(yB), 0, '', null)}
+    ${row('Phát thải CO₂ (kg/năm)', a.E * TAR.days * TAR.months * TAR.ef, b.E * TAR.days * TAR.months * TAR.ef, 0, '', 'low')}
+  </tbody></table>
+  <p style="margin:10px 0 0">Máy Inverter ${sv >= 0 ? 'tiết kiệm' : 'tốn thêm'} <b class="${sv >= 0 ? 'pos' : 'negv'}">${nf(Math.abs(sv) * 100, 1)} %</b> điện năng,
+  ${dy >= 0 ? 'giảm' : 'tăng'} <b>${money(Math.abs(dy))}</b> tiền điện mỗi năm${dy > 0 && TAR.dprice > 0 ? `; thời gian hoàn vốn phần chênh lệch giá mua ≈ <b>${nf(TAR.dprice / dy, 1)} năm</b>` : dy <= 0 ? '; không hoàn vốn được trong tình huống này' : ''}.</p>`;
+
+  const bt = (c, cls) => {
+    const rows = c.b1.parts.map((x, i) => {
+      const p0 = c.b0.parts[i] ? c.b0.parts[i].kwh : 0, add = x.kwh - p0;
+      return `<tr><td>Bậc ${TIERS.findIndex(t => t.price === x.price) + 1} (${x.from + 1}–${x.to === Infinity ? '…' : x.to})</td><td>${nf(p0, 1)}</td><td class="${cls}">${nf(add, 1)}</td><td>${x.price.toLocaleString('vi-VN')}</td><td class="${cls}">${money(add * x.price)}</td></tr>`;
+    }).join('');
+    return rows + `<tr class="hl"><td>Cộng (chưa VAT)</td><td>${nf(TAR.base, 1)}</td><td class="${cls}">${nf(c.kwhM, 1)}</td><td></td><td class="${cls}">${money(c.b1.total - c.b0.total)}</td></tr>
+      <tr><td>Cộng cả VAT ${nf(TAR.vat * 100, 0)} %</td><td></td><td></td><td></td><td class="${cls}"><b>${money(c.money)}</b></td></tr>`;
+  };
+  const head = '<thead><tr><th>Bậc giá</th><th>kWh thiết bị khác</th><th>kWh máy lạnh</th><th>Giá (đ/kWh)</th><th>Tiền máy lạnh</th></tr></thead>';
+  $('billT').innerHTML = `<h3 style="color:var(--non);margin-top:0">Non-Inverter – ${nf(ca.kwhM, 1)} kWh/tháng</h3><table>${head}<tbody>${bt(ca, 'c-non')}</tbody></table>
+    <h3 style="color:var(--inv)">Inverter – ${nf(cb.kwhM, 1)} kWh/tháng</h3><table>${head}<tbody>${bt(cb, 'c-inv')}</tbody></table>
+    <p class="note">Giá bình quân phần máy lạnh: Non-Inverter ${nf(ca.money / Math.max(ca.kwhM, 1e-9), 0)} đ/kWh, Inverter ${nf(cb.money / Math.max(cb.kwhM, 1e-9), 0)} đ/kWh (đã gồm VAT).</p>`;
+
+  // Thế số
+  const i0 = Math.round(P.win[0][0] * 3600 / REC) % N;
+  const dEf = TAR.days * TAR.months;
+  const plrN = a.Q / Math.max(1e-9, a.run * P.Qr);
+  $('fx').innerHTML = `
+  <h3>1. Điện năng tiêu thụ trong ngày</h3>
+  Cộng dồn công suất điện tức thời theo thời gian (bước Δτ = 5 s):
+  <span class="eq">E = Σ P<sub>i</sub>·Δτ = ∫ P(τ)dτ &nbsp;→&nbsp; E<sub>Non</sub> = ${nf(a.E, 3)} kWh/ngày; &nbsp; E<sub>Inv</sub> = ${nf(b.E, 3)} kWh/ngày</span>
+  Ví dụ lúc ${hhmm(P.win[0][0] + 1)}: P<sub>Non</sub> = ${nf(SIM.non.P[(i0 + 120) % N] * 1000, 0)} W, P<sub>Inv</sub> = ${nf(SIM.inv.P[(i0 + 120) % N] * 1000, 0)} W (trung bình 30 s).
+  <h3>2. Hiệu suất năng lượng thực tế trong ngày</h3>
+  <span class="eq">COP<sub>ngày</sub> = Q<sub>0</sub> / E &nbsp;→&nbsp; Non: ${nf(a.Q, 2)} / ${nf(a.E, 2)} = ${nf(a.cop, 2)}; &nbsp; Inv: ${nf(b.Q, 2)} / ${nf(b.E, 2)} = ${nf(b.cop, 2)}</span>
+  So với EER định mức: Non-Inverter ${nf(P.Qr / P.nonP, 2)} → thực tế ${nf(a.cop, 2)}; Inverter ${nf(P.Qr / P.invP, 2)} → thực tế ${nf(b.cop, 2)}.
+  Hệ số tải trung bình khi máy nén Non-Inverter đóng – ngắt: PLR = Q<sub>0</sub> / (Q<sub>đm</sub>·τ<sub>chạy</sub>) ≈ ${nf(a.Q, 2)} / (${nf(P.Qr, 2)} × ${nf(a.run, 2)}) = ${nf(plrN, 2)};
+  tỉ lệ thời gian chạy trong lúc bật máy ${nf(a.run / Math.max(1e-9, a.occH + 0.5 * P.win.length) * 100, 0)} %.
+  <h3>3. Điện năng tháng và tiền điện theo bậc thang</h3>
+  <span class="eq">E<sub>tháng</sub> = E<sub>ngày</sub> × n<sub>ngày</sub> → Non: ${nf(a.E, 2)} × ${TAR.days} = ${nf(ca.kwhM, 1)} kWh; &nbsp; Inv: ${nf(b.E, 2)} × ${TAR.days} = ${nf(cb.kwhM, 1)} kWh</span>
+  <span class="eq">T<sub>máy lạnh</sub> = [H(E<sub>khác</sub> + E<sub>tháng</sub>) − H(E<sub>khác</sub>)] × (1 + VAT) → Non: [${money(ca.b1.total)} − ${money(ca.b0.total)}] × ${nf(1 + TAR.vat, 2)} = ${money(ca.money)}</span>
+  <span class="eq">Inv: [${money(cb.b1.total)} − ${money(cb.b0.total)}] × ${nf(1 + TAR.vat, 2)} = ${money(cb.money)} &nbsp;(H: hàm tính hóa đơn bậc thang)</span>
+  <h3>4. Tiết kiệm, phát thải, hoàn vốn</h3>
+  <span class="eq">Tỉ lệ tiết kiệm = 1 − E<sub>Inv</sub>/E<sub>Non</sub> = 1 − ${nf(b.E, 3)}/${nf(a.E, 3)} = ${nf(sv * 100, 1)} %</span>
+  <span class="eq">ΔCO₂ = (E<sub>Non</sub> − E<sub>Inv</sub>) × ${dEf} ngày × ${nf(TAR.ef, 3)} = ${nf((a.E - b.E) * dEf * TAR.ef, 1)} kg CO₂/năm</span>
+  <span class="eq">T<sub>hoàn vốn</sub> = ΔGiá mua / ΔTiền điện năm = ${money(TAR.dprice)} / ${money(dy)} ${dy > 0 ? '= ' + nf(TAR.dprice / dy, 1) + ' năm' : '→ không hoàn vốn'}</span>
+  <h3>5. Dòng điện</h3>
+  <span class="eq">I = P / (U·cosφ) → Non (máy nén chạy): ${nf(P.nonP * 1000, 0)} / (230 × 0,95) = ${nf(P.nonP * 1000 / 218.5, 2)} A; &nbsp; dòng khởi động ≈ 4,5 × ${nf(P.nonP * 1000 / 218.5, 2)} = ${nf(a.Ilra, 1)} A</span>
+  <span class="eq">Inv (tại Q<sub>đm</sub>): ${nf(P.invP * 1000, 0)} / (230 × 0,98) = ${nf(P.invP * 1000 / 225.4, 2)} A; khởi động mềm nên không có dòng khởi động lớn</span>`;
+}
+
+// ---------- Hoạt cảnh SVG ----------
+function buildSvg(id) {
+  const s = $('svg-' + id);
+  s.innerHTML = `
+  <defs><linearGradient id="g-${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".18"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+  <rect x="6" y="20" width="236" height="170" rx="4" fill="none" stroke="var(--wall)" stroke-width="6"/>
+  <rect id="${id}-room" x="9" y="23" width="230" height="164" fill="var(--band)"/>
+  <text x="14" y="16" font-size="11" fill="var(--muted)">PHÒNG</text>
+  <g transform="translate(28,32)">
+    <rect width="150" height="34" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>
+    <rect x="8" y="27" width="134" height="4" rx="2" fill="var(--line)"/>
+    <text id="${id}-led" x="128" y="18" font-size="12" font-family="ui-monospace,monospace" text-anchor="end" fill="var(--inv)">26°</text>
+    <circle id="${id}-ledon" cx="138" cy="9" r="2.5" fill="var(--muted)"/>
+    <text x="10" y="18" font-size="10" fill="var(--muted)">Dàn lạnh</text>
+  </g>
+  <g id="${id}-air" style="color:var(--inv)">
+    <path class="flow" d="M45 70 q10 30 0 60 q-10 30 0 50" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path class="flow" d="M80 70 q12 30 0 60 q-12 30 0 50" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path class="flow" d="M115 70 q10 30 0 60 q-10 30 0 50" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path class="flow" d="M150 70 q12 30 0 60 q-12 30 0 50" fill="none" stroke="currentColor" stroke-width="2"/>
+  </g>
+  <g transform="translate(196,78)">
+    <rect x="-5" y="0" width="10" height="80" rx="5" fill="var(--panel)" stroke="var(--line)"/>
+    <circle cx="0" cy="88" r="9" fill="var(--warn)"/>
+    <rect id="${id}-merc" x="-2.5" y="40" width="5" height="48" fill="var(--warn)"/>
+    <text id="${id}-tr" x="-12" y="40" font-size="14" font-weight="700" text-anchor="end" fill="var(--ink)">–</text>
+  </g>
+  <g transform="translate(262,36)">
+    <rect width="150" height="104" rx="6" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="8" y="14" font-size="10" fill="var(--muted)">Dàn nóng</text>
+    <circle cx="48" cy="58" r="34" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    <g transform="translate(48,58)"><g id="${id}-fan">
+      <path d="M0 0 C 10 -8, 22 -10, 28 -4 C 18 0, 8 2, 0 0Z" fill="var(--muted)"/>
+      <path d="M0 0 C 10 -8, 22 -10, 28 -4 C 18 0, 8 2, 0 0Z" fill="var(--muted)" transform="rotate(120)"/>
+      <path d="M0 0 C 10 -8, 22 -10, 28 -4 C 18 0, 8 2, 0 0Z" fill="var(--muted)" transform="rotate(240)"/>
+      <circle r="4" fill="var(--ink)"/></g></g>
+    <g transform="translate(112,40)">
+      <rect id="${id}-comp" x="-16" y="0" width="32" height="44" rx="10" fill="var(--line)" stroke="var(--muted)"/>
+      <text x="0" y="-4" font-size="9.5" text-anchor="middle" fill="var(--muted)">Máy nén</text>
+      <text id="${id}-cmp" x="0" y="27" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--ink)">OFF</text>
+    </g>
+    <text id="${id}-to" x="142" y="98" font-size="10" text-anchor="end" fill="var(--muted)">t<tspan dy="2" font-size="8">N</tspan><tspan dy="-2"> = –</tspan></text>
+  </g>
+  <path d="M178 46 H 262" stroke="var(--muted)" stroke-width="3" fill="none"/>
+  <path d="M178 54 H 262" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <g transform="translate(262,150)">
+    <rect width="150" height="92" rx="6" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="8" y="14" font-size="10" fill="var(--muted)">Công tơ – đồng hồ công suất</text>
+    <path d="M30 76 A 45 45 0 0 1 120 76" fill="none" stroke="var(--line)" stroke-width="7"/>
+    <path id="${id}-arc" d="M30 76 A 45 45 0 0 1 30 76" fill="none" stroke="currentColor" stroke-width="7" style="color:var(--${id})"/>
+    <line id="${id}-needle" x1="75" y1="76" x2="75" y2="36" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="75" cy="76" r="4" fill="var(--ink)"/>
+    <text x="30" y="88" font-size="8.5" text-anchor="middle" fill="var(--muted)">0</text>
+    <text id="${id}-gmax" x="120" y="88" font-size="8.5" text-anchor="middle" fill="var(--muted)">2 kW</text>
+    <text id="${id}-pw" x="75" y="89" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--ink)">0 W</text>
+  </g>
+  <g transform="translate(10,200)">
+    <rect width="240" height="42" rx="6" fill="var(--panel)" stroke="var(--line)"/>
+    <text x="8" y="14" font-size="10" fill="var(--muted)">Điện năng từ 00:00</text>
+    <text id="${id}-kwh" x="232" y="34" font-size="20" font-weight="700" font-family="ui-monospace,monospace" text-anchor="end" fill="var(--${id})">0,000 kWh</text>
+  </g>`;
+}
+buildSvg('non'); buildSvg('inv');
+// thuộc tính fill/stroke dùng biến CSS → chuyển sang style để trình duyệt nào cũng hiểu
+document.querySelectorAll('.unit svg *').forEach(el => {
+  for (const a of ['fill', 'stroke']) { const v = el.getAttribute(a); if (v && v.startsWith('var(')) { el.style[a] = v; el.removeAttribute(a); } }
+});
+const fanAng = { non: 0, inv: 0 }, flowOff = { non: 0, inv: 0 };
+let lastT = performance.now();
+
+function updateLive() {
+  if (!SIM) return;
+  const i = Math.min(N - 1, Math.max(0, idx - 1)), h = idx * REC / 3600;
+  $('clock').textContent = idx >= N ? '24:00' : hhmm(h);
+  $('seek').value = idx;
+  const pmax = Math.max(ST.non.Pmax, ST.inv.Pmax) * 1.15;
+  const gm = Math.ceil(pmax * 2) / 2;
+  for (const id of ['non', 'inv']) {
+    const o = SIM[id], on = SIM.occ[i] && idx > 0;
+    const Ta = idx > 0 ? o.Ta[i] : o.Ta[N - 1], Pw = idx > 0 ? o.P[i] : 0, E = idx > 0 ? o.E[i] : 0, I = idx > 0 ? o.I[i] : 0, st = idx > 0 ? o.st[i] : 0;
+    $(`r-${id}-T`).textContent = nf(Ta, 1) + ' °C';
+    $(`r-${id}-P`).textContent = nf(Pw * 1000, 0) + ' W';
+    $(`r-${id}-I`).textContent = nf(I, 2) + ' A';
+    $(`r-${id}-E`).textContent = nf(E, 3) + ' kWh';
+    $(`${id}-kwh`).textContent = nf(E, 3) + ' kWh';
+    $(`${id}-tr`).textContent = nf(Ta, 1) + '°';
+    const fr = Math.max(0, Math.min(1, (Ta - 20) / 14));
+    $(`${id}-merc`).setAttribute('y', 80 - 80 * fr); $(`${id}-merc`).setAttribute('height', 8 + 80 * fr);
+    $(`${id}-led`).textContent = on ? nf(P.tset, P.tset % 1 ? 1 : 0) + '°' : '--';
+    $(`${id}-ledon`).style.fill = on ? C.ok : C.muted;
+    const To = idx > 0 ? SIM.To[i] : SIM.To[0];
+    $(`${id}-to`).lastElementChild.textContent = ' = ' + nf(To, 1) + ' °C';
+    let tag, cmp;
+    if (!on) { tag = 'TẮT'; cmp = 'OFF'; }
+    else if (id === 'non') { tag = st > 0.5 ? 'MÁY NÉN CHẠY' : 'MÁY NÉN DỪNG – QUẠT CHẠY'; cmp = st > 0.5 ? 'ON' : 'OFF'; }
+    else { tag = st > 0.02 ? `MÁY NÉN ${Math.round(st * M.INV.fHz)} Hz` : 'DỪNG – CHỜ'; cmp = st > 0.02 ? Math.round(st * M.INV.fHz) + ' Hz' : 'OFF'; }
+    $('tag-' + id).textContent = tag; $(`${id}-cmp`).textContent = cmp;
+    const run = id === 'non' ? st : st / (P.invQmax / P.Qr);
+    $(`${id}-comp`).style.fill = run > 0.02 ? (id === 'non' ? C.non : C.inv) : C.line;
+    $(`${id}-comp`).style.fillOpacity = run > 0.02 ? 0.35 + 0.5 * Math.min(1, run) : 1;
+    $(`${id}-air`).style.opacity = on ? (0.25 + 0.75 * Math.min(1, (o.Q[i] || 0) / (P.Qr * 1.1))) : 0;
+    $(`${id}-pw`).textContent = nf(Pw * 1000, 0) + ' W';
+    $(`${id}-gmax`).textContent = nf(gm, 1) + ' kW';
+    const f = Math.max(0, Math.min(1, Pw / gm)), ang = Math.PI * (1 - f);
+    $(`${id}-needle`).setAttribute('x2', 75 + 40 * Math.cos(ang)); $(`${id}-needle`).setAttribute('y2', 76 - 40 * Math.sin(ang));
+    $(`${id}-arc`).setAttribute('d', `M30 76 A 45 45 0 0 1 ${75 + 45 * Math.cos(ang)} ${76 - 45 * Math.sin(ang)}`);
+  }
+  const eN = idx > 0 ? SIM.non.E[Math.min(N - 1, idx - 1)] : 0, eI = idx > 0 ? SIM.inv.E[Math.min(N - 1, idx - 1)] : 0;
+  const sv = eN > 0.001 ? 1 - eI / eN : 0;
+  $('saveLive').innerHTML = `<span>Đến ${hhmm(Math.min(h, 23.999))}: Non-Inverter <b style="color:var(--non)">${nf(eN, 3)} kWh</b> · Inverter <b style="color:var(--inv)">${nf(eI, 3)} kWh</b></span>
+    <span>Chênh lệch <span class="big ${sv < 0 ? 'neg' : ''}">${sv >= 0 ? '−' : '+'}${nf(Math.abs(sv) * 100, 1)} %</span></span>
+    <span class="note">Cả ngày: ${nf(ST.non.E, 2)} / ${nf(ST.inv.E, 2)} kWh</span>`;
+}
+function animateParts(dtReal) {
+  if (!SIM) return;
+  const i = Math.min(N - 1, Math.max(0, idx - 1));
+  for (const id of ['non', 'inv']) {
+    const st = idx > 0 ? SIM[id].st[i] : 0, on = idx > 0 && SIM.occ[i];
+    const sp = id === 'non' ? (st > 0.5 ? 1 : 0) : Math.min(1.2, st / 0.9);
+    fanAng[id] = (fanAng[id] + dtReal * 900 * sp) % 360;
+    $(`${id}-fan`).setAttribute('transform', `rotate(${fanAng[id]})`);
+    const fspd = on ? (id === 'non' ? 1 : 0.8) : 0;
+    flowOff[id] = (flowOff[id] - dtReal * 30 * fspd) % 1000;
+    document.querySelectorAll(`#${id}-air path`).forEach(p => p.style.strokeDashoffset = flowOff[id]);
+  }
+}
+
+// ---------- Đồ thị ----------
+function setupCanvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, h = +cv.getAttribute('height');
+  cv.width = Math.max(10, r.width * dpr); cv.height = h * dpr; cv.style.height = h + 'px';
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, W: r.width, H: h };
+}
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo || 1, st0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(st0)));
+  const st = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= st0) || 10 * mag;
+  const a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st, t = [];
+  for (let v = a; v <= b + 1e-9; v += st) t.push(+v.toFixed(6));
+  return { t, lo: a, hi: b };
+}
+const CH = {};
+function timeChart(key, cfg) {
+  const box = $('ch-' + key), cv = box.querySelector('canvas');
+  const { g, W, H } = setupCanvas(cv);
+  const L = 52, R = 12, T = 8, B = 22, pw = W - L - R, ph = H - T - B;
+  let lo = Infinity, hi = -Infinity;
+  for (const s of cfg.series) for (let i = 0; i < N; i++) { const v = s.y[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (cfg.ymin != null) lo = Math.min(lo, cfg.ymin); if (cfg.ymax != null) hi = Math.max(hi, cfg.ymax);
+  if (cfg.pad) { lo -= cfg.pad; hi += cfg.pad; }
+  const tk = niceTicks(lo, hi, cfg.nt || 5); lo = tk.lo; hi = tk.hi;
+  const X = i => L + pw * i / N, Y = v => T + ph * (1 - (v - lo) / (hi - lo));
+  g.clearRect(0, 0, W, H);
+  // khung giờ bật máy
+  g.fillStyle = C.band;
+  let s0 = -1;
+  for (let i = 0; i <= N; i++) { const o = i < N && SIM.occ[i]; if (o && s0 < 0) s0 = i; if (!o && s0 >= 0) { g.fillRect(X(s0), T, X(i) - X(s0), ph); s0 = -1; } }
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.fillStyle = C.muted; g.font = '11px system-ui'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (const v of tk.t) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + pw, Y(v)); g.stroke(); g.fillText(nf(v, cfg.yd ?? (hi - lo < 5 ? 1 : 0)), L - 6, Y(v)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let hh = 0; hh <= 24; hh += 2) { const x = L + pw * hh / 24; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke(); g.fillText(String(hh).padStart(2, '0') + 'h', x, T + ph + 5); }
+  g.save(); g.translate(12, T + ph / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cfg.unit, 0, 0); g.restore();
+  if (cfg.hline != null) { g.strokeStyle = C.set; g.setLineDash([5, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(L, Y(cfg.hline)); g.lineTo(L + pw, Y(cfg.hline)); g.stroke(); g.setLineDash([]); }
+  const upto = Math.max(1, Math.min(N, idx));
+  g.save(); g.beginPath(); g.rect(L, T - 2, pw, ph + 4); g.clip();
+  for (const s of cfg.series) {
+    g.strokeStyle = s.c; g.lineWidth = s.w || 1.8; g.setLineDash(s.dash || []); g.lineJoin = 'round';
+    g.beginPath();
+    const n = s.full ? N : upto;
+    for (let i = 0; i < n; i++) { const x = X(i + 0.5), y = Y(s.y[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke(); g.setLineDash([]);
+  }
+  g.restore();
+  if (idx > 0 && idx < N) { g.strokeStyle = C.ink; g.globalAlpha = .5; g.beginPath(); g.moveTo(X(idx), T); g.lineTo(X(idx), T + ph); g.stroke(); g.globalAlpha = 1; }
+  box.querySelector('.lg').innerHTML = `<b style="margin-right:6px">${cfg.title}</b>` + cfg.series.map(s => `<span><i class="${s.dash ? 'd' : ''}" style="background:${s.c};border-color:${s.c}"></i>${s.name}</span>`).join('') +
+    (cfg.hline != null ? `<span><i class="d" style="border-color:${C.set}"></i>Nhiệt độ cài đặt</span>` : '');
+  CH[key] = { L, pw, T, ph, cfg, X };
+  if (!box._bound) {
+    box._bound = true;
+    const tip = box.querySelector('.tip');
+    cv.addEventListener('mousemove', ev => {
+      const c = CH[key], r = cv.getBoundingClientRect(), x = ev.clientX - r.left;
+      const i = Math.max(0, Math.min(N - 1, Math.floor((x - c.L) / c.pw * N)));
+      if (x < c.L || x > c.L + c.pw) { tip.style.display = 'none'; return; }
+      tip.innerHTML = `<b>${hhmm(i * REC / 3600)}</b><br>` + c.cfg.series.map(s => `<span style="color:${s.c}">●</span> ${s.name}: <b>${s.fmt ? s.fmt(s.y[i]) : nf(s.y[i], c.cfg.td ?? 1)}</b> ${c.cfg.tu || ''}`).join('<br>');
+      tip.style.display = 'block';
+      const tw = tip.offsetWidth;
+      tip.style.left = Math.min(r.width - tw - 4, x + 12) + 'px'; tip.style.top = (ev.clientY - r.top + 28) + 'px';
+    });
+    cv.addEventListener('mouseleave', () => tip.style.display = 'none');
+    cv.addEventListener('click', ev => {
+      const c = CH[key], r = cv.getBoundingClientRect(), x = ev.clientX - r.left;
+      idx = Math.max(1, Math.min(N, Math.round((x - c.L) / c.pw * N))); drawAll();
+    });
+  }
+}
+
+function drawTime() {
+  const hz = a => Array.from(a, v => v * M.INV.fHz);
+  timeChart('T', { title: 'Nhiệt độ', unit: '°C', hline: P.tset, pad: 0.3, tu: '°C', td: 1, series: [
+    { name: 'Ngoài trời', y: SIM.To, c: C.out, dash: [3, 3], w: 1.4, full: true },
+    { name: 'Phòng – Non-Inverter', y: SIM.non.Ta, c: C.non },
+    { name: 'Phòng – Inverter', y: SIM.inv.Ta, c: C.inv }] });
+  timeChart('P', { title: 'Công suất điện', unit: 'W', ymin: 0, tu: 'W', td: 0, series: [
+    { name: 'Non-Inverter', y: SIM.non.P.map(v => v * 1000), c: C.non, w: 1.4 },
+    { name: 'Inverter', y: SIM.inv.P.map(v => v * 1000), c: C.inv, w: 1.8 }] });
+  if (!CH._hz || CH._hzSim !== SIM) { CH._hz = Float32Array.from(hz(SIM.inv.st)); CH._nonOn = SIM.non.st.map(v => v * 100); CH._hzSim = SIM; }
+  timeChart('S', { title: 'Máy nén', unit: 'Hz / %', ymin: 0, ymax: 100, tu: '', td: 0, nt: 4, series: [
+    { name: 'Non-Inverter: tỉ lệ thời gian chạy (%)', y: CH._nonOn, c: C.non, w: 1.2, fmt: v => nf(v, 0) + ' %' },
+    { name: 'Inverter: tần số (Hz)', y: CH._hz, c: C.inv, w: 1.8, fmt: v => nf(v, 0) + ' Hz' }] });
+  timeChart('E', { title: 'Điện năng cộng dồn', unit: 'kWh', ymin: 0, tu: 'kWh', td: 3, series: [
+    { name: 'Non-Inverter', y: SIM.non.E, c: C.non, w: 2 },
+    { name: 'Inverter', y: SIM.inv.E, c: C.inv, w: 2 }] });
+}
+
+function barChart(key, cats, groups, cfg) {
+  const box = $('ch-' + key), cv = box.querySelector('canvas');
+  const { g, W, H } = setupCanvas(cv);
+  const L = 48, R = 10, T = 18, B = 34, pw = W - L - R, ph = H - T - B;
+  let hi = 0; for (const s of groups) for (const v of s.y) hi = Math.max(hi, v);
+  const tk = niceTicks(0, hi * 1.08, 5), Y = v => T + ph * (1 - v / tk.hi);
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = C.grid; g.fillStyle = C.muted; g.font = '11px system-ui'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (const v of tk.t) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + pw, Y(v)); g.stroke(); g.fillText(nf(v, tk.hi < 5 ? 1 : 0), L - 6, Y(v)); }
+  const cw = pw / cats.length, bw = Math.min(26, cw / (groups.length + 1.2));
+  cats.forEach((c, ci) => {
+    const x0 = L + cw * ci + cw / 2 - bw * groups.length / 2 - (groups.length - 1);
+    groups.forEach((s, gi) => {
+      const v = s.y[ci], x = x0 + gi * (bw + 2);
+      g.fillStyle = s.c; g.globalAlpha = cfg.hl === ci ? 1 : 0.55;
+      g.fillRect(x, Y(v), bw, Y(0) - Y(v));
+      g.globalAlpha = 1;
+      if (cfg.labels) { g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.font = '10px system-ui'; g.fillText(nf(v, cfg.ld ?? 1), x + bw / 2, Y(v) - 2); g.font = '11px system-ui'; }
+    });
+    g.fillStyle = cfg.hl === ci ? C.ink : C.muted; g.textAlign = 'center'; g.textBaseline = 'top';
+    g.font = (cfg.hl === ci ? 'bold ' : '') + '11px system-ui';
+    g.fillText(c, L + cw * ci + cw / 2, T + ph + 6); g.font = '11px system-ui';
+    if (cfg.sub) { g.fillStyle = C.ok; g.fillText(cfg.sub[ci], L + cw * ci + cw / 2, T + ph + 19); }
+  });
+  g.save(); g.translate(12, T + ph / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = C.muted; g.fillText(cfg.unit, 0, 0); g.restore();
+  box.querySelector('.lg').innerHTML = `<b style="margin-right:6px">${cfg.title}</b>` + groups.map(s => `<span><i style="background:${s.c}"></i>${s.name}</span>`).join('');
+}
+function drawSens() {
+  const cats = SENS.map(s => nf(s.t, 0) + ' °C'), hl = SENS.findIndex(s => s.t === Math.round(P.tset));
+  barChart('sens', cats, [{ name: 'Non-Inverter', y: SENS.map(s => s.non), c: C.non }, { name: 'Inverter', y: SENS.map(s => s.inv), c: C.inv }],
+    { title: 'Điện năng theo nhiệt độ cài đặt', unit: 'kWh/ngày', hl, labels: true, ld: 2, sub: SENS.map(s => '−' + nf((1 - s.inv / s.non) * 100, 0) + ' %') });
+  const f = SENS[0], l = SENS[SENS.length - 1], n = l.t - f.t;
+  const pn = (1 - Math.pow(l.non / f.non, 1 / n)) * 100, pi = (1 - Math.pow(l.inv / f.inv, 1 / n)) * 100;
+  $('sensNote').innerHTML = `Mỗi lần tăng nhiệt độ cài đặt 1 °C (trong khoảng ${f.t} – ${l.t} °C), điện năng giảm trung bình <b style="color:var(--non)">${nf(pn, 1)} %</b> (Non-Inverter) và <b style="color:var(--inv)">${nf(pi, 1)} %</b> (Inverter). Số xanh dưới trục: tỉ lệ Inverter tiết kiệm so với Non-Inverter ở từng mức cài đặt.`;
+}
+function drawHourly() {
+  const h = id => { const a = new Array(24).fill(0), o = SIM[id].E; for (let k = 0; k < 24; k++) { const i1 = (k + 1) * 120 - 1, i0 = k * 120 - 1; a[k] = o[i1] - (i0 >= 0 ? o[i0] : 0); } return a; };
+  barChart('H', Array.from({ length: 24 }, (_, k) => k % 2 ? '' : String(k).padStart(2, '0')), [{ name: 'Non-Inverter', y: h('non'), c: C.non }, { name: 'Inverter', y: h('inv'), c: C.inv }],
+    { title: 'Điện năng từng giờ', unit: 'kWh/h', hl: Math.min(23, Math.floor(idx * REC / 3600)) });
+}
+function drawCop() {
+  const cv = $('cv-cop'); if (!cv.offsetParent) return;
+  const { g, W, H } = setupCanvas(cv);
+  const L = 40, R = 10, T = 22, B = 30, pw = W - L - R, ph = H - T - B;
+  const copN = P.Qr / P.nonP, copI = P.Qr / P.invP;
+  const xs = [], yN = [], yI = [];
+  const umin = P.invQmin / P.Qr, umax = P.invQmax / P.Qr;
+  for (let u = 0.15; u <= 1.5001; u += 0.01) { xs.push(u); yN.push(u <= 1 ? copN * (1 - M.CD * (1 - u)) : NaN); yI.push(u >= umin - 1e-9 && u <= umax + 1e-9 ? (P.Qr / (P.invP - M.INV.fin)) * M.mPL(u) * P.Qr * u / (P.Qr * u + M.INV.fin * (P.Qr / (P.invP - M.INV.fin)) * M.mPL(u)) : NaN); }
+  let hi = Math.max(...yI.filter(Number.isFinite), ...yN.filter(Number.isFinite), ST.inv.cop, ST.non.cop) * 1.1;
+  const tk = niceTicks(0, hi, 5), X = u => L + pw * (u - 0.1) / 1.4, Y = v => T + ph * (1 - v / tk.hi);
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = C.grid; g.fillStyle = C.muted; g.font = '11px system-ui'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (const v of tk.t) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + pw, Y(v)); g.stroke(); g.fillText(nf(v, 0), L - 5, Y(v)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let u = 0.2; u <= 1.5001; u += 0.2) { g.beginPath(); g.moveTo(X(u), T); g.lineTo(X(u), T + ph); g.stroke(); g.fillText(nf(u * 100, 0) + '%', X(u), T + ph + 4); }
+  g.fillText('Tỉ lệ tải Q / Qđm', L + pw / 2, T + ph + 17);
+  const line = (y, c) => { g.strokeStyle = c; g.lineWidth = 2.2; g.beginPath(); let s = false; xs.forEach((u, k) => { if (!Number.isFinite(y[k])) { s = false; return; } s ? g.lineTo(X(u), Y(y[k])) : g.moveTo(X(u), Y(y[k])); s = true; }); g.stroke(); };
+  line(yN, C.non); line(yI, C.inv);
+  const dot = (u, v, c) => { g.fillStyle = c; g.beginPath(); g.arc(X(Math.min(1.5, Math.max(0.1, u))), Y(v), 5, 0, 7); g.fill(); g.strokeStyle = C.panel; g.lineWidth = 1.5; g.stroke(); };
+  const plrN = ST.non.Q / Math.max(1e-9, ST.non.run * P.Qr), uI = ST.inv.Q / Math.max(1e-9, ST.inv.run * P.Qr);
+  const occH = ST.non.occH + 0.5 * P.win.length;
+  dot(Math.min(1, ST.non.run / Math.max(occH, 1e-9)), ST.non.cop, C.non); dot(uI, ST.inv.cop, C.inv);
+  g.fillStyle = C.ink; g.textAlign = 'left'; g.textBaseline = 'top'; g.font = 'bold 12px system-ui';
+  g.fillText('COP theo tỉ lệ tải (điều kiện định mức 35/27 °C)', L, 2);
+}
+function drawAll() {
+  if (!SIM) return;
+  drawTime(); drawSens(); drawHourly(); drawCop(); updateLive();
+}
+
+// ---------- Chạy hoạt cảnh ----------
+let playing = false, acc = 0;
+$('btnPlay').onclick = () => { playing = !playing; if (playing && idx >= N) idx = 0; $('btnPlay').textContent = playing ? '⏸ Dừng' : '▶ Chạy'; };
+$('btnStart').onclick = () => { idx = 0; drawAll(); };
+$('btnEnd').onclick = () => { idx = N; playing = false; $('btnPlay').textContent = '▶ Chạy'; drawAll(); };
+$('seek').oninput = () => { idx = +$('seek').value; drawAll(); };
+let lastDraw = 0;
+function loop(t) {
+  const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
+  if (playing) {
+    acc += dt * (+$('speed').value) / REC;
+    const k = Math.floor(acc);
+    if (k > 0) { acc -= k; idx = Math.min(N, idx + k); if (idx >= N) { playing = false; $('btnPlay').textContent = '▶ Chạy'; } }
+    if (t - lastDraw > 120 || !playing) { drawTime(); drawHourly(); lastDraw = t; }
+    updateLive();
+  }
+  animateParts(dt);
+  requestAnimationFrame(loop);
+}
+
+// ---------- Xuất CSV ----------
+$('btnCsv').onclick = () => {
+  const rows = ['gio;t_ngoai_C;bat_may;non_t_phong_C;non_P_W;non_Q_kW;non_may_nen;non_I_A;non_E_kWh;inv_t_phong_C;inv_P_W;inv_Q_kW;inv_tan_so_Hz;inv_I_A;inv_E_kWh'];
+  for (let i = 0; i < N; i++) {
+    const n = SIM.non, v = SIM.inv, f = (x, d) => x.toFixed(d).replace('.', ',');
+    const sec = (i + 1) * REC, tt = [Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60].map(x => String(x).padStart(2, '0')).join(':');
+    rows.push([sec >= 86400 ? '24:00:00' : tt, f(SIM.To[i], 2), SIM.occ[i], f(n.Ta[i], 2), f(n.P[i] * 1000, 0), f(n.Q[i], 3), f(n.st[i], 2), f(n.I[i], 2), f(n.E[i], 4),
+      f(v.Ta[i], 2), f(v.P[i] * 1000, 0), f(v.Q[i], 3), f(v.st[i] * M.INV.fHz, 1), f(v.I[i], 2), f(v.E[i], 4)].join(';'));
+  }
+  const blob = new Blob(['﻿' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'AGVC_dien_nang_may_lanh.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+
+window.addEventListener('resize', () => drawAll());
+readColors();
+applyPreset('dem');
+recompute();
+idx = N; drawAll();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

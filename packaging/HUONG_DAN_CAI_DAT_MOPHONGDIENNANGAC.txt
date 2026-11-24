@@ -1,0 +1,23 @@
+AGVC – MÔ PHỎNG TIÊU HAO ĐIỆN NĂNG MÁY LẠNH INVERTER VÀ NON-INVERTER
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+So sánh điện năng tiêu thụ của máy điều hòa Inverter và Non-Inverter cùng công suất trong cùng phòng, cùng thời tiết, cùng lịch sử dụng: hoạt cảnh máy nén – quạt – công tơ, đồ thị nhiệt độ, công suất, điện năng; tiền điện theo biểu giá bậc thang, CO₂, thời gian hoàn vốn. Không cần Internet.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng điện năng máy lạnh" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong dien nang may lanh" → file "AGVC - Mo phong dien nang may lanh.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8534).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
+- Windows: Start Menu → "AGVC - Mô phỏng điện năng máy lạnh (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong dien nang may lanh/AGVC" MoPhongDienNangAC --lan
+- Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8534 (dùng được trên máy tính bảng, điện thoại).
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

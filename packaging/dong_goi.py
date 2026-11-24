@@ -59,6 +59,7 @@ MO_TA = {
     "mo-phong-dong-chay-moi-chat": "Mô phỏng dòng chảy môi chất trong dàn bay hơi và dàn ngưng tụ",
     "mo-phong-thiet-bi-dien-tu-lanh": "Mô phỏng thiết bị điện tủ lạnh mono – cấu tạo và nguyên lý làm việc",
     "mo-phong-tinh-nhiet-luong": "Mô phỏng tính nhiệt lượng – luồng gió, luồng nhiệt, tính tải lạnh, chọn máy",
+    "mo-phong-dien-nang-ac": "Mô phỏng tiêu hao điện năng máy lạnh Inverter và Non-Inverter",
 }
 
 

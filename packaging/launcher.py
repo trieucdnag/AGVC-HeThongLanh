@@ -6,7 +6,7 @@ AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
     AGVC KhoLanh | HaiCap | GhepTang | MoPhongAC_Inverter | MoPhongKhoLanh | MoPhongHapThu | MoPhongVRV |
                          MoPhongAC_Non_Inverter | DieuKhienSuCoKhoLanh | MoPhongWaterChiller | MoPhongMayDaVien | MoPhongTuLanhSBS | MoPhongTuLanhMono | MoPhongTuLanhInverter | MoPhongMoHinhKhoLanh |
                          MoPhongNapGasTuLanh | MoPhongNapGasAC | MoPhongWL230 | MoPhongET411C | MoPhongET422 | MoPhongWL102 | MoPhongWL210 | MoPhongET431 | LapRapHeThongLanh | MoPhongLapDatRA | MoPhongLapDatSA | MoPhongBaoTriSA | MoPhongBaoTriRA |
-                         MoPhongHeThongLanhCoBan | MoPhongDongChayMoiChat | MoPhongThietBiDienTuLanh | MoPhongTinhNhietLuong
+                         MoPhongHeThongLanhCoBan | MoPhongDongChayMoiChat | MoPhongThietBiDienTuLanh | MoPhongTinhNhietLuong | MoPhongDienNangAC
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
 Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đó, không hiện menu. Tài khoản HiveMQ do người dùng tự nhập
 ở thanh bên và lưu vào config.json.
@@ -66,6 +66,7 @@ APPS = {
     "MoPhongDongChayMoiChat": ("AGVC_MoPhongDongChayMoiChat", 8531, "Mô phỏng dòng chảy môi chất trong dàn bay hơi và dàn ngưng tụ"),
     "MoPhongThietBiDienTuLanh": ("AGVC_MoPhongThietBiDienTuLanh", 8532, "Mô phỏng thiết bị điện tủ lạnh mono – cấu tạo và nguyên lý làm việc"),
     "MoPhongTinhNhietLuong": ("AGVC_MoPhongTinhNhietLuong", 8533, "Mô phỏng tính nhiệt lượng – luồng gió, luồng nhiệt, tính tải lạnh, chọn máy"),
+    "MoPhongDienNangAC": ("AGVC_MoPhongDienNangAC", 8534, "Mô phỏng tiêu hao điện năng máy lạnh Inverter và Non-Inverter"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 
