@@ -633,8 +633,14 @@ function animateParts(dtReal) {
 
 // ---------- Đồ thị ----------
 function setupCanvas(cv) {
-  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, h = +cv.getAttribute('height');
-  cv.width = Math.max(10, r.width * dpr); cv.height = h * dpr; cv.style.height = h + 'px';
+  // Chiều cao CSS cố định lấy một lần từ thuộc tính height ban đầu; cv.height là số điểm ảnh thật (× tỉ lệ màn hình),
+  // không được đọc lại làm chiều cao – nếu không đồ thị phình ra sau mỗi lần vẽ trên màn hình phóng 125 – 150 %.
+  if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, h = +cv.dataset.h;
+  cv.style.height = h + 'px';
+  const pw = Math.max(10, Math.round(r.width * dpr)), ph = Math.round(h * dpr);
+  if (cv.width !== pw) cv.width = pw;
+  if (cv.height !== ph) cv.height = ph;
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { g, W: r.width, H: h };
 }
@@ -823,7 +829,12 @@ $('btnCsv').onclick = () => {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 };
 
-window.addEventListener('resize', () => drawAll());
+// Chỉ vẽ lại khi bề rộng thay đổi (khung Streamlit đổi chiều cao theo nội dung cũng phát sự kiện resize)
+let lastW = window.innerWidth, rz = 0;
+window.addEventListener('resize', () => {
+  if (window.innerWidth === lastW) return;
+  lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(drawAll, 150);
+});
 readColors();
 applyPreset('dem');
 recompute();
