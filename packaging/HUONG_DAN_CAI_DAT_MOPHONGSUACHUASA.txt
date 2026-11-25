@@ -1,0 +1,26 @@
+AGVC – MÔ PHỎNG SỬA CHỮA MÁY ĐIỀU HÒA SKYAIR
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Thực hành mô phỏng chẩn đoán và sửa chữa máy điều hòa SkyAir theo tài liệu đào tạo sửa chữa của Daikin Việt Nam:
+chuẩn bị – kiểm tra sơ bộ – nguồn điện; đồng hồ ga – đo thông số – chẩn đoán chu trình lạnh (7 tình trạng ngẫu nhiên); remote – PCB –
+thu hồi ga – chạy khẩn cấp; chẩn đoán – sửa chữa A3 theo phiếu đánh giá thực hành; chẩn đoán E4; kiểm tra lý thuyết 25 câu và bài thi
+chẩn đoán toàn diện; chấm điểm tự động 29 tiêu chí – 100 điểm, lưu lịch sử kết quả. Không cần Internet.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng sửa chữa máy điều hòa SkyAir" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong sua chua may dieu hoa SA" → file "AGVC - Mo phong sua chua may dieu hoa SA.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8535).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH (MẠNG LAN)
+- Windows: Start Menu → "AGVC - Mô phỏng sửa chữa máy điều hòa SkyAir (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong sua chua may dieu hoa SA/AGVC" MoPhongSuaChuaSA --lan
+- Sinh viên cùng mạng LAN / Wi-Fi truy cập http://<IP máy chạy>:8535 (dùng được trên máy tính bảng, điện thoại).
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

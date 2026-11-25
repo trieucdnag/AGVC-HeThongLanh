@@ -60,6 +60,7 @@ MO_TA = {
     "mo-phong-thiet-bi-dien-tu-lanh": "Mô phỏng thiết bị điện tủ lạnh mono – cấu tạo và nguyên lý làm việc",
     "mo-phong-tinh-nhiet-luong": "Mô phỏng tính nhiệt lượng – luồng gió, luồng nhiệt, tính tải lạnh, chọn máy",
     "mo-phong-dien-nang-ac": "Mô phỏng tiêu hao điện năng máy lạnh Inverter và Non-Inverter",
+    "mo-phong-sua-chua-sa": "Mô phỏng sửa chữa máy điều hòa SkyAir – chẩn đoán 9 bước, chu trình khi sự cố, A3, E4 – chấm điểm 29 tiêu chí",
 }
 
 
