@@ -1,12 +1,12 @@
-# Đóng gói Android (.apk) – Mô phỏng tính nhiệt lượng
+# Đóng gói Android (.apk) – HVAC-Calculator
 
-Ứng dụng `AGVC_MoPhongTinhNhietLuong` chạy hoàn toàn bằng HTML/JavaScript nên được bọc thành app Android bằng
+Ứng dụng `AGVC_MoPhongTinhNhietLuong` chạy hoàn toàn bằng HTML/JavaScript nên được bọc thành app Android **HVAC-Calculator** (tên hiển thị trên điện thoại; mã ứng dụng `vn.edu.agvc.tinhnhietluong` giữ nguyên để cài đè bản cũ) bằng
 [Capacitor](https://capacitorjs.com): trang mô phỏng chạy trong WebView, phông chữ Barlow Condensed và Be Vietnam Pro
 nhúng sẵn, **không cần Internet**.
 
 ## Xuất file cài trên GitHub (khuyên dùng)
 Kho **AGVC-PhanMem** → tab **Actions** → **Xuất bộ cài Android** → **Run workflow** → nhập phiên bản → Run.
-Khoảng 5 – 10 phút sau, tải `AGVC_MoPhongTinhNhietLuong_Android_<phiên bản>.apk` ở mục **Releases** → *AGVC Android v<phiên bản>*
+Khoảng 5 – 10 phút sau, tải `AGVC_HVAC-Calculator_Android_<phiên bản>.apk` ở mục **Releases** → *AGVC Android v<phiên bản>*
 (bỏ tick *Phát hành lên Releases* thì file nằm ở mục **Artifacts** – lưu 7 ngày, không tải lên được khi hết hạn mức Artifact).
 
 ## Tự dựng trên máy

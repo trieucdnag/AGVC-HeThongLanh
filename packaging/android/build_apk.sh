@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dựng file cài Android (.apk) cho "Mô phỏng tính nhiệt lượng".
+# Dựng file cài Android (.apk) HVAC-Calculator (ứng dụng AGVC_MoPhongTinhNhietLuong).
 # Cần: Node 22+, JDK 21, Android SDK (ANDROID_HOME), Python 3 + Pillow.
 #   bash build_apk.sh 1.10
 # Có biến môi trường ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION="${1:-1.0}"
-APP="AGVC_MoPhongTinhNhietLuong"
+APP="AGVC_HVAC-Calculator"
 
 npm install --no-audit --no-fund
 python3 chuan_bi_apk.py web

@@ -16,13 +16,13 @@ FONTS = [("barlow-condensed", ["600", "700"]), ("be-vietnam-pro", ["400", "500",
 NEN = (238, 241, 246)          # màu nền trang (--bg)
 
 
-def lam_web(app, html):
+def lam_web(app, html, ten):
     if WWW.exists():
         shutil.rmtree(WWW)
     (WWW / "fonts").mkdir(parents=True)
     css = []
-    for ten, weights in FONTS:
-        goc = HERE / "node_modules" / "@fontsource" / ten
+    for font, weights in FONTS:
+        goc = HERE / "node_modules" / "@fontsource" / font
         for w in weights:
             for blk in re.findall(r"@font-face\s*{[^}]*}", (goc / f"{w}.css").read_text(encoding="utf-8")):
                 m = re.search(r"url\(\./files/([^)]+?\.woff2)\)", blk)
@@ -34,6 +34,9 @@ def lam_web(app, html):
     s = re.sub(r'<link href="https://fonts\.googleapis\.com[^>]*>', '<link rel="stylesheet" href="fonts.css">', s)
     s = re.sub(r"@import url\('https://fonts\.googleapis\.com[^)]*\);", "", s)
     assert "fonts.googleapis" not in s, "còn liên kết Google Fonts"
+    # tên hiển thị của bản Android (tiêu đề trang, thanh tên, tiêu đề chính, chân trang)
+    s, n = re.subn(r"Mô phỏng tính nhiệt lượng", ten, s)
+    print(f"đổi tên hiển thị thành '{ten}':", n, "chỗ")
     (WWW / "index.html").write_text(s, encoding="utf-8")
     print("www/ sẵn sàng:", len(css), "khối @font-face")
 
@@ -95,6 +98,6 @@ if __name__ == "__main__":
     ap.add_argument("--app", default="AGVC_MoPhongTinhNhietLuong")
     ap.add_argument("--html", default="tinh_nhiet_luong.html")
     ap.add_argument("--version", default="1.0")
-    ap.add_argument("--ten", default="Tính nhiệt lượng")
+    ap.add_argument("--ten", default="HVAC-Calculator")
     a = ap.parse_args()
-    lam_web(a.app, a.html) if a.buoc == "web" else lam_android(a.app, a.version, a.ten)
+    lam_web(a.app, a.html, a.ten) if a.buoc == "web" else lam_android(a.app, a.version, a.ten)

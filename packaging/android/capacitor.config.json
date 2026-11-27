@@ -1,6 +1,6 @@
 {
   "appId": "vn.edu.agvc.tinhnhietluong",
-  "appName": "Tính nhiệt lượng",
+  "appName": "HVAC-Calculator",
   "webDir": "www",
   "android": {
     "backgroundColor": "#eef1f6"
