@@ -46,6 +46,6 @@ Mô phỏng động phân bố vận tốc và nhiệt độ không khí trong p
 - `pip install -r requirements.txt` rồi `streamlit run app.py --server.port 8533`.
 
 ## Bản Android (.apk)
-Trên điện thoại và máy tính bảng (màn hình hẹp hơn 1100 px hoặc màn hình cảm ứng đến 1400 px) giao diện chia **4 tab** ở đầu trang: **Thông số** (kích thước phòng, bảng tính tải lạnh) → **Máy lạnh** (kiểu dàn lạnh, số lượng, công suất, đặc điểm kiểu máy) → **Mô phỏng** (hình mô phỏng, quạt – cánh hướng gió, nhiệt độ cài đặt, hiển thị) → **Thông tin** (giới thiệu, tác giả, bài thực hành). Nút *Tiếp* cuối tab 1, 2 chuyển sang bước sau; ứng dụng nhớ tab đang mở. Máy tính để bàn giữ giao diện một trang như cũ.
+Trên điện thoại và máy tính bảng (màn hình hẹp hơn 1100 px hoặc màn hình cảm ứng đến 1400 px) giao diện chia **4 tab** ở đầu trang: **Thông số** (kích thước phòng, bảng tính tải lạnh) → **Máy lạnh** (kiểu dàn lạnh, số lượng, công suất, đặc điểm kiểu máy) → **Mô phỏng** (hình mô phỏng, quạt – cánh hướng gió, nhiệt độ cài đặt, hiển thị) → **Thực hành** (tên app, tác giả, bài thực hành gợi ý). Nút *Tiếp* cuối tab 1, 2 chuyển sang bước sau; ứng dụng nhớ tab đang mở. Máy tính để bàn giữ giao diện một trang như cũ.
 
 Ứng dụng có bản cài cho điện thoại / máy tính bảng Android 7.0 trở lên, chạy không cần Internet. Cách xuất file `.apk`: xem [`packaging/android/HUONG_DAN_ANDROID.md`](../packaging/android/HUONG_DAN_ANDROID.md).
