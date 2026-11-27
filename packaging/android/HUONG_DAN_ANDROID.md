@@ -6,8 +6,8 @@ nhúng sẵn, **không cần Internet**.
 
 ## Xuất file cài trên GitHub (khuyên dùng)
 Kho **AGVC-PhanMem** → tab **Actions** → **Xuất bộ cài Android** → **Run workflow** → nhập phiên bản → Run.
-Khoảng 5 – 10 phút sau, tải `AGVC_MoPhongTinhNhietLuong_Android_<phiên bản>.apk` ở mục **Artifacts**
-(hoặc ở **Releases** nếu tick *Phát hành lên Releases*).
+Khoảng 5 – 10 phút sau, tải `AGVC_MoPhongTinhNhietLuong_Android_<phiên bản>.apk` ở mục **Releases** → *AGVC Android v<phiên bản>*
+(bỏ tick *Phát hành lên Releases* thì file nằm ở mục **Artifacts** – lưu 7 ngày, không tải lên được khi hết hạn mức Artifact).
 
 ## Tự dựng trên máy
 Cần Node 22+, JDK 21, Android SDK (biến `ANDROID_HOME`), Python 3 + Pillow:
