@@ -1,0 +1,16 @@
+{
+  "name": "agvc-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Đóng gói ứng dụng AGVC chạy bằng HTML thành file cài Android (.apk) bằng Capacitor",
+  "scripts": {
+    "build": "bash build_apk.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@fontsource/barlow-condensed": "5.3.0",
+    "@fontsource/be-vietnam-pro": "5.3.0"
+  }
+}

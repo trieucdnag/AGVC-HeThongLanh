@@ -1,0 +1,8 @@
+{
+  "appId": "vn.edu.agvc.tinhnhietluong",
+  "appName": "Tính nhiệt lượng",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#eef1f6"
+  }
+}
