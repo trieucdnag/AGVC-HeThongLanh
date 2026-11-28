@@ -61,7 +61,8 @@ APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiC
         "AGVC_MoPhongThietBiDienTuLanh": "MoPhongThietBiDienTuLanh",
         "AGVC_MoPhongTinhNhietLuong": "MoPhongTinhNhietLuong",
         "AGVC_MoPhongDienNangAC": "MoPhongDienNangAC",
-        "AGVC_MoPhongSuaChuaSA": "MoPhongSuaChuaSA"}
+        "AGVC_MoPhongSuaChuaSA": "MoPhongSuaChuaSA",
+        "AGVC_MoPhongVRFToshiba": "MoPhongVRFToshiba"}
 TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang",
        "MoPhongAC_Inverter": "Mo phong AC Inverter", "MoPhongKhoLanh": "Mo phong kho lanh",
        "MoPhongHapThu": "Mo phong chiller hap thu", "MoPhongVRV": "Mo phong VRV",
@@ -89,7 +90,8 @@ TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai 
        "MoPhongThietBiDienTuLanh": "Mo phong thiet bi dien tu lanh",
        "MoPhongTinhNhietLuong": "Mo phong tinh nhiet luong",
        "MoPhongDienNangAC": "Mo phong dien nang may lanh",
-       "MoPhongSuaChuaSA": "Mo phong sua chua may dieu hoa SA"}
+       "MoPhongSuaChuaSA": "Mo phong sua chua may dieu hoa SA",
+       "MoPhongVRFToshiba": "Mo phong VRF Toshiba"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
 # Mỗi ứng dụng một bộ cài riêng: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
@@ -135,6 +137,7 @@ GOI = {
     "mo-phong-tinh-nhiet-luong": _goi("AGVC_MoPhongTinhNhietLuong", "AGVC Mo phong tinh nhiet luong"),
     "mo-phong-dien-nang-ac": _goi("AGVC_MoPhongDienNangAC", "AGVC Mo phong dien nang may lanh"),
     "mo-phong-sua-chua-sa": _goi("AGVC_MoPhongSuaChuaSA", "AGVC Mo phong sua chua may dieu hoa SA"),
+    "mo-phong-vrf-toshiba": _goi("AGVC_MoPhongVRFToshiba", "AGVC Mo phong VRF Toshiba"),
 }
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.

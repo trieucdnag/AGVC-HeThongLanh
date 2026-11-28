@@ -1,0 +1,28 @@
+AGVC – MÔ PHỎNG HỆ THỐNG VRF TOSHIBA SUPER MMS (R410A)
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Phần mềm mô phỏng theo thời gian hệ thống điều hòa không khí VRF Toshiba Super Modular Multi System R410A:
+hệ thống lạnh (1 – 4 module dàn nóng, mỗi module 2 máy nén inverter, van 4 ngả, PMV, tối đa 8 dàn lạnh,
+làm lạnh / sưởi, xung đột chế độ), hệ thống điện (nguồn 3 pha từng module – chỉnh lưu – DC bus – IPM,
+nguồn 1 pha dàn lạnh, dòng điện từng máy nén), hệ thống điều khiển (dây U1…U6, A-B, remote, điều khiển
+trung tâm, cấm thao tác), cấu hình – thiết kế theo Design Manual (giới hạn ống, gas bổ sung, nồng độ giới hạn),
+11 sự cố có mã lỗi. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng VRF Toshiba" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong VRF Toshiba" → file "AGVC - Mo phong VRF Toshiba.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8536).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng VRF Toshiba (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong VRF Toshiba/AGVC" MoPhongVRFToshiba --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8536
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
