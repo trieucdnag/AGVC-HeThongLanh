@@ -66,6 +66,14 @@ nav.tabs button.act{background:var(--panel);color:var(--ink);border-color:var(--
 .ob.run .f2,.ob.run .f3{fill:color-mix(in srgb,var(--ok) 22%,var(--soft))}
 .fe{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:3 3}.fe.on{stroke:var(--ok);animation:flow 1.2s linear infinite}
 .flb{font-size:20px;font-weight:700}
+.yj .f1,.yj .f2,.yj .f3{fill:#2d3b42;stroke:#11191d;stroke-width:.5}
+.hd .f1{fill:#5b6b73;stroke:#11191d;stroke-width:.6}.hd .f2,.hd .f3{fill:#3a474e;stroke:#11191d;stroke-width:.6}
+.df .f1{fill:var(--panel);stroke:var(--ink);stroke-width:.7}.df .f2,.df .f3{fill:var(--soft);stroke:var(--ink);stroke-width:.5}
+.duct{fill:none;stroke:#3b4a52;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.duct2{fill:none;stroke:light-dark(#dfe7ea,#4b5d66);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.air{fill:none;stroke:#4aa8e0;stroke-width:2.2;stroke-dasharray:4 7;stroke-linecap:round;opacity:0}.air.on{opacity:1;animation:flow 1.1s linear infinite}.air.hot{stroke:#e8743b}
+.dfa{opacity:0}.dfa.on{opacity:.85;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+#bBr select{min-height:32px;font-size:14px}
 .bsel .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.bsel .btns button{min-height:38px;padding:4px 0;font-size:13px}.bsel .btns button:disabled{opacity:.4}
 main{padding:0 max(3vw,14px) 30px}
 .tab{display:none;background:var(--panel);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:14px}
@@ -167,8 +175,8 @@ footer{padding:0 max(3vw,14px) 26px;font-size:12.5px;color:var(--mute);max-width
 <div class="codes" id="codes"></div>
 
 <nav class="tabs" id="tabs">
-  <button type="button" data-t="lanh">Hệ thống lạnh</button>
   <button type="button" data-t="toanha">Mô phỏng tòa nhà</button>
+  <button type="button" data-t="lanh">Hệ thống lạnh</button>
   <button type="button" data-t="dien">Hệ thống điện</button>
   <button type="button" data-t="dieukhien">Hệ thống điều khiển</button>
   <button type="button" data-t="cauhinh">Cấu hình &amp; thiết kế</button>
@@ -196,11 +204,12 @@ footer{padding:0 max(3vw,14px) 26px;font-size:12.5px;color:var(--mute);max-width
 
 <section class="tab" id="t-toanha">
   <div class="bld">
-    <div class="fig" id="figBld"></div>
+    <div><div class="fig" id="figBld"></div>
+      <div class="legend"><span><i style="background:#2d3b42"></i>Bộ chia gas Y-joint / đầu chia header</span><span><i style="background:var(--sg)"></i>Ống gas</span><span><i style="background:var(--liq)"></i>Ống lỏng</span><span><i style="background:#3b4a52"></i>Ống gió – miệng gió (dàn lạnh nối ống gió)</span><span><i style="background:#4aa8e0"></i>Gió lạnh cấp</span><span>Nét đứt: dây remote · ≈ : lược bớt các tầng giữa</span></div></div>
     <div>
       <div class="card bsel"><h3>Dàn lạnh đang chọn</h3><div id="bSel" class="note" style="color:var(--ink)"></div>
         <div class="btns" id="bBtn"></div></div>
-      <div class="card" style="margin-top:12px"><h3>Theo tầng</h3><div class="scroll"><table id="tbFl"></table></div></div>
+      <div class="card" style="margin-top:12px"><h3>Theo tầng</h3><div class="scroll"><table id="tbFl"></table></div><div id="bBr" style="margin-top:10px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px"></div></div>
       <div class="card" style="margin-top:12px"><h3>Chênh cao theo vị trí lắp</h3><ul class="checks" id="bH"></ul><button id="applyH" style="margin-top:8px">Đưa H1, H2 vào tab Cấu hình</button></div>
     </div>
   </div>
@@ -303,12 +312,15 @@ const MODE={cool:'Làm lạnh',heat:'Sưởi',fan:'Quạt'}, FAN={A:'Auto',H:'Ca
 const S={ci:16,hp:true,power:true,To:33,V:400,speed:10,fault:'none',t:0,lock:0,
  iu:[{name:'Phòng họp 8F',type:'U4',size:'036',Q:9.5,on:true,mode:'cool',set:24,fan:'A',Tr:30.5,floor:8},
   {name:'Phòng đào tạo 8F',type:'DB',size:'048',Q:12,on:true,mode:'cool',set:25,fan:'A',Tr:31,floor:8},
+  {name:'Phòng họp nhỏ 8F',type:'U4',size:'018',Q:4.5,on:true,mode:'cool',set:25,fan:'A',Tr:30.5,floor:8},
   {name:'P. Giám đốc',type:'K',size:'018',Q:4.2,on:true,mode:'cool',set:24,fan:'M',Tr:30,floor:7},
-  {name:'Văn phòng 7F',type:'U4',size:'024',Q:6,on:true,mode:'cool',set:25,fan:'A',Tr:30,floor:7},
+  {name:'Văn phòng 7F',type:'SP',size:'018',Q:4.8,on:true,mode:'cool',set:25,fan:'A',Tr:30,floor:7},
   {name:'Văn phòng 2A',type:'U4',size:'024',Q:5.5,on:true,mode:'cool',set:25,fan:'H',Tr:29.5,floor:2},
   {name:'Văn phòng 2B',type:'U4',size:'027',Q:6.5,on:true,mode:'cool',set:25,fan:'A',Tr:30,floor:2},
+  {name:'Văn phòng 2C',type:'U4',size:'018',Q:4.5,on:true,mode:'cool',set:25,fan:'A',Tr:30,floor:2},
   {name:'Sảnh',type:'U4',size:'036',Q:9,on:true,mode:'cool',set:26,fan:'A',Tr:31,floor:1},
-  {name:'Lễ tân',type:'K',size:'012',Q:2.6,on:false,mode:'cool',set:26,fan:'L',Tr:31,floor:1}],
+  {name:'Lễ tân',type:'SP',size:'012',Q:2.6,on:false,mode:'cool',set:26,fan:'L',Tr:31,floor:1}],
+ branch:{},
  pipe:{La:85,Le:105,Li:32,Lm:45,Lo:6,H1:28,H2:24.5,H3:0,vol:220,liq:[40,55,25,30,0,0]},
  R:{sys:null,mods:[],Te:31,Tc:31,TD:31,TS:31,SH:0,Pd:2,Ps:2,lim:1,tdT:0,trip:'',LF:0,Qdel:0,Rq:0,codes:[],msg:''}};
 const initIU=u=>Object.assign(u,{I:0,th:false,d:0,pmv:0,q:0,req:0,st:'off',code:'',ton:u.on?0:1e9,comm:true,ff:1,cur:0});
@@ -741,22 +753,23 @@ function isoBox(pr,x,y,z,w,d,h,cls,id,extra){
  return `<g class="${cls||''}"${id?` id="${id}"`:''}${extra||''}><polygon class="f2" points="${lf}"/><polygon class="f3" points="${rf}"/><polygon class="f1" points="${top}"/>`;
 }
 function buildBld(){
- const IU=S.iu,M=mods(),sc=22,c=0.866,W=12,D=8,ox=200,gap=252,top=200;
+ const IU=S.iu,M=mods(),sc=30,c=0.866,W=12,D=8,ox=270,gap=335,top=240;
  const floors=[...new Set(IU.map(u=>u.floor))].sort((a,b)=>b-a),nf=floors.length;
- const Xr=ox+W*c*sc+36,VW=800,VH=top+nf*gap+30;
+ const Xr=ox+W*c*sc+40,VW=1000,VH=top+nf*gap+20;
  const prj=(oX,oY)=>(x,y,z)=>[oX+(x-y)*c*sc,oY+(x+y)*0.5*sc-z*sc];
- const off=p=>[p[0],p[1]+6];
+ const off=p=>[p[0],p[1]+7];
  let s=`<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Mô phỏng hệ thống VRF trên tòa nhà">`;
  // mái: các module dàn nóng
- const rp=prj(Xr+21,48),Rt=rp(0.2,1.3,0);
+ const rp=prj(Xr+1.1*c*sc,86),Rt=rp(0.2,1.3,0);
  let roof='';
  M.forEach((hp,k)=>{const x=0.7+k*1.2;
   roof+=isoBox(rp,x,0.5,0,1.0,0.8,1.9,'ob',`bo${k}`)+(()=>{const q=rp(x,0.5,1.9);return `<ellipse class="fe" id="bof${k}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" rx="10" ry="5.5"/>`;})()+`</g>`;
   const a=rp(x,0.9,0.05),b=rp(x,1.3,0);
-  s+=P(`bDg${k}`,[b,a],'sg','dis',true,{m:k},4)+P(`bDl${k}`,[off(a),off(b)],'liq','liq',true,{m:k},3);});
+  s+=P(`bDg${k}`,[b,a],'sg','dis',true,{m:k},4)+P(`bDl${k}`,[off(a),off(b)],'liq','liq',true,{m:k},3);
+  if(k>0)roof+=`<rect x="${(b[0]-5).toFixed(1)}" y="${(b[1]-3).toFixed(1)}" width="10" height="6" rx="2" fill="#2d3b42"/><rect x="${(b[0]-4).toFixed(1)}" y="${(b[1]+4).toFixed(1)}" width="8" height="5" rx="2" fill="#2d3b42"/>`;});
  const xl=0.7+(M.length-1)*1.2;
  s+=P('bHg',[Rt,rp(xl,1.3,0)],'sg','dis',true,'sys',4)+P('bHl',[off(rp(xl,1.3,0)),[Rt[0]+8,Rt[1]+6]],'liq','liq',true,'sys',3);
- s+=`<text class="lb b" x="${(rp(xl+0.8,0,1.9)[0]+8).toFixed(0)}" y="${(rp(xl+0.8,0,1.9)[1]).toFixed(0)}">Dàn nóng ${M.length} module</text><text class="lb s" x="${(rp(xl+0.8,0,1.9)[0]+8).toFixed(0)}" y="${(rp(xl+0.8,0,1.9)[1]+14).toFixed(0)}">${modelName()}</text>`;
+ s+=`<text class="lb b" x="${(rp(xl+0.8,0,1.9)[0]+8).toFixed(0)}" y="${(rp(xl+0.8,0,1.9)[1]).toFixed(0)}">Dàn nóng ${M.length} module</text><text class="lb s" x="${(rp(xl+0.8,0,1.9)[0]+8).toFixed(0)}" y="${(rp(xl+0.8,0,1.9)[1]+14).toFixed(0)}">${modelName()}</text><text class="lb s" x="${(rp(xl+0.8,0,1.9)[0]+8).toFixed(0)}" y="${(rp(xl+0.8,0,1.9)[1]+28).toFixed(0)}">Nối dàn nóng: T-joint RBM-BT13E</text>`;
  // trục ống đứng
  const lastOy=top+(nf-1)*gap, Ebot=prj(ox,lastOy)(W-0.3,1,0);
  s+=P('bRg',[[Xr,Ebot[1]],[Xr,Rt[1]]],'sg','dis',true,'sys',5)+P('bRl',[[Xr+8,Rt[1]+6],[Xr+8,Ebot[1]+6]],'liq','liq',true,'sys',4);
@@ -766,34 +779,55 @@ function buildBld(){
   if(i>0&&floors[i-1]-f>1){const yb=oy-26;s+=`<path d="M${Xr-9} ${yb+5} L${Xr+17} ${yb-3} M${Xr-9} ${yb+11} L${Xr+17} ${yb+3}" stroke="var(--panel)" stroke-width="5"/><path d="M${Xr-9} ${yb+5} L${Xr+17} ${yb-3} M${Xr-9} ${yb+11} L${Xr+17} ${yb+3}" stroke="var(--ink)" stroke-width="1.2"/>`;}
   let g=isoBox(pr,W/2,D/2,-0.4,W,D,0.4,'slab')+'</g>';
   const lb=pr(0,D,0);g+=`<text class="flb" x="${(lb[0]-6).toFixed(0)}" y="${(lb[1]+26).toFixed(0)}">${f}F</text>`;
-  const pos=us.map(([u,k],j)=>[1.9+(W-4.4)*(j+0.5)/n, n>=3?(j%2?5.0:3.4):4.0]);
-  const E=pr(W-0.3,1,0), xs=pos.map(p=>p[0]), hdr=n>=3, H=[hdr?(Math.min(...xs)+Math.max(...xs))/2:Math.min(...xs),1];
-  // ống tầng: gas (chiều làm lạnh: về trục), lỏng (từ trục ra)
-  const main=[pr(H[0],1,0),pr(W-0.3,1,0),[Xr,E[1]]];
+  const pos=us.map(([u,k],j)=>[n===1?6:n===2?(j?8.6:3.4):2.1+(W-4.2)*j/(n-1), n===1?4.2:(j%2?5.6:3.0)]);
+  const E=pr(W-0.3,1,0), xs=pos.map(p=>p[0]), hdr=(S.branch[f]||(n>=3?'H':'Y'))==='H';
+  const fq=(a)=>a.map(v=>v.toFixed(1)).join(' ');
+  const yjoint=(x,y)=>isoBox(pr,x,y,0.02,0.6,0.16,0.14,'yj')+'</g>'+`<g transform="translate(0,6)">`+isoBox(pr,x,y,0.02,0.5,0.12,0.1,'yj')+'</g></g>';
+  // bộ chia gas trên trục đứng (trừ tầng thấp nhất – co)
+  if(i<nf-1)s+=`<rect x="${Xr-3.5}" y="${E[1]-10}" width="7" height="20" rx="2" fill="#2d3b42"/><rect x="${Xr+4.8}" y="${E[1]-4}" width="6.4" height="18" rx="2" fill="#2d3b42"/>`;
+  let Hx,L,outs=[];
+  if(hdr){L=0.5+0.45*n;Hx=(Math.min(...xs)+Math.max(...xs))/2;outs=xs.map((x,j)=>Hx-L/2+0.25+0.45*j+0.0);}
+  // ống chính trong tầng: gas về trục, lỏng từ trục ra
+  const st=hdr?Hx+L/2:Math.min(...xs);
+  const main=[pr(st,1,0),pr(W-0.3,1,0),[Xr,E[1]]];
   g+=P(`bFg${f}`,main,'sg','dis',true,{fl:f},4)+P(`bFl${f}`,[[Xr+8,E[1]+6],...main.slice(0,2).reverse().map(off)],'liq','liq',true,{fl:f},3);
   us.forEach(([u,k],j)=>{const [x,y]=pos[j],bx=IUBOX[u.type]||[1,1,.3];
-   const pts=hdr?[pr(x,y-bx[1]/2,0.1),pr(x,2.1,0),pr(H[0],1,0)]:[pr(x,y-bx[1]/2,0.1),pr(x,1,0)];
-   g+=P(`bBg${k}`,pts,'sg','dis',true,{iu:k},3.4)+P(`bBl${k}`,pts.slice().reverse().map(off),'liq','liq',true,{iu:k},2.6);
-   if(!hdr&&j>0){const q=pr(x,1,0);g+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="var(--ink)"/>`;}});
-  if(hdr){g+=isoBox(pr,H[0],1,0,0.7,0.35,0.3,'')+'</g>';const q=pr(H[0]+0.5,0.6,0.3);g+=`<text class="lb s" x="${(q[0]+6).toFixed(0)}" y="${q[1].toFixed(0)}">Header</text>`;}
-  else{const q=pr(H[0],1,0);g+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="var(--ink)"/>`;}
-  // dàn lạnh, remote
+   const pts=hdr?[pr(x,y-bx[1]/2,0.1),pr(x,2.1,0),pr(outs[j],1.4,0),pr(outs[j],1.1,0)]:[pr(x,y-bx[1]/2,0.1),pr(x,1,0)];
+   g+=P(`bBg${k}`,pts,'sg','dis',true,{iu:k},3.4)+P(`bBl${k}`,pts.slice().reverse().map(off),'liq','liq',true,{iu:k},2.6);});
+  // bộ chia gas (Y-joint) hoặc đầu chia (header)
+  if(hdr){g+=isoBox(pr,Hx,1,0.02,L,0.26,0.22,'hd')+'</g>'+`<g transform="translate(0,6)">`+isoBox(pr,Hx,1,0.02,L-0.1,0.18,0.16,'hd')+'</g></g>';}
+  else xs.slice().sort((a,b)=>a-b).slice(1).forEach(x=>{g+=yjoint(x,1);});
+  g+=`<text class="lb s" x="${(Xr+20).toFixed(0)}" y="${(E[1]+5).toFixed(0)}">Tầng ${f}: ${hdr?'đầu chia (header)':'bộ chia gas (Y-joint)'}</text>`;
+  // dàn lạnh, ống gió, miệng gió, remote
   let labels='';
-  us.forEach(([u,k],j)=>{const [x,y]=pos[j],bx=IUBOX[u.type]||[1,1,.3],z=0.12;
+  us.forEach(([u,k],j)=>{const [x,y]=pos[j],bx=IUBOX[u.type]||[1,1,.3],z=0.12,duct=u.type==='DB'||u.type==='SP';
+   let rx=x-0.9,ry=y+1.2;
+   if(duct){rx=x-1.3;ry=y-0.7;
+    const yd=y+0.95,dfs=[[x-1.75,yd],[x+1.75,yd]];if(+u.size>=36)dfs.push([x,y+1.85]);
+    dfs.forEach(([xd,ydd],m)=>{
+     const path=m<2?[pr(x+(m?0.35:-0.35),y+bx[1]/2,0.25),pr(x+(m?0.35:-0.35),ydd,0.25),pr(xd+(m?-0.62:0.62),ydd,0.25)]:[pr(x,y+bx[1]/2,0.25),pr(x,ydd-0.18,0.25)];
+     const d='M'+path.map(fq).join(' L');
+     g+=isoBox(pr,xd,ydd,0.02,1.25,0.32,0.06,'df')+'</g>';
+     const t1=pr(xd-0.5,ydd-0.06,0.08),t2=pr(xd+0.5,ydd-0.06,0.08),t3=pr(xd-0.5,ydd+0.06,0.08),t4=pr(xd+0.5,ydd+0.06,0.08);
+     g+=`<path d="M${fq(t1)} L${fq(t2)} M${fq(t3)} L${fq(t4)}" stroke="var(--ink)" stroke-width=".8"/>`;
+     const c0=pr(xd,ydd+0.3,0.08);g+=`<path class="dfa" data-k="${k}" d="M${(c0[0]-10).toFixed(1)} ${(c0[1]+3).toFixed(1)} l-4 6 M${c0[0].toFixed(1)} ${(c0[1]+4).toFixed(1)} l0 7 M${(c0[0]+10).toFixed(1)} ${(c0[1]+3).toFixed(1)} l4 6" stroke="#4aa8e0" stroke-width="1.6" fill="none"/>`;
+     g+=`<path class="duct" d="${d}"/><path class="duct2" d="${d}"/><path class="air" data-k="${k}" d="${d}"/>`;});}
    g+=isoBox(pr,x,y,z,bx[0],bx[1],bx[2],'bu',`bu${k}`,` data-i="${k}"`);
    const t=pr(x,y,z+bx[2]);g+=`<ellipse class="fe" id="bfe${k}" cx="${t[0].toFixed(1)}" cy="${t[1].toFixed(1)}" rx="${(bx[0]*5).toFixed(1)}" ry="${(bx[0]*2.8).toFixed(1)}"/></g>`;
-   const rx=x-0.9,ry=y+1.2,r1=pr(rx,ry,0.5),u1=pr(x-bx[0]/2,y+bx[1]/2,z+bx[2]/2);
-   g+=`<path d="M${r1[0].toFixed(1)} ${r1[1].toFixed(1)} L${u1[0].toFixed(1)} ${u1[1].toFixed(1)}" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3" fill="none"/>`+isoBox(pr,rx,ry,0,0.28,0.14,0.5,'')+'</g>';
+   const r1=pr(rx,ry,0.5),u1=pr(x-bx[0]/2,y+(duct?-bx[1]/2:bx[1]/2),z+bx[2]/2);
+   g+=`<path d="M${fq(r1)} L${fq(u1)}" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3" fill="none"/>`+isoBox(pr,rx,ry,0,0.28,0.14,0.5,'')+'</g>';
    const tl=pr(x,y,z+bx[2]+0.2);
    labels+=`<text class="lb b" x="${tl[0].toFixed(0)}" y="${(tl[1]-22).toFixed(0)}" text-anchor="middle">${esc(u.name.length>16?u.name.slice(0,15)+'…':u.name)}</text><text class="lb s" id="bt${k}" x="${tl[0].toFixed(0)}" y="${(tl[1]-9).toFixed(0)}" text-anchor="middle">–</text>`;});
   // bàn làm việc (minh họa)
-  [[2.6,7.25],[6.2,7.25],[9.6,7.25]].forEach(([x,y])=>{g+=isoBox(pr,x,y,0,2.2,0.9,0.75,'dk')+'</g>';});
+  [[1.4,7.1,1.8,0.8]].forEach(([x,y,w,d])=>{g+=isoBox(pr,x,y,0,w,d,0.75,'dk')+'</g>';});
   body+=g+labels;});
- s+=body+`<text class="lb s" x="12" y="${VH-10}">● Y-joint (nhánh rẽ chữ Y) · ống xanh: ống gas · ống cam: ống lỏng · nét đứt: dây remote · ≈ : lược bớt các tầng giữa</text></svg>`;
+ s+=body+'</svg>';
  $('#figBld').innerHTML=s;
+ $('#bBr').innerHTML='<b style="grid-column:span 2">Kiểu rẽ nhánh từng tầng</b>'+floors.map(f=>{const n=IU.filter(u=>u.floor===f).length,v=S.branch[f]||(n>=3?'H':'Y');return `<span>${f}F</span><select data-fl="${f}"><option value="Y"${v==='Y'?' selected':''}>Bộ chia gas (Y-joint)</option><option value="H"${v==='H'?' selected':''}>Đầu chia (header)</option></select>`;}).join('');
  if(selIU>=IU.length)selIU=0;
  $('#bBtn').innerHTML=`<button class="onoff" data-a="on" style="grid-column:span 2;font-weight:700">BẬT/TẮT</button><button data-a="mode">MODE</button><button data-a="fan">QUẠT</button><button data-a="dn">▼</button><button data-a="up">▲</button><button data-a="chk" style="grid-column:span 2">CHECK</button>`;
 }
+$('#bBr').addEventListener('change',e=>{const f=e.target.dataset.fl;if(f){S.branch[+f]=e.target.value;buildBld();update();}});
 $('#figBld').addEventListener('click',e=>{const g=e.target.closest('.bu');if(!g)return;selIU=+g.dataset.i;updBld();});
 $('#bBtn').addEventListener('click',e=>{const b=e.target.closest('button');if(b)remoteAct(b.dataset.a,selIU);});
 function updBld(){
@@ -801,6 +835,7 @@ function updBld(){
  S.iu.forEach((u,i)=>{const g=document.getElementById('bu'+i);if(!g)return;
   g.setAttribute('class','bu '+u.st+(i===selIU?' sel':''));
   const fe=document.getElementById('bfe'+i);if(fe)fe.classList.toggle('on',!!u.fanOn&&S.power);
+  document.querySelectorAll(`#figBld [data-k="${i}"]`).forEach(el=>{el.classList.toggle('on',!!u.fanOn&&S.power);el.classList.toggle('hot',S.R.sys==='heat'&&u.st==='run');if(el.classList.contains('dfa'))el.style.stroke=(S.R.sys==='heat'&&u.st==='run')?'#e8743b':(u.st==='run'?'#4aa8e0':'#9fb3bc');});
   const t=document.getElementById('bt'+i);if(t)t.textContent=`${f1(u.Tr)} °C · ${STN[u.st]}${u.code?' '+u.code:''}`;});
  R.mods.forEach((m,k)=>{const g=document.getElementById('bo'+k);if(g)g.classList.toggle('run',m.af>0);const f=document.getElementById('bof'+k);if(f)f.classList.toggle('on',m.fan>0);});
  const u=S.iu[selIU];
@@ -880,11 +915,11 @@ $('#allOn').addEventListener('click',()=>{S.iu.forEach(u=>{if(!u.on){u.on=true;u
 $('#allOff').addEventListener('click',()=>{S.iu.forEach(u=>u.on=false);addLog('Trung tâm → tất cả: TẮT');update();});
 $('#lock').addEventListener('change',e=>{S.lock=+e.target.value;addLog('Trung tâm: cấm thao tác mức '+S.lock);update();});
 // tab: nút bấm (trong iframe srcdoc của Streamlit, liên kết # không dùng được)
-const TABS=['lanh','toanha','dien','dieukhien','cauhinh'];
-function showTab(t){if(!TABS.includes(t))t='lanh';TABS.forEach(x=>{$('#t-'+x).classList.toggle('act',x===t);document.querySelector(`#tabs [data-t="${x}"]`).classList.toggle('act',x===t);});
+const TABS=['toanha','lanh','dien','dieukhien','cauhinh'];
+function showTab(t){if(!TABS.includes(t))t='toanha';TABS.forEach(x=>{$('#t-'+x).classList.toggle('act',x===t);document.querySelector(`#tabs [data-t="${x}"]`).classList.toggle('act',x===t);});
  try{if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);}catch(e){}}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){e.preventDefault();showTab(b.dataset.t);}});
-let tab0='lanh';try{tab0=location.hash.slice(1)||'lanh';}catch(e){}
+let tab0='toanha';try{tab0=location.hash.slice(1)||'toanha';}catch(e){}
 
 /* ---------- Vòng lặp ---------- */
 rebuildAll();showTab(tab0);addLog('Hệ thống đang chạy – mô phỏng từ trạng thái phòng nóng');

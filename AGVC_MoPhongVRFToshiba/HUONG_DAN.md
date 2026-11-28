@@ -4,7 +4,7 @@
 
 ![](../docs/images/sodo_mophong_vrf_toshiba.png)
 
-Mô phỏng theo thời gian hệ thống điều hòa không khí VRF **Toshiba Super Modular Multi System (S-MMS)** môi chất **R410A**, gồm ba phần: **hệ thống lạnh**, **hệ thống điện** và **hệ thống điều khiển**, cùng phần **cấu hình – thiết kế** lấy số liệu theo *Design Manual Toshiba Super MMS R410A* (model, công suất, số dàn lạnh tối đa, mã công suất, giới hạn đường ống, nạp gas bổ sung, dây nguồn – cầu chì, dây tín hiệu). Mô phỏng chạy ngay trong trình duyệt (×1, ×10, ×30, ×60), mở ra ở trạng thái đang kéo nhiệt các phòng; cấu hình mặc định theo sơ đồ tài liệu: dàn nóng 32 HP (4 module 8 HP) trên mái, 8 dàn lạnh ở tầng 1, 2, 7, 8.
+Mô phỏng theo thời gian hệ thống điều hòa không khí VRF **Toshiba Super Modular Multi System (S-MMS)** môi chất **R410A**, gồm ba phần: **hệ thống lạnh**, **hệ thống điện** và **hệ thống điều khiển**, cùng phần **cấu hình – thiết kế** lấy số liệu theo *Design Manual Toshiba Super MMS R410A* (model, công suất, số dàn lạnh tối đa, mã công suất, giới hạn đường ống, nạp gas bổ sung, dây nguồn – cầu chì, dây tín hiệu). Mô phỏng chạy ngay trong trình duyệt (×1, ×10, ×30, ×60), mở ra ở trạng thái đang kéo nhiệt các phòng; cấu hình mặc định theo sơ đồ tài liệu: dàn nóng 32 HP (4 module 8 HP) trên mái, 10 dàn lạnh ở tầng 1, 2, 7, 8 (có dàn lạnh nối ống gió).
 
 Đặc tính nhiệt động (áp suất bão hòa R410A gần đúng, COP, độ quá nhiệt, nhiệt độ đẩy), ký hiệu cảm biến và mã lỗi là mô hình gần đúng / tham khảo phục vụ giảng dạy – đối chiếu tài liệu service khi sửa chữa thực tế.
 
@@ -40,11 +40,12 @@ Nguồn hệ thống, nhiệt độ ngoài trời, điện áp nguồn dàn nón
 - Xếp tầng công suất: Master chạy trước, thêm Slave khi tải tăng; máy nén thứ 2 của module chạy khi tải module > 55 %; chống khởi động lại 180 s.
 - Số liệu: Pd, Ps, Tc, Te, TD, TS, SH, công suất yêu cầu – cấp, tải hệ thống, EER/COP; bảng module (Hz C1, C2, quạt, PMV, Q); bảng dàn lạnh (TA, cài đặt, TC1, TC2, TCJ, xung PMV, nhu cầu, Q).
 
-## Tab Mô phỏng tòa nhà
+## Tab Mô phỏng tòa nhà (tab đầu tiên)
 ![](../docs/images/toanha_mophong_vrf_toshiba.png)
 
-- Vẽ theo sơ đồ bố trí của tài liệu (trang 4 – 5): các module dàn nóng trên mái, ống góp và ống cân bằng dầu, **trục ống đứng gas – lỏng** xuống từng tầng, ký hiệu ≈ lược bớt các tầng giữa.
-- Mỗi tầng rẽ nhánh bằng **Y-joint** (1 – 2 dàn lạnh) hoặc **header** (từ 3 dàn lạnh), dàn lạnh vẽ theo kiểu (cassette, nối ống gió, treo tường, áp trần, tủ đứng), remote và dây remote.
+- Vẽ theo sơ đồ bố trí của tài liệu (trang 4 – 5): các module dàn nóng trên mái nối bằng **T-joint RBM-BT13E**, ống góp và ống cân bằng dầu; **trục ống đứng gas – lỏng** có **bộ chia gas** rẽ xuống từng tầng; ký hiệu ≈ lược bớt các tầng giữa.
+- Mỗi tầng rẽ nhánh bằng **bộ chia gas Y-joint** (rẽ nhánh theo tuyến) hoặc **đầu chia header** (nhiều ngả từ một điểm), cả ống gas và ống lỏng; chọn kiểu cho từng tầng ở bảng *Kiểu rẽ nhánh từng tầng* (mặc định: tầng có từ 3 dàn lạnh dùng header).
+- Dàn lạnh vẽ theo kiểu (cassette, nối ống gió, âm trần mỏng, treo tường, áp trần, tủ đứng); dàn lạnh **nối ống gió** có **ống gió mềm** tới 2 – 3 **miệng gió khe** (3 miệng khi cỡ máy từ 036), luồng gió chạy trong ống và tỏa ra ở miệng gió khi quạt chạy (xanh khi làm lạnh, cam khi sưởi); mỗi dàn lạnh có remote và dây remote.
 - Màu ống, vệt chạy, chiều dòng theo chế độ làm lạnh / sưởi như tab Hệ thống lạnh; dàn lạnh đổi màu theo trạng thái (chạy, chờ, lỗi), quạt dàn nóng – dàn lạnh quay khi chạy.
 - Bấm vào dàn lạnh để xem số liệu và điều khiển (BẬT/TẮT, MODE, QUẠT, ▲▼, CHECK); bảng theo tầng; **chênh cao H1, H2 tính theo vị trí lắp** (tầng cao 3,5 m) và kiểm tra giới hạn 50 m / 30 m / 105 % – nút đưa H1, H2 sang tab Cấu hình.
 - Gán tầng cho từng dàn lạnh ở tab Cấu hình & thiết kế (cột **Tầng**).
