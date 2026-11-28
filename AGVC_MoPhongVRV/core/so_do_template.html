@@ -10,7 +10,7 @@
     --dan:#e9eef3; --dan-vien:#9fb0c0; --dan-toi:#34495e; --hop:#2b3a49; --mai:#1a2530;
     --gio-nong:#ff8787; --gio-lanh:#74c0fc; --gio-vao:#9aa8b5; --gio-hoi:#ffc078;
     --do:#ff6b6b; --xanh:#51cf66; --cam:#ffa94d; --vang:#ffd43b; --tim:#b197fc; --nut:#1f2d3a; --chon:#ffd43b;
-    --lcd:#a9d18e; --lcd-chu:#13240c;
+    --lcd:#a9d18e; --lcd-chu:#13240c; --chia:#e8823a; --chia-vien:#7a3a10; --chia-sang:#ffc48f;
   }
   :root.sang{
     --nen:#ffffff; --khung:#f8f9fa; --vien:#ced4da; --chu:#212529; --chu-mo:#5c6b7a;
@@ -19,7 +19,7 @@
     --dan:#ffffff; --dan-vien:#868e96; --dan-toi:#ced4da; --hop:#dee2e6; --mai:#f1f3f5;
     --gio-nong:#e03131; --gio-lanh:#1971c2; --gio-vao:#868e96; --gio-hoi:#e8590c;
     --do:#e03131; --xanh:#2f9e44; --cam:#e8590c; --vang:#e6a700; --tim:#7048e8; --nut:#e9ecef; --chon:#e8590c;
-    --lcd:#c5e1a5; --lcd-chu:#1b3a0f;
+    --lcd:#c5e1a5; --lcd-chu:#1b3a0f; --chia:#ef8a3c; --chia-vien:#9a4a14; --chia-sang:#ffd2a8;
   }
   html,body{margin:0;padding:0;background:transparent;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--chu);}
   .wrap{background:var(--nen);border:1px solid var(--vien);border-radius:12px;padding:6px 8px 8px;max-width:1280px;margin:0 auto;}
@@ -364,11 +364,25 @@ PH.forEach(p => veDan(PHONG[p.so]));
  * ------------------------------------------------------------------ */
 const XG = 46, XLQ = 68;      // ống gas, ống lỏng trong trục
 const RONG_C = 6, RONG_N = 3.6;
-const DY_G = 15, DY_L = 23;   // cao độ tuyến ống gas / lỏng trong trần (tính từ đỉnh tầng)
+const DY_G = 14, DY_L = 27;   // cao độ tuyến ống gas / lỏng trong trần (tính từ đỉnh tầng)
 const TUYEN = {};
-function boChia(x, yg, yl, w, nhan, nx, ny){
-  el("rect",{x:x-w/2,y:yg-6,width:w,height:yl-yg+12,rx:3,fill:"var(--hop)",stroke:"var(--dan-vien)","stroke-width":1.3});
-  el("path",{d:`M${x-w/2+3},${(yg+yl)/2} h${w/2-3} l${w/2-4},-4 M${x},${(yg+yl)/2} l${w/2-4},4`,fill:"none",stroke:"var(--chu-mo)","stroke-width":1.3});
+/* Chạc chia REFNET chữ Y (ống đồng hình phễu): đầu nhỏ = 1 cửa vào, quay về phía dàn nóng;
+   đầu loe = 2 cửa ra (đi tiếp + rẽ nhánh). (x, y): tâm đầu loe; xoay = 0 → đầu nhỏ quay sang trái, 90 → quay lên. */
+function chacY(x, y, dai, h0, h1, xoay){
+  const g = el("g", {transform:`translate(${x},${y})` + (xoay ? ` rotate(${xoay})` : "")});
+  const a = -dai, b = -dai*0.42;
+  el("path",{d:`M${a},${-h0} C${(a+b)/2},${-h0} ${(a+b)/2},${-h1} ${b},${-h1} H-1.5 Q0.6,${-h1} 0.6,${-h1+1.6} V-1.4 L-2.4,0 L0.6,1.4 V${h1-1.6} Q0.6,${h1} -1.5,${h1} H${b} C${(a+b)/2},${h1} ${(a+b)/2},${h0} ${a},${h0} Z`,
+     fill:"var(--chia)", stroke:"var(--chia-vien)", "stroke-width":0.9}, g);
+  el("path",{d:`M${a+2},${-h0+1} C${(a+b)/2},${-h0+1} ${(a+b)/2},${-h1+1.4} ${b},${-h1+1.4} H-2`,
+     fill:"none", stroke:"var(--chia-sang)", "stroke-width":1.1, "stroke-linecap":"round", opacity:0.9}, g);   // ánh kim
+  el("rect",{x:a-3.5, y:-h0-0.7, width:4, height:2*h0+1.4, rx:1, fill:"var(--chia)", stroke:"var(--chia-vien)", "stroke-width":0.9}, g); // đầu nối
+  el("line",{x1:-1.2, y1:-h1+1.8, x2:-1.2, y2:h1-1.8, stroke:"var(--chia-vien)", "stroke-width":0.6, opacity:0.6}, g);
+  return g;
+}
+/* Một bộ REFNET = 1 chạc ống gas + 1 chạc ống lỏng */
+function boChia(xg, yg, xl, yl, xoay, nhan, nx, ny){
+  chacY(xg, yg, 20, 3.4, 6.4, xoay);
+  chacY(xl, yl, 15, 2.6, 4.8, xoay);
   chu(nx, ny, nhan, {class:"nho","text-anchor":"middle",style:"font-size:9px;font-weight:700"});
 }
 for (const t of [3,2,1]){
@@ -394,7 +408,7 @@ for (const t of [3,2,1]){
     }
     o.led = el("circle",{cx:nx+7,cy:y0+34,r:2.4,fill:"var(--OFF)"});
   });
-  for (let k=1; k<=n-1; k++) boChia(xs[k-1]-2.5, yg, yl, 14, `Y${t}.${k}`, xs[k-1]+18, y0+8);
+  for (let k=1; k<=n-1; k++) boChia(xs[k-1]+0.5, yg, xs[k-1]-4.5, yl, 0, `Y${t}.${k}`, xs[k-1]+18, y0+8);
   TUYEN[t] = {seg};
 }
 // ống đứng: đoạn mái -> tầng 3 -> tầng 2 -> tầng 1; bộ chia R3, R2 trên trục
@@ -402,10 +416,12 @@ const DUNG = {};
 const yMai = 200;
 DUNG.g = [ong(`M${XG},${yMai} V${Y0[3]+DY_G}`, RONG_C), ong(`M${XG},${Y0[3]+DY_G} V${Y0[2]+DY_G}`, RONG_C), ong(`M${XG},${Y0[2]+DY_G} V${Y0[1]+DY_G}`, RONG_C)];
 DUNG.l = [ong(`M${XLQ},${yMai+14} V${Y0[3]+DY_L}`, RONG_C-1.5), ong(`M${XLQ},${Y0[3]+DY_L} V${Y0[2]+DY_L}`, RONG_C-1.5), ong(`M${XLQ},${Y0[2]+DY_L} V${Y0[1]+DY_L}`, RONG_C-1.5)];
-boChia(57, Y0[3]+DY_G, Y0[3]+DY_L, 34, "R3", 57, Y0[3]+DY_L+20);
-boChia(57, Y0[2]+DY_G, Y0[2]+DY_L, 34, "R2", 57, Y0[2]+DY_L+20);
+boChia(XG, Y0[3]+DY_G+0.5, XLQ, Y0[3]+DY_L+0.5, 90, "R3", 57, Y0[3]+DY_L+20);
+boChia(XG, Y0[2]+DY_G+0.5, XLQ, Y0[2]+DY_L+0.5, 90, "R2", 57, Y0[2]+DY_L+20);
 chu(98, Y0[3]+DY_L+34, "Bộ chia gas", {class:"nho"});
 chu(98, Y0[3]+DY_L+47, "REFNET chữ Y", {class:"nho"});
+chacY(128, Y0[3]+DY_L+62, 22, 3.4, 7, 0);
+chu(98, Y0[3]+DY_L+82, "1 vào → 2 ra", {class:"nho",style:"font-size:9.5px"});
 // trên mái: từ dàn nóng tới đầu trục
 const ongMai = {g:ong(`M110,${yMai} H${XG}`, RONG_C), l:ong(`M110,${yMai+14} H${XLQ}`, RONG_C-1.5)};
 [["Gas – lạnh", "var(--V_L)"], ["Gas – sưởi", "var(--V_H)"], ["Lỏng", "var(--L_H)"]].forEach(([t, m], k) => {
