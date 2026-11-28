@@ -4,7 +4,7 @@
 
 ![](../docs/images/sodo_mophong_vrf_toshiba.png)
 
-Mô phỏng theo thời gian hệ thống điều hòa không khí VRF **Toshiba Super Modular Multi System (S-MMS)** môi chất **R410A**, gồm ba phần: **hệ thống lạnh**, **hệ thống điện** và **hệ thống điều khiển**, cùng phần **cấu hình – thiết kế** lấy số liệu theo *Design Manual Toshiba Super MMS R410A* (model, công suất, số dàn lạnh tối đa, mã công suất, giới hạn đường ống, nạp gas bổ sung, dây nguồn – cầu chì, dây tín hiệu). Mô phỏng chạy ngay trong trình duyệt (×1, ×10, ×30, ×60), mở ra ở trạng thái đang kéo nhiệt các phòng.
+Mô phỏng theo thời gian hệ thống điều hòa không khí VRF **Toshiba Super Modular Multi System (S-MMS)** môi chất **R410A**, gồm ba phần: **hệ thống lạnh**, **hệ thống điện** và **hệ thống điều khiển**, cùng phần **cấu hình – thiết kế** lấy số liệu theo *Design Manual Toshiba Super MMS R410A* (model, công suất, số dàn lạnh tối đa, mã công suất, giới hạn đường ống, nạp gas bổ sung, dây nguồn – cầu chì, dây tín hiệu). Mô phỏng chạy ngay trong trình duyệt (×1, ×10, ×30, ×60), mở ra ở trạng thái đang kéo nhiệt các phòng; cấu hình mặc định theo sơ đồ tài liệu: dàn nóng 32 HP (4 module 8 HP) trên mái, 8 dàn lạnh ở tầng 1, 2, 7, 8.
 
 Đặc tính nhiệt động (áp suất bão hòa R410A gần đúng, COP, độ quá nhiệt, nhiệt độ đẩy), ký hiệu cảm biến và mã lỗi là mô hình gần đúng / tham khảo phục vụ giảng dạy – đối chiếu tài liệu service khi sửa chữa thực tế.
 
@@ -35,10 +35,19 @@ Nguồn hệ thống, nhiệt độ ngoài trời, điện áp nguồn dàn nón
 
 ## Tab Hệ thống lạnh
 - 1 – 4 module dàn nóng (Master + Slave), mỗi module: **2 máy nén inverter kín C1, C2**, bình tách dầu OS, **van 4 ngả** (đảo chiều khi sưởi), dàn trao đổi nhiệt và quạt, PMV dàn nóng, bình chứa lỏng LT, bình tích lỏng ACC; ống gas – ống lỏng – **ống cân bằng dầu** giữa các module (T-joint RBM-BT13E).
-- Đường ống chính, nhánh rẽ Y-joint, tối đa 8 dàn lạnh (dàn trao đổi nhiệt, quạt, PMV).
+- Đường ống chính, nhánh rẽ Y-joint, tối đa 12 dàn lạnh (dàn trao đổi nhiệt, quạt, PMV).
 - Màu ống theo trạng thái môi chất (hơi đẩy, ngưng tụ, lỏng cao áp, sau tiết lưu, bay hơi, hơi hút); vệt chạy theo lưu lượng, đảo chiều khi sưởi.
 - Xếp tầng công suất: Master chạy trước, thêm Slave khi tải tăng; máy nén thứ 2 của module chạy khi tải module > 55 %; chống khởi động lại 180 s.
 - Số liệu: Pd, Ps, Tc, Te, TD, TS, SH, công suất yêu cầu – cấp, tải hệ thống, EER/COP; bảng module (Hz C1, C2, quạt, PMV, Q); bảng dàn lạnh (TA, cài đặt, TC1, TC2, TCJ, xung PMV, nhu cầu, Q).
+
+## Tab Mô phỏng tòa nhà
+![](../docs/images/toanha_mophong_vrf_toshiba.png)
+
+- Vẽ theo sơ đồ bố trí của tài liệu (trang 4 – 5): các module dàn nóng trên mái, ống góp và ống cân bằng dầu, **trục ống đứng gas – lỏng** xuống từng tầng, ký hiệu ≈ lược bớt các tầng giữa.
+- Mỗi tầng rẽ nhánh bằng **Y-joint** (1 – 2 dàn lạnh) hoặc **header** (từ 3 dàn lạnh), dàn lạnh vẽ theo kiểu (cassette, nối ống gió, treo tường, áp trần, tủ đứng), remote và dây remote.
+- Màu ống, vệt chạy, chiều dòng theo chế độ làm lạnh / sưởi như tab Hệ thống lạnh; dàn lạnh đổi màu theo trạng thái (chạy, chờ, lỗi), quạt dàn nóng – dàn lạnh quay khi chạy.
+- Bấm vào dàn lạnh để xem số liệu và điều khiển (BẬT/TẮT, MODE, QUẠT, ▲▼, CHECK); bảng theo tầng; **chênh cao H1, H2 tính theo vị trí lắp** (tầng cao 3,5 m) và kiểm tra giới hạn 50 m / 30 m / 105 % – nút đưa H1, H2 sang tab Cấu hình.
+- Gán tầng cho từng dàn lạnh ở tab Cấu hình & thiết kế (cột **Tầng**).
 
 ## Tab Hệ thống điện
 - Nguồn 3 pha 380 – 415 V cấp **riêng từng module** qua ELCB, dây – cầu chì theo bảng tài liệu (20 A / 30 A, 3,5 – 5,5 mm²); trong module: chỉnh lưu + PFC → DC bus → IPM C1, IPM C2, inverter quạt; PCB điều khiển + HPS.
@@ -55,7 +64,7 @@ Nguồn hệ thống, nhiệt độ ngoài trời, điện áp nguồn dàn nón
 
 ## Tab Cấu hình & thiết kế
 - Chọn 28 tổ hợp dàn nóng 5 – 48 HP, loại Heat pump (HT8) / Cooling only (T8).
-- Bảng dàn lạnh: tên phòng, 7 kiểu dàn lạnh, cỡ máy 007 – 056, tải lạnh phòng; ống nối gas/lỏng theo Bảng 5.
+- Bảng dàn lạnh (tối đa 12): tên phòng, tầng, 7 kiểu dàn lạnh, cỡ máy 007 – 056, tải lạnh phòng; ống nối gas/lỏng theo Bảng 5.
 - Kiểm tra: số dàn lạnh tối đa, tổng mã công suất 50 – 135 % (105 % khi H2 > 15 m), chiều dài – chênh cao đường ống (150 / 175 / 65 / 85 (70) / 25 m; 50 / 30 / 5 m), tổng ống lỏng ≤ 300 m, cỡ ống chính (Bảng 3), nhánh rẽ thứ nhất.
 - Nạp gas bổ sung R = Σ L × kg/m (Ø1/4" … Ø7/8") + bù theo tổ hợp HP; tổng lượng gas, **nồng độ khi rò ≤ 0,3 kg/m³**, thể tích phòng tối thiểu.
 

@@ -53,8 +53,20 @@ button.pw{font-weight:700;min-width:120px}button.pw.on{background:var(--ok);colo
 .chip.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);border-color:var(--ok)}
 .chip b{font-weight:700}
 nav.tabs{display:flex;gap:4px;padding:10px max(3vw,14px) 0;overflow-x:auto}
-nav.tabs a{flex:none;padding:9px 14px;border-radius:10px 10px 0 0;text-decoration:none;color:var(--mute);font-weight:600;white-space:nowrap;border:1px solid transparent;border-bottom:0}
-nav.tabs a.act{background:var(--panel);color:var(--ink);border-color:var(--line)}
+nav.tabs button{flex:none;padding:9px 14px;border-radius:10px 10px 0 0;color:var(--mute);font-weight:600;white-space:nowrap;border:1px solid transparent;border-bottom:0;background:transparent;min-height:40px}
+nav.tabs button.act{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.bld{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media(max-width:980px){.bld{grid-template-columns:minmax(0,1fr)}}
+#figBld svg{min-width:560px}
+.f1{fill:var(--panel);stroke:var(--ink);stroke-width:.9;stroke-linejoin:round}.f2{fill:var(--soft);stroke:var(--ink);stroke-width:.9;stroke-linejoin:round}.f3{fill:color-mix(in srgb,var(--soft) 55%,var(--line));stroke:var(--ink);stroke-width:.9;stroke-linejoin:round}
+.dk .f1,.dk .f2,.dk .f3{stroke:var(--mute);stroke-width:.6}
+.slab .f1{fill:color-mix(in srgb,var(--panel) 85%,var(--bg))}
+.bu{cursor:pointer}.bu.run .f1{fill:color-mix(in srgb,var(--ok) 30%,var(--panel))}.bu.standby .f1{fill:color-mix(in srgb,var(--warn) 35%,var(--panel))}.bu.err .f1{fill:color-mix(in srgb,var(--bad) 35%,var(--panel))}
+.bu.sel .f1,.bu.sel .f2,.bu.sel .f3{stroke:var(--acc);stroke-width:2.4}
+.ob.run .f2,.ob.run .f3{fill:color-mix(in srgb,var(--ok) 22%,var(--soft))}
+.fe{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:3 3}.fe.on{stroke:var(--ok);animation:flow 1.2s linear infinite}
+.flb{font-size:20px;font-weight:700}
+.bsel .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.bsel .btns button{min-height:38px;padding:4px 0;font-size:13px}.bsel .btns button:disabled{opacity:.4}
 main{padding:0 max(3vw,14px) 30px}
 .tab{display:none;background:var(--panel);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:14px}
 .tab.act{display:block}
@@ -155,10 +167,11 @@ footer{padding:0 max(3vw,14px) 26px;font-size:12.5px;color:var(--mute);max-width
 <div class="codes" id="codes"></div>
 
 <nav class="tabs" id="tabs">
-  <a href="#lanh" data-t="lanh">Hệ thống lạnh</a>
-  <a href="#dien" data-t="dien">Hệ thống điện</a>
-  <a href="#dieukhien" data-t="dieukhien">Hệ thống điều khiển</a>
-  <a href="#cauhinh" data-t="cauhinh">Cấu hình &amp; thiết kế</a>
+  <button type="button" data-t="lanh">Hệ thống lạnh</button>
+  <button type="button" data-t="toanha">Mô phỏng tòa nhà</button>
+  <button type="button" data-t="dien">Hệ thống điện</button>
+  <button type="button" data-t="dieukhien">Hệ thống điều khiển</button>
+  <button type="button" data-t="cauhinh">Cấu hình &amp; thiết kế</button>
 </nav>
 
 <main>
@@ -179,6 +192,19 @@ footer{padding:0 max(3vw,14px) 26px;font-size:12.5px;color:var(--mute);max-width
   </div>
   <div class="card" style="margin-top:14px"><h3>Dàn lạnh</h3><div class="scroll"><table id="tbIU"></table></div></div>
   <p class="lead note">Nguyên lý: mỗi module dàn nóng có 2 máy nén inverter. Bộ điều khiển dàn nóng cộng nhu cầu công suất của các dàn lạnh, đóng thêm module theo thứ tự Master → Slave, máy nén thứ 2 của module chỉ chạy khi tải module &gt; 55 %. Ở chế độ làm lạnh, PMV dàn lạnh điều chỉnh độ quá nhiệt (SH = TCJ − TC2); ở chế độ sưởi, van 4 ngả đảo chiều, dàn lạnh thành dàn ngưng và PMV dàn nóng làm nhiệm vụ tiết lưu. Hệ heat pump 2 ống: mọi dàn lạnh chạy cùng một chế độ, dàn lạnh yêu cầu chế độ khác sẽ ở trạng thái chờ.</p>
+</section>
+
+<section class="tab" id="t-toanha">
+  <div class="bld">
+    <div class="fig" id="figBld"></div>
+    <div>
+      <div class="card bsel"><h3>Dàn lạnh đang chọn</h3><div id="bSel" class="note" style="color:var(--ink)"></div>
+        <div class="btns" id="bBtn"></div></div>
+      <div class="card" style="margin-top:12px"><h3>Theo tầng</h3><div class="scroll"><table id="tbFl"></table></div></div>
+      <div class="card" style="margin-top:12px"><h3>Chênh cao theo vị trí lắp</h3><ul class="checks" id="bH"></ul><button id="applyH" style="margin-top:8px">Đưa H1, H2 vào tab Cấu hình</button></div>
+    </div>
+  </div>
+  <p class="lead note">Bố trí theo sơ đồ của tài liệu: các module dàn nóng đặt trên mái nối với nhau bằng ống góp và ống cân bằng dầu; ống gas và ống lỏng chính đi theo trục đứng xuống từng tầng; mỗi tầng rẽ nhánh bằng Y-joint (tầng có 1 – 2 dàn lạnh) hoặc header (tầng có từ 3 dàn lạnh); mỗi dàn lạnh có remote riêng. Bấm vào một dàn lạnh để xem số liệu và điều khiển. Màu ống, vệt chạy và chiều dòng giống tab Hệ thống lạnh. Gán tầng cho dàn lạnh ở tab Cấu hình &amp; thiết kế.</p>
 </section>
 
 <section class="tab" id="t-dien">
@@ -226,7 +252,7 @@ footer{padding:0 max(3vw,14px) 26px;font-size:12.5px;color:var(--mute);max-width
     <div class="card"><h3>Kiểm tra cấu hình</h3><ul class="checks" id="chk"></ul></div>
   </div>
   <div class="card" style="margin-top:14px">
-    <h3>Dàn lạnh (mô phỏng tối đa 8 dàn)</h3>
+    <h3>Dàn lạnh (mô phỏng tối đa 12 dàn)</h3>
     <div class="scroll"><table class="iut" id="tbCfg"></table></div>
     <button id="addIU" style="margin-top:8px">+ Thêm dàn lạnh</button>
   </div>
@@ -274,14 +300,16 @@ const LIQ=[['Ø1/4"',.025],['Ø3/8"',.055],['Ø1/2"',.105],['Ø5/8"',.16],['Ø3/
 const MODE={cool:'Làm lạnh',heat:'Sưởi',fan:'Quạt'}, FAN={A:'Auto',H:'Cao',M:'Vừa',L:'Thấp'};
 
 /* ---------- Trạng thái ---------- */
-const S={ci:8,hp:true,power:true,To:33,V:400,speed:10,fault:'none',t:0,lock:0,
- iu:[{name:'Phòng họp',type:'U4',size:'036',Q:9.5,on:true,mode:'cool',set:24,fan:'A',Tr:30.5},
-  {name:'Văn phòng 1',type:'U4',size:'024',Q:6,on:true,mode:'cool',set:25,fan:'A',Tr:30},
-  {name:'Văn phòng 2',type:'U4',size:'024',Q:5.5,on:true,mode:'cool',set:25,fan:'H',Tr:29.5},
-  {name:'Sảnh',type:'DB',size:'048',Q:12,on:true,mode:'cool',set:26,fan:'A',Tr:31},
-  {name:'P. Giám đốc',type:'K',size:'018',Q:4.2,on:true,mode:'cool',set:24,fan:'M',Tr:30},
-  {name:'Kho hồ sơ',type:'K',size:'012',Q:2.6,on:false,mode:'cool',set:26,fan:'L',Tr:31}],
- pipe:{La:85,Le:105,Li:32,Lm:45,Lo:6,H1:18,H2:4,H3:0,vol:150,liq:[40,55,25,30,0,0]},
+const S={ci:16,hp:true,power:true,To:33,V:400,speed:10,fault:'none',t:0,lock:0,
+ iu:[{name:'Phòng họp 8F',type:'U4',size:'036',Q:9.5,on:true,mode:'cool',set:24,fan:'A',Tr:30.5,floor:8},
+  {name:'Phòng đào tạo 8F',type:'DB',size:'048',Q:12,on:true,mode:'cool',set:25,fan:'A',Tr:31,floor:8},
+  {name:'P. Giám đốc',type:'K',size:'018',Q:4.2,on:true,mode:'cool',set:24,fan:'M',Tr:30,floor:7},
+  {name:'Văn phòng 7F',type:'U4',size:'024',Q:6,on:true,mode:'cool',set:25,fan:'A',Tr:30,floor:7},
+  {name:'Văn phòng 2A',type:'U4',size:'024',Q:5.5,on:true,mode:'cool',set:25,fan:'H',Tr:29.5,floor:2},
+  {name:'Văn phòng 2B',type:'U4',size:'027',Q:6.5,on:true,mode:'cool',set:25,fan:'A',Tr:30,floor:2},
+  {name:'Sảnh',type:'U4',size:'036',Q:9,on:true,mode:'cool',set:26,fan:'A',Tr:31,floor:1},
+  {name:'Lễ tân',type:'K',size:'012',Q:2.6,on:false,mode:'cool',set:26,fan:'L',Tr:31,floor:1}],
+ pipe:{La:85,Le:105,Li:32,Lm:45,Lo:6,H1:28,H2:24.5,H3:0,vol:220,liq:[40,55,25,30,0,0]},
  R:{sys:null,mods:[],Te:31,Tc:31,TD:31,TS:31,SH:0,Pd:2,Ps:2,lim:1,tdT:0,trip:'',LF:0,Qdel:0,Rq:0,codes:[],msg:''}};
 const initIU=u=>Object.assign(u,{I:0,th:false,d:0,pmv:0,q:0,req:0,st:'off',code:'',ton:u.on?0:1e9,comm:true,ff:1,cur:0});
 S.iu.forEach((u,i)=>{initIU(u);u.ton=i;});
@@ -349,7 +377,7 @@ function step(dt){
  // nhiệt động
  const fanF=F==='fanod'?M[0]/HP:0; let TeT,TcT,SH;
  if(any){ if(heat){TcT=36+12*LF-lack*5;TeT=S.To-2-7*LF-lack*5-fanF*8;SH=3+15*lack;}
-  else{TeT=11-7*LF-lack*6;TcT=S.To+5+9*LF+foul*10+fanF*40;SH=5+22*lack;} }
+  else{TeT=11-7*LF-lack*6;TcT=S.To+5+9*LF+foul*10+(F==='fanod'?20+fanF*20:0);SH=5+22*lack;} }
  else{TeT=TcT=S.To;SH=0;}
  const a=1-Math.exp(-dt/(any?15:60));R.Te+=(TeT-R.Te)*a;R.Tc+=(TcT-R.Tc)*a;R.SH=SH;
  R.Pd=psat(R.Tc);R.Ps=psat(R.Te)-(any?0.02*LF:0);
@@ -432,7 +460,7 @@ function iuSVG(i,u,X){
  return s+`</g>`;
 }
 function buildRef(){
- PIPES=[];const M=mods(),n=M.length,W=1200,mw=270,gp=24,tot=n*mw+(n-1)*gp,x0=(W-tot)/2,mx=k=>x0+k*(mw+gp);
+ PIPES=[];const M=mods(),n=M.length,W=Math.max(1200,S.iu.length*142+40),mw=270,gp=24,tot=n*mw+(n-1)*gp,x0=(W-tot)/2,mx=k=>x0+k*(mw+gp);
  let s=`<svg viewBox="0 0 ${W} 640" role="img" aria-label="Sơ đồ hệ thống lạnh VRF">`;
  const gx=mx(0)+8,lx=mx(0)+256,bx=mx(0)+135,last=mx(n-1);
  const IU=S.iu,m=IU.length,iw=128,ig=14,itot=m*iw+(m-1)*ig,ix0=(W-itot)/2,ix=i=>ix0+i*(iw+ig);
@@ -443,7 +471,7 @@ function buildRef(){
   s+=`<path d="M${bx} 346 L${last+135} 346" fill="none" stroke="#8a6d3b" stroke-width="2.5" stroke-dasharray="5 4"/>`;
   M.forEach((h,k)=>{s+=P(`dg${k}`,[[mx(k)+8,330],[mx(k)+8,292]],'sg','dis',true,{m:k});s+=P(`dl${k}`,[[mx(k)+256,292],[mx(k)+256,314]],'liq','liq',true,{m:k});
    s+=`<path d="M${mx(k)+135} 292 L${mx(k)+135} 346" fill="none" stroke="#8a6d3b" stroke-width="2" stroke-dasharray="4 3"/>`;});
-  s+=`<text class="lb s" x="${last+150}" y="358">Ống cân bằng dầu (T-joint RBM-BT13E)</text>`;
+  s+=`<text class="lb s" x="${bx+8}" y="362">Ống cân bằng dầu (T-joint RBM-BT13E)</text>`;
  }
  s+=P('mg',[[gx,420],[gx,n>1?330:292]],'sg','dis',true,'sys',6);
  s+=P('ml',[[lx,n>1?314:292],[lx,440]],'liq','liq',true,'sys',6);
@@ -468,9 +496,9 @@ const PH=[['L1','#8b5a2b'],['L2','#1d1d1d'],['L3','#8a8a8a'],['N','#1f6fd1'],['P
 function wire(id,d,col,dash){return `<path class="w" id="w${id}" d="${d}" stroke="${col}"${dash?' stroke-dasharray="7 4"':''}/><path class="wf" id="wf${id}" d="${d}"/>`;}
 function buildEl(){
  const M=mods(),n=M.length,cw=Math.min(250,960/n),X=k=>200+k*cw+(cw-225)/2;
- let s=`<svg viewBox="0 0 1200 640" role="img" aria-label="Sơ đồ điện VRF">`;
+ const EW=Math.max(1200,370+S.iu.length*112);let s=`<svg viewBox="0 0 ${EW} 640" role="img" aria-label="Sơ đồ điện VRF">`;
  s+=`<rect class="box" x="14" y="26" width="150" height="80" rx="8"/><text class="lb b" x="24" y="48">Nguồn 3 pha</text><text class="lb" x="24" y="66" id="eV">400 V – 50 Hz</text><text class="lb s" x="24" y="84">L1 L2 L3 N PE</text>`;
- PH.forEach(([p,c],j)=>{const y=34+j*14;s+=`<path class="w" d="M164 ${y} L1180 ${y}" stroke="${c}" stroke-width="3"${p==='PE'?' stroke-dasharray="10 6"':''}/><text class="lb s" x="1184" y="${y+4}">${p}</text>`;});
+ PH.forEach(([p,c],j)=>{const y=34+j*14;s+=`<path class="w" d="M164 ${y} L${EW-20} ${y}" stroke="${c}" stroke-width="3"${p==='PE'?' stroke-dasharray="10 6"':''}/><text class="lb s" x="${EW-16}" y="${y+4}">${p}</text>`;});
  M.forEach((hp,k)=>{const x=X(k),d=MOD[hp];
   PH.forEach(([p,c],j)=>{const xx=x+40+j*16,y=34+j*14;s+=`<circle cx="${xx}" cy="${y}" r="2.6" fill="${c}"/>`;
    if(p!=='PE'){s+=wire(`m${k}${p}a`,`M${xx} ${y} L${xx} 124`,c);s+=wire(`m${k}${p}b`,`M${xx} 160 L${xx} 212`,c);}
@@ -491,7 +519,7 @@ function buildEl(){
    s+=`<circle class="eq" id="em${k}${c}" cx="${x+cx}" cy="372" r="16"/><text class="lb b" x="${x+cx}" y="377" text-anchor="middle">${c<2?'M':'MF'}</text><text class="lb s" id="eh${k}${c}" x="${x+cx}" y="402" text-anchor="middle">0 Hz</text><text class="lb b" id="ei${k}${c}" x="${x+cx}" y="417" text-anchor="middle" style="font-size:11px">0 A</text>`;});
  });
  // dàn lạnh
- const IU=S.iu,m=IU.length,iw=Math.min(120,(1180-350)/m-8),ix=i=>350+i*(iw+8);
+ const IU=S.iu,m=IU.length,iw=Math.min(120,(EW-370)/m-8),ix=i=>350+i*(iw+8);
  s+=`<rect class="box" x="14" y="470" width="150" height="70" rx="8"/><text class="lb b" x="24" y="492">Nguồn 1 pha</text><text class="lb" x="24" y="510">230 V – 50 Hz</text><text class="lb s" x="24" y="528">độc lập với dàn nóng</text>`;
  s+=wire('iL1','M164 488 L196 488','#8b5a2b')+wire('iN1','M164 504 L196 504','#1f6fd1');
  s+=`<rect class="eq" id="elcbi" x="196" y="476" width="62" height="40" rx="4"/><text class="lb s" x="227" y="493" text-anchor="middle">ELCB</text><text class="lb s" x="227" y="508" text-anchor="middle">15 A</text>`;
@@ -512,8 +540,8 @@ function buildEl(){
 let ROUTES={},PKT=[],pkI=0,LOG=[];
 function buildCt(){
  const M=mods(),n=M.length,ow=200,og=22,X=k=>240+k*(ow+og);
- const IU=S.iu,m=IU.length,iw=Math.min(118,(1180-40)/m-14),ix=i=>40+i*(iw+14);
- let s=`<svg viewBox="0 0 1200 500" role="img" aria-label="Sơ đồ dây điều khiển VRF"><defs></defs>`;
+ const IU=S.iu,m=IU.length,CW=Math.max(1200,60+m*130),iw=Math.min(118,(CW-60)/m-14),ix=i=>40+i*(iw+14);
+ let s=`<svg viewBox="0 0 ${CW} 500" role="img" aria-label="Sơ đồ dây điều khiển VRF"><defs></defs>`;
  s+=`<rect class="box" id="cc" x="20" y="24" width="190" height="86" rx="8"/><text class="lb b" x="30" y="46">Điều khiển trung tâm</text><text class="lb" x="30" y="64">TCB-SC642TLE</text><text class="lb s" x="30" y="82" id="ccs">64 dàn lạnh · 4 vùng</text>`;
  s+=`<text class="lb s" x="140" y="104">U1 U2</text>`;
  M.forEach((h,k)=>{const x=X(k);s+=`<rect class="box" id="cb${k}" x="${x}" y="24" width="${ow}" height="86" rx="8"/><text class="lb b" x="${x+10}" y="46">${k===0?'Master':'Slave '+k} ${h} HP</text><text class="lb s" x="${x+10}" y="64">PCB dàn nóng · địa chỉ tự động</text>`;
@@ -562,14 +590,15 @@ function remoteAllowed(a,i){
  if(a==='up'||a==='dn')return !(L===2||L===4);
  return true;
 }
-$('#rcs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a,u=S.iu[i];if(!u||!remoteAllowed(a,i))return;
+function remoteAct(a,i){const u=S.iu[i];if(!u||!remoteAllowed(a,i))return;
  if(a==='on'){u.on=!u.on;if(u.on)u.ton=S.t;addLog(`Remote ${i+1} → DL${i+1}: ${u.on?'BẬT':'TẮT'}`);}
  if(a==='mode'){const ms=S.hp?['cool','heat','fan']:['cool','fan'];u.mode=ms[(ms.indexOf(u.mode)+1)%ms.length];u.ton=S.t;addLog(`Remote ${i+1} → DL${i+1}: chế độ ${MODE[u.mode]}`);}
  if(a==='fan'){const fs=['A','H','M','L'];u.fan=fs[(fs.indexOf(u.fan)+1)%4];}
  if(a==='up')u.set=Math.min(u.mode==='heat'?29:30,u.set+1);
  if(a==='dn')u.set=Math.max(u.mode==='heat'?18:18,u.set-1);
  if(a==='chk')addLog(`Remote ${i+1}: CHECK → ${u.code||S.R.trip||'không có mã lỗi'}`);
- update();});
+ update();}
+$('#rcs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a)remoteAct(b.dataset.a,+b.dataset.i);});
 
 /* ---------- Gói tin truyền thông ---------- */
 function addLog(t){const ts=hms(S.t);LOG.unshift(`${ts}  ${t}`);LOG=LOG.slice(0,14);$('#log').innerHTML=LOG.map(x=>`<li>${esc(x)}</li>`).join('');}
@@ -613,6 +642,7 @@ function update(){
   if(o==='sys')fl=R.any?R.LF:0;
   else if(o.m!==undefined){const m=R.mods[o.m];if(m)fl=o.c===undefined?m.af:(m.hz[o.c]/100);}
   else if(o.iu!==undefined){const u=S.iu[o.iu];fl=(R.any&&u&&u.pmv>0)?Math.max(.15,u.d||.15):0;}
+  else if(o.fl!==undefined){const us=S.iu.filter(u=>u.floor===o.fl&&u.pmv>0);fl=(R.any&&us.length)?Math.max(.15,...us.map(u=>u.d||.15)):0;}
   b.style.stroke=`var(--${heat?p.rh:p.rc})`;b.style.opacity=fl>0?1:.3;
   f.classList.toggle('run',fl>0);
   if(fl>0){const d=(1.4/(0.25+fl)).toFixed(1)+'s';if(f.dataset.d!==d){f.style.animationDuration=d;f.dataset.d=d;}f.style.animationDirection=(heat&&p.rev)?'reverse':'normal';}});
@@ -643,7 +673,7 @@ function update(){
  const STC={run:'st-run',err:'st-bad',standby:'st-warn'};
  const STN={run:'Chạy',thermo:'Thermo-off',standby:'Chờ',fan:'Quạt',off:'Tắt',err:'Lỗi',nopow:'Mất nguồn'};
  $('#tbIU').innerHTML=`<tr><th>Dàn lạnh</th><th>Model</th><th>Chế độ</th><th>Trạng thái</th><th>TA (°C)</th><th>Cài đặt</th><th>TC1</th><th>TC2</th><th>TCJ</th><th>PMV (xung)</th><th>Nhu cầu</th><th>Q cấp (kW)</th></tr>`+S.iu.map(u=>`<tr><td>${esc(u.name)}</td><td>${IUT[u.type].m(u.size)}</td><td>${u.on?MODE[u.mode]:'–'}</td><td class="${STC[u.st]||'st-off'}">${STN[u.st]}${u.code?' '+u.code:''}</td><td class="n">${f1(u.Tr)}</td><td class="n">${u.set}</td><td class="n">${f1(u.TC1??u.Tr)}</td><td class="n">${f1(u.TC2??u.Tr)}</td><td class="n">${f1(u.TCJ??u.Tr)}</td><td class="n">${u.pmv}</td><td class="n">${Math.round(u.d*100)} %</td><td class="n">${f1(u.q,2)}</td></tr>`).join('');
- updEl();updCt();
+ updEl();updCt();updBld();
  // mã lỗi
  const cs=R.codes;
  $('#codes').innerHTML=!S.power?`<span class="chip">Hệ thống đang tắt nguồn</span>`:cs.length?cs.map(c=>`<span class="chip bad"><b>${esc(c[1])}</b> ${esc(c[0])}: ${esc(c[2])}</span>`).join(''):`<span class="chip ok">Không có mã lỗi · ${R.sys?'chế độ '+MODE[R.sys]:'chờ lệnh'} · ${modelName()}</span>`;
@@ -699,19 +729,107 @@ function updCt(){
  <li><b>Chống khởi động lại:</b> máy nén dừng phải chờ 180 s mới chạy lại.</li></ul>`;
 }
 
+
+/* ---------- Mô phỏng tòa nhà (theo sơ đồ tài liệu) ---------- */
+const FH=3.5;let selIU=0;
+const IUBOX={U4:[1,1,.3],U2:[1.4,.6,.3],DB:[1.4,.9,.35],SP:[1.3,.8,.25],C:[1.3,.7,.25],K:[1.1,.3,.42],F:[.6,.45,1.4]};
+function isoBox(pr,x,y,z,w,d,h,cls,id,extra){
+ const x0=x-w/2,x1=x+w/2,y0=y-d/2,y1=y+d/2,q=(a,b,c)=>pr(a,b,c).map(v=>v.toFixed(1)).join(',');
+ const top=[q(x0,y0,z+h),q(x1,y0,z+h),q(x1,y1,z+h),q(x0,y1,z+h)].join(' ');
+ const lf=[q(x0,y1,z+h),q(x1,y1,z+h),q(x1,y1,z),q(x0,y1,z)].join(' ');
+ const rf=[q(x1,y0,z+h),q(x1,y1,z+h),q(x1,y1,z),q(x1,y0,z)].join(' ');
+ return `<g class="${cls||''}"${id?` id="${id}"`:''}${extra||''}><polygon class="f2" points="${lf}"/><polygon class="f3" points="${rf}"/><polygon class="f1" points="${top}"/>`;
+}
+function buildBld(){
+ const IU=S.iu,M=mods(),sc=22,c=0.866,W=12,D=8,ox=200,gap=252,top=200;
+ const floors=[...new Set(IU.map(u=>u.floor))].sort((a,b)=>b-a),nf=floors.length;
+ const Xr=ox+W*c*sc+36,VW=800,VH=top+nf*gap+30;
+ const prj=(oX,oY)=>(x,y,z)=>[oX+(x-y)*c*sc,oY+(x+y)*0.5*sc-z*sc];
+ const off=p=>[p[0],p[1]+6];
+ let s=`<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Mô phỏng hệ thống VRF trên tòa nhà">`;
+ // mái: các module dàn nóng
+ const rp=prj(Xr+21,48),Rt=rp(0.2,1.3,0);
+ let roof='';
+ M.forEach((hp,k)=>{const x=0.7+k*1.2;
+  roof+=isoBox(rp,x,0.5,0,1.0,0.8,1.9,'ob',`bo${k}`)+(()=>{const q=rp(x,0.5,1.9);return `<ellipse class="fe" id="bof${k}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" rx="10" ry="5.5"/>`;})()+`</g>`;
+  const a=rp(x,0.9,0.05),b=rp(x,1.3,0);
+  s+=P(`bDg${k}`,[b,a],'sg','dis',true,{m:k},4)+P(`bDl${k}`,[off(a),off(b)],'liq','liq',true,{m:k},3);});
+ const xl=0.7+(M.length-1)*1.2;
+ s+=P('bHg',[Rt,rp(xl,1.3,0)],'sg','dis',true,'sys',4)+P('bHl',[off(rp(xl,1.3,0)),[Rt[0]+8,Rt[1]+6]],'liq','liq',true,'sys',3);
+ s+=`<text class="lb b" x="${(rp(xl+0.8,0,1.9)[0]+8).toFixed(0)}" y="${(rp(xl+0.8,0,1.9)[1]).toFixed(0)}">Dàn nóng ${M.length} module</text><text class="lb s" x="${(rp(xl+0.8,0,1.9)[0]+8).toFixed(0)}" y="${(rp(xl+0.8,0,1.9)[1]+14).toFixed(0)}">${modelName()}</text>`;
+ // trục ống đứng
+ const lastOy=top+(nf-1)*gap, Ebot=prj(ox,lastOy)(W-0.3,1,0);
+ s+=P('bRg',[[Xr,Ebot[1]],[Xr,Rt[1]]],'sg','dis',true,'sys',5)+P('bRl',[[Xr+8,Rt[1]+6],[Xr+8,Ebot[1]+6]],'liq','liq',true,'sys',4);
+ s+=roof;
+ let body='';
+ floors.forEach((f,i)=>{const oy=top+i*gap,pr=prj(ox,oy),us=IU.map((u,k)=>[u,k]).filter(([u])=>u.floor===f),n=us.length;
+  if(i>0&&floors[i-1]-f>1){const yb=oy-26;s+=`<path d="M${Xr-9} ${yb+5} L${Xr+17} ${yb-3} M${Xr-9} ${yb+11} L${Xr+17} ${yb+3}" stroke="var(--panel)" stroke-width="5"/><path d="M${Xr-9} ${yb+5} L${Xr+17} ${yb-3} M${Xr-9} ${yb+11} L${Xr+17} ${yb+3}" stroke="var(--ink)" stroke-width="1.2"/>`;}
+  let g=isoBox(pr,W/2,D/2,-0.4,W,D,0.4,'slab')+'</g>';
+  const lb=pr(0,D,0);g+=`<text class="flb" x="${(lb[0]-6).toFixed(0)}" y="${(lb[1]+26).toFixed(0)}">${f}F</text>`;
+  const pos=us.map(([u,k],j)=>[1.9+(W-4.4)*(j+0.5)/n, n>=3?(j%2?5.0:3.4):4.0]);
+  const E=pr(W-0.3,1,0), xs=pos.map(p=>p[0]), hdr=n>=3, H=[hdr?(Math.min(...xs)+Math.max(...xs))/2:Math.min(...xs),1];
+  // ống tầng: gas (chiều làm lạnh: về trục), lỏng (từ trục ra)
+  const main=[pr(H[0],1,0),pr(W-0.3,1,0),[Xr,E[1]]];
+  g+=P(`bFg${f}`,main,'sg','dis',true,{fl:f},4)+P(`bFl${f}`,[[Xr+8,E[1]+6],...main.slice(0,2).reverse().map(off)],'liq','liq',true,{fl:f},3);
+  us.forEach(([u,k],j)=>{const [x,y]=pos[j],bx=IUBOX[u.type]||[1,1,.3];
+   const pts=hdr?[pr(x,y-bx[1]/2,0.1),pr(x,2.1,0),pr(H[0],1,0)]:[pr(x,y-bx[1]/2,0.1),pr(x,1,0)];
+   g+=P(`bBg${k}`,pts,'sg','dis',true,{iu:k},3.4)+P(`bBl${k}`,pts.slice().reverse().map(off),'liq','liq',true,{iu:k},2.6);
+   if(!hdr&&j>0){const q=pr(x,1,0);g+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="var(--ink)"/>`;}});
+  if(hdr){g+=isoBox(pr,H[0],1,0,0.7,0.35,0.3,'')+'</g>';const q=pr(H[0]+0.5,0.6,0.3);g+=`<text class="lb s" x="${(q[0]+6).toFixed(0)}" y="${q[1].toFixed(0)}">Header</text>`;}
+  else{const q=pr(H[0],1,0);g+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="var(--ink)"/>`;}
+  // dàn lạnh, remote
+  let labels='';
+  us.forEach(([u,k],j)=>{const [x,y]=pos[j],bx=IUBOX[u.type]||[1,1,.3],z=0.12;
+   g+=isoBox(pr,x,y,z,bx[0],bx[1],bx[2],'bu',`bu${k}`,` data-i="${k}"`);
+   const t=pr(x,y,z+bx[2]);g+=`<ellipse class="fe" id="bfe${k}" cx="${t[0].toFixed(1)}" cy="${t[1].toFixed(1)}" rx="${(bx[0]*5).toFixed(1)}" ry="${(bx[0]*2.8).toFixed(1)}"/></g>`;
+   const rx=x-0.9,ry=y+1.2,r1=pr(rx,ry,0.5),u1=pr(x-bx[0]/2,y+bx[1]/2,z+bx[2]/2);
+   g+=`<path d="M${r1[0].toFixed(1)} ${r1[1].toFixed(1)} L${u1[0].toFixed(1)} ${u1[1].toFixed(1)}" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3" fill="none"/>`+isoBox(pr,rx,ry,0,0.28,0.14,0.5,'')+'</g>';
+   const tl=pr(x,y,z+bx[2]+0.2);
+   labels+=`<text class="lb b" x="${tl[0].toFixed(0)}" y="${(tl[1]-22).toFixed(0)}" text-anchor="middle">${esc(u.name.length>16?u.name.slice(0,15)+'…':u.name)}</text><text class="lb s" id="bt${k}" x="${tl[0].toFixed(0)}" y="${(tl[1]-9).toFixed(0)}" text-anchor="middle">–</text>`;});
+  // bàn làm việc (minh họa)
+  [[2.6,7.25],[6.2,7.25],[9.6,7.25]].forEach(([x,y])=>{g+=isoBox(pr,x,y,0,2.2,0.9,0.75,'dk')+'</g>';});
+  body+=g+labels;});
+ s+=body+`<text class="lb s" x="12" y="${VH-10}">● Y-joint (nhánh rẽ chữ Y) · ống xanh: ống gas · ống cam: ống lỏng · nét đứt: dây remote · ≈ : lược bớt các tầng giữa</text></svg>`;
+ $('#figBld').innerHTML=s;
+ if(selIU>=IU.length)selIU=0;
+ $('#bBtn').innerHTML=`<button class="onoff" data-a="on" style="grid-column:span 2;font-weight:700">BẬT/TẮT</button><button data-a="mode">MODE</button><button data-a="fan">QUẠT</button><button data-a="dn">▼</button><button data-a="up">▲</button><button data-a="chk" style="grid-column:span 2">CHECK</button>`;
+}
+$('#figBld').addEventListener('click',e=>{const g=e.target.closest('.bu');if(!g)return;selIU=+g.dataset.i;updBld();});
+$('#bBtn').addEventListener('click',e=>{const b=e.target.closest('button');if(b)remoteAct(b.dataset.a,selIU);});
+function updBld(){
+ const R=S.R,STN={run:'Đang chạy',thermo:'Thermo-off',standby:'Chờ – khác chế độ',fan:'Chỉ quạt',off:'Tắt',err:'Lỗi',nopow:'Mất nguồn'};
+ S.iu.forEach((u,i)=>{const g=document.getElementById('bu'+i);if(!g)return;
+  g.setAttribute('class','bu '+u.st+(i===selIU?' sel':''));
+  const fe=document.getElementById('bfe'+i);if(fe)fe.classList.toggle('on',!!u.fanOn&&S.power);
+  const t=document.getElementById('bt'+i);if(t)t.textContent=`${f1(u.Tr)} °C · ${STN[u.st]}${u.code?' '+u.code:''}`;});
+ R.mods.forEach((m,k)=>{const g=document.getElementById('bo'+k);if(g)g.classList.toggle('run',m.af>0);const f=document.getElementById('bof'+k);if(f)f.classList.toggle('on',m.fan>0);});
+ const u=S.iu[selIU];
+ if(u){$('#bSel').innerHTML=`<div style="font-size:16px;font-weight:700">${esc(u.name)} – tầng ${u.floor}</div><div>${IUT[u.type].n} ${IUT[u.type].m(u.size)}</div>
+  <div class="kv" style="margin-top:8px"><div><span>Trạng thái</span><b style="font-size:15px">${STN[u.st]}${u.code?' '+u.code:''}</b></div><div><span>Chế độ</span><b style="font-size:15px">${u.on?MODE[u.mode]:'Tắt'}</b></div>
+  <div><span>Nhiệt độ phòng</span><b>${f1(u.Tr)} °C</b></div><div><span>Cài đặt</span><b>${u.set} °C</b></div><div><span>PMV</span><b>${u.pmv} xung</b></div><div><span>Q cấp</span><b>${f1(u.q,2)} kW</b></div></div>`;
+  document.querySelectorAll('#bBtn button').forEach(b=>b.disabled=!S.power||S.fault==='elcbi'||!remoteAllowed(b.dataset.a,selIU));}
+ const floors=[...new Set(S.iu.map(x=>x.floor))].sort((a,b)=>b-a);
+ $('#tbFl').innerHTML=`<tr><th>Tầng</th><th>Dàn lạnh</th><th>Đang chạy</th><th>TA tb (°C)</th><th>Q (kW)</th></tr>`+floors.map(f=>{const us=S.iu.filter(x=>x.floor===f);return `<tr><td>${f}F</td><td class="n">${us.length}</td><td class="n">${us.filter(x=>x.st==='run').length}</td><td class="n">${f1(us.reduce((a,x)=>a+x.Tr,0)/us.length)}</td><td class="n">${f1(us.reduce((a,x)=>a+x.q,0),2)}</td></tr>`;}).join('');
+ const h=bldHeights(),code=S.iu.reduce((a,x)=>a+SZ[x.size][0],0),ratio=code/hpTot()*100;
+ $('#bH').innerHTML=[[h.H1<=50,`H1 dàn nóng (mái) – dàn lạnh thấp nhất ≈ ${f1(h.H1)} m ≤ 50 m`],[h.H2<=30,`H2 giữa các dàn lạnh ≈ ${f1(h.H2)} m ≤ 30 m`],
+  [h.H2<=15||ratio<=105,`H2 ${h.H2>15?'> 15 m → tổng mã CS ≤ 105 %':'≤ 15 m → tổng mã CS ≤ 135 %'}: hiện ${f1(ratio,0)} %`]].map(([ok,t])=>`<li class="${ok?'chk-ok':'chk-ng'}">${t}</li>`).join('')+`<li class="note">Chiều cao tầng ${f1(FH)} m, dàn lạnh lắp ở trần.</li>`;
+}
+function bldHeights(){const fs=S.iu.map(u=>u.floor),zi=fs.map(f=>(f-1)*FH+2.8),zo=Math.max(...fs)*FH+0.5;return {H1:zo-Math.min(...zi),H2:Math.max(...zi)-Math.min(...zi)};}
+$('#applyH').addEventListener('click',()=>{const h=bldHeights();S.pipe.H1=+h.H1.toFixed(1);S.pipe.H2=+h.H2.toFixed(1);buildCfg();addLog(`Cập nhật H1 = ${f1(h.H1)} m, H2 = ${f1(h.H2)} m theo tòa nhà`);});
+
 /* ---------- Cấu hình & thiết kế ---------- */
 function buildCfg(){
  $('#cmb').innerHTML=COMBOS.map((c,i)=>{const h=c[1].reduce((a,b)=>a+b,0);return `<option value="${i}"${i===S.ci?' selected':''}>${(c[1].length===1?'MAP':'AP')+c[0]} – ${h} HP (${c[1].join('+')}) – ${f1(c[2])} kW</option>`;}).join('');
  $('#hpType').value=S.hp?'1':'0';
  const szOpt=(t,v)=>Object.keys(IUT[t].fla).map(s=>`<option value="${s}"${s===v?' selected':''}>${s} – ${f1(SZ[s][1])} kW (mã ${SZ[s][0]})</option>`).join('');
- $('#tbCfg').innerHTML=`<tr><th>#</th><th>Tên phòng</th><th>Loại dàn lạnh</th><th>Cỡ máy</th><th>Model</th><th>Tải lạnh phòng (kW)</th><th>Ống nối gas/lỏng</th><th></th></tr>`+S.iu.map((u,i)=>{
+ $('#tbCfg').innerHTML=`<tr><th>#</th><th>Tên phòng</th><th>Tầng</th><th>Loại dàn lạnh</th><th>Cỡ máy</th><th>Model</th><th>Tải lạnh phòng (kW)</th><th>Ống nối gas/lỏng</th><th></th></tr>`+S.iu.map((u,i)=>{
   const sz=+u.size, pg=sz<=12?'Ø3/8" / Ø1/4"':sz<=18?'Ø1/2" / Ø1/4"':sz<=56?'Ø5/8" / Ø3/8"':'Ø7/8" / Ø1/2"';
-  return `<tr><td>${i+1}</td><td><input type="text" data-f="name" data-i="${i}" value="${esc(u.name)}" maxlength="24"></td>
+  return `<tr><td>${i+1}</td><td><input type="text" data-f="name" data-i="${i}" value="${esc(u.name)}" maxlength="24"></td><td><input type="number" data-f="floor" data-i="${i}" value="${u.floor}" min="1" max="60" step="1" style="width:64px"></td>
   <td><select data-f="type" data-i="${i}">${Object.entries(IUT).map(([k,v])=>`<option value="${k}"${k===u.type?' selected':''}>${v.n}</option>`).join('')}</select></td>
   <td><select data-f="size" data-i="${i}">${szOpt(u.type,u.size)}</select></td><td>${IUT[u.type].m(u.size)}</td>
   <td><input type="number" data-f="Q" data-i="${i}" value="${u.Q}" min="0.5" max="40" step="0.1"></td><td>${pg}</td>
   <td><button data-del="${i}"${S.iu.length<=1?' disabled':''}>Xoá</button></td></tr>`;}).join('');
- $('#addIU').disabled=S.iu.length>=8;
+ $('#addIU').disabled=S.iu.length>=12;
  const p=S.pipe;
  const PR=[['La','Ống xa nhất – chiều dài thực (m)',150],['Le','Ống xa nhất – chiều dài tương đương (m)',175],['Li','Từ nhánh rẽ 1 đến dàn lạnh xa nhất – tương đương (m)',65],['Lm','Ống chính – tương đương (m)',hpTot()>=46?70:85],['Lo','Giữa các dàn nóng – tương đương (m)',25],['H1','Chênh cao dàn nóng – dàn lạnh H1 (m)',50],['H2','Chênh cao giữa các dàn lạnh H2 (m)',30],['H3','Chênh cao giữa các dàn nóng H3 (m)',5]];
  $('#tbPipe').innerHTML=`<tr><th>Đại lượng</th><th>Giá trị</th><th>Cho phép</th><th></th></tr>`+PR.map(([k,t,lim])=>`<tr><td>${t}</td><td><input type="number" data-p="${k}" value="${p[k]}" min="0" step="1"></td><td class="n">≤ ${lim}</td><td class="${p[k]<=lim?'chk-ok':'chk-ng'}"></td></tr>`).join('');
@@ -739,13 +857,13 @@ function renderChecks(){
  $('#kvOD').innerHTML=kv.map(([a,b])=>`<div><span>${a}</span><b style="font-size:15px">${b}</b></div>`).join('');
  $('#subt').textContent=`${modelName()} · ${HP} HP · ${S.iu.length} dàn lạnh — Hệ thống lạnh · Hệ thống điện · Hệ thống điều khiển`;
 }
-function rebuildAll(){buildRef();buildEl();buildCt();buildRemotes();buildCfg();update();}
+function rebuildAll(){buildRef();buildBld();buildEl();buildCt();buildRemotes();buildCfg();update();}
 $('#tbCfg').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i,f=t.dataset.f,u=S.iu[i];if(!u||!f)return;
- if(f==='Q')u.Q=clamp(+t.value||1,.5,40);else u[f]=t.value;
+ if(f==='Q')u.Q=clamp(+t.value||1,.5,40);else if(f==='floor')u.floor=clamp(Math.round(+t.value||1),1,60);else u[f]=t.value;
  if(f==='type'&&!IUT[u.type].fla[u.size])u.size=Object.keys(IUT[u.type].fla)[0];
  rebuildAll();});
 $('#tbCfg').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b)return;S.iu.splice(+b.dataset.del,1);rebuildAll();});
-$('#addIU').addEventListener('click',()=>{if(S.iu.length>=8)return;const u=initIU({name:'Phòng '+(S.iu.length+1),type:'U4',size:'018',Q:4,on:false,mode:S.R.sys||'cool',set:25,fan:'A',Tr:S.To-1});S.iu.push(u);rebuildAll();});
+$('#addIU').addEventListener('click',()=>{if(S.iu.length>=12)return;const u=initIU({floor:S.iu.length?S.iu[S.iu.length-1].floor:1,name:'Phòng '+(S.iu.length+1),type:'U4',size:'018',Q:4,on:false,mode:S.R.sys||'cool',set:25,fan:'A',Tr:S.To-1});S.iu.push(u);rebuildAll();});
 $('#tbPipe').addEventListener('change',e=>{const k=e.target.dataset.p;if(k){S.pipe[k]=Math.max(0,+e.target.value||0);buildCfg();}});
 $('#tbChg').addEventListener('change',e=>{const t=e.target;if(t.dataset.l!==undefined)S.pipe.liq[+t.dataset.l]=Math.max(0,+t.value||0);if(t.dataset.p)S.pipe[t.dataset.p]=Math.max(1,+t.value||1);buildCfg();});
 $('#cmb').addEventListener('change',e=>{S.ci=+e.target.value;resetMods();S.R.trip='';rebuildAll();});
@@ -761,13 +879,15 @@ $('#rst').addEventListener('click',()=>{const R=S.R;if(R.trip==='P04'&&R.Pd>2.9)
 $('#allOn').addEventListener('click',()=>{S.iu.forEach(u=>{if(!u.on){u.on=true;u.ton=S.t;}});addLog('Trung tâm → tất cả: BẬT');update();});
 $('#allOff').addEventListener('click',()=>{S.iu.forEach(u=>u.on=false);addLog('Trung tâm → tất cả: TẮT');update();});
 $('#lock').addEventListener('change',e=>{S.lock=+e.target.value;addLog('Trung tâm: cấm thao tác mức '+S.lock);update();});
-// tab theo hash
-const TABS=['lanh','dien','dieukhien','cauhinh'];
-function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'lanh';TABS.forEach(x=>{$('#t-'+x).classList.toggle('act',x===t);document.querySelector(`[data-t="${x}"]`).classList.toggle('act',x===t);});}
-window.addEventListener('hashchange',showTab);
+// tab: nút bấm (trong iframe srcdoc của Streamlit, liên kết # không dùng được)
+const TABS=['lanh','toanha','dien','dieukhien','cauhinh'];
+function showTab(t){if(!TABS.includes(t))t='lanh';TABS.forEach(x=>{$('#t-'+x).classList.toggle('act',x===t);document.querySelector(`#tabs [data-t="${x}"]`).classList.toggle('act',x===t);});
+ try{if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);}catch(e){}}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){e.preventDefault();showTab(b.dataset.t);}});
+let tab0='lanh';try{tab0=location.hash.slice(1)||'lanh';}catch(e){}
 
 /* ---------- Vòng lặp ---------- */
-rebuildAll();showTab();addLog('Hệ thống đang chạy – mô phỏng từ trạng thái phòng nóng');
+rebuildAll();showTab(tab0);addLog('Hệ thống đang chạy – mô phỏng từ trạng thái phòng nóng');
 let last=performance.now(),acc=0,pkAcc=0,uiAcc=0;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  const sdt=dt*S.speed;let n=Math.ceil(sdt/0.5);for(let i=0;i<n;i++){step(sdt/n);}S.t+=sdt;
