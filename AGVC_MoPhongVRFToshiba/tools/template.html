@@ -562,6 +562,8 @@ function buildCt(){
  ROUTES={};
  s+=bus('L4',[[150,110],[150,140],[X(0)+100,140],[X(0)+100,110]])+`<text class="lb s" x="160" y="134">L4 – dây trung tâm</text>`;
  if(n>1)s+=bus('L5',[[X(0)+170,110],[X(0)+170,160],[X(n-1)+170,160],[X(n-1)+170,110]])+`<text class="lb s" x="${X(0)+180}" y="176">L5 – dây giữa các dàn nóng (≤ 100 m)</text>`;
+ // nhánh U5-U6 xuống từng Slave ở giữa (Slave cuối đã nằm ở đầu tuyến L5)
+ for(let k=1;k<n-1;k++){const d=pts2d([[X(k)+170,160],[X(k)+170,110]]);s+=`<path class="bus" d="${d}"/><path class="bus2" d="${d}"/><circle cx="${X(k)+170}" cy="160" r="4" fill="var(--ink)"/>`;}
  M.forEach((h,k)=>{if(k>0)ROUTES['S'+k]=pts2d([[X(0)+170,110],[X(0)+170,160],[X(k)+170,160],[X(k)+170,110]]);});
  const y1=250;
  s+=bus('L1',[[X(0)+30,110],[X(0)+30,y1-30],[Math.min(ix(0)+30,X(0)+30),y1-30]]);
