@@ -1,5 +1,5 @@
 # PHẦN MỀM AGVC – ĐỒ THỊ lgP-h HỆ THỐNG LẠNH GHÉP TẦNG (CASCADE)
-Hai vòng tuần hoàn độc lập, hai môi chất, nối qua thiết bị ngưng tụ – bay hơi. Mặc định R23 / R404A, t0 = −80 °C.
+Hai vòng tuần hoàn độc lập, hai môi chất, nối qua thiết bị ngưng tụ – bay hơi. Mặc định R23 / R404A, t0 = −80 °C; chọn **R404A tầng thấp** thì tự chuyển sang bộ R404A / R290, t0 = −40 °C (phiên bản 1.3).
 Chạy trên **Windows** và **macOS**: `http://localhost:8504`
 (chạy song song được với AGVC_Motcap – 8501, AGVC_KhoLanh – 8502, AGVC_HaiCap – 8503).
 
@@ -61,6 +61,9 @@ Nhập theo **nhiệt độ bão hòa** t0, tk của từng tầng, độ quá n
 | R744 (CO2) | −56,6 °C (điểm ba) | 31 °C |
 | R170 (etan) | −182 °C | 32 °C |
 | R1150 (etylen) | −169 °C | 9 °C |
+| R404A | −72 °C (thực tế −30 ÷ −50 °C) | 72 °C |
+
+Khi chọn **R404A tầng thấp** (phiên bản 1.3), thông số mặc định đổi theo mô hình thực hành ghép tầng R404A / R290 (máy nén kín 1 HP): t0 thấp = −40 °C, tk thấp = −5 °C, tầng cao R290, t0 cao = −10 °C, tk cao = 40 °C (Δt ghép tầng 5 K). R404A có nhiệt độ tới hạn 72 °C nên khi dừng máy ở 35 °C áp suất tầng thấp chỉ ≈ 16 bar – bình giãn nở không bắt buộc.
 
 Môi chất tầng cao: R404A, R507A, R134a, R290, R717, R1270.
 

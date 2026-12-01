@@ -768,8 +768,12 @@ def so_do_ghep_tang(fl_L, fl_H, L, Hs, G_L, G_H, used, nguon, kq):
     return _khung(W, H, f"MÔ PHỎNG HOẠT ĐỘNG – HỆ THỐNG LẠNH GHÉP TẦNG · {fl_L} / {fl_H}", nguon, s)
 
 
-LOW_FLUIDS = ['R23', 'R744', 'R170', 'R1150']
+LOW_FLUIDS = ['R23', 'R744', 'R170', 'R1150', 'R404A']
 HIGH_FLUIDS = ['R404A', 'R507A', 'R134a', 'R290', 'R717', 'R1270']
+# Giá trị mặc định theo môi chất tầng thấp: (t0 thấp, tk thấp, môi chất tầng cao, t0 cao, tk cao)
+# R404A tầng thấp: mô hình thực hành ghép tầng R404A / R290, máy nén kín 1 HP, t0 ≈ −40 °C
+LOW_DEFAULTS = {'R404A': (-40.0, -5.0, 'R290', -10.0, 40.0)}
+LOW_DEFAULT = (-80.0, -30.0, 'R404A', -35.0, 40.0)
 
 
 def psat(fluid, t_c, q=1):
@@ -784,7 +788,7 @@ TRUONG = "Trường Cao đẳng nghề An Giang"
 DON_VI = "Khoa Điện – Bộ môn Điện lạnh"
 TAC_GIA = "ThS. Lê Vĩnh Triều"
 CHUC_VU = "Trưởng bộ môn Điện lạnh"
-PHIEN_BAN = "1.2"
+PHIEN_BAN = "1.3"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 
@@ -888,16 +892,18 @@ with st.sidebar:
 
     st.header("🔵 Tầng thấp")
     fl_L = st.selectbox("Môi chất tầng thấp", LOW_FLUIDS, index=0,
-                        help="R744 (CO2) chỉ dùng được với t0 ≥ −56 °C (điểm ba).")
-    t0L = st.number_input("t0 tầng thấp – nhiệt độ bay hơi (°C)", value=-80.0, step=1.0)
-    tkL = st.number_input("tk tầng thấp – nhiệt độ ngưng tụ (°C)", value=-30.0, step=1.0)
+                        help="R744 (CO2) chỉ dùng được với t0 ≥ −56 °C (điểm ba). "
+                             "R404A: t0 ≈ −30 ÷ −50 °C (t0 ≥ −72 °C), thường ghép với R290 tầng cao.")
+    d_t0L, d_tkL, d_flH, d_t0H, d_tkH = LOW_DEFAULTS.get(fl_L, LOW_DEFAULT)
+    t0L = st.number_input("t0 tầng thấp – nhiệt độ bay hơi (°C)", value=d_t0L, step=1.0, key=f"t0L_{fl_L}")
+    tkL = st.number_input("tk tầng thấp – nhiệt độ ngưng tụ (°C)", value=d_tkL, step=1.0, key=f"tkL_{fl_L}")
     shL = st.number_input("Quá nhiệt hơi hút tầng thấp (K)", value=10.0, min_value=0.0, step=1.0)
     scL = st.number_input("Quá lạnh lỏng tầng thấp (K)", value=3.0, min_value=0.0, step=1.0)
 
     st.header("🔴 Tầng cao")
-    fl_H = st.selectbox("Môi chất tầng cao", HIGH_FLUIDS, index=0)
-    t0H = st.number_input("t0 tầng cao – nhiệt độ bay hơi (°C)", value=-35.0, step=1.0)
-    tkH = st.number_input("tk tầng cao – nhiệt độ ngưng tụ (°C)", value=40.0, step=1.0)
+    fl_H = st.selectbox("Môi chất tầng cao", HIGH_FLUIDS, index=HIGH_FLUIDS.index(d_flH), key=f"flH_{fl_L}")
+    t0H = st.number_input("t0 tầng cao – nhiệt độ bay hơi (°C)", value=d_t0H, step=1.0, key=f"t0H_{fl_L}")
+    tkH = st.number_input("tk tầng cao – nhiệt độ ngưng tụ (°C)", value=d_tkH, step=1.0, key=f"tkH_{fl_L}")
     shH = st.number_input("Quá nhiệt hơi hút tầng cao (K)", value=8.0, min_value=0.0, step=1.0)
     scH = st.number_input("Quá lạnh lỏng tầng cao (K)", value=4.0, min_value=0.0, step=1.0)
 
@@ -994,6 +1000,22 @@ def stage_figure(fluid, st_pts, names, title, col_hi, col_lo, col_cmp):
         (p4, f"{n[4]} – Sau van tiết lưu", col_lo, 0.06, -0.17),
     ])
     return fig
+
+
+def _y_tang_thap(fl):
+    """Đoạn nguyên lý về bình giãn nở và phạm vi ứng dụng – theo môi chất tầng thấp."""
+    if fl == "R404A":
+        p35 = psat(fl, 35, 0)
+        return (f"- **Bình giãn nở** tầng thấp R404A: tới hạn 72 °C – khi dừng máy ở 35 °C áp suất cân bằng ≈ "
+                f"{p35:.1f} bar (tuyệt đối), chưa vượt tới hạn; bình giãn nở **không bắt buộc**, dùng để hạ áp suất "
+                f"dừng máy khi phía hạ áp – máy nén tầng thấp có áp suất cho phép thấp.\n"
+                f"- Ứng dụng: ghép tầng **R404A / R290** cho t0 = **−30 ÷ −50 °C** (kho cấp đông sâu, mô hình thực hành "
+                f"máy nén kín 1 HP, t0 ≈ −40 °C); so với một cấp R404A: tỷ số nén mỗi tầng nhỏ, nhiệt độ đẩy thấp, "
+                f"dùng máy nén thông dụng; R404A không xuống được −70 ÷ −100 °C (áp suất bay hơi < khí quyển).")
+    return ("- **Bình giãn nở** nối với tầng thấp: khi dừng máy, môi chất tầng thấp nóng lên tới nhiệt độ môi trường "
+            "(trên nhiệt độ tới hạn), bình giãn nở giữ áp suất không vượt giới hạn.\n"
+            "- Ưu điểm: mỗi môi chất làm việc trong vùng nhiệt độ phù hợp; tầng thấp có áp suất bay hơi > khí quyển, "
+            "thể tích riêng nhỏ, đạt t0 = −70 ÷ −100 °C.")
 
 
 @st.fragment(run_every=refresh if live else None)
@@ -1099,8 +1121,7 @@ def dashboard():
 - **Tầng thấp ({fl_L}):** 1 → 2 nén; **2 → 3** ngưng tụ trong **TB ngưng tụ – bay hơi**, thải nhiệt cho tầng cao; 3 → 4 tiết lưu; **4 → 1** bay hơi trong dàn lạnh, thu nhiệt buồng lạnh ở t0 rất thấp.
 - **Tầng cao ({fl_H}):** 5 → 6 nén; 6 → 7 ngưng tụ, thải nhiệt ra môi trường; 7 → 8 tiết lưu; **8 → 5** bay hơi trong TB ngưng tụ – bay hơi, nhận nhiệt ngưng tụ của tầng thấp.
 - Điều kiện ghép tầng: **tk tầng thấp = t0 tầng cao + Δt** (Δt ≈ 3 ÷ 5 K).
-- **Bình giãn nở** nối với tầng thấp: khi dừng máy, môi chất tầng thấp nóng lên tới nhiệt độ môi trường (trên nhiệt độ tới hạn), bình giãn nở giữ áp suất không vượt giới hạn.
-- Ưu điểm: mỗi môi chất làm việc trong vùng nhiệt độ phù hợp; tầng thấp có áp suất bay hơi > khí quyển, thể tích riêng nhỏ, đạt t0 = −70 ÷ −100 °C.
+{_y_tang_thap(fl_L)}
 """)
 
     g1, g2 = st.columns(2)
