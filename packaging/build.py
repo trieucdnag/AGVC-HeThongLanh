@@ -12,7 +12,8 @@ mo-phong-tu-lanh-mono | mo-phong-tu-lanh-inverter | mo-phong-mo-hinh-kho-lanh |
 mo-phong-nap-gas-tu-lanh | mo-phong-nap-gas-ac | mo-phong-wl230 | mo-phong-et411c | mo-phong-et422 |
 mo-phong-wl102 | mo-phong-wl210 | mo-phong-et431 | lap-rap-he-thong-lanh | mo-phong-lap-dat-ra |
     mo-phong-lap-dat-sa | mo-phong-bao-tri-sa | mo-phong-bao-tri-ra | mo-phong-he-thong-lanh-co-ban | mo-phong-dong-chay-moi-chat |
-    mo-phong-thiet-bi-dien-tu-lanh | mo-phong-tinh-nhiet-luong | mo-phong-dien-nang-ac.
+    mo-phong-thiet-bi-dien-tu-lanh | mo-phong-tinh-nhiet-luong | mo-phong-dien-nang-ac | mo-phong-sua-chua-sa |
+    mo-phong-vrf-toshiba | mo-phong-dieu-khien-ai.
 Trên Windows có thể chạy DONG_GOI_WINDOWS.bat (menu chọn ứng dụng, tự tạo môi trường Python riêng).
 Kết quả nằm trong packaging/output/.
 """
@@ -62,7 +63,8 @@ APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiC
         "AGVC_MoPhongTinhNhietLuong": "MoPhongTinhNhietLuong",
         "AGVC_MoPhongDienNangAC": "MoPhongDienNangAC",
         "AGVC_MoPhongSuaChuaSA": "MoPhongSuaChuaSA",
-        "AGVC_MoPhongVRFToshiba": "MoPhongVRFToshiba"}
+        "AGVC_MoPhongVRFToshiba": "MoPhongVRFToshiba",
+        "AGVC_MoPhongDieuKhienAI": "MoPhongDieuKhienAI"}
 TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang",
        "MoPhongAC_Inverter": "Mo phong AC Inverter", "MoPhongKhoLanh": "Mo phong kho lanh",
        "MoPhongHapThu": "Mo phong chiller hap thu", "MoPhongVRV": "Mo phong VRV",
@@ -91,7 +93,8 @@ TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai 
        "MoPhongTinhNhietLuong": "Mo phong tinh nhiet luong",
        "MoPhongDienNangAC": "Mo phong dien nang may lanh",
        "MoPhongSuaChuaSA": "Mo phong sua chua may dieu hoa SA",
-       "MoPhongVRFToshiba": "Mo phong VRF Toshiba"}
+       "MoPhongVRFToshiba": "Mo phong VRF Toshiba",
+       "MoPhongDieuKhienAI": "Mo phong dieu khien AI"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
 # Mỗi ứng dụng một bộ cài riêng: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
@@ -138,6 +141,7 @@ GOI = {
     "mo-phong-dien-nang-ac": _goi("AGVC_MoPhongDienNangAC", "AGVC Mo phong dien nang may lanh"),
     "mo-phong-sua-chua-sa": _goi("AGVC_MoPhongSuaChuaSA", "AGVC Mo phong sua chua may dieu hoa SA"),
     "mo-phong-vrf-toshiba": _goi("AGVC_MoPhongVRFToshiba", "AGVC Mo phong VRF Toshiba"),
+    "mo-phong-dieu-khien-ai": _goi("AGVC_MoPhongDieuKhienAI", "AGVC Mo phong dieu khien AI"),
 }
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.

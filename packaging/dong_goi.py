@@ -61,6 +61,8 @@ MO_TA = {
     "mo-phong-tinh-nhiet-luong": "Mô phỏng tính nhiệt lượng – luồng gió, luồng nhiệt, tính tải lạnh, chọn máy",
     "mo-phong-dien-nang-ac": "Mô phỏng tiêu hao điện năng máy lạnh Inverter và Non-Inverter",
     "mo-phong-sua-chua-sa": "Mô phỏng sửa chữa máy điều hòa SkyAir – chẩn đoán 9 bước, chu trình khi sự cố, A3, E4 – chấm điểm 29 tiêu chí",
+    "mo-phong-vrf-toshiba": "Mô phỏng hệ thống VRF Toshiba Super MMS – hệ thống lạnh, điện, điều khiển",
+    "mo-phong-dieu-khien-ai": "Mô phỏng hệ thống lạnh và hệ thống điều khiển AI-MLP máy điều hòa Inverter",
 }
 
 

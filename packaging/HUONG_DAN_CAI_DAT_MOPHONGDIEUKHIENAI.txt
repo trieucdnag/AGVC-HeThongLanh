@@ -1,0 +1,27 @@
+AGVC – MÔ PHỎNG HỆ THỐNG LẠNH VÀ HỆ THỐNG ĐIỀU KHIỂN AI-MLP MÁY ĐIỀU HÒA INVERTER
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Phần mềm mô phỏng theo thời gian máy điều hòa Inverter R32 12.000 BTU/h (hệ thống lạnh, bo mạch dàn nóng,
+phòng 16 m²) được điều khiển bởi bộ ESP32: cảm biến SHT31, DS18B20, ADS1115 + cảm biến áp suất, PZEM-004T,
+LD2410; mạng nơ-ron MLP dự báo 10 phút tới cho 27 phương án tần số máy nén × quạt dàn lạnh, chọn phương án có
+hàm mục tiêu J nhỏ nhất; logic mờ dự phòng; so sánh song song với bo mạch dàn lạnh gốc; 7 tình huống, 6 sự cố,
+đồ thị lgP-h, chỉ tiêu điện năng – tiện nghi, xuất CSV. Không cần Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng điều khiển AI" trên Desktop hoặc Start Menu.
+- macOS: mở Applications → "AGVC Mo phong dieu khien AI" → file "AGVC - Mo phong dieu khien AI.command".
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8537).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng điều khiển AI (phòng lab, mạng LAN)".
+- macOS: mở Terminal, chạy:  "/Applications/AGVC Mo phong dieu khien AI/AGVC" MoPhongDieuKhienAI --lan
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8537
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- macOS báo "không thể mở vì nhà phát triển không xác định": nhấp phải vào file .command → Open → Open
+  (chỉ cần làm một lần).
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.
