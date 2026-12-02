@@ -196,11 +196,6 @@ def agvc_header(ten, mo_ta=""):
                 f"<div class='agvc-credit'>Tác giả: <b>{TAC_GIA}</b><br>{CHUC_VU}</div></div>", unsafe_allow_html=True)
 
 
-with sb:
-    st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
-                f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
-    st.divider()
-
 agvc_header('Mô phỏng hoạt động máy điều hòa không khí Inverter',
             'Hoạt cảnh máy điều hòa Inverter (máy nén biến tần, van tiết lưu điện tử EEV 0 – 450 xung): chế độ theo thời gian với remote, bo mạch dàn lạnh – dàn nóng, sơ đồ mạch điện và chế độ trạng thái xác lập với đồ thị lgP-h, kịch bản sự cố.')
 sb.markdown("### ⚙️ Cấu hình hệ thống")

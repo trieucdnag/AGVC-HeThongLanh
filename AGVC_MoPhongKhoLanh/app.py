@@ -146,11 +146,6 @@ def thoat_kiem_tra():
 # Thanh điều khiển
 # --------------------------------------------------------------------------
 sb = st.sidebar
-with sb:
-    st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
-                f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
-    st.divider()
-
 kt = ss.che_do_kt
 sb.markdown("### ⚙️ Cấu hình")
 sb.caption("Môi chất **R404A** · cụm 3 máy nén piston nửa kín 30 m³/h ghép song song · 1 kho mát + 1 kho đông")

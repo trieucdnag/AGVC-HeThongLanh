@@ -206,11 +206,6 @@ def thoat_kiem_tra():
 # Thanh điều khiển
 # --------------------------------------------------------------------------
 sb = st.sidebar
-with sb:
-    st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
-                f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
-    st.divider()
-
 sb.radio("Chế độ", ["mo_phong", "thuc_te"], key="che_do_app",
          format_func={"mo_phong": "🖥️ Chạy mô phỏng", "thuc_te": "📡 Thông số thực tế (MQTT – HiveMQ)"}.get,
          help="Chạy mô phỏng: phần mềm tự tính diễn biến hệ thống. Thông số thực tế: nhận số đo từ mô hình qua "

@@ -826,9 +826,7 @@ def agvc_header(ten, mo_ta=""):
 
 
 def sidebar_brand(ten_ung_dung):
-    st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
-                f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
-    st.divider()
+    pass
 
 
 with st.sidebar:

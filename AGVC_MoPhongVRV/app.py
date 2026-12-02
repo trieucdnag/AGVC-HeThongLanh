@@ -200,11 +200,6 @@ def khoi_phuc_ong():
 # Thanh điều khiển
 # --------------------------------------------------------------------------
 sb = st.sidebar
-with sb:
-    st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
-                f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
-    st.divider()
-
 kt = ss.che_do_kt
 sb.markdown("### ⚙️ Hiển thị")
 don_vi = sb.selectbox("Đơn vị áp suất (đồng hồ)", ["MPa", "bar", "psi", "kgf"],

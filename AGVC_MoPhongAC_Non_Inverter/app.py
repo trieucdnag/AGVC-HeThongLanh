@@ -177,11 +177,6 @@ def ve_thoi_gian():
 # Thanh bên
 # --------------------------------------------------------------------------
 sb = st.sidebar
-with sb:
-    st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
-                f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
-    st.divider()
-
 agvc_header('Mô phỏng hoạt động máy điều hòa không khí Non-Inverter',
             'Hoạt cảnh máy điều hòa Non-Inverter (mono) tiết lưu ống mao: máy nén rôto tốc độ cố định, quạt dàn nóng 1 tốc độ, quạt dàn lạnh 3 tốc độ, remote; chế độ theo thời gian và trạng thái xác lập, so sánh với máy chuẩn, kịch bản sự cố.')
 

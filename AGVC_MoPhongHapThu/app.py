@@ -134,11 +134,6 @@ def thoat_kiem_tra():
 # Thanh điều khiển
 # --------------------------------------------------------------------------
 sb = st.sidebar
-with sb:
-    st.markdown(f"<div style='text-align:center;font-size:0.78em;opacity:0.7'>Phiên bản {PHIEN_BAN} · "
-                f"© 2026 {TAC_GIA} – {TRUONG}.<br>Bảo lưu mọi quyền.</div>", unsafe_allow_html=True)
-    st.divider()
-
 kt = ss.che_do_kt
 sb.markdown("### ⚙️ Cấu hình")
 sb.caption(f"Chiller hấp thụ LiBr – nước **hai cấp**, gia nhiệt bằng **hơi {P_HOI_DM:.0f} bar**, sơ đồ nối tiếp · "
