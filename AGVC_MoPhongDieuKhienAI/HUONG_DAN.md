@@ -14,8 +14,10 @@ Hai bộ điều khiển chạy song song trên hai máy giống hệt nhau, cù
 - **7 tình huống dựng sẵn:** ngày nắng nóng 36 °C – gia đình; văn phòng giờ hành chính; trời mát mưa; nắng nóng cực đoan 40 °C
   (AI ra ngoài vùng đã học); thiếu gas còn 70 %; quạt dàn nóng yếu; tùy chỉnh.
 - **3 bộ điều khiển, chọn bộ chính và bộ so sánh:** ESP32 – AI-MLP, ESP32 – logic mờ, bo mạch dàn lạnh gốc.
-- **Sơ đồ hệ thống lạnh động:** dàn lạnh, máy nén BLDC, dàn nóng, van EEV, đường ống tô màu theo trạng thái môi chất
-  (hơi cao áp, hai pha cao áp, lỏng cao áp, hai pha hạ áp, hơi hạ áp); quạt quay theo tốc độ, mũi tên gió theo lưu lượng, người trong phòng, nắng.
+- **Sơ đồ hệ thống lạnh động:** dàn lạnh ống xoắn chữ U 6 lượt (môi chất vào lượt dưới, ra lượt trên), dàn ngưng 10 lượt
+  (hơi nén vào lượt trên, lỏng ra lượt dưới), máy nén BLDC (stato, buồng nén rôto lăn) với bình tách lỏng, van EEV, van chặn;
+  đường ống tô màu theo trạng thái môi chất (hơi quá nhiệt cao áp, hai pha cao áp, lỏng quá lạnh, hai pha hạ áp, hơi quá nhiệt hạ áp);
+  quạt quay theo tốc độ, rôto máy nén quay theo tần số, mũi tên gió theo lưu lượng, người trong phòng, nắng.
 - **11 cảm biến gắn trên sơ đồ:** SHT31 gió hồi – gió cấp (I²C), DS18B20 nhiệt độ dàn lạnh, đẩy, hút, lỏng, ngoài trời (1-Wire),
   ADS1115 + 2 cảm biến áp suất cao – thấp, PZEM-004T (UART, U – I – P – kWh), radar LD2410 phát hiện người; khung cảm biến
   đổi màu theo đường truyền về ESP32.

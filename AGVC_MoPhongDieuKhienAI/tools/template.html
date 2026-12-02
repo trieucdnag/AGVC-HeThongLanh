@@ -304,17 +304,36 @@ function gioPhut(t, giay = true){
 
 /* ------------------------------------------------ SƠ ĐỒ ------------------------------------------------ */
 const NS = "http://www.w3.org/2000/svg";
+// Ống xoắn chữ U nằm ngang: các lượt ống ở tung độ ys (theo chiều môi chất), hai đầu thẳng xT – xP, khuỷu bán kính |Δy|/2
+function ongXoan(xT, xP, ys, dauPhai){
+  let x = dauPhai ? xP : xT, s = `M${x},${ys[0]}`;
+  for (let i = 0; i < ys.length; i++){
+    x = x === xP ? xT : xP;
+    s += ` H${x}`;
+    if (i < ys.length - 1){
+      const r = Math.abs(ys[i + 1] - ys[i]) / 2, xuong = ys[i + 1] > ys[i], trai = x === xT;
+      s += ` A${r},${r} 0 0 ${trai === xuong ? 0 : 1} ${x},${ys[i + 1]}`;
+    }
+  }
+  return s;
+}
+const boLuotCuoi = d => d.replace(/ H[\d.]+$/, "");
+const LUOT_DL = [152, 140, 128, 116, 104, 92];                     // dàn lạnh 6 lượt: vào lượt dưới, ra lượt trên (3 khuỷu trái, 2 khuỷu phải)
+const LUOT_DN = Array.from({length: 10}, (_, i) => 70 + 22 * i);    // dàn ngưng 10 lượt: vào lượt trên, ra lượt dưới bên trái
 const PIPE = {
-  day: "M790,215 V52 H900 V62",                      // đầu đẩy: máy nén → dàn ngưng
-  long: "M900,300 V318 H600 V292",                   // lỏng cao áp: dàn ngưng → van EEV
-  sau: "M600,262 V250 H448 V120 H430",               // sau van EEV → dàn lạnh (ống nhỏ)
-  danl: "M430,120 H178 V96 H430",                    // ống trong dàn lạnh
-  hut: "M430,96 H458 V200 H735 V222",                // ống hút: dàn lạnh → bình tách lỏng
-  acu: "M735,272 V284 H764",                         // bình tách lỏng → máy nén
-  danng: "M900,62 V80 H888 V100 H912 V120 H888 V140 H912 V160 H888 V180 H912 V200 H888 V220 H912 V240 H888 V260 H912 V280 H900 V300",
+  day: "M760,212 V70 H858",                                         // đầu đẩy máy nén → lượt trên dàn ngưng
+  danng1: boLuotCuoi(ongXoan(858, 918, LUOT_DN.slice(0, 2), false)), // dàn ngưng: giải nhiệt hơi quá nhiệt
+  danng2: boLuotCuoi(ongXoan(858, 918, LUOT_DN.slice(1), true)),     // dàn ngưng: ngưng tụ (hai pha)
+  danng3: "M918,268 H858",                                          // dàn ngưng: lượt cuối, lỏng quá lạnh
+  long: "M858,268 H846 V320 H600 V292",                             // lỏng cao áp → van EEV
+  sau: "M600,262 V250 H440 V152 H396",                              // sau van EEV → lượt dưới dàn lạnh (ống nhỏ)
+  danl: boLuotCuoi(ongXoan(204, 396, LUOT_DL, true)),               // dàn lạnh: sôi (hai pha)
+  danl2: "M204,92 H396",                                            // dàn lạnh: lượt trên, hơi quá nhiệt
+  hut: "M396,92 H452 V200 H704 V218",                               // ống hút (ống lớn) → bình tách lỏng
+  acu: "M704,282 V305 H744 V290",                                   // bình tách lỏng → máy nén
 };
-function tag(id, x, y, ten, bus, px, py, w = 132){
-  const [sx, sy] = px > x + w ? [x + w, y + 18] : py > y + 36 ? [x + w / 2, y + 36] : [x + w / 2, y];
+function tag(id, x, y, ten, bus, px, py, w = 132, s0){
+  const [sx, sy] = s0 ? s0 : px > x + w ? [x + w, y + 18] : py > y + 36 ? [x + w / 2, y + 36] : [x + w / 2, y];
   return `<g class="tag" id="tg-${id}"><path class="ld" d="M${sx},${sy} L${px},${py}" stroke="var(--${bus})"/>
     <circle cx="${px}" cy="${py}" r="3" fill="var(--${bus})"/>
     <rect x="${x}" y="${y}" width="${w}" height="36" rx="7" stroke="var(--${bus})"/>
@@ -327,51 +346,57 @@ function quat(id, cx, cy, r, n){
   return s + `</g><circle r="${r}" fill="none" stroke="var(--muted)" stroke-width="1.2"/><circle r="${r * 0.14}" fill="var(--ink)"/></g>`;
 }
 function veSoDoKhung(){
-  const fins = Array.from({length: 33}, (_, i) => `<line class="fin" x1="${182 + i * 7.6}" x2="${182 + i * 7.6}" y1="90" y2="126"/>`).join("");
+  const fins = Array.from({length: 25}, (_, i) => `<line class="fin" x1="${207 + i * 7.6}" x2="${207 + i * 7.6}" y1="84" y2="160"/>`).join("");
+  const finN = Array.from({length: 10}, (_, i) => `<line class="fin" x1="${861 + i * 6}" x2="${861 + i * 6}" y1="60" y2="278"/>`).join("");
   const pipes = Object.entries(PIPE).map(([k, d]) => `<path class="pipe" id="p-${k}" d="${d}"/>`).join("") +
                 Object.entries(PIPE).map(([k, d]) => `<path class="flow" id="fl-${k}" d="${d}"/>`).join("");
   const nguoi = Array.from({length: 4}, (_, i) => `<g id="ng${i}" transform="translate(${236 + i * 36} 318)"><circle cy="-22" r="7" fill="var(--muted)"/><path d="M-10,8 Q-10,-12 0,-12 Q10,-12 10,8 Z" fill="var(--muted)"/></g>`).join("");
   $("sd").innerHTML = `
-  <defs><marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+  <defs><marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+    <linearGradient id="mnvo" x1="0" x2="1"><stop offset="0" stop-color="#3b4a59"/><stop offset=".45" stop-color="#5d6f80"/><stop offset="1" stop-color="#2c3946"/></linearGradient></defs>
   <rect class="room" x="12" y="40" width="456" height="300" rx="10"/>
   <text class="lb" x="24" y="330">PHÒNG ĐIỀU HÒA – 16 m²</text>
   <g id="sun"><circle cx="444" cy="64" r="10" fill="var(--L_H)"/>${Array.from({length: 8}, (_, i) => { const a = i * Math.PI / 4; return `<line x1="${(444 + 13 * Math.cos(a)).toFixed(1)}" y1="${(64 + 13 * Math.sin(a)).toFixed(1)}" x2="${(444 + 18 * Math.cos(a)).toFixed(1)}" y2="${(64 + 18 * Math.sin(a)).toFixed(1)}" stroke="var(--L_H)" stroke-width="2"/>`; }).join("")}</g>
-  <rect class="unit" x="170" y="70" width="260" height="90" rx="12"/>
-  <text class="sm" x="180" y="84">DÀN LẠNH</text>${fins}
+  <rect class="unit" x="170" y="66" width="260" height="120" rx="12"/>
+  <text class="sm" x="180" y="80">DÀN LẠNH</text>${fins}
   <g id="airR">${[220, 300, 380].map(x => `<path class="air" d="M${x},44 V64" stroke="var(--out)" marker-end="url(#mk)"/>`).join("")}</g>
-  <g id="airS">${[220, 300, 380].map(x => `<path class="air" d="M${x},166 V204" marker-end="url(#mk)"/>`).join("")}</g>
-  <text class="sm" x="228" y="58">gió hồi</text><text class="sm" x="228" y="200">gió cấp</text>
-  ${quat("qL", 300, 142, 11, 6)}
+  <g id="airS">${[220, 300, 380].map(x => `<path class="air" d="M${x},190 V216" marker-end="url(#mk)"/>`).join("")}</g>
+  <text class="sm" x="228" y="58">gió hồi</text><text class="sm" x="228" y="214">gió cấp</text>
+  ${quat("qL", 300, 172, 10, 6)}
   <text class="big" id="roomT" x="300" y="244" text-anchor="middle">–</text><text class="tx" id="roomRH" x="300" y="266" text-anchor="middle">–</text>
   ${nguoi}<text class="sm" id="ngTxt" x="236" y="322">–</text>
   <rect class="unit" x="560" y="40" width="384" height="290" rx="10"/>
   <text class="sm" x="572" y="58">DÀN NÓNG</text>
-  <line x1="712" x2="712" y1="196" y2="326" stroke="var(--line)" stroke-dasharray="4 4"/>
-  ${quat("qN", 690, 125, 50, 4)}
-  <rect class="box" x="727" y="222" width="16" height="50" rx="6"/>
-  <g id="mn"><rect class="box" x="764" y="215" width="52" height="80" rx="12"/><circle cx="790" cy="255" r="15" fill="none" stroke="var(--muted)"/><g id="rotor" transform="translate(790 255)"><line class="rot" x1="0" y1="0" x2="12" y2="0" stroke="var(--ink)" stroke-width="2.5"/></g>
-    <text class="sm" x="790" y="309" text-anchor="middle">Máy nén BLDC</text></g>
+  ${quat("qN", 662, 124, 46, 4)}
+  ${finN}<text class="sm" x="892" y="296" text-anchor="middle">Dàn ngưng tụ</text>
   <g><path d="M592,262 H608 L600,277 Z M592,292 H608 L600,277 Z" fill="var(--muted)"/><line x1="600" y1="277" x2="612" y2="277" stroke="var(--muted)"/><rect class="box" x="612" y="269" width="20" height="16" rx="3"/><text class="sm" x="636" y="281">van EEV</text></g>
   <rect x="553" y="193" width="14" height="14" fill="var(--panel)" stroke="var(--muted)"/><rect x="553" y="243" width="14" height="14" fill="var(--panel)" stroke="var(--muted)"/>
   ${pipes}
-  <g id="airO">${[90, 150, 210, 270].map(y => `<path class="air" d="M922,${y} H954" stroke="var(--V_H)" marker-end="url(#mk)" opacity=".7"/>`).join("")}</g>
+  <rect x="694" y="216" width="20" height="68" rx="10" fill="url(#mnvo)" stroke="#9fb0c0" stroke-width="1.2"/>
+  <text class="sm" x="704" y="192" text-anchor="middle">Bình tách lỏng</text>
+  <g id="mn"><rect x="730" y="208" width="60" height="86" rx="24" fill="url(#mnvo)" stroke="#9fb0c0" stroke-width="1.5"/>
+    <rect x="740" y="218" width="40" height="22" rx="4" fill="#7c5a2e" stroke="#c69b5b"/>${[0, 1, 2, 3, 4].map(i => `<line x1="${744 + i * 8}" x2="${744 + i * 8}" y1="220" y2="238" stroke="#e0b070" stroke-width="2" opacity=".7"/>`).join("")}
+    <circle cx="760" cy="266" r="18" fill="#1d2a36" stroke="#9fb0c0" stroke-width="1.4"/>
+    <g id="rotor" transform="translate(760 266)"><g class="rot"><circle cx="5" cy="0" r="11.5" fill="#6c7f91" stroke="#cfd8e0"/><circle r="3" fill="#cfd8e0"/></g></g></g>
+  <text class="sm" x="767" y="203">Máy nén BLDC</text>
+  <g id="airO">${[103, 147, 191, 235].map(y => `<path class="air" d="M934,${y} H958" stroke="var(--V_H)" marker-end="url(#mk)" opacity=".7"/>`).join("")}</g>
   ${tag("ra", 18, 46, "Gió hồi · SHT31 (I²C)", "i2c", 200, 56, 140)}
-  ${tag("dan", 18, 96, "Nhiệt độ dàn · DS18B20", "w1", 190, 108, 140)}
-  ${tag("sa", 18, 170, "Gió cấp · SHT31 (I²C)", "i2c", 220, 186, 140)}
+  ${tag("dan", 18, 96, "Nhiệt độ dàn · DS18B20", "w1", 198, 122, 140)}
+  ${tag("sa", 18, 170, "Gió cấp · SHT31 (I²C)", "i2c", 220, 198, 140)}
   ${tag("ld", 18, 262, "Hiện diện · LD2410", "gpio", 232, 300, 140)}
-  ${tag("pc", 562, 2, "P cao · ADS1115", "i2c", 845, 52)}
-  ${tag("td", 700, 2, "T đẩy · DS18B20", "w1", 790, 120)}
-  ${tag("to", 838, 2, "T ngoài · DS18B20", "w1", 930, 70, 116)}
+  ${tag("pc", 562, 2, "P cao · ADS1115", "i2c", 778, 70)}
+  ${tag("td", 700, 2, "T đẩy · DS18B20", "w1", 760, 160, 132, [800, 38])}
+  ${tag("to", 838, 2, "T ngoài · DS18B20", "w1", 938, 58, 116)}
   ${tag("pt", 562, 340, "P thấp · ADS1115", "i2c", 520, 200)}
-  ${tag("th", 700, 340, "T hút · DS18B20", "w1", 735, 212)}
-  ${tag("tl", 838, 340, "T lỏng · DS18B20", "w1", 860, 318, 116)}
+  ${tag("th", 700, 340, "T hút · DS18B20", "w1", 668, 200, 132, [706, 340])}
+  ${tag("tl", 838, 340, "T lỏng · DS18B20", "w1", 846, 300, 116)}
   <rect class="box" x="12" y="392" width="456" height="162" rx="10" id="espBox"/>
   <text class="lb" x="24" y="414">BỘ ĐIỀU KHIỂN ESP32-S3</text><text class="tx" id="espMode" x="24" y="436">–</text>
   <text class="tx" id="espLenh" x="24" y="458">–</text><text class="tx" id="espNext" x="24" y="480">–</text>
   <text class="sm" x="24" y="506"><tspan fill="var(--i2c)">● I²C</tspan> SHT31 ×2, ADS1115 → 2 cảm biến áp suất  <tspan fill="var(--w1)">● 1-Wire</tspan> DS18B20 ×5</text>
   <text class="sm" x="24" y="524"><tspan fill="var(--uart)">● UART</tspan> PZEM-004T (U, I, P, kWh)  <tspan fill="var(--gpio)">● GPIO</tspan> radar LD2410</text>
   <text class="sm" x="24" y="542" id="espSelf">–</text>
-  <path class="sig" id="sigQ" d="M164,392 V150 H168" stroke="var(--A)" stroke-dasharray="5 4" marker-end="url(#mk)"/>
+  <path class="sig" id="sigQ" d="M164,392 V172 H168" stroke="var(--A)" stroke-dasharray="5 4" marker-end="url(#mk)"/>
   <text class="sm" x="170" y="384" id="sigQt">PWM quạt dàn lạnh</text>
   <path class="sig" id="sigF" d="M468,470 H556" stroke="var(--A)" marker-end="url(#mk)"/>
   <text class="sm" x="474" y="462">lệnh tần số</text><text class="tx" id="sigFt" x="474" y="490" style="font-weight:700">–</text>
@@ -383,7 +408,7 @@ function veSoDoKhung(){
   ${tag("pz", 790, 510, "Điện năng · PZEM-004T", "uart", 790, 505, 140).replace('class="ld"', 'class="ld" style="display:none"')}`;
 }
 
-const MAU_ONG = {day: "V_H", long: "L_H", danng: "M_H", sau: "M_L", danl: "M_L", hut: "V_L", acu: "V_L"};
+const MAU_ONG = {day: "V_H", danng1: "V_H", danng2: "M_H", danng3: "L_H", long: "L_H", sau: "M_L", danl: "M_L", danl2: "V_L", hut: "V_L", acu: "V_L"};
 let gocQL = 0, gocQN = 0, gocMN = 0, dashOff = 0;
 function hoatCanh(dt){
   if (!A) return;
