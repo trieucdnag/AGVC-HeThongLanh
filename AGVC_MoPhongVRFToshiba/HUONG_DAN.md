@@ -33,15 +33,6 @@ Cũng có thể mở thẳng `mophong_vrf_toshiba.html` bằng trình duyệt, k
 ## Thanh điều khiển chung
 Nguồn hệ thống, nhiệt độ ngoài trời, điện áp nguồn dàn nóng (dải cho phép 342 – 457 V), tốc độ mô phỏng, chọn sự cố, nút **Reset lỗi**, đồng hồ mô phỏng; dải mã lỗi đang có hiện ngay dưới thanh.
 
-## Tab Gió tươi – ERV
-![](../docs/images/giotuoi_mophong_vrf_toshiba.png)
-
-- Mặt bằng 3D một tầng (chọn tầng trong danh sách) với **2 bộ thông gió thu hồi nhiệt ERV** đặt trên trần: ống **gió tươi vào (OA)**, **gió thải ra (EA)**, ống **gió cấp (SA)** tới các miệng gió khuếch tán, ống **gió hồi / thải (RA)** từ các miệng hút ở phòng phụ, kho – WC; luồng gió chạy trong ống, gió tỏa ở miệng cấp, miệng hút và miệng ống ngoài trời.
-- Các dàn lạnh VRF của tầng đang chọn hiện trên mặt bằng, có luồng gió lạnh (xanh) / gió nóng (cam) khi quạt chạy.
-- Điều khiển: bật/tắt từng ERV, tốc độ quạt (Thấp – Cao – Siêu cao), chế độ (Tự động – Trao đổi nhiệt – Bypass), số người, độ ẩm ngoài trời, lọc gió bẩn.
-- Kết quả: lưu lượng gió tươi, m³/h mỗi người, hiệu suất nhiệt / enthalpy, nhiệt độ OA – SA – RA – EA (T_SA = T_OA − η_t·(T_OA − T_RA)), tải gió tươi khi không / có thu hồi, nhiệt thu hồi, tải hiện vào phòng (cộng vào tải các dàn lạnh VRF của tầng), công suất quạt, **nồng độ CO₂** (tốt < 800 ppm, kém > 1200 ppm).
-- Lưu lượng 1000 m³/h mỗi bộ, hiệu suất và công suất quạt là số liệu minh họa.
-
 ## Tab Hệ thống lạnh
 - 1 – 4 module dàn nóng (Master + Slave), mỗi module: **2 máy nén inverter kín C1, C2**, bình tách dầu OS, **van 4 ngả** (đảo chiều khi sưởi), dàn trao đổi nhiệt và quạt, PMV dàn nóng, bình chứa lỏng LT, bình tích lỏng ACC; ống gas – ống lỏng – **ống cân bằng dầu** giữa các module (T-joint RBM-BT13E).
 - Đường ống chính, nhánh rẽ Y-joint, tối đa 12 dàn lạnh (dàn trao đổi nhiệt, quạt, PMV).
@@ -51,6 +42,15 @@ Nguồn hệ thống, nhiệt độ ngoài trời, điện áp nguồn dàn nón
 
 ## Tab Mô phỏng tòa nhà (tab đầu tiên)
 ![](../docs/images/toanha_mophong_vrf_toshiba.png)
+
+Có hai kiểu xem (chọn ở thẻ **Hiển thị**):
+
+**Một tầng – đường môi chất và gió trong phòng** (mặc định): mặt bằng 3D của tầng đang chọn gồm các phòng, tường ngăn, hộp kỹ thuật.
+- Dàn nóng trên mái → **trục ống đứng** gas – lỏng (ký hiệu ≈ khi đi qua các tầng phía trên, mũi tên xuống các tầng phía dưới) → **bộ chia gas** rẽ vào tầng → ống gas, ống lỏng đi trên trần → **Y-joint** hoặc **header** → từng dàn lạnh; màu và vệt chạy theo trạng thái môi chất, đảo chiều khi sưởi.
+- **Gió trong phòng**: luồng gió lạnh (xanh) / gió nóng khi sưởi (cam) tỏa ra theo kiểu dàn lạnh – cassette thổi xuống, áp trần và treo tường thổi về phía trước, tủ đứng thổi từ đỉnh; dàn lạnh nối ống gió có ống gió mềm tới 2 – 3 miệng gió khe và miệng hút gió hồi (vàng). Gió chỉ chạy khi quạt dàn lạnh chạy.
+- Chọn tầng ở danh sách hoặc bấm vào dòng tầng trong bảng *Theo tầng*.
+
+**Toàn tòa nhà – trục ống đứng**: sơ đồ nhiều tầng như mô tả dưới đây.
 
 - Vẽ theo sơ đồ bố trí của tài liệu (trang 4 – 5): các module dàn nóng trên mái nối bằng **T-joint RBM-BT13E**, ống góp và ống cân bằng dầu; **trục ống đứng gas – lỏng** có **bộ chia gas** rẽ xuống từng tầng; ký hiệu ≈ lược bớt các tầng giữa.
 - Mỗi tầng rẽ nhánh bằng **bộ chia gas Y-joint** (rẽ nhánh theo tuyến) hoặc **đầu chia header** (nhiều ngả từ một điểm), cả ống gas và ống lỏng; chọn kiểu cho từng tầng ở bảng *Kiểu rẽ nhánh từng tầng* (mặc định: tầng có từ 3 dàn lạnh dùng header).
