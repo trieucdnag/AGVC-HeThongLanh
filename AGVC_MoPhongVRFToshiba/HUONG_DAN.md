@@ -45,9 +45,9 @@ Nguồn hệ thống, nhiệt độ ngoài trời, điện áp nguồn dàn nón
 
 Có hai kiểu xem (chọn ở thẻ **Hiển thị**):
 
-**Một tầng – đường môi chất và gió trong phòng** (mặc định): mặt bằng 3D của tầng đang chọn gồm các phòng, tường ngăn, hộp kỹ thuật.
-- Dàn nóng trên mái → **trục ống đứng** gas – lỏng (ký hiệu ≈ khi đi qua các tầng phía trên, mũi tên xuống các tầng phía dưới) → **bộ chia gas** rẽ vào tầng → ống gas, ống lỏng đi trên trần → **Y-joint** hoặc **header** → từng dàn lạnh; màu và vệt chạy theo trạng thái môi chất, đảo chiều khi sưởi.
-- **Gió trong phòng**: luồng gió lạnh (xanh) / gió nóng khi sưởi (cam) tỏa ra theo kiểu dàn lạnh – cassette thổi xuống, áp trần và treo tường thổi về phía trước, tủ đứng thổi từ đỉnh; dàn lạnh nối ống gió có ống gió mềm tới 2 – 3 miệng gió khe và miệng hút gió hồi (vàng). Gió chỉ chạy khi quạt dàn lạnh chạy.
+**Một tầng – đường môi chất và gió trong phòng** (mặc định): mặt bằng 3D thu gọn của tầng đang chọn, phóng to để thấy rõ kiểu máy, dòng môi chất và gió.
+- Dàn nóng trên mái (từng module có quạt quay, gió vào hai bên, **gió nóng thổi lên** khi làm lạnh / gió lạnh khi sưởi) → **trục ống đứng vẽ thu ngắn** (ghi chiều cao thực) → **bộ chia gas** rẽ vào tầng → ống gas, ống lỏng trên trần → **Y-joint** hoặc **header** → từng dàn lạnh; màu và vệt chạy theo trạng thái môi chất, đảo chiều khi sưởi.
+- Dàn lạnh vẽ đúng kiểu, ghi tên, model, trạng thái, xung PMV; **gió vào** (vàng, có mũi tên) và **gió ra** (xanh khi làm lạnh, cam khi sưởi) theo từng kiểu: cassette 4 hướng / 2 hướng thổi ra các cạnh, hút ở giữa; treo tường hút ở mặt trên, thổi ra phía trước; áp trần thổi về phía trước; tủ đứng hút ở chân, thổi ra ở đỉnh; nối ống gió thổi qua ống gió mềm và miệng gió khe, hút qua miệng gió hồi. Ghi **nhiệt độ gió vào / gió ra** khi quạt chạy.
 - Chọn tầng ở danh sách hoặc bấm vào dòng tầng trong bảng *Theo tầng*.
 
 **Toàn tòa nhà – trục ống đứng**: sơ đồ nhiều tầng như mô tả dưới đây.
