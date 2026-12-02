@@ -33,6 +33,15 @@ Cũng có thể mở thẳng `mophong_vrf_toshiba.html` bằng trình duyệt, k
 ## Thanh điều khiển chung
 Nguồn hệ thống, nhiệt độ ngoài trời, điện áp nguồn dàn nóng (dải cho phép 342 – 457 V), tốc độ mô phỏng, chọn sự cố, nút **Reset lỗi**, đồng hồ mô phỏng; dải mã lỗi đang có hiện ngay dưới thanh.
 
+## Tab Gió tươi – ERV
+![](../docs/images/giotuoi_mophong_vrf_toshiba.png)
+
+- Mặt bằng 3D một tầng (chọn tầng trong danh sách) với **2 bộ thông gió thu hồi nhiệt ERV** đặt trên trần: ống **gió tươi vào (OA)**, **gió thải ra (EA)**, ống **gió cấp (SA)** tới các miệng gió khuếch tán, ống **gió hồi / thải (RA)** từ các miệng hút ở phòng phụ, kho – WC; luồng gió chạy trong ống, gió tỏa ở miệng cấp, miệng hút và miệng ống ngoài trời.
+- Các dàn lạnh VRF của tầng đang chọn hiện trên mặt bằng, có luồng gió lạnh (xanh) / gió nóng (cam) khi quạt chạy.
+- Điều khiển: bật/tắt từng ERV, tốc độ quạt (Thấp – Cao – Siêu cao), chế độ (Tự động – Trao đổi nhiệt – Bypass), số người, độ ẩm ngoài trời, lọc gió bẩn.
+- Kết quả: lưu lượng gió tươi, m³/h mỗi người, hiệu suất nhiệt / enthalpy, nhiệt độ OA – SA – RA – EA (T_SA = T_OA − η_t·(T_OA − T_RA)), tải gió tươi khi không / có thu hồi, nhiệt thu hồi, tải hiện vào phòng (cộng vào tải các dàn lạnh VRF của tầng), công suất quạt, **nồng độ CO₂** (tốt < 800 ppm, kém > 1200 ppm).
+- Lưu lượng 1000 m³/h mỗi bộ, hiệu suất và công suất quạt là số liệu minh họa.
+
 ## Tab Hệ thống lạnh
 - 1 – 4 module dàn nóng (Master + Slave), mỗi module: **2 máy nén inverter kín C1, C2**, bình tách dầu OS, **van 4 ngả** (đảo chiều khi sưởi), dàn trao đổi nhiệt và quạt, PMV dàn nóng, bình chứa lỏng LT, bình tích lỏng ACC; ống gas – ống lỏng – **ống cân bằng dầu** giữa các module (T-joint RBM-BT13E).
 - Đường ống chính, nhánh rẽ Y-joint, tối đa 12 dàn lạnh (dàn trao đổi nhiệt, quạt, PMV).
