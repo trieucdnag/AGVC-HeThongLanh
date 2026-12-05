@@ -44,9 +44,15 @@ theo đó); phụ tải nhiệt của phòng vẫn theo ngoài trời thật. S�
 
 ## Sử dụng
 
-**Thanh bên – 🛠️ Tình trạng máy:** chọn *Tình trạng (đầu ra của MLP)* → *Nguyên nhân* (tình trạng 3, 4) → *Mức độ s*
-(các mức đã lập bảng). Dưới thanh trượt hiện giá trị thông số vật lý, nhóm triệu chứng, khuyến nghị xử lý. Đổi tình trạng khi máy
-đang chạy để thấy hệ thống phản ứng.
+App **không dùng thanh bên**: mọi cài đặt nằm trên trang chính.
+
+- **Dưới tên tác giả:** nút giao diện **☀️ Sáng / 🌙 Tối** của sơ đồ mô phỏng (hệ thống lạnh, bo mạch, mạch điện, đồ thị).
+- **Khung cài đặt** (ngay dưới tiêu đề, dùng cho cả hai chế độ): môi chất lạnh, năng suất lạnh định mức, *🛠️ Tình trạng máy
+  (đầu ra của MLP)* → *Nguyên nhân* (tình trạng 3, 4) → *Mức độ s* (các mức đã lập bảng), nút *Tạo sự cố ngẫu nhiên* của chế độ
+  kiểm tra. Dưới thanh trượt mức độ hiện giá trị thông số vật lý và nhóm triệu chứng; *Khuyến nghị xử lý* mở dưới ô tình trạng.
+  Đổi tình trạng khi máy đang chạy để thấy hệ thống phản ứng.
+- **Khung vận hành** (chỉ ở chế độ 📊 Trạng thái xác lập): chế độ vận hành Manual / Auto, máy nén, quạt, nhiệt độ phòng – ngoài trời,
+  van tiết lưu điện tử EEV.
 
 **⏱️ Mô phỏng theo thời gian** (mặc định): bật máy bằng remote; nhóm chỉ số «AI ·» dưới sơ đồ là 4 cảm biến của bộ chẩn đoán và
 2 đặc trưng dẫn xuất. Mô phỏng lại **lần kiểm tra chuẩn** của bộ chẩn đoán: remote COOL, 18 °C, quạt cao, chạy nhanh 30 phút,
@@ -116,7 +122,7 @@ Nên dùng Python 3.12. Trình chiếu trong mạng LAN: thêm `--server.address
 ```
 app.py                        Giao diện Streamlit (trạng thái xác lập), gọi chế độ theo thời gian
 core/su_co_ai.py              Danh mục 6 tình trạng – 4 nhóm, mức độ s, bộ đệm bảng trạng thái (dùng chung tên tệp với dự án)
-core/giao_dien_su_co.py       Thanh bên «Tình trạng máy», chế độ kiểm tra, khung chấm chẩn đoán
+core/giao_dien_su_co.py       Khung «Tình trạng máy» trên trang chính, chế độ kiểm tra, khung chấm chẩn đoán
 core/bang_trang_thai/         240 bảng trạng thái xác lập (R32, R410A × 4 công suất × các mức sự cố), *.json.gz
 core/mo_hinh.py               Mô hình nhiệt động tựa ổn định (CoolProp + scipy); thêm ThongSo.quan_gio, t_gio_vao_dn()
 core/thoi_gian.py             Lập bảng trạng thái xác lập, dữ liệu cho component (thêm quan_gio, m_gio theo độ bẩn dàn lạnh)

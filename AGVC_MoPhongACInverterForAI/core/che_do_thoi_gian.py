@@ -105,11 +105,10 @@ def _nhan_chup():
                    "(mô phỏng bắt đầu lại từ đầu).")
 
 
-def hien_thi(st_, sb, moi_chat, cong_suat, don_vi, nen, lay_he_thong, tao_su_co_ngau_nhien, thoat_kiem_tra):
+def hien_thi(st_, moi_chat, cong_suat, don_vi, nen, lay_he_thong):
+    """Chế độ mô phỏng theo thời gian. Khung cài đặt (môi chất, năng suất, tình trạng máy, kiểm tra) do app.py vẽ phía trên."""
     ss = st.session_state
     kt = ss.che_do_kt
-    # ------------------------------ thanh bên ------------------------------
-    gd.thanh_ben(sb, ss, tao_su_co_ngau_nhien, thoat_kiem_tra)
 
     # ------------------------------ dữ liệu ------------------------------
     ma_lop, ma_bt, muc = gd.hien_tai(ss)
@@ -137,7 +136,7 @@ def hien_thi(st_, sb, moi_chat, cong_suat, don_vi, nen, lay_he_thong, tao_su_co_
     st.caption("Bấm **ON/OFF** trên remote để bật máy. Bo mạch dàn lạnh so sánh nhiệt độ phòng với nhiệt độ đặt và gửi lệnh "
                "tần số qua dây truyền thông; bo mạch dàn nóng khởi động mềm máy nén biến tần, đổi tần số dần dần, điều khiển "
                "van EEV giữ độ quá nhiệt, quạt DC theo tần số và nhiệt độ ngoài trời, bảo vệ áp thấp – áp cao – nhiệt độ đầu đẩy. "
-               "Đổi tình trạng thiết bị ở thanh bên khi máy đang chạy để quan sát phản ứng của hệ thống. "
+               "Đổi tình trạng máy ở khung cài đặt phía trên khi máy đang chạy để quan sát phản ứng của hệ thống. "
                "Chọn **Chế độ Manual – Đặt điều kiện vận hành** trên thanh công cụ của mô phỏng để tự đặt nhiệt độ ngoài trời, nhiệt độ gió vào "
                "dàn lạnh và điều khiển van EEV Auto hoặc Manual (đặt số xung).")
     comp = st.components.v2.component("agvc_inverter_tg", html="<div></div>", css=tg.CSS, js=tg.JS)

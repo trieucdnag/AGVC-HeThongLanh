@@ -39,13 +39,15 @@ TEN_APP = "MophongACInverterforAI"
 LOGO = Path(__file__).resolve().parent / "logo_truong.png"
 
 st.set_page_config(page_title="AGVC – MophongACInverterforAI", layout="wide",
-                   page_icon=str(LOGO) if LOGO.exists() else "❄️")
+                   page_icon=str(LOGO) if LOGO.exists() else "❄️", initial_sidebar_state="collapsed")
 
 st.markdown("""
 <style>
   .block-container{padding-top:1.4rem;padding-bottom:1rem;}
   div[data-testid="stMetricValue"]{font-size:1.35rem;}
   div[data-testid="stMetricLabel"] p{font-size:.85rem;}
+  /* không dùng thanh bên: mọi cài đặt nằm trên trang chính */
+  [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] {display:none !important;}
 </style>""", unsafe_allow_html=True)
 
 
@@ -106,7 +108,7 @@ MAC_DINH = dict(
     che_do_ht="Manual", t_dat=T_DAT_MD,
     xung_eev=XUNG_DM, che_do_eev="Manual", sh_dat=SH_DAT_MD, td_dk=TD_DK_MD, rm_bao="",
     # mô phỏng theo thời gian
-    che_do_mp="thoi_gian", tg_reset=0, tg_bao="",
+    che_do_mp="thoi_gian", tg_reset=0, tg_bao="", nen_so_do="trang",
     dien_tich=16, so_nguoi=2, cach_nhiet="Trung bình", nang=False, tn_max=35.0, bien_thien=False,
     t_dau=31.0, rh_dau=70, gio_dau=13,
     **rm.MAC_DINH,
@@ -140,9 +142,8 @@ def thoat_kiem_tra():
 
 
 # --------------------------------------------------------------------------
-# Thanh điều khiển
+# Tiêu đề và khung cài đặt (trang chính – không dùng thanh bên)
 # --------------------------------------------------------------------------
-sb = st.sidebar
 @st.cache_data(show_spinner=False)
 def logo_base64() -> str:
     import base64
@@ -166,93 +167,112 @@ AGVC_CSS = ("<style>@import url('https://fonts.googleapis.com/css2?family=Barlow
             "[data-testid='stMainBlockContainer'],.block-container{padding-top:3.5rem !important}</style>")
 
 
+def _giu_giao_dien():
+    """Nút Sáng / Tối luôn giữ một lựa chọn (bấm lại lựa chọn đang chọn không bỏ chọn)."""
+    ss_ = st.session_state
+    if ss_.nen_so_do is None:
+        ss_.nen_so_do = ss_.get("_nen_cu", "trang")
+    ss_._nen_cu = ss_.nen_so_do
+
+
 def agvc_header(ten, mo_ta=""):
+    """Tiêu đề trang: logo, trường, khoa – bộ môn, tên ứng dụng | tác giả, dưới tên tác giả là nút giao diện Sáng / Tối."""
     import re as _re
     _logo = logo_base64()
     _img = f"<img src='data:image/png;base64,{_logo}' alt='Logo {TRUONG}'>" if _logo else ""
     mo_ta = _re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", mo_ta)
     _p = f"<p class='agvc-lede'>{mo_ta}</p>" if mo_ta else ""
-    st.markdown(AGVC_CSS + f"<div class='agvc-top'><div class='agvc-l'><div class='agvc-brand'>{_img}<div>"
-                f"<div class='agvc-school'>{TRUONG}</div><div class='agvc-eyebrow'>Khoa Điện – Bộ môn Điện lạnh · "
-                f"Bộ phần mềm AGVC</div></div></div><div class='agvc-h1' role='heading' aria-level='1'>{ten}</div>{_p}</div>"
-                f"<div class='agvc-credit'>Tác giả: <b>{TAC_GIA}</b><br>{CHUC_VU}</div></div>", unsafe_allow_html=True)
+    c_trai, c_phai = st.columns([5, 1.35], vertical_alignment="bottom")
+    c_trai.markdown(AGVC_CSS + f"<div class='agvc-top'><div class='agvc-l'><div class='agvc-brand'>{_img}<div>"
+                    f"<div class='agvc-school'>{TRUONG}</div><div class='agvc-eyebrow'>Khoa Điện – Bộ môn Điện lạnh · "
+                    f"Bộ phần mềm AGVC</div></div></div><div class='agvc-h1' role='heading' aria-level='1'>{ten}</div>{_p}</div>"
+                    f"</div>", unsafe_allow_html=True)
+    with c_phai:
+        st.markdown(f"<div class='agvc-credit'>Tác giả: <b>{TAC_GIA}</b><br>{CHUC_VU}</div>", unsafe_allow_html=True)
+        with st.container(horizontal=True, horizontal_alignment="right"):
+            st.segmented_control("Giao diện", ["trang", "den"], key="nen_so_do", on_change=_giu_giao_dien,
+                                 format_func=lambda v: "🌙 Tối" if v == "den" else "☀️ Sáng", label_visibility="collapsed",
+                                 help="Giao diện sáng / tối của sơ đồ mô phỏng (hệ thống lạnh, bo mạch, mạch điện, đồ thị).")
 
 
 agvc_header('Mô phỏng máy điều hòa Inverter phục vụ AI chẩn đoán',
             f'**{TEN_APP}** – bản nhân của app Mô phỏng AC Inverter, danh mục hư hỏng khớp với dự án AI chẩn đoán máy điều hòa '
             '(ESP32 + PZEM-004T + 3 × DS18B20): 6 tình trạng – 4 nhóm triệu chứng, mức độ s từ 0 đến 1, thêm quẩn gió nóng ở dàn nóng. '
             'Mô phỏng theo thời gian với remote, bo mạch, 4 cảm biến của bộ chẩn đoán; trạng thái xác lập với đồ thị lgP-h, chế độ kiểm tra.')
-sb.markdown("### ⚙️ Cấu hình hệ thống")
-moi_chat = sb.selectbox("Môi chất lạnh", list(MOI_CHAT), index=0)
-cong_suat = sb.selectbox("Năng suất lạnh định mức", [9000, 12000, 18000, 24000], index=1,
-                         format_func=lambda v: f"{v:,} BTU/h ({v * 0.000293071:.1f} kW)".replace(",", "."))
+nen_so_do = st.session_state.nen_so_do or "trang"
 don_vi = "bar (dư)"                     # đơn vị áp suất hiển thị cố định (đồng hồ hiển thị cả psi và bar)
-nen_so_do = sb.radio("Nền sơ đồ mô phỏng", ["trang", "den"], horizontal=True, key="nen_so_do",
-                     format_func=lambda v: "⬛ Đen" if v == "den" else "⬜ Trắng")
+with st.container(border=True):
+    if st.session_state.che_do_kt:
+        _c = st.columns([1.0, 1.35, 4.9, 1.35], vertical_alignment="center")
+    else:
+        _c = st.columns([1.0, 1.35, 2.0, 1.7, 1.75, 1.35])
+    moi_chat = _c[0].selectbox("❄️ Môi chất lạnh", list(MOI_CHAT), index=0)
+    cong_suat = _c[1].selectbox("Năng suất lạnh định mức", [9000, 12000, 18000, 24000], index=1,
+                                format_func=lambda v: f"{v:,} BTU/h ({v * 0.000293071:.1f} kW)".replace(",", "."))
+    gd.khung_tinh_trang(_c[2:], st.session_state, tao_su_co_ngau_nhien, thoat_kiem_tra)
 
 if st.session_state.che_do_mp == "thoi_gian":
     from core.che_do_thoi_gian import hien_thi as _tg_hien_thi
-    _tg_hien_thi(st, sb, moi_chat, cong_suat, don_vi, nen_so_do, lay_he_thong, tao_su_co_ngau_nhien, thoat_kiem_tra)
+    _tg_hien_thi(st, moi_chat, cong_suat, don_vi, nen_so_do, lay_he_thong)
     st.stop()
 
-sb.markdown("### 🎛️ Chế độ vận hành")
 kt = st.session_state.che_do_kt
-sb.radio("Chế độ vận hành hệ thống", ["Manual", "Auto"], horizontal=True, key="che_do_ht",
-         help="Manual: người vận hành đặt tần số máy nén, tốc độ quạt, van EEV. "
-              "Auto: như điều khiển bằng remote – cài nhiệt độ phòng, bộ điều khiển tự chọn tần số máy nén, "
-              "tốc độ quạt dàn nóng, quạt dàn lạnh và số xung EEV theo tải nhiệt của phòng.")
-HT_AUTO = st.session_state.che_do_ht == "Auto"
-o_trang_thai_ht = None
-if not HT_AUTO:
-    sb.toggle("Máy nén chạy", key="chay")
-    sb.slider("Tần số máy nén (Hz)", 15, 100, key="tan_so", disabled=not st.session_state.chay)
-    sb.slider("Tốc độ quạt dàn nóng (%)", 0, 100, key="quat_nong", disabled=kt)
-    sb.slider("Tốc độ quạt dàn lạnh (%)", 0, 100, key="quat_lanh", disabled=kt)
-    sb.slider("Nhiệt độ trong phòng – gió hồi (°C)", 18.0, 32.0, step=0.5, key="t_phong", format="%.1f")
-    sb.slider("Nhiệt độ ngoài trời (°C)", 20.0, 46.0, step=0.5, key="t_ngoai", format="%.1f")
-else:
-    sb.toggle("Bật máy (remote ON/OFF)", key="chay")
-    sb.slider("Nhiệt độ phòng cài đặt (°C)", 16.0, 30.0, step=0.5, key="t_dat", format="%.1f",
-              help="Nhiệt độ cài đặt trên remote. Cảm biến nhiệt độ phòng đặt ở cửa gió hồi dàn lạnh.")
-    sb.slider("Nhiệt độ trong phòng – gió hồi (°C)", 18.0, 32.0, step=0.5, key="t_phong", format="%.1f",
-              help=f"Nhiệt độ phòng đo ở cảm biến gió hồi dàn lạnh. Phòng nóng hơn cài đặt càng nhiều thì máy nén "
-                   f"chạy tần số càng cao (từ {DT_MAX:.0f} K trở lên: tần số cao nhất); phòng lạnh hơn cài đặt "
-                   f"{-DT_TAT:.0f} K thì máy nén tạm dừng (thermo-OFF).")
-    sb.slider("Nhiệt độ ngoài trời (°C)", 20.0, 46.0, step=0.5, key="t_ngoai", format="%.1f")
-    o_trang_thai_ht = sb.empty()
+with st.container(border=True):
+    c_ht, c_1, c_2, c_eev = st.columns([1.15, 1.45, 1.45, 1.6], gap="medium")
+    c_ht.markdown("**🎛️ Chế độ vận hành**")
+    c_ht.radio("Chế độ vận hành hệ thống", ["Manual", "Auto"], horizontal=True, key="che_do_ht",
+               help="Manual: người vận hành đặt tần số máy nén, tốc độ quạt, van EEV. "
+                    "Auto: như điều khiển bằng remote – cài nhiệt độ phòng, bộ điều khiển tự chọn tần số máy nén, "
+                    "tốc độ quạt dàn nóng, quạt dàn lạnh và số xung EEV theo tải nhiệt của phòng.")
+    HT_AUTO = st.session_state.che_do_ht == "Auto"
+    o_trang_thai_ht = None
+    if not HT_AUTO:
+        c_ht.toggle("Máy nén chạy", key="chay")
+        c_ht.slider("Tần số máy nén (Hz)", 15, 100, key="tan_so", disabled=not st.session_state.chay)
+        c_1.slider("Tốc độ quạt dàn nóng (%)", 0, 100, key="quat_nong", disabled=kt)
+        c_1.slider("Tốc độ quạt dàn lạnh (%)", 0, 100, key="quat_lanh", disabled=kt)
+        c_2.slider("Nhiệt độ trong phòng – gió hồi (°C)", 18.0, 32.0, step=0.5, key="t_phong", format="%.1f")
+        c_2.slider("Nhiệt độ ngoài trời (°C)", 20.0, 46.0, step=0.5, key="t_ngoai", format="%.1f")
+    else:
+        c_ht.toggle("Bật máy (remote ON/OFF)", key="chay")
+        c_ht.slider("Nhiệt độ phòng cài đặt (°C)", 16.0, 30.0, step=0.5, key="t_dat", format="%.1f",
+                    help="Nhiệt độ cài đặt trên remote. Cảm biến nhiệt độ phòng đặt ở cửa gió hồi dàn lạnh.")
+        c_1.slider("Nhiệt độ trong phòng – gió hồi (°C)", 18.0, 32.0, step=0.5, key="t_phong", format="%.1f",
+                   help=f"Nhiệt độ phòng đo ở cảm biến gió hồi dàn lạnh. Phòng nóng hơn cài đặt càng nhiều thì máy nén "
+                        f"chạy tần số càng cao (từ {DT_MAX:.0f} K trở lên: tần số cao nhất); phòng lạnh hơn cài đặt "
+                        f"{-DT_TAT:.0f} K thì máy nén tạm dừng (thermo-OFF).")
+        c_1.slider("Nhiệt độ ngoài trời (°C)", 20.0, 46.0, step=0.5, key="t_ngoai", format="%.1f")
+        o_trang_thai_ht = c_2.empty()
+        c_2.caption("Chế độ vận hành Auto: bộ điều khiển tự chọn tốc độ quạt; sự cố quạt yếu giới hạn tốc độ tối đa còn đạt.")
 
-sb.markdown("### 🔧 Van tiết lưu điện tử (EEV)")
-if HT_AUTO:
-    sb.caption("Chế độ vận hành Auto: van EEV luôn ở chế độ **Auto**.")
-    AUTO = True
-else:
-    sb.radio("Chế độ điều khiển", ["Manual", "Auto"], horizontal=True, key="che_do_eev",
-             help="Manual: người vận hành đặt số xung. Auto: bộ điều khiển tự tính số xung theo cảm biến nhiệt độ "
-                  "dàn lạnh, ống hút, đầu đẩy và tần số máy nén, nhiệt độ trong phòng, ngoài trời.")
-    AUTO = st.session_state.che_do_eev == "Auto"
-if not AUTO:
-    sb.slider("Số xung điều khiển EEV", 0, XUNG_MAX, step=1, key="xung_eev",
-              help=f"0 – {XUNG_MAX} xung ứng với 0 – {XUNG_MAX / 100:.1f} vòng kim van (100 xung/vòng). "
-                   f"Dưới {XUNG_CHET} xung kim van chưa rời đế, van đóng kín. "
-                   f"Định mức {XUNG_DM} xung cho độ quá nhiệt khoảng 6 K.")
-    _x = st.session_state.xung_eev
-    sb.caption(f"**{fmt(_x / 100, 2)} vòng** · độ mở {do_mo_eev(_x) * 100:.0f} %"
-               + (" · van đóng kín" if _x <= XUNG_CHET else "")
-               + (f" · định mức {XUNG_DM} xung" if _x != XUNG_DM else " · đang ở định mức"))
-    sb.button(f"Về định mức ({XUNG_DM} xung)", on_click=ve_xung_dinh_muc, width="stretch",
-              disabled=_x == XUNG_DM)
-else:
-    sb.slider("Độ quá nhiệt mục tiêu SH (K)", 2.0, 10.0, step=0.5, key="sh_dat", format="%.1f",
-              help="SH = t ống hút (cảm biến TH hút) − t giữa dàn lạnh (cảm biến TH dàn). "
-                   "Bộ điều khiển mở thêm van khi SH lớn hơn mục tiêu, đóng bớt khi SH nhỏ hơn.")
-    sb.slider("Nhiệt độ đầu đẩy bắt đầu mở thêm van (°C)", 85.0, 110.0, step=1.0, key="td_dk", format="%.0f",
-              help=f"Khi cảm biến TD vượt ngưỡng này, bộ điều khiển mở thêm van để hạ nhiệt độ đầu đẩy "
-                   f"(chấp nhận SH giảm, tối thiểu {SH_MIN_TD:.0f} K). Bảo vệ ngắt máy nén ở {TD_BAO_VE:.0f} °C.")
-    o_trang_thai_eev = sb.empty()
-
-gd.thanh_ben(sb, st.session_state, tao_su_co_ngau_nhien, thoat_kiem_tra)
-if HT_AUTO:
-    sb.caption("Chế độ vận hành Auto: bộ điều khiển tự chọn tốc độ quạt; sự cố quạt yếu giới hạn tốc độ tối đa còn đạt.")
+    c_eev.markdown("**🔧 Van tiết lưu điện tử (EEV)**")
+    if HT_AUTO:
+        c_eev.caption("Chế độ vận hành Auto: van EEV luôn ở chế độ **Auto**.")
+        AUTO = True
+    else:
+        c_eev.radio("Chế độ điều khiển", ["Manual", "Auto"], horizontal=True, key="che_do_eev",
+                    help="Manual: người vận hành đặt số xung. Auto: bộ điều khiển tự tính số xung theo cảm biến nhiệt độ "
+                         "dàn lạnh, ống hút, đầu đẩy và tần số máy nén, nhiệt độ trong phòng, ngoài trời.")
+        AUTO = st.session_state.che_do_eev == "Auto"
+    if not AUTO:
+        c_eev.slider("Số xung điều khiển EEV", 0, XUNG_MAX, step=1, key="xung_eev",
+                     help=f"0 – {XUNG_MAX} xung ứng với 0 – {XUNG_MAX / 100:.1f} vòng kim van (100 xung/vòng). "
+                          f"Dưới {XUNG_CHET} xung kim van chưa rời đế, van đóng kín. "
+                          f"Định mức {XUNG_DM} xung cho độ quá nhiệt khoảng 6 K.")
+        _x = st.session_state.xung_eev
+        c_eev.caption(f"**{fmt(_x / 100, 2)} vòng** · độ mở {do_mo_eev(_x) * 100:.0f} %"
+                      + (" · van đóng kín" if _x <= XUNG_CHET else "")
+                      + (f" · định mức {XUNG_DM} xung" if _x != XUNG_DM else " · đang ở định mức"))
+        c_eev.button(f"Về định mức ({XUNG_DM} xung)", on_click=ve_xung_dinh_muc, width="stretch",
+                     disabled=_x == XUNG_DM)
+    else:
+        c_eev.slider("Độ quá nhiệt mục tiêu SH (K)", 2.0, 10.0, step=0.5, key="sh_dat", format="%.1f",
+                     help="SH = t ống hút (cảm biến TH hút) − t giữa dàn lạnh (cảm biến TH dàn). "
+                          "Bộ điều khiển mở thêm van khi SH lớn hơn mục tiêu, đóng bớt khi SH nhỏ hơn.")
+        c_eev.slider("Nhiệt độ đầu đẩy bắt đầu mở thêm van (°C)", 85.0, 110.0, step=1.0, key="td_dk", format="%.0f",
+                     help=f"Khi cảm biến TD vượt ngưỡng này, bộ điều khiển mở thêm van để hạ nhiệt độ đầu đẩy "
+                          f"(chấp nhận SH giảm, tối thiểu {SH_MIN_TD:.0f} K). Bảo vệ ngắt máy nén ở {TD_BAO_VE:.0f} °C.")
+        o_trang_thai_eev = c_eev.empty()
 
 
 # --------------------------------------------------------------------------

@@ -1413,7 +1413,7 @@ function khoiTao(root){
   root.querySelector(".chedo").addEventListener("change", e => {
     const T = root._tay; T.on = e.target.value === "tay";
     root.querySelector(".tay").classList.toggle("on", T.on);
-    if (T.on && root._D && root._D.ban){                 // độ bẩn ban đầu lấy theo tình trạng thiết bị ở thanh bên
+    if (T.on && root._D && root._D.ban){                 // độ bẩn ban đầu lấy theo tình trạng máy ở khung cài đặt
       T.bl = Math.round(root._D.ban.bl / 5) * 5; T.bn = Math.round(root._D.ban.bn / 5) * 5;
       root.querySelector(".r-bl").value = T.bl; root.querySelector(".r-bn").value = T.bn;
     }
