@@ -1,7 +1,7 @@
 """
 AGVC_MoPhongACInverterForAI (MophongACInverterforAI) – MÔ PHỎNG MÁY ĐIỀU HÒA INVERTER PHỤC VỤ DỰ ÁN AI CHẨN ĐOÁN
 Nhân bản từ AGVC_MoPhongAC_Inverter; danh mục hư hỏng tinh chỉnh khớp với dự án AGVC_ChanDoanAC_MLP
-(6 tình trạng – 4 nhóm triệu chứng, mức độ s, thêm quẩn gió nóng, bỏ máy nén suy giảm và van EEV kẹt).
+(6 tình trạng – 4 nhóm triệu chứng, mức độ s, thêm quẩn gió nóng, bỏ máy nén suy giảm; hỏng tiết lưu: hư coil, kẹt thân van, hỏng board).
 Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
 Chạy:  streamlit run app.py
@@ -704,9 +704,10 @@ with tab4:
         st.info("Bật máy nén (Manual: «Máy nén chạy»; Auto: bật máy, phòng nóng hơn nhiệt độ cài đặt) để xem bảng dấu hiệu.")
     st.markdown("""
 **Phân biệt bằng 4 cảm biến của bộ chẩn đoán** (T gió hồi, T gió cấp, T dàn lạnh, công suất điện):
-- **Nhóm Thiếu lưu lượng môi chất** (thiếu gas, nghẹt phin lọc / van tiết lưu): dàn lạnh thiếu môi chất – năng suất lạnh giảm,
+- **Nhóm Thiếu lưu lượng môi chất** (thiếu gas, hỏng tiết lưu): dàn lạnh thiếu môi chất – năng suất lạnh giảm,
   **ΔT gió nhỏ**, công suất điện giảm, chỉ số ΔT/P giảm. Hai nguyên nhân rất giống nhau trên 4 cảm biến; phân biệt bằng đồng hồ và mắt ga:
-  thiếu gas có **SC ≈ 0**, mắt ga có bọt; nghẹt có **SC cao**, mắt ga trong, phin lọc lạnh / đọng sương.
+  thiếu gas có **SC ≈ 0**, mắt ga có bọt; hỏng tiết lưu (van mở không đủ) có **SC cao**, mắt ga trong – đo điện trở cuộn coil van EEV,
+  nghe tiếng van chạy về khi cấp nguồn, kiểm tra kẹt thân van và mạch điều khiển van trên board dàn nóng.
 - **Nhóm Thiếu gió dàn lạnh** (lưới lọc, dàn lạnh bẩn; quạt dàn lạnh yếu): lưu lượng gió giảm nên **T dàn lạnh thấp**, **T gió cấp thấp**,
   ΔT gió lớn dù năng suất lạnh giảm; nguy cơ đóng băng dàn lạnh. Hai nguyên nhân cho dấu hiệu như nhau – kiểm tra lưới lọc trước, rồi quạt.
 - **Nhóm Áp suất ngưng tụ cao** (dàn nóng bẩn, quạt dàn nóng yếu, quẩn gió nóng; dư gas): **tk, áp đẩy tăng → công suất điện tăng**.
@@ -785,8 +786,8 @@ thì gas dồn về dàn nóng, độ quá lạnh tăng.
 
 **Danh mục hư hỏng (khớp dự án AI chẩn đoán AGVC_ChanDoanAC_MLP):** 6 tình trạng – 4 nhóm triệu chứng; mỗi nguyên nhân có
 các mức đã lập bảng trạng thái, mức độ s ∈ [0, 1] nội suy tuyến tính giữa các mức (x = s·(n − 1)) đúng như khi sinh dữ liệu huấn luyện.
-Thiếu gas 100 → 50 % · nghẹt 0 → 80 % · dàn lạnh bẩn 0 → 80 % · quạt dàn lạnh 100 → 60 % · dàn nóng bẩn 0 → 80 % ·
-quạt dàn nóng 100 → 40 % · quẩn gió nóng 0 → {sa.DT_QUAN_GIO:.0f} K · dư gas 100 → 120 %. Bỏ máy nén suy giảm và van EEV kẹt.
+Thiếu gas 100 → 50 % · hỏng tiết lưu (nghẹt) 0 → 80 % · dàn lạnh bẩn 0 → 80 % · quạt dàn lạnh 100 → 60 % · dàn nóng bẩn 0 → 80 % ·
+quạt dàn nóng 100 → 40 % · quẩn gió nóng 0 → {sa.DT_QUAN_GIO:.0f} K · dư gas 100 → 120 %. Bỏ máy nén suy giảm; van EEV kẹt ở số xung cố định của app gốc thay bằng hỏng tiết lưu.
 Bảng trạng thái các mức của R32, R410A (9.000 – 24.000 BTU/h) đi kèm app (thư mục core/bang_trang_thai, cùng tên tệp với
 dự án chẩn đoán); máy khác được lập bằng CoolProp ở lần chọn đầu rồi lưu đệm.
 

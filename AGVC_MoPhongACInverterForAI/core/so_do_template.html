@@ -250,7 +250,7 @@ const tdVan = chu(180, 380, "VAN TIẾT LƯU ĐIỆN TỬ (EEV)", null, {class:"
 const che = el("tspan", {dx:"6", style:`fill:${auto ? "var(--xanh)" : "var(--chu-mo)"};font-weight:800`}, tdVan);
 che.textContent = auto ? "AUTO" : "MANUAL";
 chu(180, 397, `${f0(D.xung)} / ${f0(D.xung_max)} xung · ${(D.xung/100).toLocaleString("vi-VN",{minimumFractionDigits:2,maximumFractionDigits:2})} vòng`, null, {class:"tb"});
-const nghetTxt = (D.nghet>0.05 && !D.an ? ` · nghẹt ${f0(D.nghet*100)} %` : "");
+const nghetTxt = (D.nghet>0.05 && !D.an ? ` · hỏng tiết lưu: nghẹt ${f0(D.nghet*100)} %` : "");
 if (auto && chay) {
   const tt = D.sat === "max" ? " · MỞ TỐI ĐA" : D.sat === "min" ? " · ĐÓNG TỐI THIỂU" : D.td_bv ? " · hạ TD" : "";
   const t = chu(180, 412, `SH đo ${f1(D.SH)} K · đặt ${f1(D.sh_dat)} K` + tt + nghetTxt, null, {class:"nho"});

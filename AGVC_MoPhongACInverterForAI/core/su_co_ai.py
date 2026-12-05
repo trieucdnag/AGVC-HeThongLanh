@@ -4,7 +4,8 @@
 (T gió hồi, T gió cấp, T dàn lạnh, công suất điện) được gộp chung một tình trạng:
 - Thiếu gió dàn lạnh  = lưới lọc, dàn lạnh bẩn  | quạt dàn lạnh yếu;
 - Giải nhiệt dàn nóng kém = dàn nóng bẩn | quạt dàn nóng yếu | quẩn gió nóng.
-Bỏ máy nén suy giảm và van EEV kẹt (không thuộc phạm vi chẩn đoán).
+Bỏ máy nén suy giảm (không thuộc phạm vi chẩn đoán). Hỏng tiết lưu (hư coil, kẹt thân van, hỏng board) mô phỏng bằng
+mức nghẹt dòng môi chất qua van (van mở không đủ) – thông số nghet_tiet_luu, giữ tên khóa như dự án chẩn đoán.
 
 Mức độ s ∈ [0, 1]: 0 = máy chuẩn, 1 = mức nặng nhất đã lập bảng. Giá trị thông số của mô hình nội suy tuyến tính theo
 các mức muc (x = s·(n − 1)) – giống hệt su_co.tao_D của dự án chẩn đoán, nên số liệu app này sinh ra khớp với dữ liệu huấn luyện.
@@ -25,10 +26,11 @@ LOP = [
     dict(ma="thieu_gas", nhom=1, ten="Thiếu gas (rò rỉ)",
          bien_the=[dict(ma="thieu_gas", ten="Thiếu gas", khoa="luong_gas", muc=[100, 90, 80, 70, 60, 50], dv="% định mức")],
          khuyen="Tìm điểm rò (mối loe, van dịch vụ, dàn), đo áp suất hút, xử lý rò rồi hút chân không, nạp gas theo khối lượng."),
-    dict(ma="nghet_tiet_luu", nhom=1, ten="Nghẹt phin lọc / van tiết lưu",
-         bien_the=[dict(ma="nghet_tiet_luu", ten="Nghẹt phin lọc / van tiết lưu", khoa="nghet_tiet_luu",
-                        muc=[0, 20, 40, 60, 80], dv="% nghẹt")],
-         khuyen="Kiểm tra phin lọc, van EEV (cuộn dây, kim van), ống bị móp gập."),
+    dict(ma="nghet_tiet_luu", nhom=1, ten="Hỏng tiết lưu (hư coil, kẹt thân van, hỏng board)",
+         bien_the=[dict(ma="nghet_tiet_luu", ten="Hỏng tiết lưu (hư coil, kẹt thân van, hỏng board)", khoa="nghet_tiet_luu",
+                        muc=[0, 20, 40, 60, 80], dv="% nghẹt (van mở không đủ)")],
+         khuyen="Kiểm tra van EEV: đo điện trở các pha cuộn coil, nghe tiếng van chạy về khi cấp nguồn, kẹt thân / kim van; "
+                "kiểm tra mạch điều khiển van trên board dàn nóng (nguồn 12 V, xung ra các pha)."),
     dict(ma="thieu_gio_dl", nhom=2, ten="Thiếu gió dàn lạnh (lưới lọc, dàn lạnh bẩn hoặc quạt dàn lạnh yếu)",
          bien_the=[dict(ma="dan_lanh_ban", ten="Lưới lọc, dàn lạnh bẩn", khoa="ban_dan_lanh", muc=[0, 20, 40, 60, 80], dv="% bẩn"),
                    dict(ma="quat_dl_yeu", ten="Quạt dàn lạnh yếu", khoa="quat_lanh", muc=[100, 90, 80, 70, 60],

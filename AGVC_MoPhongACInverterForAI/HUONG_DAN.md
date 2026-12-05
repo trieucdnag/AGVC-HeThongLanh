@@ -17,7 +17,8 @@ quan sát đúng những tình huống mà bộ chẩn đoán được huấn lu
 |---|---|---|
 | Danh mục sự cố | 9 kịch bản + thanh trượt tự do | **6 tình trạng – 4 nhóm** của dự án AI chẩn đoán, mỗi tình trạng gồm các nguyên nhân cho dấu hiệu giống nhau |
 | Mức độ | % tự chọn | **Mức độ s** (0 = máy chuẩn, 1 = nặng nhất đã lập bảng), cùng thang với dự án |
-| Máy nén suy giảm, van EEV kẹt | Có | **Bỏ** (ngoài phạm vi chẩn đoán) |
+| Máy nén suy giảm | Có | **Bỏ** (ngoài phạm vi chẩn đoán) |
+| Van tiết lưu | Nghẹt phin lọc / van; van EEV kẹt ở số xung cố định | **Hỏng tiết lưu** (hư coil, kẹt thân van, hỏng board) – van mở không đủ |
 | Quẩn gió nóng ở dàn nóng | Không | **Có** – gió vào dàn nóng nóng hơn ngoài trời |
 | Dàn lạnh bẩn | Giảm năng suất ở bảng trạng thái | Thêm: lưu lượng gió cấp giảm theo độ bẩn (T gió cấp lạnh hơn) – như dữ liệu huấn luyện |
 | 4 cảm biến của bộ chẩn đoán | – | Hiển thị **T gió hồi, T gió cấp, T dàn lạnh, công suất PZEM, ΔT gió, ΔT/P** ở cả hai chế độ |
@@ -29,7 +30,7 @@ quan sát đúng những tình huống mà bộ chẩn đoán được huấn lu
 |---|---|---|---|
 | 0 | Bình thường | – | Bình thường |
 | 1 | Thiếu gas (rò rỉ) | Lượng gas 100 → 90 → 80 → 70 → 60 → 50 % định mức | Thiếu lưu lượng môi chất |
-| 2 | Nghẹt phin lọc / van tiết lưu | Nghẹt 0 → 20 → 40 → 60 → 80 % | Thiếu lưu lượng môi chất |
+| 2 | Hỏng tiết lưu (hư coil, kẹt thân van, hỏng board) | Mức nghẹt dòng môi chất qua van (van mở không đủ) 0 → 20 → 40 → 60 → 80 % | Thiếu lưu lượng môi chất |
 | 3 | Thiếu gió dàn lạnh | Lưới lọc, dàn lạnh bẩn 0 → 80 % · Quạt dàn lạnh yếu 100 → 60 % tốc độ tối đa | Thiếu gió dàn lạnh |
 | 4 | Giải nhiệt dàn nóng kém | Dàn nóng bẩn 0 → 80 % · Quạt dàn nóng yếu 100 → 40 % · **Quẩn gió nóng 0 → 12 K** | Áp suất ngưng tụ cao |
 | 5 | Dư gas (nạp quá) | Lượng gas 100 → 110 → 120 % | Áp suất ngưng tụ cao |
@@ -68,7 +69,7 @@ dòng điện, T gió cấp, T dàn lạnh, công suất, ΔT gió, ΔT/P) kèm 
 Chế độ theo thời gian nội suy trên bảng trạng thái xác lập (2 × 5 × 3 × 5 điểm) lập bằng CoolProp. Thư mục `core/bang_trang_thai/`
 đi kèm **240 bảng** (nén gzip, ~2 MB) cho R32 và R410A, 9.000 – 24.000 BTU/h:
 
-- 208 bảng các mức của thiếu gas, nghẹt, dàn lạnh bẩn, quạt dàn lạnh, dàn nóng bẩn, quạt dàn nóng, dư gas – **chép từ**
+- 208 bảng các mức của thiếu gas, hỏng tiết lưu, dàn lạnh bẩn, quạt dàn lạnh, dàn nóng bẩn, quạt dàn nóng, dư gas – **chép từ**
   `AGVC_ChanDoanAC_MLP/huan_luyen/bang_trang_thai/`, cùng tên tệp (md5 của môi chất, công suất, các mức sự cố – hàm `su_co_ai.khoa_bang`);
 - 32 bảng quẩn gió nóng 3 – 6 – 9 – 12 K (lập riêng; dự án chẩn đoán dịch nhiệt độ gió vào trên bảng máy chuẩn – sai khác trung bình
   0,1 K ở tk).

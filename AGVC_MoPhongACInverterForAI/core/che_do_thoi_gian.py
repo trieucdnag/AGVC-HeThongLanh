@@ -142,9 +142,9 @@ def hien_thi(st_, moi_chat, cong_suat, don_vi, nen, lay_he_thong):
     comp = st.components.v2.component("agvc_inverter_tg", html="<div></div>", css=tg.CSS, js=tg.JS)
     comp(key="tg_mp", data=D, on_chup_change=_nhan_chup, on_tay_change=_nhan_tay)
 
-    with st.expander("ℹ️ Bo mạch điều khiển và mô hình theo thời gian", expanded=False):
+    with st.expander("ℹ️ Board mạch điều khiển", expanded=False):
         st.markdown(f"""
-**Bo mạch dàn lạnh** (TH phòng ở cửa gió hồi, TH dàn giữa dàn lạnh):
+**Board mạch dàn lạnh** (TH phòng ở cửa gió hồi, TH dàn giữa dàn lạnh):
 - **Thermostat:** Δt = phòng − đặt hiệu lực. Máy nén chạy khi Δt ≥ +0,5 K; dừng (thermo-OFF) khi Δt ≤ {tg.DT_TAT:+.0f} K;
   khởi động lại phải chờ **trễ bảo vệ 3 phút**.
 - **Tần số yêu cầu** gửi qua dây S: tăng tuyến tính theo Δt, từ {tg.F_MIN_AUTO:.0f} Hz (Δt ≤ 0) tới {tg.F_MAX_AUTO:.0f} Hz (Δt ≥ {tg.DT_MAX:.0f} K).
@@ -153,21 +153,9 @@ def hien_thi(st_, moi_chat, cong_suat, don_vi, nen, lay_he_thong):
 - **Quạt dàn lạnh DC** (Auto): 60 – 100 % theo Δt; khi thermo-OFF chạy {tg.QL_THERMO_OFF:.0f} %.
 - **Chống đóng băng:** TH dàn < −1 °C quá 2 phút → dừng máy nén; TH dàn ≥ 7 °C → cho chạy lại.
 
-**Bo mạch dàn nóng (inverter):**
+**Board mạch dàn nóng (inverter):**
 - **Khởi động mềm:** tần số tăng 0,5 Hz/s trong 60 s đầu, sau đó ≤ 1 Hz/s; giảm ≤ 2 Hz/s.
 - **Van EEV:** động cơ bước ~16 xung/s, về vị trí chờ {tg.XUNG_CHO} xung khi máy nén dừng; khi chạy giữ độ quá nhiệt {SH_DAT_MD:.0f} K.
 - **Quạt dàn nóng DC:** 35 – 100 % theo tần số và nhiệt độ ngoài trời.
 - **Hạn chế tần số:** khi TD > {tg.TD_BAO_VE - 10:.0f} °C hoặc áp ngưng > 92 % ngưỡng áp cao, tần số giảm dần.
-- **Bảo vệ:** TD ≥ {tg.TD_BAO_VE:.0f} °C, áp cao, áp thấp kéo dài 20 s → dừng máy nén, chờ 3 phút rồi tự chạy lại; màn hình dàn lạnh nhấp nháy mã lỗi.
-
-**Chế độ Manual** (thanh công cụ của mô phỏng): nhiệt độ ngoài trời và nhiệt độ gió vào dàn lạnh (gió hồi) giữ cố định
-theo thanh trượt – phòng không còn tự diễn biến; remote, thermostat, tần số, quạt vẫn do bo mạch điều khiển như thường.
-Van EEV **Auto**: bo mạch giữ độ quá nhiệt {SH_DAT_MD:.0f} K. Van EEV **Manual**: người vận hành đặt số xung 0 – {tg.XUNG_MAX};
-Python lập thêm bảng trạng thái xác lập theo số xung ({len(tg.LUOI_X)} mức) cho nhiệt độ đã đặt, trình duyệt nội suy theo vị trí
-kim van thực tế (động cơ bước chạy ~16 xung/s). Đóng van quá nhỏ: SH tăng, áp thấp giảm, rơ-le LP có thể ngắt; mở quá lớn: SH ≈ 0,
-hơi ẩm về máy nén, TD giảm.
-
-**Mô hình:** Python lập bảng {len(tg.LUOI_QL)} × {len(tg.LUOI_F)} × {len(tg.LUOI_TN)} × {len(tg.LUOI_TP)} trạng thái xác lập
-(quạt dàn lạnh × tần số × ngoài trời × gió hồi, van EEV tự động) cho tình trạng thiết bị đang chọn; trình duyệt nội suy theo
-thời gian, thêm quán tính áp suất, nhiệt độ đầu đẩy, phòng 2 nút nhiệt + ẩm. Nút **📌 Phân tích trạng thái này** chuyển trạng thái
-đang chạy sang chế độ 📊 Trạng thái xác lập để xem đồ thị lgP-h, điểm trạng thái, so sánh với máy chuẩn.""")
+- **Bảo vệ:** TD ≥ {tg.TD_BAO_VE:.0f} °C, áp cao, áp thấp kéo dài 20 s → dừng máy nén, chờ 3 phút rồi tự chạy lại; màn hình dàn lạnh nhấp nháy mã lỗi.""")
