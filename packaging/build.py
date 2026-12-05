@@ -13,7 +13,7 @@ mo-phong-nap-gas-tu-lanh | mo-phong-nap-gas-ac | mo-phong-wl230 | mo-phong-et411
 mo-phong-wl102 | mo-phong-wl210 | mo-phong-et431 | lap-rap-he-thong-lanh | mo-phong-lap-dat-ra |
     mo-phong-lap-dat-sa | mo-phong-bao-tri-sa | mo-phong-bao-tri-ra | mo-phong-he-thong-lanh-co-ban | mo-phong-dong-chay-moi-chat |
     mo-phong-thiet-bi-dien-tu-lanh | mo-phong-tinh-nhiet-luong | mo-phong-dien-nang-ac | mo-phong-sua-chua-sa |
-    mo-phong-vrf-toshiba | mo-phong-dieu-khien-ai.
+    mo-phong-vrf-toshiba | mo-phong-dieu-khien-ai | mo-phong-ac-inverter-for-ai.
 Trên Windows có thể chạy DONG_GOI_WINDOWS.bat (menu chọn ứng dụng, tự tạo môi trường Python riêng).
 Kết quả nằm trong packaging/output/.
 """
@@ -64,7 +64,8 @@ APPS = {"AGVC_Motcap": "Motcap", "AGVC_KhoLanh": "KhoLanh", "AGVC_HaiCap": "HaiC
         "AGVC_MoPhongDienNangAC": "MoPhongDienNangAC",
         "AGVC_MoPhongSuaChuaSA": "MoPhongSuaChuaSA",
         "AGVC_MoPhongVRFToshiba": "MoPhongVRFToshiba",
-        "AGVC_MoPhongDieuKhienAI": "MoPhongDieuKhienAI"}
+        "AGVC_MoPhongDieuKhienAI": "MoPhongDieuKhienAI",
+        "AGVC_MoPhongACInverterForAI": "MoPhongACInverterForAI"}
 TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai cap nen", "GhepTang": "Ghep tang",
        "MoPhongAC_Inverter": "Mo phong AC Inverter", "MoPhongKhoLanh": "Mo phong kho lanh",
        "MoPhongHapThu": "Mo phong chiller hap thu", "MoPhongVRV": "Mo phong VRV",
@@ -94,7 +95,8 @@ TEN = {"Motcap": "Mot cap nen", "KhoLanh": "Kho dong - kho mat", "HaiCap": "Hai 
        "MoPhongDienNangAC": "Mo phong dien nang may lanh",
        "MoPhongSuaChuaSA": "Mo phong sua chua may dieu hoa SA",
        "MoPhongVRFToshiba": "Mo phong VRF Toshiba",
-       "MoPhongDieuKhienAI": "Mo phong dieu khien AI"}
+       "MoPhongDieuKhienAI": "Mo phong dieu khien AI",
+       "MoPhongACInverterForAI": "Mo phong AC Inverter for AI"}
 APP_FILES = ["config.example.json", "HUONG_DAN.md", "logo_truong.png"]
 
 # Mỗi ứng dụng một bộ cài riêng: tên file kết quả, thư mục cài trên macOS, kịch bản Inno Setup, hướng dẫn kèm theo
@@ -142,6 +144,7 @@ GOI = {
     "mo-phong-sua-chua-sa": _goi("AGVC_MoPhongSuaChuaSA", "AGVC Mo phong sua chua may dieu hoa SA"),
     "mo-phong-vrf-toshiba": _goi("AGVC_MoPhongVRFToshiba", "AGVC Mo phong VRF Toshiba"),
     "mo-phong-dieu-khien-ai": _goi("AGVC_MoPhongDieuKhienAI", "AGVC Mo phong dieu khien AI"),
+    "mo-phong-ac-inverter-for-ai": _goi("AGVC_MoPhongACInverterForAI", "AGVC Mo phong AC Inverter for AI"),
 }
 STUB = """# AGVC – Phần mềm đồ thị lgP-h hệ thống lạnh
 # © 2026 ThS. Lê Vĩnh Triều – Trường Cao đẳng nghề An Giang. Bảo lưu mọi quyền.
@@ -231,6 +234,9 @@ def copy_apps(dest: Path, version: str, goi: str):
         bien_dich_app(ROOT / folder / "app.py", d)
         if (ROOT / folder / "core").is_dir():
             bien_dich_goi(ROOT / folder / "core", d / "core")
+            for sub in sorted((ROOT / folder / "core").iterdir()):   # thư mục dữ liệu của core (vd bang_trang_thai/)
+                if sub.is_dir() and sub.name != "__pycache__":
+                    shutil.copytree(sub, d / "core" / sub.name, dirs_exist_ok=True)
         for f in APP_FILES:
             if (ROOT / folder / f).exists():
                 shutil.copy2(ROOT / folder / f, d / f)

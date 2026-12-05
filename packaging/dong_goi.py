@@ -63,6 +63,7 @@ MO_TA = {
     "mo-phong-sua-chua-sa": "Mô phỏng sửa chữa máy điều hòa SkyAir – chẩn đoán 9 bước, chu trình khi sự cố, A3, E4 – chấm điểm 29 tiêu chí",
     "mo-phong-vrf-toshiba": "Mô phỏng hệ thống VRF Toshiba Super MMS – hệ thống lạnh, điện, điều khiển",
     "mo-phong-dieu-khien-ai": "Mô phỏng hệ thống lạnh và hệ thống điều khiển AI-MLP máy điều hòa Inverter",
+    "mo-phong-ac-inverter-for-ai": "MophongACInverterforAI – mô phỏng máy điều hòa Inverter phục vụ AI chẩn đoán",
 }
 
 

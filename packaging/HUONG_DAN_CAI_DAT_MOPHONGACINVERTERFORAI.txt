@@ -1,0 +1,24 @@
+AGVC – MophongACInverterforAI: MÔ PHỎNG MÁY ĐIỀU HÒA INVERTER PHỤC VỤ AI CHẨN ĐOÁN
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Bản nhân của phần mềm Mô phỏng AC Inverter, danh mục hư hỏng khớp với dự án AI chẩn đoán máy điều hòa (ESP32 + PZEM-004T + 3 × DS18B20):
+6 tình trạng – 4 nhóm triệu chứng (bình thường; thiếu gas; nghẹt phin lọc / van tiết lưu; thiếu gió dàn lạnh; giải nhiệt dàn nóng kém
+gồm dàn nóng bẩn, quạt dàn nóng yếu, quẩn gió nóng; dư gas), mức độ s từ 0 đến 1, 4 cảm biến của bộ chẩn đoán, chế độ kiểm tra.
+Không cần kết nối Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng AC Inverter for AI" trên Desktop hoặc Start Menu.
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8538).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng AC Inverter for AI (phòng lab, mạng LAN)".
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8538
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- Bảng trạng thái của máy R32, R410A (9.000 – 24.000 BTU/h) có sẵn trong bộ cài; chọn máy R22 có sự cố thì lần đầu
+  phần mềm tính bảng mất khoảng 10 – 60 giây rồi lưu lại.
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

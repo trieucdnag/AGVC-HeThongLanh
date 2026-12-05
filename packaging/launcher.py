@@ -7,7 +7,7 @@ AGVC – Trình khởi động chung cho bộ cài Windows / macOS.
                          MoPhongAC_Non_Inverter | DieuKhienSuCoKhoLanh | MoPhongWaterChiller | MoPhongMayDaVien | MoPhongTuLanhSBS | MoPhongTuLanhMono | MoPhongTuLanhInverter | MoPhongMoHinhKhoLanh |
                          MoPhongNapGasTuLanh | MoPhongNapGasAC | MoPhongWL230 | MoPhongET411C | MoPhongET422 | MoPhongWL102 | MoPhongWL210 | MoPhongET431 | LapRapHeThongLanh | MoPhongLapDatRA | MoPhongLapDatSA | MoPhongBaoTriSA | MoPhongBaoTriRA |
                          MoPhongHeThongLanhCoBan | MoPhongDongChayMoiChat | MoPhongThietBiDienTuLanh | MoPhongTinhNhietLuong | MoPhongDienNangAC | MoPhongSuaChuaSA | MoPhongVRFToshiba |
-                         MoPhongDieuKhienAI
+                         MoPhongDieuKhienAI | MoPhongACInverterForAI
     thêm --lan        -> cho phép máy khác trong mạng LAN truy cập
 Mỗi bộ cài chỉ chứa một ứng dụng – mở thẳng ứng dụng đó, không hiện menu. Tài khoản HiveMQ do người dùng tự nhập
 ở thanh bên và lưu vào config.json.
@@ -71,6 +71,7 @@ APPS = {
     "MoPhongSuaChuaSA": ("AGVC_MoPhongSuaChuaSA", 8535, "Mô phỏng sửa chữa máy điều hòa SkyAir – chẩn đoán 9 bước, mã lỗi A3, E4"),
     "MoPhongVRFToshiba": ("AGVC_MoPhongVRFToshiba", 8536, "Mô phỏng hệ thống VRF Toshiba Super MMS – hệ thống lạnh, điện, điều khiển"),
     "MoPhongDieuKhienAI": ("AGVC_MoPhongDieuKhienAI", 8537, "Mô phỏng hệ thống lạnh và hệ thống điều khiển AI-MLP máy điều hòa Inverter"),
+    "MoPhongACInverterForAI": ("AGVC_MoPhongACInverterForAI", 8538, "MophongACInverterforAI – mô phỏng máy điều hòa Inverter phục vụ AI chẩn đoán"),
 }
 PLACEHOLDER = "MAT_KHAU_HIVEMQ"
 
