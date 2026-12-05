@@ -70,7 +70,7 @@ def bien_the(ma_lop: str, ma_bt: str | None = None) -> dict | None:
 
 
 def muc_s(ma_lop: str, ma_bt: str | None = None) -> list[float]:
-    """Các mức s đã lập bảng (s = i/(n − 1)); quẩn gió nóng không cần bảng mức nên chia 4 bậc 0,25."""
+    """Các mức s đã lập bảng (s = i/(n − 1)); quẩn gió nóng: 4 bậc 0,25 ứng với các bảng 3, 6, 9, 12 K."""
     B = bien_the(ma_lop, ma_bt)
     if B is None:
         return [0.0]
@@ -82,7 +82,7 @@ def muc_s(ma_lop: str, ma_bt: str | None = None) -> list[float]:
 
 def bang_muc(B: dict) -> list[float]:
     """Các giá trị thông số đã (hoặc sẽ) lập bảng trạng thái xác lập; giữa hai mức thì nội suy tuyến tính bảng.
-    Quẩn gió nóng: dự án chẩn đoán dịch nhiệt độ gió vào trên bảng máy chuẩn; app này lập bảng riêng mỗi 3 K."""
+    Quẩn gió nóng: lập bảng riêng mỗi 3 K (0–12 K), dùng chung cho app và dự án chẩn đoán AGVC_ChanDoanAC_MLP."""
     if B["khoa"] == "quan_gio":
         return [0.0, 3.0, 6.0, 9.0, DT_QUAN_GIO]
     return [float(v) for v in B["muc"]]
