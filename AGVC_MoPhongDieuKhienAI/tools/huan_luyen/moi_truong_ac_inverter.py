@@ -2,6 +2,7 @@
 moi_truong_ac_inverter.py
 -----------------------------------------------------------------------------
 MÔI TRƯỜNG HUẤN LUYỆN AI dựa trên app AGVC_MoPhongAC_Inverter
+(hoặc bản AGVC_MoPhongACInverterForAI – đặt AGVC_APP_DIR – có thêm sự cố quẩn gió nóng)
 Bộ môn Điện lạnh – Khoa Điện – Trường Cao đẳng nghề An Giang
 
 Chuyển hàm buoc() (mô phỏng theo thời gian, viết bằng JavaScript trong
@@ -85,7 +86,7 @@ def kep(v, a, b):
 def tao_du_lieu(moi_chat="R32", btu=12000, su_co=None, phong=None):
     """Tạo dict D giống app: cấu hình máy, bảng trạng thái xác lập, đa thức môi chất, thông số phòng.
     su_co: dict mức sự cố (luong_gas, ban_dan_nong, ban_dan_lanh, nghet_tiet_luu, may_nen_yeu, eev_ket,
-           quat_nong, quat_lanh) – None = máy chuẩn. Bảng có sự cố được tính bằng CoolProp (10–60 s, lần đầu)
+           quat_nong, quat_lanh; quan_gio khi dùng app AGVC_MoPhongACInverterForAI) – None = máy chuẩn. Bảng có sự cố được tính bằng CoolProp (10–60 s, lần đầu)
            và lưu đệm trong thư mục bang_trang_thai/.
     phong: dict tham số cho thoi_gian.thong_so_phong (dien_tich, so_nguoi, cach_nhiet, nang, tn_max, bien_thien,
            t_dau, rh_dau, gio_dau)."""
@@ -98,7 +99,9 @@ def tao_du_lieu(moi_chat="R32", btu=12000, su_co=None, phong=None):
     chuan = all(abs(sc[k] - MAC_DINH_SU_CO[k]) < 1e-9 for k in sc)
     luoi = tg.luoi_chuan(moi_chat, int(btu)) if chuan else None
     if luoi is None:
-        khoa = hashlib.md5(json.dumps([moi_chat, int(btu), sorted(sc.items())]).encode()).hexdigest()[:12]
+        # quẩn gió (chỉ có ở app ForAI) đưa vào khóa khi khác 0 → bảng cũ giữ nguyên tên tệp, trùng core/su_co_ai.khoa_bang
+        sc_k = {k: v for k, v in sc.items() if not (k == "quan_gio" and v == 0)}
+        khoa = hashlib.md5(json.dumps([moi_chat, int(btu), sorted(sc_k.items())]).encode()).hexdigest()[:12]
         f = THU_MUC_BANG / f"{moi_chat}_{int(btu)}_{khoa}.json"
         if f.exists():
             luoi = json.loads(f.read_text())
@@ -341,7 +344,9 @@ class MoiTruongACInverter:
         ql = min(ql, self.D["sc"]["quat_lanh"])
         self.ql, self.td = ql, td
         # ---- quạt dàn nóng (%) ----
-        self.qn = min(self.D["sc"]["quat_nong"], kep(35 + 65 * self.f / 90 + 2 * (tn - 35), 35, 100)) if self.chay else 0.0
+        # quẩn gió nóng (app AGVC_MoPhongACInverterForAI): gió vào dàn nóng nóng hơn ngoài trời, tỉ lệ với tần số máy nén
+        tvao = tn + float(self.D["sc"].get("quan_gio", 0.0)) * min(1.0, max(self.f, 0.0) / C["f_max"])
+        self.qn = min(self.D["sc"]["quat_nong"], kep(35 + 65 * self.f / 90 + 2 * (tvao - 35), 35, 100)) if self.chay else 0.0
         # ---- trạng thái môi chất (bảng xác lập) ----
         ss = self.noi_suy(max(ql, 40.0), max(self.f, C["f_min"]), tn, self.Ta).copy()
         if ss[IX["lp"]] > 0.5:
