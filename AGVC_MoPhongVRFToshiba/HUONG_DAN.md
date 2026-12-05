@@ -4,7 +4,7 @@
 
 ![](../docs/images/sodo_mophong_vrf_toshiba.png)
 
-Mô phỏng theo thời gian hệ thống điều hòa không khí VRF **Toshiba Super Modular Multi System (S-MMS)** môi chất **R410A**, gồm ba phần: **hệ thống lạnh**, **hệ thống điện** và **hệ thống điều khiển**, cùng phần **cấu hình – thiết kế** lấy số liệu theo *Design Manual Toshiba Super MMS R410A* (model, công suất, số dàn lạnh tối đa, mã công suất, giới hạn đường ống, nạp gas bổ sung, dây nguồn – cầu chì, dây tín hiệu). Mô phỏng chạy ngay trong trình duyệt (×1, ×10, ×30, ×60), mở ra ở trạng thái đang kéo nhiệt các phòng; cấu hình mặc định theo sơ đồ tài liệu: dàn nóng 32 HP (4 module 8 HP) trên mái, 10 dàn lạnh ở tầng 1, 2, 7, 8 (có dàn lạnh nối ống gió).
+Mô phỏng theo thời gian hệ thống điều hòa không khí VRF **Toshiba Super Modular Multi System (S-MMS)** môi chất **R410A**, gồm ba phần: **hệ thống lạnh**, **hệ thống điện** và **hệ thống điều khiển**, cùng phần **cấu hình – thiết kế** lấy số liệu theo *Design Manual Toshiba Super MMS R410A* (model, công suất, số dàn lạnh tối đa, mã công suất, giới hạn đường ống, nạp gas bổ sung, dây nguồn – cầu chì, dây tín hiệu). Mô phỏng chạy ngay trong trình duyệt (×1, ×10, ×30, ×60), mở ra ở trạng thái đang kéo nhiệt các phòng; cấu hình mặc định theo *Schematic diagram* của tài liệu: dàn nóng MMY-AP2801HT8 (10 + 10 + 8 HP) trên mái, 12 dàn lạnh ở tầng 1 – 4 (có dàn lạnh nối ống gió ở tầng 3).
 
 Đặc tính nhiệt động (áp suất bão hòa R410A gần đúng, COP, độ quá nhiệt, nhiệt độ đẩy), ký hiệu cảm biến và mã lỗi là mô hình gần đúng / tham khảo phục vụ giảng dạy – đối chiếu tài liệu service khi sửa chữa thực tế.
 
@@ -43,7 +43,11 @@ Nguồn hệ thống, nhiệt độ ngoài trời, điện áp nguồn dàn nón
 ## Tab Mô phỏng tòa nhà (tab đầu tiên)
 ![](../docs/images/toanha_mophong_vrf_toshiba.png)
 
-Có hai kiểu xem (chọn ở thẻ **Hiển thị**):
+Có ba kiểu xem (chọn ở thẻ **Hiển thị**):
+
+**Sơ đồ nguyên lý (theo tài liệu) – môi chất và ống gió** (mặc định): vẽ mặt đứng tòa nhà như *Schematic diagram* trong Design Manual (trang 28): dàn nóng MMY-AP2801HT8 (10 + 10 + 8 HP) trên mái, trục ống đứng gas – lỏng với các **bộ chia gas Y-joint** rẽ vào tầng 4, 3, 2; tầng 4 rẽ tiếp bằng Y-joint tới 5 cassette, tầng 3 một dàn lạnh nối ống gió MMD-AP0481BH với **ống gió – 4 miệng gió**, tầng 2 hai cassette (phòng 2-3 không lắp điều hòa), tầng 1 **đầu chia (header)** tới 4 cassette; mỗi phòng có remote (R).
+- Môi chất chạy trong ống gas, ống lỏng (đảo chiều khi sưởi); gió cấp (xanh / cam) thổi ra hai bên mặt nạ cassette và miệng gió, gió hồi (vàng) hút vào giữa mặt nạ và miệng hồi; gió chạy trong ống gió khi quạt chạy; dàn nóng có gió nóng thổi lên.
+- Mỗi dàn lạnh ghi model, phòng, kiểu, trạng thái, xung PMV, nhiệt độ gió ra / gió vào. Sơ đồ tự vẽ lại khi đổi cấu hình (số tầng, số dàn lạnh, kiểu rẽ nhánh từng tầng).
 
 **Một tầng – đường môi chất và gió trong phòng** (mặc định): mặt bằng 3D thu gọn của tầng đang chọn, phóng to để thấy rõ kiểu máy, dòng môi chất và gió.
 - Dàn nóng trên mái (từng module có quạt quay, gió vào hai bên, **gió nóng thổi lên** khi làm lạnh / gió lạnh khi sưởi) → **trục ống đứng vẽ thu ngắn** (ghi chiều cao thực) → **bộ chia gas** rẽ vào tầng → ống gas, ống lỏng trên trần → **Y-joint** hoặc **header** → từng dàn lạnh; màu và vệt chạy theo trạng thái môi chất, đảo chiều khi sưởi.

@@ -224,7 +224,7 @@ footer{padding:0 max(3vw,14px) 26px;font-size:12.5px;color:var(--mute);max-width
       <div class="legend"><span><i style="background:#2d3b42"></i>Bộ chia gas Y-joint / đầu chia header</span><span><i style="background:var(--sg)"></i>Ống gas</span><span><i style="background:var(--liq)"></i>Ống lỏng</span><span><i style="background:#3b4a52"></i>Ống gió – miệng gió (dàn lạnh nối ống gió)</span><span><i style="background:#7fd0f7"></i>Gió lạnh</span><span><i style="background:#f59a6a"></i>Gió nóng (sưởi)</span><span><i style="background:#ffd54a"></i>Gió hồi</span><span>Nét đứt: dây remote · ≈ : lược bớt các tầng</span></div></div>
     <div>
       <div class="card" style="margin-bottom:12px"><h3>Hiển thị</h3><div class="ectl">
-        <span>Kiểu xem</span><select id="bView"><option value="tang" selected>Một tầng – đường môi chất và gió trong phòng</option><option value="toa">Toàn tòa nhà – trục ống đứng</option></select>
+        <span>Kiểu xem</span><select id="bView"><option value="sodo" selected>Sơ đồ nguyên lý (theo tài liệu) – môi chất và ống gió</option><option value="tang">Một tầng – đường môi chất và gió trong phòng</option><option value="toa">Toàn tòa nhà – trục ống đứng</option></select>
         <span>Tầng</span><select id="bFl"></select></div></div>
       <div class="card bsel"><h3>Dàn lạnh đang chọn</h3><div id="bSel" class="note" style="color:var(--ink)"></div>
         <div class="btns" id="bBtn"></div></div>
@@ -232,7 +232,7 @@ footer{padding:0 max(3vw,14px) 26px;font-size:12.5px;color:var(--mute);max-width
       <div class="card" style="margin-top:12px"><h3>Chênh cao theo vị trí lắp</h3><ul class="checks" id="bH"></ul><button id="applyH" style="margin-top:8px">Đưa H1, H2 vào tab Cấu hình</button></div>
     </div>
   </div>
-  <p class="lead note">Kiểu xem <b>Một tầng</b>: mặt bằng 3D tầng đang chọn – trục ống gas, ống lỏng từ dàn nóng trên mái xuống, rẽ vào tầng qua bộ chia gas, đi trên trần tới từng dàn lạnh qua Y-joint hoặc header; luồng gió lạnh (sưởi: gió nóng) tỏa ra từ dàn lạnh và miệng gió, gió hồi về miệng hút. Kiểu xem <b>Toàn tòa nhà</b> bố trí theo sơ đồ của tài liệu: các module dàn nóng đặt trên mái nối với nhau bằng ống góp và ống cân bằng dầu; ống gas và ống lỏng chính đi theo trục đứng xuống từng tầng; mỗi tầng rẽ nhánh bằng Y-joint (tầng có 1 – 2 dàn lạnh) hoặc header (tầng có từ 3 dàn lạnh); mỗi dàn lạnh có remote riêng. Bấm vào một dàn lạnh để xem số liệu và điều khiển. Màu ống, vệt chạy và chiều dòng giống tab Hệ thống lạnh. Gán tầng cho dàn lạnh ở tab Cấu hình &amp; thiết kế.</p>
+  <p class="lead note">Kiểu xem <b>Sơ đồ nguyên lý</b> (mặc định) vẽ mặt đứng tòa nhà như sơ đồ trong tài liệu: dàn nóng trên mái, trục ống đứng có các bộ chia gas (Y-joint), đầu chia (header), dàn lạnh và remote (R) từng phòng, ống gió – miệng gió của dàn lạnh nối ống gió; môi chất chạy trong ống, gió cấp – gió hồi ở dàn lạnh và miệng gió. Kiểu xem <b>Một tầng</b>: mặt bằng 3D tầng đang chọn – trục ống gas, ống lỏng từ dàn nóng trên mái xuống, rẽ vào tầng qua bộ chia gas, đi trên trần tới từng dàn lạnh qua Y-joint hoặc header; luồng gió lạnh (sưởi: gió nóng) tỏa ra từ dàn lạnh và miệng gió, gió hồi về miệng hút. Kiểu xem <b>Toàn tòa nhà</b> bố trí theo sơ đồ của tài liệu: các module dàn nóng đặt trên mái nối với nhau bằng ống góp và ống cân bằng dầu; ống gas và ống lỏng chính đi theo trục đứng xuống từng tầng; mỗi tầng rẽ nhánh bằng Y-joint (tầng có 1 – 2 dàn lạnh) hoặc header (tầng có từ 3 dàn lạnh); mỗi dàn lạnh có remote riêng. Bấm vào một dàn lạnh để xem số liệu và điều khiển. Màu ống, vệt chạy và chiều dòng giống tab Hệ thống lạnh. Gán tầng cho dàn lạnh ở tab Cấu hình &amp; thiết kế.</p>
 </section>
 
 <section class="tab" id="t-dien">
@@ -328,19 +328,21 @@ const LIQ=[['Ø1/4"',.025],['Ø3/8"',.055],['Ø1/2"',.105],['Ø5/8"',.16],['Ø3/
 const MODE={cool:'Làm lạnh',heat:'Sưởi',fan:'Quạt'}, FAN={A:'Auto',H:'Cao',M:'Vừa',L:'Thấp'};
 
 /* ---------- Trạng thái ---------- */
-const S={ci:16,hp:true,power:true,To:33,V:400,speed:10,fault:'none',t:0,lock:0,
- iu:[{name:'Phòng họp 8F',type:'U4',size:'036',Q:9.5,on:true,mode:'cool',set:24,fan:'A',Tr:30.5,floor:8},
-  {name:'Phòng đào tạo 8F',type:'DB',size:'048',Q:12,on:true,mode:'cool',set:25,fan:'A',Tr:31,floor:8},
-  {name:'Phòng họp nhỏ 8F',type:'U4',size:'018',Q:4.5,on:true,mode:'cool',set:25,fan:'A',Tr:30.5,floor:8},
-  {name:'P. Giám đốc',type:'K',size:'018',Q:4.2,on:true,mode:'cool',set:24,fan:'M',Tr:30,floor:7},
-  {name:'Văn phòng 7F',type:'SP',size:'018',Q:4.8,on:true,mode:'cool',set:25,fan:'A',Tr:30,floor:7},
-  {name:'Văn phòng 2A',type:'U4',size:'024',Q:5.5,on:true,mode:'cool',set:25,fan:'H',Tr:29.5,floor:2},
-  {name:'Văn phòng 2B',type:'U4',size:'027',Q:6.5,on:true,mode:'cool',set:25,fan:'A',Tr:30,floor:2},
-  {name:'Văn phòng 2C',type:'U4',size:'018',Q:4.5,on:true,mode:'cool',set:25,fan:'A',Tr:30,floor:2},
-  {name:'Sảnh',type:'U4',size:'036',Q:9,on:true,mode:'cool',set:26,fan:'A',Tr:31,floor:1},
-  {name:'Lễ tân',type:'SP',size:'012',Q:2.6,on:false,mode:'cool',set:26,fan:'L',Tr:31,floor:1}],
- branch:{},
- pipe:{La:85,Le:105,Li:32,Lm:45,Lo:6,H1:28,H2:24.5,H3:0,vol:220,liq:[40,55,25,30,0,0]},
+const S={ci:14,hp:true,power:true,To:33,V:400,speed:10,fault:'none',t:0,lock:0,
+ iu:[{name:'Phòng 4-1',type:'U4',size:'024',Q:5.6,on:true,mode:'cool',set:24,fan:'A',Tr:29.5,floor:4},
+  {name:'Phòng 4-2',type:'U4',size:'018',Q:4.3,on:true,mode:'cool',set:25,fan:'A',Tr:30.0,floor:4},
+  {name:'Phòng 4-3',type:'U4',size:'018',Q:4.3,on:true,mode:'cool',set:25,fan:'A',Tr:30.5,floor:4},
+  {name:'Phòng 4-4',type:'U4',size:'012',Q:2.9,on:true,mode:'cool',set:24,fan:'A',Tr:31.0,floor:4},
+  {name:'Phòng 4-5',type:'U4',size:'024',Q:5.6,on:true,mode:'cool',set:25,fan:'A',Tr:29.5,floor:4},
+  {name:'Phòng 3-5',type:'DB',size:'048',Q:11.5,on:true,mode:'cool',set:25,fan:'A',Tr:30.0,floor:3},
+  {name:'Phòng 2-1',type:'U4',size:'018',Q:4.3,on:true,mode:'cool',set:24,fan:'A',Tr:30.5,floor:2},
+  {name:'Phòng 2-2',type:'U4',size:'018',Q:4.3,on:true,mode:'cool',set:25,fan:'A',Tr:31.0,floor:2},
+  {name:'Phòng 1-1',type:'U4',size:'024',Q:5.6,on:true,mode:'cool',set:25,fan:'A',Tr:29.5,floor:1},
+  {name:'Phòng 1-2',type:'U4',size:'024',Q:5.6,on:true,mode:'cool',set:24,fan:'A',Tr:30.0,floor:1},
+  {name:'Phòng 1-3',type:'U4',size:'030',Q:7.2,on:true,mode:'cool',set:25,fan:'A',Tr:30.5,floor:1},
+  {name:'Phòng 1-4',type:'U4',size:'018',Q:4.3,on:false,mode:'cool',set:25,fan:'A',Tr:31.0,floor:1}],
+ branch:{4:'Y',3:'Y',2:'Y',1:'H'},
+ pipe:{La:85,Le:105,Li:32,Lm:45,Lo:6,H1:11.7,H2:10.5,H3:0,vol:220,liq:[40,55,25,30,0,0]},
  R:{sys:null,mods:[],Te:31,Tc:31,TD:31,TS:31,SH:0,Pd:2,Ps:2,lim:1,tdT:0,trip:'',LF:0,Qdel:0,Rq:0,codes:[],msg:''}};
 const initIU=u=>Object.assign(u,{I:0,th:false,d:0,pmv:0,q:0,req:0,st:'off',code:'',ton:u.on?0:1e9,comm:true,ff:1,cur:0});
 S.iu.forEach((u,i)=>{initIU(u);u.ton=i;});
@@ -850,18 +852,112 @@ function buildBldStack(){
 }
 $('#bBr').addEventListener('change',e=>{const f=e.target.dataset.fl;if(f){S.branch[+f]=e.target.value;buildBld();update();}});
 
-S.bview='tang';S.bfl=8;
+S.bview='sodo';S.bfl=4;
 function buildBld(){
  const floors=[...new Set(S.iu.map(u=>u.floor))].sort((a,b)=>b-a);
  if(!floors.includes(S.bfl))S.bfl=floors[0];
  $('#bFl').innerHTML=floors.map(f=>`<option value="${f}"${f===S.bfl?' selected':''}>Tầng ${f} (${S.iu.filter(u=>u.floor===f).length} dàn lạnh)</option>`).join('');
- $('#bFl').disabled=S.bview==='toa';
+ $('#bFl').disabled=S.bview!=='tang';
  if(S.bview==='toa'){buildBldStack();return;}
- buildBldFloor(floors);
+ if(S.bview==='sodo'){buildBldSchem(floors);bldPanel(floors);return;}
+ buildBldFloor(floors);bldPanel(floors);
+}
+function bldPanel(floors){
  $('#bBr').innerHTML='<b style="grid-column:span 2">Kiểu rẽ nhánh từng tầng</b>'+floors.map(f=>{const n=S.iu.filter(u=>u.floor===f).length,v=S.branch[f]||(n>=3?'H':'Y');return `<span>${f}F</span><select data-fl="${f}"><option value="Y"${v==='Y'?' selected':''}>Bộ chia gas (Y-joint)</option><option value="H"${v==='H'?' selected':''}>Đầu chia (header)</option></select>`;}).join('');
  if(selIU>=S.iu.length)selIU=0;
  $('#bBtn').innerHTML=`<button class="onoff" data-a="on" style="grid-column:span 2;font-weight:700">BẬT/TẮT</button><button data-a="mode">MODE</button><button data-a="fan">QUẠT</button><button data-a="dn">▼</button><button data-a="up">▲</button><button data-a="chk" style="grid-column:span 2">CHECK</button>`;
 }
+function buildBldSchem(floors){
+ const IU=S.iu,M=mods(),nf=floors.length,FH2=240,TOP=250,XL=80,XR=1160,RX=132,W=1210,H=TOP+nf*FH2+46;
+ const off=p=>[p[0]+5,p[1]+5],q=v=>v.toFixed(1);
+ const poly=(pts,col,wd)=>`<path d="M${pts.map(p=>q(p[0])+' '+q(p[1])).join(' L')}" stroke="${col}" stroke-width="${wd}" fill="none" stroke-linejoin="round"/>`;
+ const tri=(x,y,dir)=>{const d=dir==='down'?`M${x} ${y-7} L${x+7} ${y+6} L${x-7} ${y+6}Z`:`M${x-8} ${y} L${x+6} ${y-7} L${x+6} ${y+7}Z`;return `<path d="${d}" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.6"/>`;};
+ const quad=(pts,g,cls,k,attr='data-k')=>`<path class="${cls}" ${attr}="${k}" fill="url(#g${g})" d="M${pts.map(p=>q(p[0])+' '+q(p[1])).join(' L')}Z"/>`;
+ const arr=(x0,y0,x1,y1,col,cls,k,attr='data-k')=>{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,h=7;return `<path class="${cls}" ${attr}="${k}" d="M${q(x0)} ${q(y0)} L${q(x1)} ${q(y1)} M${q(x1-ux*h-uy*h*.6)} ${q(y1-uy*h+ux*h*.6)} L${q(x1)} ${q(y1)} L${q(x1-ux*h+uy*h*.6)} ${q(y1-uy*h-ux*h*.6)}" stroke="${col}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;};
+ const both=(pts,k)=>quad(pts,'AC','acp',k)+quad(pts,'ACh','acph',k);
+ const txt=(x,y,t,cls='lb s',anc='start',ex='')=>`<text class="${cls}" x="${q(x)}" y="${q(y)}" text-anchor="${anc}"${ex}>${t}</text>`;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sơ đồ nguyên lý hệ thống VRF">
+ <defs><linearGradient id="gAC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd6ff" stop-opacity=".95"/><stop offset="1" stop-color="#4fb3ea" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gACh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb98f" stop-opacity=".95"/><stop offset="1" stop-color="#f58a50" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gRA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd54a" stop-opacity="0"/><stop offset="1" stop-color="#ffd54a" stop-opacity=".85"/></linearGradient>
+ <linearGradient id="gODc" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a45" stop-opacity=".85"/><stop offset="1" stop-color="#ff7a45" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gODh" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5aa9ff" stop-opacity=".85"/><stop offset="1" stop-color="#5aa9ff" stop-opacity="0"/></linearGradient></defs>`;
+ // khung nhà, sàn, trần, đất
+ const fy=i=>TOP+i*FH2,GY=TOP+nf*FH2;
+ s+=`<rect x="${XL}" y="${TOP}" width="${XR-XL}" height="${GY-TOP}" fill="color-mix(in srgb,var(--soft) 45%,transparent)" stroke="var(--ink)" stroke-width="2.2"/>`;
+ floors.forEach((f,i)=>{const t=fy(i);s+=`<rect x="${XL}" y="${t-3}" width="${XR-XL}" height="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><line x1="${XL}" y1="${t+86}" x2="${XR}" y2="${t+86}" stroke="var(--ink)" stroke-width="1.2"/>`+txt(XL-12,t+FH2/2+6,f+'F','flb','end');});
+ s+=`<line x1="20" y1="${GY}" x2="${W-20}" y2="${GY}" stroke="var(--ink)" stroke-width="2.4"/>`+[0,1,2,3,4,5,6,7,8].map(j=>`<path d="M${120+j*120} ${GY+4} l-12 14" stroke="var(--ink)"/>`).join('');
+ // dàn nóng trên mái
+ const mw=62,mg=12,mx=k=>RX-mw/2+k*(mw+mg)+(k?0:0);
+ s+=txt(RX-mw/2,58,modelName(),'lb b')+txt(mx(M.length-1)+mw+16,150,'Dàn nóng','lb b');
+ M.forEach((hp,k)=>{const x=mx(k),cx=x+mw/2;
+  s+=`<rect x="${cx-16}" y="70" width="32" height="18" rx="9" fill="var(--panel)" stroke="var(--ink)"/>`+txt(cx,84,hp,'lb b','middle');
+  s+=quad([[cx-20,100],[cx+20,100],[cx+34,40],[cx-34,40]],'ODc','odc',k,'data-m')+quad([[cx-20,100],[cx+20,100],[cx+34,40],[cx-34,40]],'ODh','odh',k,'data-m');
+  s+=`<g class="ob" id="bo${k}"><rect class="f2" x="${x}" y="100" width="${mw}" height="78" rx="3" stroke="var(--ink)" stroke-width="1.6"/>`+[0,1,2,3,4,5,6,7].map(j=>`<line x1="${x+8+j*6.4}" y1="114" x2="${x+8+j*6.4}" y2="136" stroke="var(--ink)" stroke-width="1"/>`).join('')+`<rect x="${x+6}" y="112" width="${mw-12}" height="26" fill="none" stroke="var(--ink)"/><rect x="${cx-8}" y="160" width="16" height="16" fill="none" stroke="var(--ink)"/></g>`;
+  s+=`<ellipse class="fe" id="bof${k}" cx="${cx}" cy="100" rx="22" ry="5"/>`;
+  s+=arr(x-16,150,x-2,150,'#7a8f99','odi',k,'data-m');});
+ const RT=205;
+ s+=P('bHg',[[RX,RT],[mx(M.length-1)+mw/2,RT]],'sg','dis',true,'sys',5)+P('bHl',[off([mx(M.length-1)+mw/2,RT]),off([RX,RT])],'liq','liq',true,'sys',3.5);
+ M.forEach((hp,k)=>{const cx=mx(k)+mw/2;s+=P(`bDg${k}`,[[cx,RT],[cx,178]],'sg','dis',true,{m:k},5)+P(`bDl${k}`,[off([cx,178]),off([cx,RT])],'liq','liq',true,{m:k},3.5);});
+ // trục ống đứng
+ const lastYm=fy(nf-1)+26;
+ s+=P('bRg',[[RX,lastYm],[RX,RT]],'sg','dis',true,'sys',5.5)+P('bRl',[off([RX,RT]),off([RX,lastYm])],'liq','liq',true,'sys',4);
+ s+=txt(RX+14,RT+34,'Trục ống đứng gas – lỏng');
+ let nY=0;
+ floors.forEach((f,i)=>{const t=fy(i),ym=t+26,ut=t+66,cy=t+86,us=IU.map((u,k)=>[u,k]).filter(([u])=>u.floor===f),n=us.length;
+  const hdr=(S.branch[f]||(n>=3?'H':'Y'))==='H',last=i===nf-1;
+  const rooms=n===2?3:Math.max(n,1),rw=(XR-XL-60)/rooms,rx0=XL+60;
+  for(let r=1;r<rooms;r++)s+=`<rect x="${rx0+r*rw-3}" y="${cy}" width="6" height="${FH2-86-3}" fill="var(--panel)" stroke="var(--ink)" stroke-width="1"/>`;
+  if(n===2)s+=txt(rx0+2.5*rw,cy+80,'Không lắp điều hòa','lb s','middle');
+  const xu=us.map(([u],j)=>u.type==='DB'||u.type==='SP'?(n===1?rx0+150:rx0+j*rw+rw*0.42):rx0+j*rw+rw*0.34);
+  // nhánh rẽ vào tầng trên trục đứng
+  if(!last){nY++;s+=tri(RX,ym,'down')+txt(RX+14,ym-10,`Y-joint ${nY} (trục)`);}
+  if(!n)return;
+  let segs=[];
+  if(hdr){const hx=(Math.min(...xu)+Math.max(...xu))/2,hw=16+10*n,outs=[];const ord=xu.map((x,j)=>j).sort((a,b)=>xu[a]-xu[b]);ord.forEach((j,o)=>outs[j]=hx-hw/2+8+o*10);
+   const L=ord.filter(j=>xu[j]<hx),Rr=ord.filter(j=>xu[j]>=hx).reverse();
+   const lev={};L.forEach((j,o)=>lev[j]=ym+12*(o+1)+2);Rr.forEach((j,o)=>lev[j]=ym+12*(o+1)+2);
+   s+=P(`bFg${f}`,[[hx-hw/2,ym],[RX,ym]],'sg','dis',true,{fl:f},5)+P(`bFl${f}`,[off([RX,ym]),off([hx-hw/2,ym])],'liq','liq',true,{fl:f},3.5);
+   us.forEach(([u,k],j)=>{const pts=[[xu[j],ut],[xu[j],lev[j]],[outs[j],lev[j]],[outs[j],ym+4]];segs.push([k,pts]);});
+   s+='HDR'+JSON.stringify([hx,hw,ym])+'HDR';
+  }else{
+   const ord=xu.map((x,j)=>j).sort((a,b)=>xu[a]-xu[b]),xe=xu[ord[ord.length-1]];
+   s+=P(`bFg${f}`,[[xe,ym],[RX,ym]],'sg','dis',true,{fl:f},5)+P(`bFl${f}`,[off([RX,ym]),off([xe,ym])],'liq','liq',true,{fl:f},3.5);
+   us.forEach(([u,k],j)=>{const isLast=xu[j]===xe;const pts=isLast?[[xu[j],ut],[xu[j],ym]]:[[xu[j],ut],[xu[j],ym+16],[xu[j]-34,ym+16],[xu[j]-34,ym]];segs.push([k,pts]);});
+  }
+  segs.forEach(([k,pts])=>{s+=P(`bBg${k}`,pts,'sg','dis',true,{iu:k},4)+P(`bBl${k}`,pts.slice().reverse().map(off),'liq','liq',true,{iu:k},3);});
+  if(hdr){const m=s.match(/HDR(\[[^\]]*\])HDR/);const [hx,hw,y]=JSON.parse(m[1]);s=s.replace(m[0],'');
+   s+=`<rect x="${hx-hw/2}" y="${y-6}" width="${hw}" height="12" rx="2" fill="#5b6b73" stroke="#11191d"/><rect x="${hx-hw/2+3}" y="${y+1}" width="${hw-6}" height="9" rx="2" fill="#3a474e" stroke="#11191d"/>`+txt(hx+hw/2+10,y-6,'Đầu chia (header)');}
+  else{let c=0;us.forEach(([u,k],j)=>{const xe=Math.max(...xu);if(xu[j]!==xe){c++;s+=tri(xu[j]-34,ym+2,'left');}});if(c)s+=txt((Math.min(...xu)+Math.max(...xu))/2,ym-9,`Bộ chia gas Y-joint ×${c}`,'lb s','middle');}
+  // dàn lạnh, gió, remote, nhãn
+  us.forEach(([u,k],j)=>{const x=xu[j],t2=u.type,duct=t2==='DB'||t2==='SP';let lbx=x+40;
+   if(duct){const bw=96,bh=30,by=ut;
+    const ndf=+u.size>=36?4:2,dxs=n===1?[x-110,...Array.from({length:ndf-1},(_,m)=>x+160+m*((XR-60-(x+160))/(Math.max(ndf-2,1))))].slice(0,ndf):[x-90,x+90];
+    const dy=by+12,xmax=Math.max(...dxs),xmin=Math.min(...dxs);
+    s+=`<path d="M${xmin} ${dy} L${xmax} ${dy}" stroke="#3b4a52" stroke-width="16" fill="none"/><path d="M${xmin} ${dy} L${xmax} ${dy}" stroke="light-dark(#e6edf0,#4b5d66)" stroke-width="11" fill="none"/>`;
+    dxs.forEach(dx=>{s+=`<path d="M${dx} ${dy} L${dx} ${cy-2}" stroke="#3b4a52" stroke-width="16" fill="none"/><path d="M${dx} ${dy} L${dx} ${cy-2}" stroke="light-dark(#e6edf0,#4b5d66)" stroke-width="11" fill="none"/>`;
+     const dir=dx<x?-1:1;s+=`<path class="air" data-k="${k}" d="M${x+dir*bw/2} ${dy} L${dx} ${dy} L${dx} ${cy-4}" />`;
+     s+=`<rect class="dfu" x="${dx-22}" y="${cy-2}" width="44" height="6" fill="var(--panel)" stroke="var(--ink)"/>`+both([[dx-18,cy+4],[dx+18,cy+4],[dx+40,cy+90],[dx-40,cy+90]],k);});
+    s+=`<g class="bu" id="bu${k}" data-i="${k}"><rect class="f1" x="${x-bw/2}" y="${by}" width="${bw}" height="${bh}" rx="3"/><rect class="f2" x="${x-bw/2+6}" y="${by+6}" width="20" height="${bh-12}"/></g><ellipse class="fe" id="bfe${k}" cx="${x+18}" cy="${by+15}" rx="10" ry="7"/>`;
+    const gx=x-46;s+=`<rect x="${gx-16}" y="${cy-2}" width="32" height="6" fill="#fff8e0" stroke="#b8901a"/>`+quad([[gx-30,cy+70],[gx+30,cy+70],[gx+14,cy+4],[gx-14,cy+4]],'RA','acr',k)+arr(gx,cy+60,gx,cy+8,'#e0a800','acr',k);
+    lbx=x+60;
+   }else{
+    const pw=t2==='K'?60:64;
+    s+=`<g class="bu" id="bu${k}" data-i="${k}"><rect class="f1" x="${x-23}" y="${ut}" width="46" height="${cy-ut-5}" rx="2"/><rect class="f2" x="${x-pw/2}" y="${cy-5}" width="${pw}" height="8" rx="1"/></g><ellipse class="fe" id="bfe${k}" cx="${x}" cy="${ut+9}" rx="12" ry="4"/>`;
+    s+=both([[x-pw/2,cy+3],[x-pw/2+12,cy+3],[x-pw/2-14,cy+90],[x-pw/2-56,cy+80]],k);
+    if(t2==='U4'||t2==='U2'||t2==='C')s+=both([[x+pw/2-12,cy+3],[x+pw/2,cy+3],[x+pw/2+56,cy+80],[x+pw/2+14,cy+90]],k);
+    s+=quad([[x-16,cy+66],[x+16,cy+66],[x+8,cy+4],[x-8,cy+4]],'RA','acr',k)+arr(x,cy+58,x,cy+8,'#e0a800','acr',k);
+   }
+   const flip=lbx+88>XR;
+   const rxx=x-30;s+=`<line x1="${x-14}" y1="${cy+3}" x2="${rxx+8}" y2="${cy+80}" stroke="var(--mute)" stroke-dasharray="3 3"/><rect x="${rxx}" y="${cy+80}" width="16" height="16" fill="var(--panel)" stroke="var(--ink)"/>`+txt(rxx+8,cy+92,'R','lb b','middle');
+   const lx=flip?x-40:lbx,an=flip?'end':'start';s+=txt(lx,cy+18,IUT[t2].m(u.size),'lb b',an)+txt(lx,cy+32,esc(u.name),'lb s',an)+txt(lx,cy+46,IUT[t2].n,'lb s',an)+`<text class="lb s" id="bt${k}" x="${x}" y="${cy+114}" text-anchor="middle">–</text>`;
+   s+=`<text class="lb b" id="bao${k}" x="${x}" y="${cy+128}" text-anchor="middle" style="fill:#1b86c4">–</text><text class="lb b" id="bai${k}" x="${x}" y="${cy+141}" text-anchor="middle" style="fill:#b38400">–</text>`;});
+  const rn=(r)=>txt(rx0+(r+1)*rw-10,t+FH2-10,`${f}-${r+1}`,'lb s','end');for(let r=0;r<rooms;r++)s+=rn(r);
+ });
+ s+=txt(XR,GY+34,'Sơ đồ theo Design Manual Toshiba Super MMS (Schematic diagram) – kích thước không theo tỷ lệ','lb s','end');
+ $('#figBld').innerHTML=s+'</svg>';
+}
+
 function buildBldFloor(floors){
  const IU=S.iu,M=mods(),f=S.bfl,us=IU.map((u,k)=>[u,k]).filter(([u])=>u.floor===f),n=Math.max(us.length,1);
  const rows=n>4?2:1,per=Math.ceil(n/rows),PITCH=4.4,ZC=2.5,c=0.866;
