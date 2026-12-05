@@ -106,7 +106,7 @@ def _nhan_chup():
 
 
 def hien_thi(st_, moi_chat, cong_suat, don_vi, nen, lay_he_thong):
-    """Chế độ mô phỏng theo thời gian. Khung cài đặt (môi chất, năng suất, tình trạng máy, kiểm tra) do app.py vẽ phía trên."""
+    """Chế độ mô phỏng theo thời gian. Khung cài đặt (môi chất, năng suất, tình trạng máy) do app.py vẽ phía trên."""
     ss = st.session_state
     kt = ss.che_do_kt
 
@@ -141,9 +141,6 @@ def hien_thi(st_, moi_chat, cong_suat, don_vi, nen, lay_he_thong):
                "dàn lạnh và điều khiển van EEV Auto hoặc Manual (đặt số xung).")
     comp = st.components.v2.component("agvc_inverter_tg", html="<div></div>", css=tg.CSS, js=tg.JS)
     comp(key="tg_mp", data=D, on_chup_change=_nhan_chup, on_tay_change=_nhan_tay)
-
-    if kt:
-        gd.khung_chan_doan(ss)
 
     with st.expander("ℹ️ Bo mạch điều khiển và mô hình theo thời gian", expanded=False):
         st.markdown(f"""

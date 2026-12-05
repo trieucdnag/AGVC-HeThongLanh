@@ -4,7 +4,7 @@ Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
 
 Bản nhân của phần mềm Mô phỏng AC Inverter, danh mục hư hỏng khớp với dự án AI chẩn đoán máy điều hòa (ESP32 + PZEM-004T + 3 × DS18B20):
 6 tình trạng – 4 nhóm triệu chứng (bình thường; thiếu gas; nghẹt phin lọc / van tiết lưu; thiếu gió dàn lạnh; giải nhiệt dàn nóng kém
-gồm dàn nóng bẩn, quạt dàn nóng yếu, quẩn gió nóng; dư gas), mức độ s từ 0 đến 1, 4 cảm biến của bộ chẩn đoán, chế độ kiểm tra.
+gồm dàn nóng bẩn, quạt dàn nóng yếu, quẩn gió nóng; dư gas), mức độ s từ 0 đến 1, 4 cảm biến của bộ chẩn đoán, bảng dấu hiệu 6 tình trạng.
 Không cần kết nối Internet hay MQTT.
 
 CÁCH DÙNG

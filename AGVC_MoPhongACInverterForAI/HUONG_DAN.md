@@ -21,7 +21,7 @@ quan sát đúng những tình huống mà bộ chẩn đoán được huấn lu
 | Quẩn gió nóng ở dàn nóng | Không | **Có** – gió vào dàn nóng nóng hơn ngoài trời |
 | Dàn lạnh bẩn | Giảm năng suất ở bảng trạng thái | Thêm: lưu lượng gió cấp giảm theo độ bẩn (T gió cấp lạnh hơn) – như dữ liệu huấn luyện |
 | 4 cảm biến của bộ chẩn đoán | – | Hiển thị **T gió hồi, T gió cấp, T dàn lạnh, công suất PZEM, ΔT gió, ΔT/P** ở cả hai chế độ |
-| Chế độ kiểm tra | Chọn 1 trong 9 kịch bản | Chọn 1 trong **6 tình trạng**; chấm theo tình trạng và theo nhóm; hiện nguyên nhân, mức độ s, khuyến nghị |
+| Chế độ kiểm tra (sự cố ngẫu nhiên) | Có | **Bỏ** – giáo viên chọn tình trạng trực tiếp |
 
 ## Danh mục tình trạng (đầu ra MLP-1)
 
@@ -48,9 +48,8 @@ App **không dùng thanh bên**: mọi cài đặt nằm trên trang chính.
 
 - **Dưới tên tác giả:** nút giao diện **☀️ Sáng / 🌙 Tối** của sơ đồ mô phỏng (hệ thống lạnh, bo mạch, mạch điện, đồ thị).
 - **Khung cài đặt** (ngay dưới tiêu đề, dùng cho cả hai chế độ): môi chất lạnh, năng suất lạnh định mức, *🛠️ Tình trạng máy
-  (đầu ra của MLP)* → *Nguyên nhân* (tình trạng 3, 4) → *Mức độ s* (các mức đã lập bảng), nút *Tạo sự cố ngẫu nhiên* của chế độ
-  kiểm tra. Dưới thanh trượt mức độ hiện giá trị thông số vật lý và nhóm triệu chứng; *Khuyến nghị xử lý* mở dưới ô tình trạng.
-  Đổi tình trạng khi máy đang chạy để thấy hệ thống phản ứng.
+  (đầu ra của MLP)* → *Nguyên nhân* (tình trạng 3, 4) → *Mức độ s* (các mức đã lập bảng). Dưới thanh trượt mức độ hiện giá trị
+  thông số vật lý và nhóm triệu chứng. Đổi tình trạng khi máy đang chạy để thấy hệ thống phản ứng.
 - **Khung vận hành** (chỉ ở chế độ 📊 Trạng thái xác lập): chế độ vận hành Manual / Auto, máy nén, quạt, nhiệt độ phòng – ngoài trời,
   van tiết lưu điện tử EEV.
 
@@ -63,10 +62,6 @@ thẻ **🔍 Dấu hiệu nhận biết sự cố** tính trực tiếp 9 nguyê
 dòng điện, T gió cấp, T dàn lạnh, công suất, ΔT gió, ΔT/P) kèm cách phân biệt trong từng nhóm.
 
 ![](hinh/dau_hieu_6_tinh_trang.png)
-
-**🎓 Chế độ kiểm tra:** *Tạo sự cố ngẫu nhiên (ẩn tình trạng)* chọn 1 trong 6 tình trạng (kể cả bình thường), một nguyên nhân và
-mức độ s 0,40 – 1,00. Sinh viên chọn chẩn đoán; app chấm **đúng tình trạng**, **đúng nhóm nhưng sai tình trạng** hoặc **sai**, rồi hiện
-nguyên nhân, mức độ, khuyến nghị.
 
 ## Bảng trạng thái xác lập dùng chung với dự án chẩn đoán
 
@@ -122,7 +117,7 @@ Nên dùng Python 3.12. Trình chiếu trong mạng LAN: thêm `--server.address
 ```
 app.py                        Giao diện Streamlit (trạng thái xác lập), gọi chế độ theo thời gian
 core/su_co_ai.py              Danh mục 6 tình trạng – 4 nhóm, mức độ s, bộ đệm bảng trạng thái (dùng chung tên tệp với dự án)
-core/giao_dien_su_co.py       Khung «Tình trạng máy» trên trang chính, chế độ kiểm tra, khung chấm chẩn đoán
+core/giao_dien_su_co.py       Khung «Tình trạng máy» trên trang chính (tình trạng → nguyên nhân → mức độ s)
 core/bang_trang_thai/         240 bảng trạng thái xác lập (R32, R410A × 4 công suất × các mức sự cố), *.json.gz
 core/mo_hinh.py               Mô hình nhiệt động tựa ổn định (CoolProp + scipy); thêm ThongSo.quan_gio, t_gio_vao_dn()
 core/thoi_gian.py             Lập bảng trạng thái xác lập, dữ liệu cho component (thêm quan_gio, m_gio theo độ bẩn dàn lạnh)

@@ -6,7 +6,6 @@ Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Tr�
 
 Chạy:  streamlit run app.py
 """
-import random
 from pathlib import Path
 
 import numpy as np
@@ -115,7 +114,7 @@ MAC_DINH = dict(
 )
 for k, v in MAC_DINH.items():
     st.session_state.setdefault(k, v)
-gd.khoi_tao(st.session_state)          # tình trạng máy (6 tình trạng của dự án AI chẩn đoán), chế độ kiểm tra
+gd.khoi_tao(st.session_state)          # tình trạng máy (6 tình trạng của dự án AI chẩn đoán)
 
 
 REMOTE = st.components.v2.component("agvc_remote_inverter", html="<div></div>", css=rm.CSS, js=rm.JS)
@@ -129,16 +128,6 @@ def xu_ly_remote():
 
 def ve_xung_dinh_muc():
     st.session_state.xung_eev = XUNG_DM
-
-
-def tao_su_co_ngau_nhien():
-    gd.ngau_nhien(st.session_state)
-    st.session_state.update(quat_nong=100, quat_lanh=100, xung_eev=XUNG_DM, tg_reset=st.session_state.tg_reset + 1)
-
-
-def thoat_kiem_tra():
-    gd.thoat_kt(st.session_state)
-    st.session_state.tg_reset += 1
 
 
 # --------------------------------------------------------------------------
@@ -198,18 +187,15 @@ def agvc_header(ten, mo_ta=""):
 agvc_header('Mô phỏng máy điều hòa Inverter phục vụ AI chẩn đoán',
             f'**{TEN_APP}** – bản nhân của app Mô phỏng AC Inverter, danh mục hư hỏng khớp với dự án AI chẩn đoán máy điều hòa '
             '(ESP32 + PZEM-004T + 3 × DS18B20): 6 tình trạng – 4 nhóm triệu chứng, mức độ s từ 0 đến 1, thêm quẩn gió nóng ở dàn nóng. '
-            'Mô phỏng theo thời gian với remote, bo mạch, 4 cảm biến của bộ chẩn đoán; trạng thái xác lập với đồ thị lgP-h, chế độ kiểm tra.')
+            'Mô phỏng theo thời gian với remote, bo mạch, 4 cảm biến của bộ chẩn đoán; trạng thái xác lập với đồ thị lgP-h, bảng dấu hiệu 6 tình trạng.')
 nen_so_do = st.session_state.nen_so_do or "trang"
 don_vi = "bar (dư)"                     # đơn vị áp suất hiển thị cố định (đồng hồ hiển thị cả psi và bar)
 with st.container(border=True):
-    if st.session_state.che_do_kt:
-        _c = st.columns([1.0, 1.35, 4.9, 1.35], vertical_alignment="center")
-    else:
-        _c = st.columns([1.0, 1.35, 2.0, 1.7, 1.75, 1.35])
+    _c = st.columns([1.0, 1.35, 2.4, 2.0, 2.1])
     moi_chat = _c[0].selectbox("❄️ Môi chất lạnh", list(MOI_CHAT), index=0)
     cong_suat = _c[1].selectbox("Năng suất lạnh định mức", [9000, 12000, 18000, 24000], index=1,
                                 format_func=lambda v: f"{v:,} BTU/h ({v * 0.000293071:.1f} kW)".replace(",", "."))
-    gd.khung_tinh_trang(_c[2:], st.session_state, tao_su_co_ngau_nhien, thoat_kiem_tra)
+    gd.khung_tinh_trang(_c[2:], st.session_state)
 
 if st.session_state.che_do_mp == "thoi_gian":
     from core.che_do_thoi_gian import hien_thi as _tg_hien_thi
@@ -484,10 +470,6 @@ if kq.canh_bao:
         st.error("\n".join(f"- {c}" for c in nang), icon="🚨")
     if nhe:
         st.warning("\n".join(f"- {c}" for c in nhe), icon="⚠️")
-
-# Khung chẩn đoán ở chế độ kiểm tra
-if kt:
-    gd.khung_chan_doan(ss)
 
 # --------------------------------------------------------------------------
 # Các thẻ chi tiết
