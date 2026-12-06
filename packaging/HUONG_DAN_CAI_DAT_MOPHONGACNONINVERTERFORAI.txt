@@ -1,0 +1,24 @@
+AGVC – MophongACNonInverterforAI: MÔ PHỎNG MÁY ĐIỀU HÒA NON-INVERTER PHỤC VỤ AI CHẨN ĐOÁN
+Trường Cao đẳng nghề An Giang – Khoa Điện – Bộ môn Điện lạnh
+Tác giả: ThS. Lê Vĩnh Triều – Trưởng bộ môn Điện lạnh
+
+Bản nhân của phần mềm Mô phỏng AC Non-Inverter (máy mono, tiết lưu ống mao, kèm remote), danh mục hư hỏng giống phần mềm
+Mô phỏng AC Inverter for AI: 6 tình trạng – 4 nhóm triệu chứng (bình thường; thiếu gas; nghẹt tiết lưu (ống mao, phin lọc);
+thiếu gió dàn lạnh; giải nhiệt dàn nóng kém gồm dàn nóng bẩn, quạt dàn nóng yếu, quẩn gió nóng; dư gas), mức độ s từ 0 đến 1,
+4 cảm biến của bộ chẩn đoán, bảng dấu hiệu 6 tình trạng.
+Không cần kết nối Internet hay MQTT.
+
+CÁCH DÙNG
+- Windows: mở biểu tượng "AGVC - Mô phỏng AC Non-Inverter for AI" trên Desktop hoặc Start Menu.
+- Một cửa sổ dòng lệnh hiện ra, sau vài giây trình duyệt tự mở phần mềm (http://localhost:8539).
+- ĐÓNG CỬA SỔ DÒNG LỆNH ĐỂ TẮT PHẦN MỀM.
+
+WEBAPP CHO PHÒNG THỰC HÀNH
+- Windows: Start Menu → "AGVC - Mô phỏng AC Non-Inverter for AI (phòng lab, mạng LAN)".
+- Sinh viên cùng mạng Wi-Fi truy cập http://<IP máy chạy>:8539
+- Lần đầu, Windows hỏi tường lửa: chọn Allow.
+
+LƯU Ý
+- Windows báo "Windows protected your PC": bấm More info → Run anyway (phần mềm chưa có chữ ký số).
+- Mỗi lần đổi tình trạng máy, phần mềm tính lại bảng trạng thái trong vài giây.
+- Mỗi ứng dụng AGVC có bộ cài riêng, cài vào thư mục riêng, dùng song song được với nhau.

@@ -1,0 +1,129 @@
+# AGVC_MoPhongACNonInverterForAI (MophongACNonInverterforAI) – Mô phỏng máy điều hòa Non-Inverter phục vụ AI chẩn đoán
+
+Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
+
+Bản nhân của [`AGVC_MoPhongAC_Non_Inverter`](../AGVC_MoPhongAC_Non_Inverter) (giữ nguyên mô hình máy mono tiết lưu ống mao, remote,
+board mạch dàn lạnh, OLP, sơ đồ hệ thống lạnh – mạch điện, hai chế độ mô phỏng). Phần **hư hỏng được tinh chỉnh giống app
+[`AGVC_MoPhongACInverterForAI`](../AGVC_MoPhongACInverterForAI)**: danh mục 6 tình trạng – 4 nhóm triệu chứng của dự án AI chẩn đoán
+máy điều hòa `AGVC_ChanDoanAC_MLP` (ESP32 + PZEM-004T v3 + 3 × DS18B20), mức độ s, quẩn gió nóng, 4 cảm biến của bộ chẩn đoán.
+
+![](hinh/thoi_gian_quan_gio.png)
+
+Ứng dụng **không dùng MQTT**, không cần `config.json` hay Secrets.
+
+## Khác với app gốc
+
+| Nội dung | App gốc `AGVC_MoPhongAC_Non_Inverter` | App này |
+|---|---|---|
+| Danh mục sự cố | 11 kịch bản + thanh trượt tự do ở thanh bên | **6 tình trạng – 4 nhóm** của dự án AI chẩn đoán, mỗi tình trạng gồm các nguyên nhân cho dấu hiệu giống nhau |
+| Mức độ | % tự chọn | **Mức độ s** (0 = máy chuẩn, 1 = nặng nhất), cùng thang với app Inverter ForAI |
+| Máy nén suy giảm, ống mao sai chiều dài, tụ máy nén hỏng | Có | **Bỏ** (ngoài phạm vi chẩn đoán) |
+| Tiết lưu | Tắc ống mao / phin lọc | **Nghẹt tiết lưu (ống mao, phin lọc)** 0 → 80 % |
+| Tụ quạt dàn nóng hỏng / yếu | Quạt không quay / quay chậm | **Quạt dàn nóng yếu** 100 → 40 % (gộp vào *Giải nhiệt dàn nóng kém*) |
+| Quẩn gió nóng ở dàn nóng | Không | **Có** – gió vào dàn nóng nóng hơn ngoài trời khi máy nén chạy |
+| 4 cảm biến của bộ chẩn đoán | – | **T gió hồi, T gió cấp, T dàn lạnh, công suất PZEM, ΔT gió, ΔT/P** ở cả hai chế độ |
+| Thẻ Dấu hiệu nhận biết sự cố | Bảng mũi tên cố định | **Tính trực tiếp** 9 nguyên nhân ở s = 1 tại điều kiện vận hành đang đặt |
+| Chế độ kiểm tra (sự cố ngẫu nhiên) | Có | **Bỏ** – giáo viên chọn tình trạng trực tiếp |
+| Thanh bên | Cấu hình, kịch bản, điều kiện vận hành | **Bỏ** – mọi cài đặt trên trang chính; nút ☀️ Sáng / 🌙 Tối dưới tên tác giả |
+
+## Danh mục tình trạng (đầu ra MLP-1)
+
+| # | Tình trạng | Nguyên nhân (thông số mô hình, các mức) | Nhóm triệu chứng |
+|---|---|---|---|
+| 0 | Bình thường | – | Bình thường |
+| 1 | Thiếu gas (rò rỉ) | Lượng gas 100 → 90 → 80 → 70 → 60 → 50 % định mức | Thiếu lưu lượng môi chất |
+| 2 | Nghẹt tiết lưu (ống mao, phin lọc) | Mức nghẹt 0 → 20 → 40 → 60 → 80 % | Thiếu lưu lượng môi chất |
+| 3 | Thiếu gió dàn lạnh | Lưới lọc, dàn lạnh bẩn 0 → 80 % · Quạt dàn lạnh yếu (tụ quạt yếu) 100 → 60 % lưu lượng gió | Thiếu gió dàn lạnh |
+| 4 | Giải nhiệt dàn nóng kém | Dàn nóng bẩn 0 → 80 % · Quạt dàn nóng yếu 100 → 40 % · **Quẩn gió nóng 0 → 12 K** | Áp suất ngưng tụ cao |
+| 5 | Dư gas (nạp quá) | Lượng gas 100 → 110 → 120 % | Áp suất ngưng tụ cao |
+
+Mức độ s nội suy tuyến tính giữa các mức: x = s·(n − 1), như app Inverter ForAI và dự án chẩn đoán. Ba nguyên nhân của
+*Giải nhiệt dàn nóng kém* ở s = 1 có tác động gần bằng nhau: ở phòng 26 °C, ngoài trời 35 °C, quạt cao, máy R32 12.000 BTU/h
+tk tăng từ 46,8 °C lên 54,8 °C (dàn nóng bẩn 80 %), 58,8 °C (quạt 40 %), 58,6 °C (quẩn gió 12 K).
+
+**Quẩn gió nóng:** máy mono chạy hết công suất hoặc dừng, nên khi máy nén chạy gió vào dàn nóng = ngoài trời + ΔT; máy nén dừng thì
+gió vào bằng ngoài trời. Mô hình xác lập dùng nhiệt độ này cho dàn ngưng; sơ đồ hiển thị «Gió vào …» ở dàn ngưng, bảng chỉ số có
+«Gió vào dàn nóng». Dàn nóng Non-Inverter không có board mạch, không có cảm biến; phụ tải nhiệt của phòng vẫn theo ngoài trời thật.
+
+## Sử dụng
+
+App **không dùng thanh bên**: mọi cài đặt nằm trên trang chính.
+
+- **Dưới tên tác giả:** nút giao diện **☀️ Sáng / 🌙 Tối** của sơ đồ mô phỏng.
+- **Khung cài đặt** (dùng cho cả hai chế độ): môi chất lạnh (R32 / R410A / R22), năng suất lạnh 9.000 – 24.000 BTU/h,
+  *🛠️ Tình trạng máy (đầu ra của MLP)* → *Nguyên nhân* (tình trạng 3, 4) → *Mức độ s*, vi sai thermostat 1 – 3 K.
+  Dưới thanh trượt mức độ hiện giá trị thông số vật lý và nhóm triệu chứng. Đổi tình trạng khi máy đang chạy để thấy hệ thống phản ứng.
+
+**⏱️ Mô phỏng theo thời gian** (mặc định): bật máy bằng remote; bảng chỉ số dưới sơ đồ có nhóm «AI ·» – 4 cảm biến của bộ chẩn đoán
+và 2 đặc trưng dẫn xuất, cùng «Gió vào dàn nóng». Mục *ℹ️ Board mạch điều khiển* tóm tắt thermostat, trễ 3 phút, DRY, chống đóng băng,
+OLP, tụ điện. Chế độ Auto / Manual, sơ đồ cấp nguồn cục lạnh / cục nóng, nhật ký, đồ thị diễn biến, lgP-h trực tiếp giữ như app gốc.
+
+Mô phỏng lại **lần kiểm tra chuẩn** của bộ chẩn đoán: remote COOL, 18 °C, quạt cao, tua nhanh 30 phút, đọc nhóm «AI ·» sau phút 20
+(máy nén chạy liên tục vì phòng chưa đạt 18 °C). Khi phòng đã đạt nhiệt độ đặt, máy mono đóng – ngắt theo thermostat nên các cảm biến
+dao động theo chu kỳ.
+
+**📊 Trạng thái xác lập** (nút 📌 Phân tích trạng thái này): khung *🎛️ Điều kiện vận hành* (gió hồi, ngoài trời, tốc độ quạt dàn lạnh);
+hàng *Cảm biến của bộ chẩn đoán AI* có chênh lệch so với máy chuẩn; thẻ **🔍 Dấu hiệu nhận biết sự cố** tính trực tiếp 9 nguyên nhân
+ở mức s = 1 (áp suất, to, tk, SH, SC, TD, dòng điện, T gió cấp, T dàn lạnh, công suất, ΔT gió, ΔT/P) kèm cách phân biệt trong
+từng nhóm. Chuyển từ Chế độ Manual sang trang này: độ bẩn hai dàn, tốc độ quạt dàn nóng đặt tay được giữ thêm vào tình trạng máy
+(lấy mức nặng hơn) cho tới khi chọn lại tình trạng.
+
+![](hinh/dau_hieu_6_tinh_trang.png)
+
+Bảng trạng thái xác lập của chế độ theo thời gian (14 × 17 × 4 điểm) lập bằng CoolProp mỗi khi đổi tình trạng – dưới 6 giây,
+nên app không kèm bảng lập sẵn.
+
+## Chạy trên máy
+
+**Windows**
+```bat
+cd AGVC_MoPhongACNonInverterForAI
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+**macOS**
+```bash
+cd AGVC_MoPhongACNonInverterForAI
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Nên dùng Python 3.12. Trình chiếu trong mạng LAN: thêm `--server.address 0.0.0.0`.
+
+**Bộ cài Windows:** kho `AGVC-PhanMem` → Actions → *Xuất bộ cài Windows* → gói `mo-phong-ac-non-inverter-for-ai`
+(file `AGVC_MoPhongACNonInverterForAI_Setup_Windows_….exe`, cổng 8539).
+
+## Streamlit Community Cloud
+
+| Ô | Giá trị |
+|---|---|
+| Repository | `trieucdnag/AGVC-HeThongLanh` |
+| Branch | `main` |
+| Main file path | `AGVC_MoPhongACNonInverterForAI/app.py` |
+| App URL (gợi ý) | `agvc-mophongacnoninverterforai` |
+| Python version (Advanced settings) | 3.12 |
+| Secrets | để trống |
+
+## Cấu trúc mã
+
+```
+app.py                  Giao diện Streamlit: trang theo thời gian (mặc định) và trang trạng thái xác lập
+core/su_co_ai.py        Danh mục 6 tình trạng – 4 nhóm, mức độ s (cùng cấu trúc với app Inverter ForAI)
+core/giao_dien_su_co.py Khung «Tình trạng máy» trên trang chính (tình trạng → nguyên nhân → mức độ s)
+core/mo_hinh.py         Mô hình máy mono ống mao (CoolProp + scipy); thêm TinhTrang.quan_gio, kết quả t_gio_vao_dn
+core/giao_dien.py       Dữ liệu gửi cho component (thêm quan_gio)
+core/mono_template.html Component thời gian thực: remote, board mạch, sơ đồ, mạch điện, đồ thị, chỉ số «AI ·», gió vào dàn nóng
+core/tinh_chat.py       Giữ như app gốc
+```
+
+## Giới hạn mô hình
+
+Như app gốc: mô hình tựa ổn định, bỏ qua tổn thất áp trên ống và dàn, quá độ dùng khâu quán tính bậc nhất, bỏ qua đóng tuyết làm
+giảm gió; OLP mô phỏng theo nhiệt độ đĩa lưỡng kim. Ở trạng thái xác lập, T gió cấp tính theo toàn bộ năng suất lạnh nên ΔT gió lớn
+hơn chế độ theo thời gian (có mô hình ẩm phòng). Kết quả đúng xu hướng, gần đúng về trị số; dùng cho giảng dạy và thử nghiệm
+thuật toán chẩn đoán.

@@ -1,0 +1,112 @@
+"""Danh mục tình trạng máy điều hòa Non-Inverter (ống mao) phục vụ AI chẩn đoán – cùng cấu trúc với app
+AGVC_MoPhongACInverterForAI và dự án AGVC_ChanDoanAC_MLP (huan_luyen/su_co.py).
+
+6 tình trạng (đầu ra của MLP-1), 4 nhóm triệu chứng. Các nguyên nhân cho dấu hiệu giống nhau trên 4 cảm biến
+(T gió hồi, T gió cấp, T dàn lạnh, công suất điện) được gộp chung một tình trạng:
+- Thiếu gió dàn lạnh  = lưới lọc, dàn lạnh bẩn  | quạt dàn lạnh yếu (tụ quạt yếu);
+- Giải nhiệt dàn nóng kém = dàn nóng bẩn | quạt dàn nóng yếu (tụ quạt yếu) | quẩn gió nóng.
+Bỏ các hư hỏng ngoài phạm vi chẩn đoán của app gốc: máy nén suy giảm, ống mao sai chiều dài, tụ máy nén hỏng.
+Nghẹt tiết lưu (ống mao, phin lọc) – thông số nghet của mô hình (mức nghẹt dòng môi chất qua ống mao).
+
+Mức độ s ∈ [0, 1]: 0 = máy chuẩn, 1 = mức nặng nhất. Giá trị thông số nội suy tuyến tính theo các mức muc
+(x = s·(n − 1)) – cùng cách với app Inverter ForAI và dự án chẩn đoán.
+"""
+from __future__ import annotations
+
+DT_QUAN_GIO = 12.0       # K: gió vào dàn nóng nóng hơn ngoài trời ở s = 1 (khi máy nén chạy)
+
+LOP = [
+    dict(ma="binh_thuong", nhom=0, ten="Bình thường", bien_the=[],
+         khuyen="Máy hoạt động bình thường."),
+    dict(ma="thieu_gas", nhom=1, ten="Thiếu gas (rò rỉ)",
+         bien_the=[dict(ma="thieu_gas", ten="Thiếu gas", khoa="luong_gas", muc=[100, 90, 80, 70, 60, 50], dv="% định mức")],
+         khuyen="Tìm điểm rò (mối loe, van dịch vụ, dàn), đo áp suất hút, xử lý rò rồi hút chân không, nạp gas theo khối lượng "
+                "ghi trên nhãn máy."),
+    dict(ma="nghet_tiet_luu", nhom=1, ten="Nghẹt tiết lưu (ống mao, phin lọc)",
+         bien_the=[dict(ma="nghet_tiet_luu", ten="Nghẹt tiết lưu (ống mao, phin lọc)", khoa="nghet",
+                        muc=[0, 20, 40, 60, 80], dv="% nghẹt")],
+         khuyen="Sờ phin lọc và đầu vào ống mao: chỗ nghẹt lạnh, đọng sương. Thay phin lọc, thông hoặc thay ống mao "
+                "(cặn bẩn, dầu, ẩm đóng băng, ống bị bẹp gập), hút chân không kỹ rồi nạp lại gas theo khối lượng."),
+    dict(ma="thieu_gio_dl", nhom=2, ten="Thiếu gió dàn lạnh (lưới lọc, dàn lạnh bẩn hoặc quạt dàn lạnh yếu)",
+         bien_the=[dict(ma="dan_lanh_ban", ten="Lưới lọc, dàn lạnh bẩn", khoa="ban_dan_lanh", muc=[0, 20, 40, 60, 80], dv="% bẩn"),
+                   dict(ma="quat_dl_yeu", ten="Quạt dàn lạnh yếu (tụ quạt yếu)", khoa="quat_lanh", muc=[100, 90, 80, 70, 60],
+                        dv="% lưu lượng gió còn đạt")],
+         khuyen="Vệ sinh lưới lọc, dàn lạnh, lồng sóc. Nếu đã sạch: kiểm tra tụ quạt dàn lạnh, động cơ quạt, rơ-le tốc độ quạt."),
+    dict(ma="giai_nhiet_kem", nhom=3, ten="Giải nhiệt dàn nóng kém (dàn nóng bẩn, quạt dàn nóng yếu hoặc quẩn gió nóng)",
+         bien_the=[dict(ma="dan_nong_ban", ten="Dàn nóng bẩn", khoa="ban_dan_nong", muc=[0, 20, 40, 60, 80], dv="% bẩn"),
+                   dict(ma="quat_dn_yeu", ten="Quạt dàn nóng yếu (tụ quạt yếu)", khoa="quat_nong", muc=[100, 80, 60, 40],
+                        dv="% tốc độ còn đạt"),
+                   dict(ma="quan_gio", ten="Quẩn gió nóng (gió vào dàn nóng nóng hơn ngoài trời)", khoa="quan_gio",
+                        muc=[0.0, DT_QUAN_GIO], dv="K (gió vào − ngoài trời, khi máy nén chạy)")],
+         khuyen="Vệ sinh dàn nóng; kiểm tra quạt dàn nóng (tụ quạt, động cơ, cánh); kiểm tra chỗ lắp: khoảng trống trước và sau "
+                "dàn nóng, gió nóng dội tường quẩn lại, các dàn nóng thổi vào nhau, nắng chiếu trực tiếp."),
+    dict(ma="du_gas", nhom=3, ten="Dư gas (nạp quá)",
+         bien_the=[dict(ma="du_gas", ten="Dư gas", khoa="luong_gas", muc=[100, 110, 120], dv="% định mức")],
+         khuyen="Đo áp suất, dòng điện; thu hồi và nạp lại đúng khối lượng định mức."),
+]
+NHOM = ["Bình thường", "Thiếu lưu lượng môi chất", "Thiếu gió dàn lạnh", "Áp suất ngưng tụ cao"]
+TEN_LOP = [L["ten"] for L in LOP]
+MA_LOP = [L["ma"] for L in LOP]
+S_MIN = 0.15             # dưới mức này dự án chẩn đoán coi như chưa phân biệt được với máy chuẩn
+
+# Thông số sự cố của mô hình (core/mo_hinh.TinhTrang) ở máy chuẩn. may_nen_yeu, dai_ong_mao, tu_may_nen luôn ở giá trị
+# chuẩn (app này không mô phỏng các hư hỏng đó).
+MAC_DINH = {"luong_gas": 100.0, "ban_dan_nong": 0.0, "ban_dan_lanh": 0.0, "nghet": 0.0, "may_nen_yeu": 0.0,
+            "quat_nong": 100.0, "quat_lanh": 100.0, "dai_ong_mao": 100.0, "tu_may_nen": 0.0, "quan_gio": 0.0}
+
+
+def lop(ma: str) -> dict:
+    return next(L for L in LOP if L["ma"] == ma)
+
+
+def bien_the(ma_lop: str, ma_bt: str | None = None) -> dict | None:
+    L = lop(ma_lop)
+    if not L["bien_the"]:
+        return None
+    return L["bien_the"][0] if ma_bt is None else next(b for b in L["bien_the"] if b["ma"] == ma_bt)
+
+
+def muc_s(ma_lop: str, ma_bt: str | None = None) -> list[float]:
+    """Các mức s chọn được (s = i/(n − 1)); quẩn gió nóng: 4 bậc 0,25 ứng với 3, 6, 9, 12 K."""
+    B = bien_the(ma_lop, ma_bt)
+    if B is None:
+        return [0.0]
+    if B["khoa"] == "quan_gio":
+        return [0.25, 0.5, 0.75, 1.0]
+    n = len(B["muc"])
+    return [round(i / (n - 1), 4) for i in range(1, n)]
+
+
+def gia_tri(ma_lop: str, ma_bt: str | None, s: float) -> float | None:
+    """Giá trị thông số mô hình của nguyên nhân ở mức độ s (nội suy tuyến tính giữa các mức)."""
+    B = bien_the(ma_lop, ma_bt)
+    if B is None:
+        return None
+    muc = B["muc"]
+    s = min(max(float(s), 0.0), 1.0)
+    x = s * (len(muc) - 1)
+    i = min(int(x), len(muc) - 2)
+    a = x - i
+    return float(muc[i] + a * (muc[i + 1] - muc[i]))
+
+
+def su_co(ma_lop: str, ma_bt: str | None = None, s: float = 1.0) -> dict:
+    """Dict thông số sự cố đầy đủ (theo MAC_DINH) cho mô hình."""
+    sc = dict(MAC_DINH)
+    B = bien_the(ma_lop, ma_bt)
+    if B is not None and s > 0:
+        sc[B["khoa"]] = round(gia_tri(ma_lop, ma_bt, s), 1)
+    return sc
+
+
+def mo_ta(ma_lop: str, ma_bt: str | None, s: float) -> str:
+    """Chuỗi mô tả ngắn: «Thiếu gas · s = 0,60 · 70 % định mức»."""
+    B = bien_the(ma_lop, ma_bt)
+    if B is None:
+        return "Bình thường"
+    v = gia_tri(ma_lop, ma_bt, s)
+    return f"{B['ten']} · s = {s:.2f} · {v:.0f} {B['dv']}".replace(".", ",", 1)
+
+
+def nhom_cua(ma_lop: str) -> str:
+    return NHOM[lop(ma_lop)["nhom"]]
