@@ -556,18 +556,6 @@ function veSoDo(root){
   chu(592, 274, "1 pha · 2880 v/ph", {class:"nho", "text-anchor":"end"});
   R.tNen = chu(592, 291, "", {class:"tb", "text-anchor":"end"});
   R.tNen2 = chu(592, 307, "", {class:"nho", "text-anchor":"end"});
-  // điện dàn nóng: tụ, cầu đấu
-  el("rect", {x:244, y:232, width:236, height:96, rx:8, fill:"none", stroke:"var(--vien)", "stroke-dasharray":"3 3"});
-  chu(252, 248, "ĐIỆN DÀN NÓNG", {class:"nho", style:"fill:var(--chu-mo);font-weight:700"});
-  function tu(x, y, nhan, gt){
-    el("rect", {x:x - 11, y:y - 16, width:22, height:32, rx:5, fill:"#adb5bd", stroke:"#495057"});
-    el("rect", {x:x - 11, y:y - 16, width:22, height:6, rx:3, fill:"#495057"});
-    chu(x + 16, y - 2, nhan, {class:"nho", style:"fill:var(--chu);font-weight:600"}); chu(x + 16, y + 12, gt, {class:"nho"});
-  }
-  tu(266, 278, "Tụ máy nén", `${C.tu_nen} µF`);
-  tu(374, 278, "Tụ quạt", `${String(C.tu_quat).replace(".", ",")} µF`);
-  R.cau = el("circle", {cx:260, cy:314, r:5, fill:"var(--hop)"});
-  R.tCau = chu(270, 318, "", {class:"nho"});
   // quạt dàn nóng (hướng trục, 1 tốc độ)
   function quatTruc(cx, cy, r){
     el("circle", {cx, cy, r:r + 6, fill:"var(--vo)", stroke:"var(--canh)", "stroke-width":2});
@@ -585,23 +573,26 @@ function veSoDo(root){
   R.tTk = chu(178, 108, "", {class:"tb", "text-anchor":"end"});
   R.tGN = chu(178, 124, "", {class:"nho", "text-anchor":"end", style:"fill:var(--gio-nong)"});
   R.tGV = chu(178, 140, "", {class:"nho", "text-anchor":"end"});
-  // điểm đo nhiệt độ kẹp trên ống: đường nén, giữa dàn ngưng (nhiệt độ ngưng tụ), đường lỏng trước phin lọc
-  function theDo(cx, cy, w, hai){
-    const g = el("g", {}, L("chu")), h = hai ? 30 : 18, st = {class:"nho", "text-anchor":"middle", style:"fill:var(--cam);font-weight:700"};
-    el("rect", {x:cx - w / 2, y:cy - h / 2, width:w, height:h, rx:8, fill:"var(--nen)", stroke:"var(--cam)", "stroke-width":1.4, opacity:.95}, g);
-    el("circle", {cx:cx - w / 2 + 8, cy, r:3, fill:"var(--cam)"}, g);
-    return {t:chu(cx + 5, cy + (hai ? -2 : 4), "", st, g), t2:hai ? chu(cx + 5, cy + 11, "", st, g) : null};
+  // cảm biến nhiệt độ kẹp trên ống: đường nén, giữa dàn ngưng (ngưng tụ), đường lỏng trước phin lọc – chỉ vị trí + giá trị
+  const HALO = "paint-order:stroke;stroke:var(--nen);stroke-width:3px;stroke-linejoin:round;fill:var(--cam);font-weight:700";
+  function camOng(x, y, doc, tx, ty, nen){
+    el("rect", doc ? {x:x - 4, y:y - 6, width:8, height:12, rx:4} : {x:x - 6, y:y - 4, width:12, height:8, rx:4},
+       L("chu")).setAttribute("style", "fill:#212529;stroke:var(--cam);stroke-width:1.4");
+    if (nen) el("rect", {x:tx - 4, y:ty - 11, width:52, height:15, rx:4}, L("chu")).setAttribute("style", "fill:var(--nen);stroke:var(--cam);stroke-width:1;opacity:.95");
+    return chu(tx, ty, "", {class:"nho", style:HALO});
   }
-  R.dNen = theDo(645, 214, 114);          // đường nén (ống đẩy từ máy nén lên dàn ngưng)
-  R.dNgung = theDo(375, 120, 110);        // giữa dàn ngưng – môi chất đang ngưng tụ
-  R.dPhin = theDo(124, 160, 96, true);    // đường lỏng ra dàn ngưng, trước phin lọc
+  R.dNen = camOng(580, 160, true, 589, 164);     // đường nén
+  R.dNgung = camOng(375, 120, false, 388, 124, true);  // ngưng tụ (giữa dàn)
+  R.dPhin = camOng(60, 176, true, 69, 180);      // trước phin lọc
   // ---------- dàn lạnh ----------
   chu(178, 480, "DÀN BAY HƠI", {class:"td", "text-anchor":"end"});
   R.tTo = chu(178, 496, "", {class:"tb", "text-anchor":"end"});
-  R.tGC = chu(566, 598, "", {class:"tb", style:"fill:var(--gio-lanh)"});
-  R.tGC2 = chu(566, 614, "", {class:"nho"});
-  R.tGH = chu(612, 478, "", {class:"tb", style:"fill:var(--gio-hoi)"});
-  R.tGH2 = chu(612, 494, "", {class:"nho"});
+  // nhãn gió đặt cạnh mũi tên: gió hồi (trên dàn), gió cấp (dưới dàn)
+  const GN = {class:"tb", "text-anchor":"end"};
+  chu(224, 426, "Gió hồi", {...GN, style:"fill:var(--gio-hoi);font-weight:700"}); R.tGH = chu(224, 442, "", GN);
+  chu(224, 590, "Gió cấp", {...GN, style:"fill:var(--gio-lanh);font-weight:700"}); R.tGC = chu(224, 606, "", GN);
+  R.tGC2 = chu(224, 621, "", {class:"nho", "text-anchor":"end"});
+  R.tGH2 = chu(616, 494, "", {class:"nho"});
   // khay nước ngưng + ống thoát
   el("path", {d:"M188,562 V572 H562 V562", fill:"none", stroke:"#868e96", "stroke-width":2});
   el("path", {d:"M190,570 H160 V684", fill:"none", stroke:"#868e96", "stroke-width":4, "stroke-linecap":"round"}, L("ong"));
@@ -1415,13 +1406,13 @@ function capNhatSoDo(root, dtThuc){
   R.tGV.textContent = `Gió vào ${f1(S.tvao ?? S.tn)} °C`;
   R.tGN.textContent = S.qout && D.sc.quat_nong > 0 ? `Gió ra ${f1((S.tvao ?? S.tn) + (S.chay ? Math.max(0, d.Qo + d.W) / (C.c_nong * Math.max(.08, D.sc.quat_nong / 100)) : 0))} °C` : "";
   R.tTo.textContent = `to = ${f1(d.Te)} °C`;
-  R.tGH.textContent = `Gió hút vào ${f1(S.Ta)} °C`;
-  R.tGH2.textContent = `gió hồi · RH ${f0(rh(S.Ta, S.w))} % · TH phòng`;
+  R.tGH.textContent = `${f1(S.Ta)} °C`;
+  R.tGH2.textContent = `TH phòng · RH ${f0(rh(S.Ta, S.w))} %`;
   const t3 = d.Tc - (d.x3 > 0.002 ? 0 : d.SC);
-  R.dNen.t.textContent = `Đường nén ${f1(d.T2)} °C`;
-  R.dNgung.t.textContent = `Ngưng tụ ${f1(d.Tc)} °C`;
-  R.dPhin.t.textContent = "Trước phin lọc"; R.dPhin.t2.textContent = `${f1(t3)} °C`;
-  R.tGC.textContent = qr > 0 ? `Gió cấp ${f1(S.Ts)} °C` : "";
+  R.dNen.textContent = `${f1(d.T2)} °C`;
+  R.dNgung.textContent = `${f1(d.Tc)} °C`;
+  R.dPhin.textContent = `${f1(t3)} °C`;
+  R.tGC.textContent = qr > 0 ? `${f1(S.Ts)} °C` : "–";
   R.tGC2.textContent = qr > 0 ? `Δt = ${f1(S.Ta - S.Ts)} K` : "";
   R.tTHd.textContent = `TH dàn ${f1(S.Tcoil)} °C`;
   R.tTHp.textContent = "";
@@ -1434,8 +1425,6 @@ function capNhatSoDo(root, dtThuc){
   R.tNen.textContent = S.chay ? `${f1(d.I)} A · ${f2(d.W)} kW` : S.LR ? `KÊU Ù – ${f1(d.I)} A` : S.olp ? "OLP đang ngắt" : "Dừng";
   R.tNen.setAttribute("style", S.LR || S.olp ? "fill:var(--do);font-weight:700" : "");
   R.tNen2.textContent = `đầu đẩy ${f1(d.T2)} °C`;
-  R.cau.setAttribute("fill", S.cmd ? "#2f9e44" : "var(--hop)");
-  R.tCau.textContent = S.cmd ? "Cầu đấu dàn nóng: CÓ ĐIỆN 220 V" : "Cầu đấu dàn nóng: không điện";
   // băng trạng thái
   let bt, mau;
   if (!U.on){ bt = "○  MÁY TẮT"; mau = "#868e96"; }
@@ -1480,7 +1469,7 @@ function capNhatChiSo(root){
     ["Nhiệt độ bay hơi to", f1(d.Te) + " °C"], ["Nhiệt độ ngưng tụ", f1(d.Tc) + " °C"],
     ["Trước phin lọc", f1(d.Tc - (d.x3 > 0.002 ? 0 : d.SC)) + " °C"],
     ["Năng suất lạnh Qo", f2(d.Qo) + " kW"], ["Điện tiêu thụ", f2(S.Pdien || 0) + " kW"],
-    ["COP tức thời", S.chay && d.W > 0 ? f2(d.Qo / d.W) : "–"], ["Gió hút vào dàn lạnh", f1(S.Ta) + " °C"],
+    ["COP tức thời", S.chay && d.W > 0 ? f2(d.Qo / d.W) : "–"], ["Nhiệt độ gió hồi", f1(S.Ta) + " °C"],
     ["Độ ẩm phòng", f0(rh(S.Ta, S.w)) + " %"], ["Ngoài trời", f1(S.tn) + " °C"],
     ["Gió vào dàn nóng", f1(S.tvao ?? S.tn) + " °C"],
     ["Điện năng", f2(S.E) + " kWh"], ["Máy nén chạy", tyLe(S) ],

@@ -284,7 +284,7 @@ function taoKhongGian(root){
       if (M.qr > 0) arrow(cxr, cyr + 0.42, 0, -1, 0.3, "#ffad3b", 2.4); }
     if (O.lab){
       label(U.lab[0], U.lab[1], "Dàn lạnh treo tường" + (M.on ? "" : " – TẮT"));
-      label(U.ret[2] + 0.12, U.ret[3] + 0.03, `Gió hút vào dàn lạnh ${fm(M.Ta)} °C`, "left", "rgba(170,90,0,.92)");
+      label(U.ret[2] + 0.12, U.ret[3] + 0.03, `Gió hồi ${fm(M.Ta)} °C`, "left", "rgba(170,90,0,.92)");
       if (M.qr > 0) label(U.sup[2] + 0.12, U.sup[1] - 0.22, `Gió cấp ${fm(M.Ts)} °C` + (M.chay ? "" : " (máy nén nghỉ)"), "left", M.chay ? "rgba(16,90,160,.92)" : "rgba(80,90,100,.92)");
       label(ox - 0.1, 1.05, M.chay ? "Dàn nóng – máy nén chạy" : "Dàn nóng – nghỉ");
     }
@@ -326,7 +326,7 @@ function taoKhongGian(root){
     el.querySelector(".kg-so").innerHTML =
       o_("Máy", !M.on ? "TẮT" : M.chay ? "Máy nén chạy" : "Máy nén nghỉ") +
       o_("Quạt dàn lạnh", (TEN_Q[M.qin] || M.qin) + (M.qr > 0 ? ` · ${fm(M.qr * 100, 0)} % gió` : "") + (M.swing && M.on ? " · đảo gió" : "")) +
-      o_("Gió hút vào dàn lạnh (gió hồi)", fm(M.Ta) + " °C") +
+      o_("Nhiệt độ gió hồi", fm(M.Ta) + " °C") +
       o_("Nhiệt độ gió cấp", M.qr > 0 ? fm(M.Ts) + " °C" : "–") +
       o_("Nhiệt độ TB vùng làm việc", fm(toz) + " °C") +
       o_("Vận tốc TB vùng làm việc", fm(voz, 2) + " m/s", voz > 0.25) +
