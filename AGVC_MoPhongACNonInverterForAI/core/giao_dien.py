@@ -10,7 +10,7 @@ import math
 import re
 from pathlib import Path
 
-from .mo_hinh import (MayMono, QUAT_LANH, LUOI_TP, LUOI_TN, LUOI_Q, RPM_QUAT_LANH, RPM_QUAT_NONG,
+from .mo_hinh import (MayMono, QUAT_LANH, LUOI_TP, LUOI_TN, LUOI_Q, LUOI_GIO, RPM_QUAT_LANH, RPM_QUAT_NONG,
                       P_QUAT_LANH, P_QUAT_NONG, RHO_KK)
 from .tinh_chat import he_so, vom_bao_hoa
 
@@ -55,7 +55,7 @@ def du_lieu(may: MayMono, luoi: dict, phong: dict, su_co: dict, vi_sai: float, a
                  p_qn=P_QUAT_NONG * btu / 12000, p_ql=P_QUAT_LANH * btu / 12000, quat=QUAT_LANH,
                  m_gio=may.V_lanh * RHO_KK, c_nong=may.C_nong, tu_nen=TU_MAY_NEN.get(btu, 30),
                  tu_quat=TU_QUAT.get(btu, 2.0)),
-        G=dict(tp=LUOI_TP, tn=LUOI_TN, q=LUOI_Q, f=luoi), G2=luoi_tay,
+        G=dict(tp=LUOI_TP, tn=LUOI_TN, qf=LUOI_GIO, f=luoi), G2=luoi_tay,
         tc={k: v for k, v in he_so(may.mc.fl).items() if k != "rv" and k != "rl" and k != "dhis"},
         vom=dict(zip(("h", "P"), vom_bao_hoa(may.mc.fl))),
         phong=phong,

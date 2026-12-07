@@ -64,8 +64,11 @@ P_QUAT_LANH, P_QUAT_NONG = 0.035, 0.065   # kW
 LUOI_TP = [float(v) for v in range(12, 39, 2)]   # nhiệt độ gió hồi (°C)
 LUOI_TN = [float(v) for v in range(15, 48, 2)]   # nhiệt độ ngoài trời (°C)
 LUOI_Q = ["thap", "vua", "cao", "turbo"]
+# Lưới tỉ lệ lưu lượng gió dàn lạnh của bảng xác lập: 4 tốc độ quạt + 3 mức gió rất thấp khi dàn lạnh bị băng bám dày
+# (băng bít khe cánh tản nhiệt làm giảm gió tiếp – mô phỏng theo thời gian nội suy theo lưu lượng gió thực)
+LUOI_GIO = [0.15, 0.30, 0.50] + [QUAT_LANH[q] for q in LUOI_Q]
 # Chế độ Manual (t ngoài trời, t gió vào cố định): bảng theo tỉ lệ lưu lượng gió dàn lạnh (quạt đặt tay 30 – 110 %)
-LUOI_QTAY = [0.30, 0.45, 0.60, 0.70, 0.85, 1.00, 1.12]
+LUOI_QTAY = [0.15, 0.30, 0.45, 0.60, 0.70, 0.85, 1.00, 1.12]
 # ống mao tham khảo theo công suất: (đường kính trong mm, dài mm)
 ONG_MAO = {9000: (1.2, 700), 12000: (1.4, 850), 18000: (1.6, 900), 24000: (1.8, 1000)}
 
@@ -101,6 +104,14 @@ def _w_bh(T: float) -> float:
 
 def _eps(UA: float, C: float) -> float:
     return 0.0 if C <= 1e-9 else 1.0 - math.exp(-max(UA, 0.0) / C)
+
+
+def he_so_gio_ban(ban_pct: float) -> float:
+    """Tỉ lệ lưu lượng gió dàn lạnh còn lại theo mức bẩn lưới lọc, dàn lạnh (%). Quạt lồng sóc của dàn lạnh treo tường có
+    đường đặc tính dốc: bẩn nhẹ chỉ giảm gió ít, bẩn nặng (bụi, màng nhầy bít khe cánh) làm gió tụt nhanh.
+    0 % → 1,00 · 40 % → 0,74 · 80 % → 0,39 · 100 % (bít gần kín) → 0,15."""
+    b = min(max(ban_pct / 100, 0.0), 1.0)
+    return 1 - 0.6 * b - 0.25 * b ** 3
 
 
 class MayMono:
@@ -230,7 +241,7 @@ class MayMono:
         q_l = max(quat * tt.quat_lanh / 100, 0.03)
         q_n = max(tt.quat_nong / 100, 0.08)
         bl, bn = tt.ban_dan_lanh / 100, tt.ban_dan_nong / 100
-        C_kl = self.C_kho * q_l * (1 - 0.6 * bl)            # nhiệt dung gió dàn lạnh (nhiệt hiện)
+        C_kl = self.C_kho * q_l * he_so_gio_ban(tt.ban_dan_lanh)   # nhiệt dung gió dàn lạnh (nhiệt hiện)
         C_l = C_kl / SHR
         UA_l = self.UA_lanh * q_l ** 0.6 * (1 - 0.5 * bl)
         C_n = self.C_nong * q_n * (1 - 0.3 * bn)
@@ -306,16 +317,16 @@ class MayMono:
         )
 
     def luoi(self, tt: TinhTrang = TinhTrang()) -> dict:
-        """Bảng trạng thái xác lập trên lưới (quạt, t ngoài trời, t gió hồi) cho bộ mô phỏng thời gian thực."""
+        """Bảng trạng thái xác lập trên lưới (tỉ lệ gió dàn lạnh LUOI_GIO, t ngoài trời, t gió hồi) cho bộ mô phỏng thời gian thực."""
         truong = ["Te", "Tc", "SH", "SC", "x3", "x1", "x4", "m", "Qo", "W", "I", "T2", "h1", "h2", "h3", "phi"]
         out = {k: [] for k in truong}
         vuot = []
-        for q in LUOI_Q:
+        for q in LUOI_GIO:
             z_cot = None
             for tn in LUOI_TN:
                 z = z_cot
                 for j, tp in enumerate(LUOI_TP):
-                    r = self.giai(tp, tn, QUAT_LANH[q], tt, z)
+                    r = self.giai(tp, tn, q, tt, z)
                     z = r["z"]
                     if j == 0:
                         z_cot = z

@@ -20,7 +20,8 @@ import plotly.graph_objects as go
 import streamlit as st
 import CoolProp.CoolProp as CP
 
-from core.mo_hinh import (MayMono, TinhTrang, MOI_CHAT, QUAT_LANH, TEN_QUAT, LUOI_TP, LUOI_TN, LUOI_Q, LUOI_QTAY,
+from core.mo_hinh import (MayMono, TinhTrang, MOI_CHAT, QUAT_LANH, TEN_QUAT, LUOI_TP, LUOI_TN, LUOI_Q, LUOI_QTAY, LUOI_GIO,
+                          he_so_gio_ban,
                           TE_DM, TC_DM, SH_DM, SC_DM, T_PHONG_DM, T_NGOAI_DM, P_QUAT_LANH, P_QUAT_NONG, diem_trang_thai)
 from core.tinh_chat import vom_bao_hoa, P_ATM
 from core import giao_dien as gd_tg
@@ -301,7 +302,7 @@ def cam_bien_ai(k: dict, tt_: TinhTrang, q: str) -> dict:
     T gió hồi = t phòng, T gió cấp, T dàn lạnh ≈ to + 1,5 K (DS18B20 kẹp ống giữa dàn),
     công suất PZEM = máy nén + quạt dàn nóng + quạt dàn lạnh (theo lưu lượng gió thực)."""
     hs = cong_suat / 12000
-    qr = QUAT_LANH[q] * tt_.quat_lanh / 100 * (1 - 0.6 * tt_.ban_dan_lanh / 100)
+    qr = QUAT_LANH[q] * tt_.quat_lanh / 100 * he_so_gio_ban(tt_.ban_dan_lanh)
     P = k["W"] + P_QUAT_NONG * hs + P_QUAT_LANH * hs * qr ** 3
     return dict(hoi=ss.pt_tp, cap=k["t_cap"], dan=k["Te"] + 1.5, P=P * 1000, dT=ss.pt_tp - k["t_cap"],
                 dTP=(ss.pt_tp - k["t_cap"]) / P if P > 0.15 else 0.0)
@@ -319,7 +320,7 @@ def khong_chay(tp: float, tn: float, q: str, tt_: TinhTrang) -> dict:
     t_lr = 300 * np.log((A - 70) / (A - 115))
     t_ng = 400 * np.log((115 - tn - 3) / max(0.5, 70 - tn - 3))
     duty = t_lr / (t_lr + t_ng)
-    qr = QUAT_LANH[q] * tt_.quat_lanh / 100 * (1 - 0.6 * tt_.ban_dan_lanh / 100)
+    qr = QUAT_LANH[q] * tt_.quat_lanh / 100 * he_so_gio_ban(tt_.ban_dan_lanh)
     P_q = P_QUAT_NONG * hs + P_QUAT_LANH * hs * qr ** 3
     return dict(Teq=Teq, Po=doi_ap(may.mc.p_sat(Teq)), I_lr=I_lr, P_lr=P_lr * 1000, t_lr=t_lr, t_ng=t_ng,
                 ai=dict(hoi=tp, cap=tp, dan=tp, P=(P_q + duty * P_lr) * 1000, P_q=P_q * 1000, dT=0.0, dTP=0.0))
@@ -547,8 +548,8 @@ with t_om:
                                     [("SH", "Độ quá nhiệt SH", "K"), ("Te", "Nhiệt độ bay hơi to", "°C"),
                                      ("Qo", "Năng suất lạnh Qo", "kW"), ("I", "Dòng điện máy nén", "A")]):
         f = go.Figure()
-        for qi, q in enumerate(LUOI_Q):
-            s0 = (qi * NN + j) * NP
+        for q in LUOI_Q:
+            s0 = (LUOI_GIO.index(QUAT_LANH[q]) * NN + j) * NP
             f.add_trace(go.Scatter(x=LUOI_TP, y=luoi[truong][s0:s0 + NP], name=TEN_QUAT[q], line=dict(color=MAU_Q[q], width=2.4)))
             if luoi0:
                 f.add_trace(go.Scatter(x=LUOI_TP, y=luoi0[truong][s0:s0 + NP], name=TEN_QUAT[q] + " – chuẩn", showlegend=False,
@@ -621,9 +622,10 @@ with t_dh:
   T dàn lạnh thấp, công suất điện giảm, chỉ số ΔT/P giảm. Hai nguyên nhân rất giống nhau trên 4 cảm biến; phân biệt bằng đồng hồ và
   tay: thiếu gas có **SC ≈ 0**, áp đẩy giảm; nghẹt ống mao / phin lọc có **SC cao** (gas dồn về dàn nóng), áp đẩy không giảm, chỗ nghẹt
   (phin lọc, đầu vào ống mao) lạnh, đọng sương.
-- **Nhóm Thiếu gió dàn lạnh** (lưới lọc, dàn lạnh bẩn; quạt dàn lạnh yếu): lưu lượng gió giảm nên **T dàn lạnh thấp**, **T gió cấp thấp**,
-  ΔT gió lớn dù năng suất lạnh giảm; độ quá nhiệt về 0 – nguy cơ hút lỏng, đóng băng dàn lạnh. Hai nguyên nhân cho dấu hiệu như nhau –
-  kiểm tra lưới lọc trước, rồi tụ quạt, động cơ quạt dàn lạnh.
+- **Nhóm Thiếu gió dàn lạnh** (lưới lọc, dàn lạnh bẩn; quạt dàn lạnh yếu do hư tụ quạt, hỏng động cơ quạt): lưu lượng gió giảm nên
+  **T dàn lạnh thấp**, **T gió cấp thấp**, ΔT gió lớn dù năng suất lạnh giảm; độ quá nhiệt về 0 – nguy cơ hút lỏng. Mức nặng (bẩn nhiều,
+  quạt gần hỏng) làm **dàn lạnh đóng băng**: băng bám bít khe cánh, gió giảm tiếp, to giảm tiếp → bo mạch ngắt máy nén chống đóng băng
+  (giống thiếu gas nặng). Hai nguyên nhân cho dấu hiệu như nhau – kiểm tra lưới lọc trước, rồi tụ quạt, động cơ quạt dàn lạnh.
 - **Nhóm Áp suất ngưng tụ cao** (dàn nóng bẩn, quạt dàn nóng yếu, quẩn gió nóng; dư gas): **tk, áp đẩy tăng → công suất điện tăng**.
   Giải nhiệt kém: công suất tăng rõ, ΔT/P giảm; chênh lệch tk – gió vào dàn nóng lớn (bẩn, quạt yếu) hoặc gió vào dàn nóng nóng hơn
   ngoài trời (quẩn gió – đo ở cửa gió vào dàn nóng). Dư gas: công suất tăng ít hơn, **SC cao**, độ quá nhiệt về 0 (ống hút lạnh, đọng sương).
@@ -653,10 +655,14 @@ môi chất hạ áp, lạnh** (cần bọc cách nhiệt cả hai ống).
 **Hai tầng mô hình:**
 1. *Trạng thái xác lập* (Python): giải đồng thời 3 phương trình cân bằng – lưu lượng máy nén = lưu lượng ống mao; năng suất lạnh phía
    môi chất = nhiệt nhận từ không khí (ε-NTU); nhiệt thải phía môi chất = nhiệt thải ra không khí – tìm **to, tk, độ quá nhiệt**; phân
-   bố gas nạp giữa hai dàn quyết định độ quá lạnh. Lập bảng {len(LUOI_TP)} × {len(LUOI_TN)} × {len(LUOI_Q)} điểm theo nhiệt độ gió hồi,
-   ngoài trời và tốc độ quạt dàn lạnh.
+   bố gas nạp giữa hai dàn quyết định độ quá lạnh. Lập bảng {len(LUOI_TP)} × {len(LUOI_TN)} × {len(LUOI_GIO)} điểm theo nhiệt độ gió hồi,
+   ngoài trời và lưu lượng gió dàn lạnh (4 tốc độ quạt + 3 mức gió rất thấp khi băng bám).
 2. *Theo thời gian* (trình duyệt): remote, board mạch, OLP, quá độ áp suất khi khởi động (≈ 1–2 phút) và cân bằng áp suất qua ống mao khi
    dừng (≈ 2–3 phút), phòng 2 nút nhiệt (không khí, kết cấu) + ẩm; dàn lạnh tách nhiệt hiện – ẩn theo điểm sương thiết bị.
+   **Băng bám dàn lạnh:** khi to < 1 °C, nước ngưng trên phần dàn dưới 0 °C đóng băng (to ≤ −2 °C: cả dàn); băng bít khe cánh làm gió giảm
+   (bít kín: gió còn 15 %, ≈ 0,18 kg băng/kW năng suất lạnh) nên to giảm tiếp; băng tan khi dàn ấm lên (máy nén nghỉ, quạt vẫn chạy) –
+   cảm biến TH dàn giữ ≈ 0 °C đến khi tan hết. Lưu lượng gió theo độ bẩn: quạt lồng sóc có đặc tính dốc, bẩn 40 % còn 74 % gió,
+   80 % còn 39 %, 100 % (bít gần kín) còn 15 %.
    Chế độ Auto: phòng {PHONG_MD['dien_tich']} m², {PHONG_MD['so_nguoi']} người, cách nhiệt trung bình, ngoài trời {fmt(PHONG_MD['tn_max'])} °C;
    nhiệt độ gió vào dàn nóng chỉnh trên thanh công cụ (chỉ dàn nóng nhận, tải nhiệt phòng vẫn theo ngoài trời);
    Chế độ Manual: nhiệt độ gió vào dàn nóng và gió vào dàn lạnh giữ cố định theo giá trị đặt.
@@ -692,7 +698,7 @@ Du, Domanski & Payne (2016, Applied Thermal Engineering 98) – ảnh hưởng s
 Daikin; ASHRAE 55 – tiện nghi nhiệt; Stam (1999) – stable fluids. Hệ số tụ máy nén (dòng +18 % khi mất 40 % điện dung),
 dòng khóa rôto 5,5 × định mức, OLP ngắt 115 °C / đóng 70 °C là ước lượng, chưa đối chiếu số đo.
 
-**Danh mục hư hỏng (0 – 5 giống app MophongACInverterforAI, dự án AI chẩn đoán AGVC_ChanDoanAC_MLP; 6 – tụ máy nén bổ sung):** 7 tình trạng – 5 nhóm triệu chứng; mỗi nguyên nhân có mức độ s ∈ [0, 1], giá trị thông số nội suy tuyến tính giữa các mức (x = s·(n − 1)). Thiếu gas 100 → 50 % · nghẹt tiết lưu (ống mao, phin lọc) 0 → 80 % · dàn lạnh bẩn 0 → 80 % · quạt dàn lạnh 100 → 60 % · dàn nóng bẩn 0 → 80 % · quạt dàn nóng 100 → 40 % · quẩn gió nóng 0 → {sa.DT_QUAN_GIO:.0f} K · dư gas 100 → 120 % · tụ máy nén mất 10 → 40 % điện dung (tụ yếu: dòng điện tăng ≈ 18 % ở 40 %), s = 1 hỏng – hở mạch (máy nén kêu ù, không khởi động, OLP ngắt – đóng lặp lại). Bỏ các hư hỏng ngoài phạm vi chẩn đoán của app gốc: máy nén suy giảm, ống mao sai chiều dài.
+**Danh mục hư hỏng (0 – 5 giống app MophongACInverterforAI, dự án AI chẩn đoán AGVC_ChanDoanAC_MLP; 6 – tụ máy nén bổ sung):** 7 tình trạng – 5 nhóm triệu chứng; mỗi nguyên nhân có mức độ s ∈ [0, 1], giá trị thông số nội suy tuyến tính giữa các mức (x = s·(n − 1)). Thiếu gas 100 → 50 % · nghẹt tiết lưu (ống mao, phin lọc) 0 → 80 % · dàn lạnh bẩn 0 → 100 % (bẩn nhiều) · quạt dàn lạnh 100 → 10 % (hư tụ quạt → hỏng quạt) · dàn nóng bẩn 0 → 80 % · quạt dàn nóng 100 → 40 % · quẩn gió nóng 0 → {sa.DT_QUAN_GIO:.0f} K · dư gas 100 → 120 % · tụ máy nén mất 10 → 40 % điện dung (tụ yếu: dòng điện tăng ≈ 18 % ở 40 %), s = 1 hỏng – hở mạch (máy nén kêu ù, không khởi động, OLP ngắt – đóng lặp lại). Bỏ các hư hỏng ngoài phạm vi chẩn đoán của app gốc: máy nén suy giảm, ống mao sai chiều dài.
 
 **🏠 Mô phỏng vận hành** (chế độ theo thời gian): mô hình dòng khí 2D mặt cắt đứng lấy từ app Mô phỏng tính nhiệt lượng – Navier–Stokes không nén, lưới 5 cm, lực nổi Boussinesq, dàn lạnh treo tường. Lưu lượng, nhiệt độ gió cấp, đảo gió lấy từ máy (quạt L – M – H – Turbo, quạt yếu, dàn lạnh bẩn, máy nén chạy – nghỉ); nguồn nhiệt theo tải của mô hình phòng (tường bao, mái – trần, người, thiết bị); nhiệt độ trung bình phòng bám theo mô phỏng chính. Số đo vùng làm việc: nhiệt độ, vận tốc, gió lùa, ΔT đầu – cổ chân (ASHRAE 55).
 

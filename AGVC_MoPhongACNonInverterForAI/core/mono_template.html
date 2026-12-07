@@ -145,11 +145,17 @@ const QUAT_TEN = {auto:"Tự động", thap:"Thấp (L)", vua:"Vừa (M)", cao:"
 const LR_HE_SO = 5.5;              // dòng khóa rôto / dòng định mức
 const OLP_NGAT = 115, OLP_DONG = 70;
 const TRE_3P = 180;
+// băng bám dàn lạnh: phần dàn có to < 1 °C làm nước ngưng đóng băng trên cánh tản nhiệt, băng bít khe → gió giảm → to giảm tiếp
+const KB_BANG = 0.85;               // băng bít kín dàn: gió dàn lạnh còn 15 %
+const M_BANG_KW = 0.18;             // kg băng bít kín dàn trên 1 kW năng suất lạnh định mức
+const K_TAN = 0.004;                // kW/K trên 1 kW định mức: nhiệt làm tan băng theo nhiệt độ bề mặt dàn (× (0,3 + tỉ lệ gió))
 
 const f1 = v => (v === null || v === undefined || isNaN(v)) ? "–" : (Math.round(v * 10) / 10).toLocaleString("vi-VN", {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const f2 = v => (Math.round(v * 100) / 100).toLocaleString("vi-VN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const f0 = v => Math.round(v).toLocaleString("vi-VN");
 const kep = (v, a, b) => Math.max(a, Math.min(b, v));
+/* tỉ lệ gió dàn lạnh còn lại theo mức bẩn lưới lọc, dàn lạnh (%) – giống he_so_gio_ban (Python) */
+const gioBan = bl => { const b = kep(bl / 100, 0, 1); return 1 - 0.6 * b - 0.25 * b * b * b; };
 function horner(c, x){ let y = 0; for (const v of c) y = y * x + v; return y; }
 
 /* ------------------------------------------------------------------ *
@@ -174,14 +180,23 @@ function viTri(a, v){
   const n = a.length; if (v <= a[0]) return [0, 0]; if (v >= a[n - 1]) return [n - 2, 1];
   let i = 0; while (a[i + 1] < v) i++; return [i, (v - a[i]) / (a[i + 1] - a[i])];
 }
-function noiSuy(G, q, tn, tp){
-  const qi = Math.max(0, G.q.indexOf(q)), NP = G.tp.length, NN = G.tn.length;
+function noiSuyQ(G, qi, tn, tp){
+  const NP = G.tp.length, NN = G.tn.length;
   const [i, a] = viTri(G.tp, tp), [j, b] = viTri(G.tn, tn);
   const k00 = (qi * NN + j) * NP + i, k01 = k00 + 1, k10 = k00 + NP, k11 = k10 + 1;
   const w00 = (1 - a) * (1 - b), w01 = a * (1 - b), w10 = (1 - a) * b, w11 = a * b;
   const o = {};
   for (const k of TRUONG){ const f = G.f[k]; o[k] = f[k00] * w00 + f[k01] * w01 + f[k10] * w10 + f[k11] * w11; }
   const v = G.f.vuot; o.vuot = (v[k00] && w00 > .2) || (v[k01] && w01 > .2) || (v[k10] && w10 > .2) || (v[k11] && w11 > .2);
+  return o;
+}
+/* nội suy thêm theo tỉ lệ lưu lượng gió dàn lạnh f (lưới G.qf: 4 tốc độ quạt + 3 mức gió rất thấp khi băng bám) */
+function noiSuy(G, f, tn, tp){
+  const [k, c] = viTri(G.qf, f), o1 = noiSuyQ(G, k, tn, tp);
+  if (c <= 0) return o1;
+  const o2 = noiSuyQ(G, k + 1, tn, tp), o = {};
+  for (const x of TRUONG) o[x] = o1[x] * (1 - c) + o2[x] * c;
+  o.vuot = (o1.vuot && c < .8) || (o2.vuot && c > .2);
   return o;
 }
 
@@ -229,7 +244,7 @@ function trangThaiDau(D){
     t:0, Ta:p.t_dau, Tm:p.t_dau - 0.5, w:wSat(p.t_dau) * p.rh_dau / 100 * 0.995, Mw:0,
     R, U:Object.assign({}, R, {t_on:-1e9, t_sleep:0, t_turbo:0, hen_on:null, hen_off:null}),
     cmd:false, t_stop:-1e9, t_start:0, chay:false, LR:false, olp:false, th:tn + 2, thermo:false,
-    AF:false, af_t:0, Tcoil:p.t_dau, dry0:0, qin:"off", qout:false, cho:0,
+    AF:false, af_t:0, Tcoil:p.t_dau, dry0:0, qin:"off", qout:false, cho:0, bb:0, qr:0,
     d:{Te:Math.min(p.t_dau, tn), Tc:Math.min(p.t_dau, tn) + 2, SH:0, SC:0, x3:0, x1:1, T2:tn, Qo:0, Qs:0, I:0, W:0, h:null, m:0, phi:0},
     E:0, t_nen:0, hist:[], ev:[], rx:-99, tx:-99, ss:null, vuot:false, Ts:p.t_dau, ngung:0,
   };
@@ -325,7 +340,8 @@ function buoc(S, D, dt){
   }
   // ---- trạng thái môi chất ----
   const q = qin === "off" ? "thap" : qin;
-  const ss = TAY && bangTayOk(D) ? noiSuyTay(D.G2, C.quat[q]) : noiSuy(D.G, q === "tay" ? qGan(C, C.quat.tay) : q, tdn, S.Ta);
+  const kB = 1 - KB_BANG * S.bb;                  // băng bám bít khe cánh: gió qua dàn giảm
+  const ss = TAY && bangTayOk(D) ? noiSuyTay(D.G2, C.quat[q] * kB) : noiSuy(D.G, C.quat[q === "tay" ? qGan(C, C.quat.tay) : q] * kB, tdn, S.Ta);
   S.ss = ss; S.vuot = S.chay && ss.vuot;
   const d = S.d, a = (tau) => Math.min(1, dt / tau);
   const Teq = Math.min(S.Ta, tdn) + 0.3 * Math.abs(tdn - S.Ta);
@@ -352,7 +368,8 @@ function buoc(S, D, dt){
   if (!S.olp && S.th >= OLP_NGAT){ S.olp = true; ghi(S, `OLP (rơ-le nhiệt máy nén) NGẮT: θ = ${f0(S.th)} °C – quạt dàn nóng vẫn chạy`, "loi"); }
   if (S.olp && S.th <= OLP_DONG){ S.olp = false; ghi(S, `OLP đóng lại (θ = ${f0(S.th)} °C)`, ""); }
   // ---- dàn lạnh, không khí, phòng ----
-  const qr = qin === "off" ? 0 : C.quat[qin] * D.sc.quat_lanh / 100 * (1 - 0.6 * D.sc.ban_lanh / 100);
+  const qr = qin === "off" ? 0 : C.quat[qin] * D.sc.quat_lanh / 100 * gioBan(D.sc.ban_lanh) * kB;
+  S.qr = qr;
   const mg = C.m_gio * qr;                        // kg/s
   // tách nhiệt hiện – ẩn theo điểm sương thiết bị (ADP) và hệ số đi tắt (BF)
   let Qs = 0, Ql = 0;
@@ -364,14 +381,18 @@ function buoc(S, D, dt){
   }
   d.Qs = Qs;
   S.Ts = qr > 0 ? S.Ta - Qs / (mg * 1.005) : S.Ta;
-  // nước ngưng trên dàn
+  // nước ngưng trên dàn; phần dàn dưới 0 °C (to < 1 °C) giữ nước ngưng lại thành băng
   const ngung = Ql / 2450;                        // kg/s
+  const phiB = S.chay ? kep((1 - d.Te) / 3, 0, 1) : 0;
+  const tBM = S.chay ? d.Te + 1.5 : S.Ta;          // nhiệt độ bề mặt dàn
+  const tan = S.bb > 0 ? (1 - phiB) * K_TAN * C.kw * Math.max(0, tBM) * (0.3 + qr) / 334 : 0;   // kg/s băng tan
+  S.bb = kep(S.bb + (phiB * ngung - tan) * dt / (M_BANG_KW * C.kw), 0, 1);
   let bayLai = 0;
-  S.Mw += ngung * dt;
+  S.Mw += ((1 - phiB) * ngung + tan) * dt;
   if (S.Mw > 0.12){ S.ngung = (S.Mw - 0.12) / dt; S.Mw = 0.12; } else S.ngung *= 1 - a(30);
   if (!S.chay && qr > 0 && d.Qo < 0.3){ bayLai = Math.min(S.Mw / dt, S.Mw * qr / 240); S.Mw -= bayLai * dt; }
   // TH dàn (cảm biến giữa dàn lạnh)
-  const coilMuc = S.chay ? d.Te + 1.5 : S.Ta;
+  const coilMuc = S.chay ? d.Te + 1.5 : (S.bb > 0.01 ? Math.min(S.Ta, 0.5) : S.Ta);   // còn băng: dàn giữ ≈ 0 °C đến khi tan hết
   S.Tcoil += (coilMuc - S.Tcoil) * a(S.chay ? 30 : (qr > 0 ? 60 : 240));
   // phòng: 2 nút nhiệt + ẩm
   const qQuat = qr > 0 ? C.p_ql * Math.pow(qr, 3) : 0;
@@ -1370,8 +1391,8 @@ function capNhatSoDo(root, dtThuc){
   if (U.on){ goc = U.swing ? 22 * Math.sin(performance.now() / 1400) + 18 : 25; }
   R.canh.forEach((c, i) => c.setAttribute("transform", `rotate(${U.on ? goc + 25 : 0} ${244 + i * 46} 632)`));
   // đóng băng
-  const op = S.chay && d.Te < 0 ? Math.min(.9, .25 + (-d.Te) / 10) : 0;
-  R.tuyet.forEach((e, i) => e.setAttribute("opacity", pha && pha.dl[i] === "M_L" ? op : 0));
+  const op = Math.max(S.chay && d.Te < 0 ? Math.min(.9, .25 + (-d.Te) / 10) : 0, S.bb > 0.005 ? Math.min(.9, .3 + .6 * S.bb) : 0);
+  R.tuyet.forEach((e, i) => e.setAttribute("opacity", (pha && pha.dl[i] === "M_L") || S.bb > 0.05 ? op : 0));
   R.tuyetNho.setAttribute("opacity", op * .8);
   // nước ngưng
   R.nuoc.setAttribute("opacity", Math.min(.9, S.Mw / 0.1));
@@ -1417,7 +1438,7 @@ function capNhatSoDo(root, dtThuc){
   R.tGC.textContent = qr > 0 ? `${f1(S.Ts)} °C` : "–";
   R.tGC2.textContent = qr > 0 ? `Δt = ${f1(S.Ta - S.Ts)} K` : "";
   R.tTHd.textContent = `TH dàn ${f1(S.Tcoil)} °C`;
-  R.tTuyet.textContent = op > 0 ? "❄ Dàn lạnh đóng tuyết" : "";
+  R.tTuyet.textContent = S.bb > 0.01 ? `❄ Đóng băng ${f0(S.bb * 100)} %` : op > 0 ? "❄ Dàn lạnh đóng tuyết" : "";
   R.tMao.textContent = S.chay ? `vào ${f1(d.Tc - (d.x3 > 0.002 ? 0 : d.SC))} °C` : "";
   R.tMao2.textContent = S.chay ? `ra ${f1(d.Te)} °C` : "";
   R.tQN.textContent = !S.qout ? "Dừng" : D.sc.quat_nong <= 0 ? "Có điện – KHÔNG QUAY" : `${cheDoTay(D) && D.tay.qnm === "tay" ? "Manual " + f0(D.tay.qn) + " %" : "1 tốc độ"} · ${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph`;
@@ -1449,7 +1470,7 @@ function capNhatSoDo(root, dtThuc){
     [S.cmd ? "#2f9e44" : null, `Rơ-le máy nén + quạt DN: ${S.cmd ? "ĐÓNG" : "MỞ"}`],
     [S.cho > 0 ? "#f08c00" : null, `Trễ 3 phút: ${S.cho > 0 ? "đang chờ, còn " + Math.ceil(S.cho) + " s" : "sẵn sàng"}`],
     [S.qin !== "off" ? "#2f9e44" : null, `Quạt dàn lạnh: ${QUAT_TEN[S.qin]}${U.on && U.fan === "auto" && S.mode_tt === "cool" && !U.turbo && !U.sleep && S.qin !== "tay" ? " (Auto)" : ""}`],
-    [S.AF ? "#1c7ed6" : null, `Chống đóng băng: ${S.AF ? "ĐANG TÁC ĐỘNG" : S.af_t > 0 ? "theo dõi " + Math.round(S.af_t) + " s" : "bình thường"}`],
+    [S.AF ? "#1c7ed6" : null, `Chống đóng băng: ${S.AF ? "ĐANG TÁC ĐỘNG" : S.af_t > 0 ? "theo dõi " + Math.round(S.af_t) + " s" : "bình thường"}${S.bb > 0.01 ? " · băng bám " + f0(S.bb * 100) + " %" : ""}`],
     [U.hen_on !== null || U.hen_off !== null ? "#f08c00" : null, `Hẹn giờ: ${hg}`],
     [U.on && U.sleep ? "#4dabf7" : null, `Sleep: ${U.on && U.sleep ? "+" + Math.min(2, Math.floor((S.t - U.t_sleep) / 3600)) + " K, quạt thấp" : "tắt"}`],
     [S.olp ? "#e03131" : null, `OLP dàn nóng: ${S.olp ? "NGẮT" : "đóng"} (θ ${f0(S.th)} °C)`],

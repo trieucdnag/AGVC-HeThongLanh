@@ -101,7 +101,7 @@ function taoKhongGian(root){
   let simT = 0, P = null, Tref = 25, hm = null, tSo = 1, khoi = false;
   function mayHienTai(){
     const S = root._S, D = root._D, C = D.cfg, P_ = D.phong;
-    const qr = S.qin === "off" ? 0 : C.quat[S.qin] * D.sc.quat_lanh / 100 * (1 - 0.6 * D.sc.ban_lanh / 100);
+    const qr = S.qr ?? 0;                          // lưu lượng gió thực (quạt, độ bẩn, băng bám) – tính trong buoc()
     const tn = S.tn ?? tNgoai(D, S.t), qN = qNang(D, S.t);
     const qQuat = qr > 0 ? C.p_ql * Math.pow(qr, 3) : 0;
     const tuong = P_.UA * (tn - S.Ta), m_ = P_.UA_m * (S.Tm - S.Ta);

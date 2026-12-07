@@ -4,7 +4,8 @@ AGVC_MoPhongACInverterForAI và dự án AGVC_ChanDoanAC_MLP (huan_luyen/su_co.p
 7 tình trạng, 5 nhóm triệu chứng (6 tình trạng đầu – 4 nhóm đầu giữ đúng thứ tự đầu ra MLP-1 của dự án; tình trạng 6
 «Tụ máy nén yếu, hỏng» bổ sung riêng cho app này). Các nguyên nhân cho dấu hiệu giống nhau trên 4 cảm biến
 (T gió hồi, T gió cấp, T dàn lạnh, công suất điện) được gộp chung một tình trạng:
-- Thiếu gió dàn lạnh  = lưới lọc, dàn lạnh bẩn  | quạt dàn lạnh yếu (tụ quạt yếu);
+- Thiếu gió dàn lạnh  = lưới lọc, dàn lạnh bẩn  | quạt dàn lạnh yếu (hư tụ quạt, hỏng động cơ quạt); mức nặng làm dàn lạnh
+  đóng băng (băng bám bít khe cánh, gió giảm tiếp) → bo mạch ngắt máy nén chống đóng băng, giống thiếu gas nặng;
 - Giải nhiệt dàn nóng kém = dàn nóng bẩn | quạt dàn nóng yếu (tụ quạt yếu) | quẩn gió nóng.
 Tụ máy nén (tụ ngâm của động cơ PSC): mất điện dung 10 → 40 % – máy nén vẫn khởi động được (áp đã cân bằng qua ống mao)
 nhưng dòng điện tăng, hệ số công suất, hiệu suất động cơ giảm, máy nén nóng; s = 1 – tụ hỏng (hở mạch): máy nén không khởi động,
@@ -33,10 +34,13 @@ LOP = [
          khuyen="Sờ phin lọc và đầu vào ống mao: chỗ nghẹt lạnh, đọng sương. Thay phin lọc, thông hoặc thay ống mao "
                 "(cặn bẩn, dầu, ẩm đóng băng, ống bị bẹp gập), hút chân không kỹ rồi nạp lại gas theo khối lượng."),
     dict(ma="thieu_gio_dl", nhom=2, ten="Thiếu gió dàn lạnh (lưới lọc, dàn lạnh bẩn hoặc quạt dàn lạnh yếu)",
-         bien_the=[dict(ma="dan_lanh_ban", ten="Lưới lọc, dàn lạnh bẩn", khoa="ban_dan_lanh", muc=[0, 20, 40, 60, 80], dv="% bẩn"),
-                   dict(ma="quat_dl_yeu", ten="Quạt dàn lạnh yếu (tụ quạt yếu)", khoa="quat_lanh", muc=[100, 90, 80, 70, 60],
-                        dv="% lưu lượng gió còn đạt")],
-         khuyen="Vệ sinh lưới lọc, dàn lạnh, lồng sóc. Nếu đã sạch: kiểm tra tụ quạt dàn lạnh, động cơ quạt, rơ-le tốc độ quạt."),
+         bien_the=[dict(ma="dan_lanh_ban", ten="Lưới lọc, dàn lạnh bẩn", khoa="ban_dan_lanh", muc=[0, 20, 40, 60, 80, 100],
+                        dv="% bẩn (100 % = bẩn nhiều, bít gần kín)"),
+                   dict(ma="quat_dl_yeu", ten="Quạt dàn lạnh yếu (hư tụ quạt, hỏng động cơ quạt)", khoa="quat_lanh",
+                        muc=[100, 80, 60, 40, 20, 10], dv="% lưu lượng gió còn đạt")],
+         khuyen="Vệ sinh lưới lọc, dàn lạnh, lồng sóc. Nếu đã sạch: đo điện dung tụ quạt dàn lạnh, kiểm tra động cơ quạt (quay nhẹ "
+                "bằng tay, bạc đạn, cuộn dây), rơ-le tốc độ quạt. Dàn đã đóng băng: tắt máy nén, cho quạt chạy đến khi tan hết "
+                "băng rồi mới kiểm tra."),
     dict(ma="giai_nhiet_kem", nhom=3, ten="Giải nhiệt dàn nóng kém (dàn nóng bẩn, quạt dàn nóng yếu hoặc quẩn gió nóng)",
          bien_the=[dict(ma="dan_nong_ban", ten="Dàn nóng bẩn", khoa="ban_dan_nong", muc=[0, 20, 40, 60, 80], dv="% bẩn"),
                    dict(ma="quat_dn_yeu", ten="Quạt dàn nóng yếu (tụ quạt yếu)", khoa="quat_nong", muc=[100, 80, 60, 40],
