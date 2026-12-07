@@ -1,11 +1,15 @@
 """Danh mục tình trạng máy điều hòa Non-Inverter (ống mao) phục vụ AI chẩn đoán – cùng cấu trúc với app
 AGVC_MoPhongACInverterForAI và dự án AGVC_ChanDoanAC_MLP (huan_luyen/su_co.py).
 
-6 tình trạng (đầu ra của MLP-1), 4 nhóm triệu chứng. Các nguyên nhân cho dấu hiệu giống nhau trên 4 cảm biến
+7 tình trạng, 5 nhóm triệu chứng (6 tình trạng đầu – 4 nhóm đầu giữ đúng thứ tự đầu ra MLP-1 của dự án; tình trạng 6
+«Tụ máy nén yếu, hỏng» bổ sung riêng cho app này). Các nguyên nhân cho dấu hiệu giống nhau trên 4 cảm biến
 (T gió hồi, T gió cấp, T dàn lạnh, công suất điện) được gộp chung một tình trạng:
 - Thiếu gió dàn lạnh  = lưới lọc, dàn lạnh bẩn  | quạt dàn lạnh yếu (tụ quạt yếu);
 - Giải nhiệt dàn nóng kém = dàn nóng bẩn | quạt dàn nóng yếu (tụ quạt yếu) | quẩn gió nóng.
-Bỏ các hư hỏng ngoài phạm vi chẩn đoán của app gốc: máy nén suy giảm, ống mao sai chiều dài, tụ máy nén hỏng.
+Tụ máy nén (tụ ngâm của động cơ PSC): mất điện dung 10 → 40 % – máy nén vẫn khởi động được (áp đã cân bằng qua ống mao)
+nhưng dòng điện tăng, hệ số công suất, hiệu suất động cơ giảm, máy nén nóng; s = 1 – tụ hỏng (hở mạch): máy nén không khởi động,
+kêu ù với dòng khóa rôto, OLP ngắt – đóng lặp lại.
+Bỏ các hư hỏng ngoài phạm vi chẩn đoán của app gốc: máy nén suy giảm, ống mao sai chiều dài.
 Nghẹt tiết lưu (ống mao, phin lọc) – thông số nghet của mô hình (mức nghẹt dòng môi chất qua ống mao).
 
 Mức độ s ∈ [0, 1]: 0 = máy chuẩn, 1 = mức nặng nhất. Giá trị thông số nội suy tuyến tính theo các mức muc
@@ -14,6 +18,7 @@ Mức độ s ∈ [0, 1]: 0 = máy chuẩn, 1 = mức nặng nhất. Giá trị 
 from __future__ import annotations
 
 DT_QUAN_GIO = 12.0       # K: gió vào dàn nóng nóng hơn ngoài trời ở s = 1 (khi máy nén chạy)
+TU_HONG = 100.0          # % điện dung bị mất: tụ máy nén hỏng (hở mạch) – máy nén không khởi động
 
 LOP = [
     dict(ma="binh_thuong", nhom=0, ten="Bình thường", bien_the=[],
@@ -43,14 +48,19 @@ LOP = [
     dict(ma="du_gas", nhom=3, ten="Dư gas (nạp quá)",
          bien_the=[dict(ma="du_gas", ten="Dư gas", khoa="luong_gas", muc=[100, 110, 120], dv="% định mức")],
          khuyen="Đo áp suất, dòng điện; thu hồi và nạp lại đúng khối lượng định mức."),
+    dict(ma="tu_may_nen", nhom=4, ten="Tụ máy nén yếu, hỏng",
+         bien_the=[dict(ma="tu_may_nen", ten="Tụ máy nén yếu → hỏng (giảm điện dung; s = 1: hở mạch)", khoa="tu_may_nen",
+                        muc=[0, 10, 20, 30, 40, TU_HONG], dv="% điện dung bị mất")],
+         khuyen="Cắt điện, xả tụ, đo điện dung bằng đồng hồ (sai lệch quá ±6 % ghi trên nhãn là phải thay); tụ phồng, chảy dầu, "
+                "hở chân thì thay tụ cùng µF, điện áp ≥ 370 – 450 VAC. Kiểm tra lại dòng chạy của máy nén bằng ampe kìm."),
 ]
-NHOM = ["Bình thường", "Thiếu lưu lượng môi chất", "Thiếu gió dàn lạnh", "Áp suất ngưng tụ cao"]
+NHOM = ["Bình thường", "Thiếu lưu lượng môi chất", "Thiếu gió dàn lạnh", "Áp suất ngưng tụ cao", "Lỗi điện máy nén"]
 TEN_LOP = [L["ten"] for L in LOP]
 MA_LOP = [L["ma"] for L in LOP]
 S_MIN = 0.15             # dưới mức này dự án chẩn đoán coi như chưa phân biệt được với máy chuẩn
 
-# Thông số sự cố của mô hình (core/mo_hinh.TinhTrang) ở máy chuẩn. may_nen_yeu, dai_ong_mao, tu_may_nen luôn ở giá trị
-# chuẩn (app này không mô phỏng các hư hỏng đó).
+# Thông số sự cố của mô hình (core/mo_hinh.TinhTrang) ở máy chuẩn. may_nen_yeu, dai_ong_mao luôn ở giá trị chuẩn
+# (app này không mô phỏng các hư hỏng đó).
 MAC_DINH = {"luong_gas": 100.0, "ban_dan_nong": 0.0, "ban_dan_lanh": 0.0, "nghet": 0.0, "may_nen_yeu": 0.0,
             "quat_nong": 100.0, "quat_lanh": 100.0, "dai_ong_mao": 100.0, "tu_may_nen": 0.0, "quan_gio": 0.0}
 
@@ -105,7 +115,19 @@ def mo_ta(ma_lop: str, ma_bt: str | None, s: float) -> str:
     if B is None:
         return "Bình thường"
     v = gia_tri(ma_lop, ma_bt, s)
-    return f"{B['ten']} · s = {s:.2f} · {v:.0f} {B['dv']}".replace(".", ",", 1)
+    return f"{B['ten']} · s = {s:.2f} · {gia_tri_chu(B, v)}".replace(".", ",", 1)
+
+
+def gia_tri_chu(B: dict, v: float) -> str:
+    """«30 % điện dung bị mất»; tụ máy nén ở mức hỏng: «hỏng – hở mạch (máy nén không khởi động)»."""
+    if B["khoa"] == "tu_may_nen" and v >= TU_HONG:
+        return "hỏng – hở mạch (máy nén không khởi động)"
+    return f"{v:.0f} {B['dv']}"
+
+
+def tu_hong(sc: dict) -> bool:
+    """Tụ máy nén hỏng: máy nén không khởi động được."""
+    return sc.get("tu_may_nen", 0.0) >= TU_HONG
 
 
 def nhom_cua(ma_lop: str) -> str:

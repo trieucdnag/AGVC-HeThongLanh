@@ -5,7 +5,8 @@ Tác giả: ThS. Lê Vĩnh Triều – Bộ môn Điện lạnh, Khoa Điện, T
 Bản nhân của [`AGVC_MoPhongAC_Non_Inverter`](../AGVC_MoPhongAC_Non_Inverter) (giữ nguyên mô hình máy mono tiết lưu ống mao, remote,
 board mạch dàn lạnh, OLP, sơ đồ hệ thống lạnh – mạch điện, hai chế độ mô phỏng). Phần **hư hỏng được tinh chỉnh giống app
 [`AGVC_MoPhongACInverterForAI`](../AGVC_MoPhongACInverterForAI)**: danh mục 6 tình trạng – 4 nhóm triệu chứng của dự án AI chẩn đoán
-máy điều hòa `AGVC_ChanDoanAC_MLP` (ESP32 + PZEM-004T v3 + 3 × DS18B20), mức độ s, quẩn gió nóng, 4 cảm biến của bộ chẩn đoán.
+máy điều hòa `AGVC_ChanDoanAC_MLP` (ESP32 + PZEM-004T v3 + 3 × DS18B20), mức độ s, quẩn gió nóng, 4 cảm biến của bộ chẩn đoán;
+bổ sung tình trạng 6 **Tụ máy nén yếu, hỏng** (nhóm *Lỗi điện máy nén*).
 
 ![](hinh/thoi_gian_quan_gio.png)
 
@@ -15,16 +16,18 @@ máy điều hòa `AGVC_ChanDoanAC_MLP` (ESP32 + PZEM-004T v3 + 3 × DS18B20), m
 
 | Nội dung | App gốc `AGVC_MoPhongAC_Non_Inverter` | App này |
 |---|---|---|
-| Danh mục sự cố | 11 kịch bản + thanh trượt tự do ở thanh bên | **6 tình trạng – 4 nhóm** của dự án AI chẩn đoán, mỗi tình trạng gồm các nguyên nhân cho dấu hiệu giống nhau |
+| Danh mục sự cố | 11 kịch bản + thanh trượt tự do ở thanh bên | **7 tình trạng – 5 nhóm**: 0 – 5 của dự án AI chẩn đoán (mỗi tình trạng gồm các nguyên nhân cho dấu hiệu giống nhau), 6 – tụ máy nén |
 | Mức độ | % tự chọn | **Mức độ s** (0 = máy chuẩn, 1 = nặng nhất), cùng thang với app Inverter ForAI |
-| Máy nén suy giảm, ống mao sai chiều dài, tụ máy nén hỏng | Có | **Bỏ** (ngoài phạm vi chẩn đoán) |
+| Máy nén suy giảm, ống mao sai chiều dài | Có | **Bỏ** (ngoài phạm vi chẩn đoán) |
+| Tụ máy nén | Hỏng (không khởi động) | **Yếu → hỏng:** mất 10 → 40 % điện dung (dòng điện tăng, máy nén nóng), s = 1 hở mạch (kêu ù, OLP ngắt – đóng lặp lại) |
 | Tiết lưu | Tắc ống mao / phin lọc | **Nghẹt tiết lưu (ống mao, phin lọc)** 0 → 80 % |
 | Tụ quạt dàn nóng hỏng / yếu | Quạt không quay / quay chậm | **Quạt dàn nóng yếu** 100 → 40 % (gộp vào *Giải nhiệt dàn nóng kém*) |
 | Quẩn gió nóng ở dàn nóng | Không | **Có** – gió vào dàn nóng nóng hơn ngoài trời khi máy nén chạy |
 | 4 cảm biến của bộ chẩn đoán | – | **T gió hồi, T gió cấp, T dàn lạnh, công suất PZEM, ΔT gió, ΔT/P** ở cả hai chế độ |
-| Thẻ Dấu hiệu nhận biết sự cố | Bảng mũi tên cố định | **Tính trực tiếp** 9 nguyên nhân ở s = 1 tại điều kiện vận hành đang đặt |
+| Thẻ Dấu hiệu nhận biết sự cố | Bảng mũi tên cố định | **Tính trực tiếp** 9 nguyên nhân ở s = 1 và tụ máy nén (yếu s = 0,8, hỏng) tại điều kiện vận hành đang đặt |
 | Chế độ kiểm tra (sự cố ngẫu nhiên) | Có | **Bỏ** – giáo viên chọn tình trạng trực tiếp |
-| Không gian điều hòa | – | **🏠 Luồng gió, nhiệt độ trong phòng** theo hoạt động của máy (mô hình lấy từ app Mô phỏng tính nhiệt lượng) |
+| Mô phỏng vận hành | – | **🏠 Luồng gió, nhiệt độ trong phòng** theo hoạt động của máy (mô hình lấy từ app Mô phỏng tính nhiệt lượng) – nút ngay sau *Sơ đồ hệ thống lạnh* |
+| Gió vào dàn nóng | Theo ngoài trời | **Thanh trượt 🌡️ Gió vào dàn nóng** 24 – 46 °C trên thanh công cụ (chỉ dàn nóng nhận, tải phòng vẫn theo ngoài trời 35 °C) |
 | Điểm đo nhiệt độ trên sơ đồ hệ thống | Đầu đẩy, tk ghi chữ | **Cảm biến kẹp ống + giá trị:** đường nén, giữa dàn ngưng, trước phin lọc; nhãn **gió hồi / gió cấp** cạnh mũi tên dàn lạnh; bỏ khung *Điện dàn nóng* (tụ máy nén, tụ quạt) |
 | Thanh bên | Cấu hình, kịch bản, điều kiện vận hành | **Bỏ** – mọi cài đặt trên trang chính; nút ☀️ Sáng / 🌙 Tối dưới tên tác giả |
 
@@ -38,6 +41,13 @@ máy điều hòa `AGVC_ChanDoanAC_MLP` (ESP32 + PZEM-004T v3 + 3 × DS18B20), m
 | 3 | Thiếu gió dàn lạnh | Lưới lọc, dàn lạnh bẩn 0 → 80 % · Quạt dàn lạnh yếu (tụ quạt yếu) 100 → 60 % lưu lượng gió | Thiếu gió dàn lạnh |
 | 4 | Giải nhiệt dàn nóng kém | Dàn nóng bẩn 0 → 80 % · Quạt dàn nóng yếu 100 → 40 % · **Quẩn gió nóng 0 → 12 K** | Áp suất ngưng tụ cao |
 | 5 | Dư gas (nạp quá) | Lượng gas 100 → 110 → 120 % | Áp suất ngưng tụ cao |
+| 6 | Tụ máy nén yếu, hỏng | Điện dung tụ máy nén mất 10 → 20 → 30 → 40 % (s = 0,2 – 0,8), s = 1: hỏng – hở mạch | Lỗi điện máy nén |
+
+Tình trạng 6 bổ sung cho app này (MLP-1 của dự án hiện có 6 đầu ra 0 – 5). **Tụ yếu:** động cơ PSC mất điện dung cuộn đề – hiệu suất
+động cơ, hệ số công suất giảm; máy R32 12.000 BTU/h ở 27/35 °C mất 40 % điện dung: dòng 5,2 → 6,1 A (+18 %), công suất +6 %, đầu đẩy
++2 K, nhiệt độ, áp suất gần như máy chuẩn; OLP nóng hơn, dễ ngắt khi tải nặng. **Tụ hỏng:** máy nén kêu ù không quay, dòng khóa rôto
+≈ 5,5 × định mức vài chục giây thì OLP ngắt, nguội vài phút đóng lại – lặp lại; quạt hai dàn vẫn chạy, ΔT gió ≈ 0. Trang trạng thái
+xác lập báo không có trạng thái xác lập, chỉ hiện 4 cảm biến (công suất trung bình theo chu kỳ, xung khi kêu ù).
 
 Mức độ s nội suy tuyến tính giữa các mức: x = s·(n − 1), như app Inverter ForAI và dự án chẩn đoán. Ba nguyên nhân của
 *Giải nhiệt dàn nóng kém* ở s = 1 có tác động gần bằng nhau: ở phòng 26 °C, ngoài trời 35 °C, quạt cao, máy R32 12.000 BTU/h
@@ -56,7 +66,10 @@ App **không dùng thanh bên**: mọi cài đặt nằm trên trang chính.
   *🛠️ Tình trạng máy (đầu ra của MLP)* → *Nguyên nhân* (tình trạng 3, 4) → *Mức độ s*, vi sai thermostat 1 – 3 K.
   Dưới thanh trượt mức độ hiện giá trị thông số vật lý và nhóm triệu chứng. Đổi tình trạng khi máy đang chạy để thấy hệ thống phản ứng.
 
-**⏱️ Mô phỏng theo thời gian** (mặc định): bật máy bằng remote; bảng chỉ số dưới sơ đồ có nhóm «AI ·» – 4 cảm biến của bộ chẩn đoán
+**⏱️ Mô phỏng theo thời gian** (mặc định): bật máy bằng remote; thanh trượt **🌡️ Gió vào dàn nóng** (24 – 46 °C, Chế độ Auto) đổi
+nhiệt độ không khí vào giải nhiệt dàn nóng ngay khi máy đang chạy – tk, áp đẩy, dòng điện thay đổi theo; tải nhiệt của phòng vẫn theo
+ngoài trời 35 °C (dàn nóng đặt chỗ nắng nóng, ban công kín…), quẩn gió nóng cộng thêm khi máy nén chạy. Chế độ Manual dùng chung giá trị
+này (*Gió vào dàn nóng* trong khung Manual); bảng chỉ số dưới sơ đồ có nhóm «AI ·» – 4 cảm biến của bộ chẩn đoán
 và 2 đặc trưng dẫn xuất, cùng «Gió vào dàn nóng». Mục *ℹ️ Board mạch điều khiển* tóm tắt thermostat, trễ 3 phút, DRY, chống đóng băng,
 OLP, tụ điện. **Sơ đồ hệ thống lạnh** có thêm 3 cảm biến kẹp ống (chỉ ghi vị trí và nhiệt độ): đường nén (ống đẩy máy nén → dàn ngưng, T2), giữa dàn ngưng (nhiệt độ ngưng tụ tk), đường lỏng trước phin lọc (= tk − SC; còn bọt hơi thì ≈ tk); nhãn *Gió hồi* và *Gió cấp* (kèm Δt) đặt cạnh mũi tên gió trên, dưới dàn lạnh; bảng chỉ số có các dòng tương ứng. Chế độ Auto / Manual, sơ đồ cấp nguồn cục lạnh / cục nóng, nhật ký, đồ thị diễn biến, lgP-h trực tiếp giữ như app gốc.
 
@@ -66,9 +79,9 @@ Mô phỏng lại **lần kiểm tra chuẩn** của bộ chẩn đoán: remote 
 (máy nén chạy liên tục vì phòng chưa đạt 18 °C). Khi phòng đã đạt nhiệt độ đặt, máy mono đóng – ngắt theo thermostat nên các cảm biến
 dao động theo chu kỳ.
 
-### 🏠 Không gian điều hòa
+### 🏠 Mô phỏng vận hành
 
-Nút **🏠 Không gian điều hòa** cạnh *Sơ đồ hệ thống lạnh*, *Sơ đồ cấp nguồn* thay sơ đồ bằng **mặt cắt đứng căn phòng** đang được điều hòa;
+Nút **🏠 Mô phỏng vận hành** (ngay sau *Sơ đồ hệ thống lạnh*, trước hai *Sơ đồ cấp nguồn*) thay sơ đồ bằng **mặt cắt đứng căn phòng** đang được điều hòa;
 remote, board mạch, bảng chỉ số vẫn hoạt động bình thường.
 
 ![](hinh/khong_gian_dieu_hoa.png)
@@ -145,12 +158,12 @@ Nên dùng Python 3.12. Trình chiếu trong mạng LAN: thêm `--server.address
 
 ```
 app.py                  Giao diện Streamlit: trang theo thời gian (mặc định) và trang trạng thái xác lập
-core/su_co_ai.py        Danh mục 6 tình trạng – 4 nhóm, mức độ s (cùng cấu trúc với app Inverter ForAI)
+core/su_co_ai.py        Danh mục 7 tình trạng – 5 nhóm (0 – 5 cùng cấu trúc với app Inverter ForAI, 6 – tụ máy nén), mức độ s
 core/giao_dien_su_co.py Khung «Tình trạng máy» trên trang chính (tình trạng → nguyên nhân → mức độ s)
 core/mo_hinh.py         Mô hình máy mono ống mao (CoolProp + scipy); thêm TinhTrang.quan_gio, kết quả t_gio_vao_dn
 core/giao_dien.py       Dữ liệu gửi cho component (thêm quan_gio)
 core/mono_template.html Component thời gian thực: remote, board mạch, sơ đồ, mạch điện, đồ thị, chỉ số «AI ·», gió vào dàn nóng
-core/khong_gian.js      🏠 Không gian điều hòa: dòng khí 2D trong phòng (lấy từ AGVC_MoPhongTinhNhietLuong), ghép vào component
+core/khong_gian.js      🏠 Mô phỏng vận hành: dòng khí 2D trong phòng (lấy từ AGVC_MoPhongTinhNhietLuong), ghép vào component
 core/tinh_chat.py       Giữ như app gốc
 ```
 

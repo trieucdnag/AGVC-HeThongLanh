@@ -69,7 +69,7 @@ class TinhTrang:
     quat_nong: float = 100.0      # % tốc độ quạt dàn nóng còn đạt (tụ quạt yếu/hỏng)
     quat_lanh: float = 100.0      # % lưu lượng gió dàn lạnh còn đạt (tụ quạt yếu)
     dai_ong_mao: float = 100.0    # % chiều dài ống mao so với chuẩn – app cho AI không dùng
-    tu_may_nen: float = 0.0       # % hỏng tụ máy nén – app cho AI không dùng
+    tu_may_nen: float = 0.0       # % điện dung tụ máy nén bị mất (10 – 40 %: tụ yếu; 100: hỏng, máy nén không khởi động)
     quan_gio: float = 0.0         # K, quẩn gió nóng: gió vào dàn nóng nóng hơn ngoài trời (khi máy nén chạy)
 
 
@@ -253,11 +253,19 @@ class MayMono:
         m, h2 = self._may_nen(Te, Tc, h1, yeu)
         W = self._cong_dien(m, h1, h2)
         Qo, Qk = m * (h1 - h3), m * (h2 - h3)
+        # tụ máy nén yếu (động cơ PSC mất điện dung cuộn đề): dòng cuộn đề giảm, từ trường lệch – hiệu suất động cơ và hệ số
+        # công suất giảm, dòng điện tăng; tổn thất động cơ tăng làm nóng hơi đầu đẩy (máy nén rôto vỏ cao áp)
+        k_tu = min(tt.tu_may_nen, 60.0) / 100
+        cos_phi = COS_PHI * (1 - 0.25 * k_tu)
+        if k_tu > 0:
+            W_tu = W / (1 - 0.15 * k_tu)
+            h2 = h2 + 0.6 * (W_tu - W) / max(m, 1e-6)
+            W = W_tu
         T2 = mc.t_day(Tc, h2)
         x4 = (h3 - mc.h_l(Te)) / (mc.h_v(Te) - mc.h_l(Te))
         return dict(
             Te=Te, Tc=Tc, SH=s, SC=SC if x3 == 0 else 0.0, x3=x3, x1=x1, x4=x4, m=m, Qo=Qo, Qk=Qk, W=W,
-            I=W * 1000 / (U_NGUON * COS_PHI), T2=T2, T1=Te + max(0.0, s), T3=Tc - (SC if x3 == 0 else 0.0),
+            I=W * 1000 / (U_NGUON * cos_phi), T2=T2, T1=Te + max(0.0, s), T3=Tc - (SC if x3 == 0 else 0.0),
             h1=h1, h2=h2, h3=h3, h4=h3, COP=Qo / W if W > 0 else 0.0,
             t_cap=max(tp - Qo / C_l, Te + 0.5), t_nong_ra=min(tv + Qk / C_n, Tc - 0.5), t_gio_vao_dn=tv,
             phi=_phi(u), hoi_tu=bool(hoi_tu),
@@ -303,7 +311,7 @@ class MayMono:
 
 
 # --------------------------------------------------------------------------
-# Kịch bản sự cố: app cho AI dùng danh mục 6 tình trạng – 4 nhóm ở core/su_co_ai.py
+# Kịch bản sự cố: app cho AI dùng danh mục 7 tình trạng – 5 nhóm ở core/su_co_ai.py
 # --------------------------------------------------------------------------
 MAC_DINH_SU_CO = {f: v for f, v in TinhTrang().__dict__.items()}
 

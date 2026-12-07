@@ -17,7 +17,7 @@ from .tinh_chat import he_so, vom_bao_hoa
 _TPL = (Path(__file__).parent / "mono_template.html").read_text(encoding="utf-8")
 CSS = re.search(r"<style>(.*?)</style>", _TPL, re.S).group(1)
 JS = re.search(r"<script>(.*?)</script>", _TPL, re.S).group(1)
-# 🏠 Không gian điều hòa: luồng gió, nhiệt độ trong phòng (CFD 2D lấy từ app AGVC_MoPhongTinhNhietLuong)
+# 🏠 Mô phỏng vận hành (không gian điều hòa): luồng gió, nhiệt độ trong phòng (CFD 2D lấy từ app AGVC_MoPhongTinhNhietLuong)
 JS += "\n" + (Path(__file__).parent / "khong_gian.js").read_text(encoding="utf-8")
 
 THANG_DONG_HO = {"R32": (350, 800), "R410A": (350, 800), "R22": (150, 500)}   # psi

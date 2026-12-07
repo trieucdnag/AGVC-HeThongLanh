@@ -1,4 +1,4 @@
-"""Giao diện chọn tình trạng máy (6 tình trạng – 4 nhóm triệu chứng) – đặt trên trang chính (app không dùng thanh bên).
+"""Giao diện chọn tình trạng máy (7 tình trạng – 5 nhóm triệu chứng) – đặt trên trang chính (app không dùng thanh bên).
 Dùng chung cho chế độ mô phỏng theo thời gian và chế độ trạng thái xác lập."""
 from __future__ import annotations
 
@@ -61,8 +61,8 @@ def khung_tinh_trang(cot, ss) -> None:
     c_tt, c_nn, c_muc = cot
     c_tt.selectbox("🛠️ Tình trạng máy (đầu ra của MLP)", sa.MA_LOP, key="sc_lop", on_change=_doi_lop,
                    format_func=lambda m: f"{sa.MA_LOP.index(m)}. {sa.lop(m)['ten']}",
-                   help="Danh mục 6 tình trạng – 4 nhóm triệu chứng của dự án AI chẩn đoán máy điều hòa "
-                        "(ESP32 + PZEM-004T + 3 × DS18B20).")
+                   help="Danh mục tình trạng của dự án AI chẩn đoán máy điều hòa (ESP32 + PZEM-004T + 3 × DS18B20): 0 – 5 là "
+                        "6 đầu ra của MLP-1, 6 «Tụ máy nén yếu, hỏng» bổ sung cho app này.")
     L = sa.lop(ss.sc_lop)
     if not L["bien_the"]:
         c_nn.caption("Nguyên nhân: –")
@@ -85,7 +85,7 @@ def khung_tinh_trang(cot, ss) -> None:
                             help="0 = máy chuẩn, 1 = mức nặng nhất. Cùng thang mức độ với app Inverter ForAI và dự án chẩn đoán: "
                                  "giá trị thông số nội suy tuyến tính giữa các mức. Cảnh báo của bộ chẩn đoán bắt đầu từ s ≈ 0,2.")
         v = sa.gia_tri(ss.sc_lop, ss.sc_bt, ss.sc_s)
-        c_muc.caption(f"{B['ten']}: **{v:.0f} {B['dv']}** · nhóm **{sa.nhom_cua(ss.sc_lop)}**")
+        c_muc.caption(f"{B['ten'].split(' (')[0]}: **{sa.gia_tri_chu(B, v)}** · nhóm **{sa.nhom_cua(ss.sc_lop)}**")
     bt = ss.get("ban_them") or {}
     them = []
     if bt.get("bl", 0) > 0:

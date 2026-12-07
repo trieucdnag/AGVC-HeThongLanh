@@ -1,14 +1,14 @@
 """
 AGVC_MoPhongACNonInverterForAI (MophongACNonInverterforAI) – MÔ PHỎNG MÁY ĐIỀU HÒA NON-INVERTER PHỤC VỤ DỰ ÁN AI CHẨN ĐOÁN
 Nhân bản từ AGVC_MoPhongAC_Non_Inverter (máy mono tiết lưu ống mao, kèm remote); danh mục hư hỏng tinh chỉnh giống app
-AGVC_MoPhongACInverterForAI: 6 tình trạng – 4 nhóm triệu chứng, mức độ s, thêm quẩn gió nóng; bỏ máy nén suy giảm,
-ống mao sai chiều dài, tụ máy nén hỏng.
+AGVC_MoPhongACInverterForAI: 6 tình trạng – 4 nhóm triệu chứng, mức độ s, thêm quẩn gió nóng; bổ sung tình trạng 6 «Tụ máy nén
+yếu, hỏng» (nhóm Lỗi điện máy nén); bỏ máy nén suy giảm, ống mao sai chiều dài.
 Tác giả: ThS. Lê Vĩnh Triều - Bộ môn Điện lạnh, Khoa Điện, Trường Cao đẳng nghề An Giang
 
 Hai chế độ mô phỏng:
   ⏱️ Theo thời gian (mặc định) – remote, board mạch, phòng; Chế độ Auto (phòng tự diễn biến) / Manual (đặt điều kiện vận hành)
   📊 Trạng thái xác lập – mở bằng nút «📌 Phân tích trạng thái này»: lgP-h, điểm trạng thái, so sánh với máy chuẩn,
-     4 cảm biến của bộ chẩn đoán, bảng dấu hiệu 6 tình trạng
+     4 cảm biến của bộ chẩn đoán, bảng dấu hiệu 7 tình trạng
 
 Chạy:  streamlit run app.py
 """
@@ -134,7 +134,7 @@ MAC_DINH = dict(reset=0, vi_sai=2.0, pt_tp=27.0, pt_tn=35.0, pt_q="cao", che_do_
                 nen_so_do="trang")
 for k, v in MAC_DINH.items():
     st.session_state.setdefault(k, v)
-gd.khoi_tao(st.session_state)          # tình trạng máy (6 tình trạng – 4 nhóm của dự án AI chẩn đoán)
+gd.khoi_tao(st.session_state)          # tình trạng máy (7 tình trạng – 5 nhóm, 0 – 5 theo dự án AI chẩn đoán)
 ss = st.session_state
 
 
@@ -156,7 +156,7 @@ def xu_ly_chup():
                + (f"; quạt dàn lạnh đặt tay {v.get('ql_tay'):.0f} % – lấy mức gần nhất" if v.get("ql_tay") else "") + ".")
     ss.che_do_mp = "xac_lap"
     ss.tg_bao = (f"📌 Đã nhận trạng thái lúc **{v.get('gio', '')}** từ mô phỏng theo thời gian: gió hồi {fmt(ss.pt_tp)} °C, "
-                 f"ngoài trời {fmt(ss.pt_tn)} °C, quạt dàn lạnh {TEN_QUAT.get(ss.pt_q, '')}"
+                 f"gió vào dàn nóng {fmt(ss.pt_tn)} °C, quạt dàn lạnh {TEN_QUAT.get(ss.pt_q, '')}"
                  + ("" if v.get("chay") else " (lúc đó máy nén không chạy – trang này tính giả định máy nén đang chạy)")
                  + "." + tay + " Bấm ⏱️ Quay lại mô phỏng theo thời gian để mô phỏng tiếp (mô phỏng bắt đầu lại từ đầu).")
 
@@ -176,11 +176,7 @@ def ve_thoi_gian():
 # --------------------------------------------------------------------------
 # Tiêu đề và khung cài đặt (trang chính – không dùng thanh bên)
 # --------------------------------------------------------------------------
-agvc_header('Mô phỏng máy điều hòa Non-Inverter phục vụ AI chẩn đoán',
-            f'**{TEN_APP}** – bản nhân của app Mô phỏng AC Non-Inverter (máy mono, tiết lưu ống mao, kèm remote), danh mục hư hỏng '
-            'giống app MophongACInverterforAI: 6 tình trạng – 4 nhóm triệu chứng, mức độ s từ 0 đến 1, thêm quẩn gió nóng ở dàn nóng. '
-            'Mô phỏng theo thời gian với remote, board mạch, 4 cảm biến của bộ chẩn đoán; trạng thái xác lập với đồ thị lgP-h, '
-            'bảng dấu hiệu 6 tình trạng.')
+agvc_header('Mô phỏng máy điều hòa Non-Inverter phục vụ AI chẩn đoán')
 nen = ss.nen_so_do or "trang"
 don_vi = "bar"                           # áp suất hiển thị cố định bar (dư); đồng hồ ghi cả psi và bar
 with st.container(border=True):
@@ -214,7 +210,8 @@ rơ-le máy nén + quạt dàn nóng (cùng một dây cấp ra cầu đấu dà
    nóng quá 115 °C (quá dòng, áp suất ngưng tụ và nhiệt độ đầu đẩy quá cao, thiếu môi chất làm mát động cơ), tự đóng lại khi nguội dưới 70 °C.
    Board mạch dàn lạnh không biết OLP đã ngắt nên quạt dàn nóng, quạt dàn lạnh vẫn chạy.
 6. **Tụ điện:** động cơ máy nén, quạt dàn nóng là động cơ 1 pha PSC – tụ ngâm tạo lệch pha cho cuộn đề. Tụ quạt yếu: quạt quay chậm,
-   gió yếu (nguyên nhân «quạt yếu» trong danh mục tình trạng máy).""")
+   gió yếu (nguyên nhân «quạt yếu» trong danh mục tình trạng máy). Tụ máy nén yếu: máy nén vẫn chạy nhưng dòng điện tăng, nóng hơn;
+   tụ máy nén hỏng: máy nén kêu ù không quay, OLP ngắt – đóng lặp lại (tình trạng «Tụ máy nén yếu, hỏng»).""")
 
 
 def bang_remote():
@@ -250,12 +247,6 @@ if not XAC_LAP:
         luoi_tay = dict(tp=tp_, tn=tn_, bl=bl_, bn=bn_, qn=qn_, f=LUOI_QTAY,
                         v=lay_luoi_tay(moi_chat, cong_suat, tp_, tn_, tt_tay),
                         sc=dict(ban_lanh=hl["ban_dan_lanh"], quat_nong=hl["quat_nong"]))
-    st.caption("Bấm **ON/OFF** trên remote để bật máy. Máy nén tốc độ cố định chạy – dừng theo thermostat (có trễ bảo vệ 3 phút); "
-               "quạt dàn nóng 1 tốc độ chạy cùng máy nén; quạt dàn lạnh 3 tốc độ (L – M – H, Auto, Turbo); tiết lưu bằng ống mao. "
-               "Đổi tình trạng máy ở khung cài đặt phía trên khi máy đang chạy để quan sát phản ứng của hệ thống; bảng chỉ số có "
-               "4 cảm biến của bộ chẩn đoán AI (nhóm «AI ·»). Chọn **Chế độ Manual – Đặt điều kiện vận hành** trên thanh công cụ của "
-               "mô phỏng để tự đặt nhiệt độ ngoài trời và nhiệt độ gió vào dàn lạnh (giữ cố định). Nút **🏠 Không gian điều hòa** "
-               "phía trên sơ đồ: luồng gió, nhiệt độ trong phòng theo hoạt động thực tế của máy (mô hình lấy từ app Mô phỏng tính nhiệt lượng).")
     MONO(key="mono", data=gd_tg.du_lieu(may, luoi, phong, gia_tri, ss.vi_sai, False, nen, don_vi, ss.reset, luoi_tay),
          on_chup_change=xu_ly_chup, on_tay_change=xu_ly_tay)
     with st.expander("ℹ️ Board mạch điều khiển", expanded=False):
@@ -285,7 +276,8 @@ with st.container(border=True):
     _o[0].markdown("**🎛️ Điều kiện vận hành**")
     _o[0].caption("Tính giả định máy nén đang chạy ổn định ở điều kiện đã chọn.")
     _o[1].slider("Nhiệt độ gió hồi – trong phòng (°C)", 14.0, 36.0, step=0.5, key="pt_tp", format="%.1f")
-    _o[2].slider("Nhiệt độ ngoài trời (°C)", 18.0, 46.0, step=0.5, key="pt_tn", format="%.1f")
+    _o[2].slider("Nhiệt độ gió vào dàn nóng – ngoài trời (°C)", 18.0, 46.0, step=0.5, key="pt_tn", format="%.1f",
+                 help="Không khí vào giải nhiệt dàn nóng. Quẩn gió nóng (tình trạng máy) cộng thêm khi máy nén chạy.")
     _o[3].selectbox("Tốc độ quạt dàn lạnh", LUOI_Q, key="pt_q", format_func=TEN_QUAT.get)
 
 gia_tri = gd.thong_so(ss)
@@ -302,6 +294,58 @@ def met(cot, nhan, v, v0, dv, n=1):
     cot.metric(nhan, f"{fmt(v, n)} {dv}".strip(), f"{'+' if d >= 0 else ''}{fmt(d, n)} {dv}".strip(), delta_color="off")
 
 
+
+
+def cam_bien_ai(k: dict, tt_: TinhTrang, q: str) -> dict:
+    """4 cảm biến của bộ chẩn đoán AI ở trạng thái xác lập (cùng cách tính với mô phỏng theo thời gian):
+    T gió hồi = t phòng, T gió cấp, T dàn lạnh ≈ to + 1,5 K (DS18B20 kẹp ống giữa dàn),
+    công suất PZEM = máy nén + quạt dàn nóng + quạt dàn lạnh (theo lưu lượng gió thực)."""
+    hs = cong_suat / 12000
+    qr = QUAT_LANH[q] * tt_.quat_lanh / 100 * (1 - 0.6 * tt_.ban_dan_lanh / 100)
+    P = k["W"] + P_QUAT_NONG * hs + P_QUAT_LANH * hs * qr ** 3
+    return dict(hoi=ss.pt_tp, cap=k["t_cap"], dan=k["Te"] + 1.5, P=P * 1000, dT=ss.pt_tp - k["t_cap"],
+                dTP=(ss.pt_tp - k["t_cap"]) / P if P > 0.15 else 0.0)
+
+
+def khong_chay(tp: float, tn: float, q: str, tt_: TinhTrang) -> dict:
+    """Tụ máy nén hỏng: rơ-le đóng điện nhưng máy nén không quay – kêu ù với dòng khóa rôto (≈ 5,5 × định mức) đến khi OLP ngắt,
+    OLP nguội thì đóng lại, lặp lại; quạt dàn nóng, quạt dàn lạnh vẫn chạy. Áp suất hai phía cân bằng, không có năng suất lạnh.
+    Thời gian kêu ù và nghỉ tính theo mô hình OLP của mô phỏng theo thời gian (ngắt 115 °C, đóng 70 °C)."""
+    hs = cong_suat / 12000
+    Teq = min(tp, tn) + 0.3 * abs(tn - tp)
+    I_lr = 5.5 * may.I_dm
+    P_lr = I_lr * 220 * 0.55 / 1000
+    A = tn + 28 * 5.5 ** 2
+    t_lr = 300 * np.log((A - 70) / (A - 115))
+    t_ng = 400 * np.log((115 - tn - 3) / max(0.5, 70 - tn - 3))
+    duty = t_lr / (t_lr + t_ng)
+    qr = QUAT_LANH[q] * tt_.quat_lanh / 100 * (1 - 0.6 * tt_.ban_dan_lanh / 100)
+    P_q = P_QUAT_NONG * hs + P_QUAT_LANH * hs * qr ** 3
+    return dict(Teq=Teq, Po=doi_ap(may.mc.p_sat(Teq)), I_lr=I_lr, P_lr=P_lr * 1000, t_lr=t_lr, t_ng=t_ng,
+                ai=dict(hoi=tp, cap=tp, dan=tp, P=(P_q + duty * P_lr) * 1000, P_q=P_q * 1000, dT=0.0, dTP=0.0))
+
+
+if sa.tu_hong(gia_tri):
+    kc = khong_chay(ss.pt_tp, ss.pt_tn, ss.pt_q, tt)
+    st.error(f"**Tụ máy nén hỏng (hở mạch): máy nén không khởi động – không có trạng thái xác lập.** Khi board mạch đóng rơ-le, "
+             f"máy nén có điện nhưng rôto không quay, kêu ù; dòng khóa rôto ≈ **{fmt(kc['I_lr'])} A** (≈ 5,5 × định mức, "
+             f"≈ {fmt(kc['P_lr'] / 1000, 1)} kW) chỉ qua cuộn chạy C – R trong ≈ {fmt(kc['t_lr'], 0)} s thì OLP ngắt; OLP nguội "
+             f"≈ {fmt(kc['t_ng'] / 60, 1)} phút rồi đóng lại – lặp lại. Quạt dàn nóng, quạt dàn lạnh vẫn chạy; áp suất hai phía "
+             f"cân bằng ≈ {fmt(kc['Po'], 1)} bar (bão hòa ≈ {fmt(kc['Teq'])} °C), không có năng suất lạnh.", icon="🚨")
+    st.markdown("**Cảm biến của bộ chẩn đoán AI** (ESP32: 3 × DS18B20 + PZEM-004T)")
+    h3 = st.columns(6)
+    a0 = cam_bien_ai(k0, tt_chuan, ss.pt_q)
+    met(h3[0], "T gió hồi", kc["ai"]["hoi"], a0["hoi"], "°C")
+    met(h3[1], "T gió cấp", kc["ai"]["cap"], a0["cap"], "°C")
+    met(h3[2], "T dàn lạnh", kc["ai"]["dan"], a0["dan"], "°C")
+    met(h3[3], "Công suất TB (PZEM)", kc["ai"]["P"], a0["P"], "W", 0)
+    met(h3[4], "ΔT gió hồi − cấp", 0.0, a0["dT"], "K")
+    met(h3[5], "Xung khi kêu ù (PZEM)", kc["P_lr"] + kc["ai"]["P_q"], a0["P"], "W", 0)
+    st.caption("Công suất TB: trung bình theo chu kỳ kêu ù – OLP ngắt (quạt hai dàn + xung khóa rôto). Dấu hiệu: ΔT gió ≈ 0, "
+               "T dàn lạnh ≈ T gió hồi, công suất nền chỉ bằng quạt, xen kẽ xung rất lớn vài chục giây. Chọn mức s < 1 (tụ yếu) "
+               "để xem đồ thị lgP-h, điểm trạng thái, bảng dấu hiệu.")
+    st.stop()
+
 h1 = st.columns(6)
 met(h1[0], "Áp suất hút Po", doi_ap(Pe), doi_ap(Pe0), DV, SO_LE)
 met(h1[1], "Áp suất đẩy Pk", doi_ap(Pc), doi_ap(Pc0), DV, SO_LE)
@@ -316,19 +360,6 @@ met(h2[2], "Năng suất lạnh Qo", kq["Qo"], k0["Qo"], "kW", 2)
 met(h2[3], "Công suất điện máy nén", kq["W"], k0["W"], "kW", 2)
 met(h2[4], "Hệ số lạnh COP", kq["COP"], k0["COP"], "", 2)
 met(h2[5], "Nhiệt độ gió cấp", kq["t_cap"], k0["t_cap"], "°C")
-
-
-def cam_bien_ai(k: dict, tt_: TinhTrang, q: str) -> dict:
-    """4 cảm biến của bộ chẩn đoán AI ở trạng thái xác lập (cùng cách tính với mô phỏng theo thời gian):
-    T gió hồi = t phòng, T gió cấp, T dàn lạnh ≈ to + 1,5 K (DS18B20 kẹp ống giữa dàn),
-    công suất PZEM = máy nén + quạt dàn nóng + quạt dàn lạnh (theo lưu lượng gió thực)."""
-    hs = cong_suat / 12000
-    qr = QUAT_LANH[q] * tt_.quat_lanh / 100 * (1 - 0.6 * tt_.ban_dan_lanh / 100)
-    P = k["W"] + P_QUAT_NONG * hs + P_QUAT_LANH * hs * qr ** 3
-    return dict(hoi=ss.pt_tp, cap=k["t_cap"], dan=k["Te"] + 1.5, P=P * 1000, dT=ss.pt_tp - k["t_cap"],
-                dTP=(ss.pt_tp - k["t_cap"]) / P if P > 0.15 else 0.0)
-
-
 ai, ai0 = cam_bien_ai(kq, tt, ss.pt_q), cam_bien_ai(k0, tt_chuan, ss.pt_q)
 st.markdown("**Cảm biến của bộ chẩn đoán AI** (ESP32: 3 × DS18B20 + PZEM-004T)" +
             (f" · gió vào dàn nóng {fmt(kq['t_gio_vao_dn'])} °C" if kq["t_gio_vao_dn"] - ss.pt_tn > 0.05 else ""))
@@ -540,24 +571,35 @@ with t_om:
   theo vi sai thermostat.""")
 
 with t_dh:
-    st.markdown("**Dấu hiệu của 6 tình trạng – 4 nhóm triệu chứng** (danh mục giống app MophongACInverterforAI và dự án AI chẩn đoán). "
-                "Bảng tính trực tiếp bằng mô hình ở **điều kiện vận hành đang đặt**, mỗi nguyên nhân ở mức nặng nhất (s = 1); "
+    st.markdown("**Dấu hiệu của 7 tình trạng – 5 nhóm triệu chứng** (0 – 5 giống app MophongACInverterforAI và dự án AI chẩn đoán; "
+                "6 – tụ máy nén bổ sung). Bảng tính trực tiếp bằng mô hình ở **điều kiện vận hành đang đặt**, mỗi nguyên nhân ở mức "
+                "nặng nhất (s = 1), tụ máy nén thêm mức yếu s = 0,8; tụ hỏng: dòng điện là dòng khóa rôto, công suất là trung bình "
+                "theo chu kỳ kêu ù – OLP ngắt; "
                 "số trong ngoặc: chênh lệch so với máy bình thường. Áp thấp đo tại cửa nạp van 3 ngả, dòng điện bằng ampe kìm.")
     _hang, _k0 = [], None
     for _L in sa.LOP:
         for _B in (_L["bien_the"] or [None]):
-            _tt = TinhTrang(**sa.su_co(_L["ma"], _B["ma"] if _B else None, 1.0))
-            try:
-                _k = giai(moi_chat, cong_suat, ss.pt_tp, ss.pt_tn, ss.pt_q, _tt)
-            except ValueError:
-                continue
-            _a = cam_bien_ai(_k, _tt, ss.pt_q)
-            _v = dict(Po=doi_ap(may.mc.p_sat(_k["Te"])), Pk=doi_ap(may.mc.p_sat(_k["Tc"])), to=_k["Te"], tk=_k["Tc"],
-                      SH=_k["SH"], SC=_k["SC"], TD=_k["T2"], I=_k["I"],
-                      cap=_a["cap"], dan=_a["dan"], P=_a["P"], dT=_a["dT"], dTP=_a["dTP"])
-            if _k0 is None:
-                _k0 = _v
-            _hang.append((_L, _B, _v, _k["vuot"]))
+            for _s in ([0.8, 1.0] if _L["ma"] == "tu_may_nen" else [1.0]):
+                _sc = sa.su_co(_L["ma"], _B["ma"] if _B else None, _s)
+                _tt = TinhTrang(**_sc)
+                if sa.tu_hong(_sc):                 # máy nén không khởi động: áp cân bằng, dòng khóa rôto
+                    _kc = khong_chay(ss.pt_tp, ss.pt_tn, ss.pt_q, _tt)
+                    _v = dict(Po=_kc["Po"], Pk=_kc["Po"], to=_kc["Teq"], tk=_kc["Teq"], SH=0.0, SC=0.0, TD=ss.pt_tn + 3,
+                              I=_kc["I_lr"], **{k: _kc["ai"][k] for k in ("cap", "dan", "P", "dT", "dTP")})
+                    _hang.append((_L, dict(_B, ten="Tụ máy nén hỏng – hở mạch (máy nén kêu ù, không quay)"), _v, False))
+                    continue
+                try:
+                    _k = giai(moi_chat, cong_suat, ss.pt_tp, ss.pt_tn, ss.pt_q, _tt)
+                except ValueError:
+                    continue
+                _a = cam_bien_ai(_k, _tt, ss.pt_q)
+                _v = dict(Po=doi_ap(may.mc.p_sat(_k["Te"])), Pk=doi_ap(may.mc.p_sat(_k["Tc"])), to=_k["Te"], tk=_k["Tc"],
+                          SH=_k["SH"], SC=_k["SC"], TD=_k["T2"], I=_k["I"],
+                          cap=_a["cap"], dan=_a["dan"], P=_a["P"], dT=_a["dT"], dTP=_a["dTP"])
+                if _k0 is None:
+                    _k0 = _v
+                _B2 = _B if _s >= 1 else dict(_B, ten=f"Tụ máy nén yếu – mất {sa.gia_tri(_L['ma'], _B['ma'], _s):.0f} % điện dung (s = 0,8)")
+                _hang.append((_L, _B2, _v, _k["vuot"]))
     _cot = [("Po", f"Áp hút ({DV})", SO_LE), ("Pk", f"Áp đẩy ({DV})", SO_LE), ("to", "to (°C)", 1), ("tk", "tk (°C)", 1),
             ("SH", "SH (K)", 1), ("SC", "SC (K)", 1), ("TD", "TD (°C)", 0), ("I", "Dòng (A)", 1),
             ("cap", "AI · T gió cấp (°C)", 1), ("dan", "AI · T dàn lạnh (°C)", 1), ("P", "AI · Công suất (W)", 0),
@@ -585,6 +627,10 @@ with t_dh:
 - **Nhóm Áp suất ngưng tụ cao** (dàn nóng bẩn, quạt dàn nóng yếu, quẩn gió nóng; dư gas): **tk, áp đẩy tăng → công suất điện tăng**.
   Giải nhiệt kém: công suất tăng rõ, ΔT/P giảm; chênh lệch tk – gió vào dàn nóng lớn (bẩn, quạt yếu) hoặc gió vào dàn nóng nóng hơn
   ngoài trời (quẩn gió – đo ở cửa gió vào dàn nóng). Dư gas: công suất tăng ít hơn, **SC cao**, độ quá nhiệt về 0 (ống hút lạnh, đọng sương).
+- **Nhóm Lỗi điện máy nén** (tụ máy nén): **tụ yếu** – nhiệt độ, áp suất gần như máy chuẩn nhưng **dòng điện, công suất tăng**
+  (hệ số công suất, hiệu suất động cơ giảm), ΔT/P giảm nhẹ, máy nén nóng hơn, OLP dễ ngắt khi tải nặng; phân biệt với nhóm áp suất
+  ngưng tụ cao bằng áp đẩy, tk bình thường. **Tụ hỏng** – máy nén không quay: ΔT gió ≈ 0, công suất nền chỉ bằng quạt, xen kẽ
+  **xung rất lớn** (dòng khóa rôto) vài chục giây rồi OLP ngắt vài phút – đo điện dung tụ để kết luận.
 
 Máy mono không đổi tốc độ máy nén nên **lần kiểm tra chuẩn** của bộ chẩn đoán (làm lạnh, đặt 18 °C, quạt cao, 30 phút) giữ máy nén
 chạy liên tục, lưu lượng gió biết trước. Mô phỏng lại ở chế độ ⏱️ theo thời gian: remote COOL, 18 °C, quạt cao; đọc nhóm «AI ·» ở
@@ -612,7 +658,8 @@ môi chất hạ áp, lạnh** (cần bọc cách nhiệt cả hai ống).
 2. *Theo thời gian* (trình duyệt): remote, board mạch, OLP, quá độ áp suất khi khởi động (≈ 1–2 phút) và cân bằng áp suất qua ống mao khi
    dừng (≈ 2–3 phút), phòng 2 nút nhiệt (không khí, kết cấu) + ẩm; dàn lạnh tách nhiệt hiện – ẩn theo điểm sương thiết bị.
    Chế độ Auto: phòng {PHONG_MD['dien_tich']} m², {PHONG_MD['so_nguoi']} người, cách nhiệt trung bình, ngoài trời {fmt(PHONG_MD['tn_max'])} °C;
-   Chế độ Manual: nhiệt độ ngoài trời và gió vào dàn lạnh giữ cố định theo giá trị đặt.
+   nhiệt độ gió vào dàn nóng chỉnh trên thanh công cụ (chỉ dàn nóng nhận, tải nhiệt phòng vẫn theo ngoài trời);
+   Chế độ Manual: nhiệt độ gió vào dàn nóng và gió vào dàn lạnh giữ cố định theo giá trị đặt.
 
 **Hiệu chỉnh tại điểm định mức:** to = {fmt(TE_DM)} °C, tk = {fmt(TC_DM)} °C, SH = {fmt(SH_DM)} K, SC = {fmt(SC_DM)} K, gió hồi
 {fmt(T_PHONG_DM)} °C, ngoài trời {fmt(T_NGOAI_DM)} °C, quạt cao. Với {moi_chat} {fmt(cong_suat, 0)} BTU/h: thể tích quét
@@ -622,9 +669,9 @@ môi chất hạ áp, lạnh** (cần bọc cách nhiệt cả hai ống).
 **Ống mao:** dòng chảy tới hạn – lưu lượng m = K·√(ρ·Pk)·(1 + 0,02·SC)·(1 − 0,3·Po/Pk), giảm mạnh khi môi chất vào ống có bọt hơi;
 K tỉ lệ nghịch √(chiều dài) và giảm theo mức nghẹt.
 
-**Danh mục hư hỏng (giống app MophongACInverterforAI, dự án AI chẩn đoán AGVC_ChanDoanAC_MLP):** 6 tình trạng – 4 nhóm triệu chứng; mỗi nguyên nhân có mức độ s ∈ [0, 1], giá trị thông số nội suy tuyến tính giữa các mức (x = s·(n − 1)). Thiếu gas 100 → 50 % · nghẹt tiết lưu (ống mao, phin lọc) 0 → 80 % · dàn lạnh bẩn 0 → 80 % · quạt dàn lạnh 100 → 60 % · dàn nóng bẩn 0 → 80 % · quạt dàn nóng 100 → 40 % · quẩn gió nóng 0 → {sa.DT_QUAN_GIO:.0f} K · dư gas 100 → 120 %. Bỏ các hư hỏng ngoài phạm vi chẩn đoán của app gốc: máy nén suy giảm, ống mao sai chiều dài, tụ máy nén hỏng.
+**Danh mục hư hỏng (0 – 5 giống app MophongACInverterforAI, dự án AI chẩn đoán AGVC_ChanDoanAC_MLP; 6 – tụ máy nén bổ sung):** 7 tình trạng – 5 nhóm triệu chứng; mỗi nguyên nhân có mức độ s ∈ [0, 1], giá trị thông số nội suy tuyến tính giữa các mức (x = s·(n − 1)). Thiếu gas 100 → 50 % · nghẹt tiết lưu (ống mao, phin lọc) 0 → 80 % · dàn lạnh bẩn 0 → 80 % · quạt dàn lạnh 100 → 60 % · dàn nóng bẩn 0 → 80 % · quạt dàn nóng 100 → 40 % · quẩn gió nóng 0 → {sa.DT_QUAN_GIO:.0f} K · dư gas 100 → 120 % · tụ máy nén mất 10 → 40 % điện dung (tụ yếu: dòng điện tăng ≈ 18 % ở 40 %), s = 1 hỏng – hở mạch (máy nén kêu ù, không khởi động, OLP ngắt – đóng lặp lại). Bỏ các hư hỏng ngoài phạm vi chẩn đoán của app gốc: máy nén suy giảm, ống mao sai chiều dài.
 
-**🏠 Không gian điều hòa** (chế độ theo thời gian): mô hình dòng khí 2D mặt cắt đứng lấy từ app Mô phỏng tính nhiệt lượng – Navier–Stokes không nén, lưới 5 cm, lực nổi Boussinesq, dàn lạnh treo tường. Lưu lượng, nhiệt độ gió cấp, đảo gió lấy từ máy (quạt L – M – H – Turbo, quạt yếu, dàn lạnh bẩn, máy nén chạy – nghỉ); nguồn nhiệt theo tải của mô hình phòng (tường bao, mái – trần, người, thiết bị); nhiệt độ trung bình phòng bám theo mô phỏng chính. Số đo vùng làm việc: nhiệt độ, vận tốc, gió lùa, ΔT đầu – cổ chân (ASHRAE 55).
+**🏠 Mô phỏng vận hành** (chế độ theo thời gian): mô hình dòng khí 2D mặt cắt đứng lấy từ app Mô phỏng tính nhiệt lượng – Navier–Stokes không nén, lưới 5 cm, lực nổi Boussinesq, dàn lạnh treo tường. Lưu lượng, nhiệt độ gió cấp, đảo gió lấy từ máy (quạt L – M – H – Turbo, quạt yếu, dàn lạnh bẩn, máy nén chạy – nghỉ); nguồn nhiệt theo tải của mô hình phòng (tường bao, mái – trần, người, thiết bị); nhiệt độ trung bình phòng bám theo mô phỏng chính. Số đo vùng làm việc: nhiệt độ, vận tốc, gió lùa, ΔT đầu – cổ chân (ASHRAE 55).
 
 **Quẩn gió nóng:** một phần gió nóng thổi ra bị hút ngược vào dàn nóng (dàn nóng sát tường, bị che chắn, các dàn nóng thổi vào nhau). Máy mono chạy hết công suất hoặc dừng, nên khi máy nén chạy gió vào dàn nóng = ngoài trời + ΔT; máy nén dừng thì gió vào bằng ngoài trời. Phụ tải nhiệt của phòng vẫn theo nhiệt độ ngoài trời thật.
 
