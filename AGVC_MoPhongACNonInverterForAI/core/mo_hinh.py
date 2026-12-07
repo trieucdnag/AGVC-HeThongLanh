@@ -78,11 +78,14 @@ class TinhTrang:
     """Tình trạng thiết bị (sự cố) – giá trị 0 / 100 % là bình thường."""
     luong_gas: float = 100.0      # % lượng nạp định mức
     ban_dan_nong: float = 0.0     # % mức bẩn dàn nóng
-    ban_dan_lanh: float = 0.0     # % mức bẩn dàn lạnh / lọc gió
+    ban_dan_lanh: float = 0.0     # % mức bẩn dàn trao đổi nhiệt dàn lạnh (bụi, màng nhầy bám cánh: giảm gió + giảm truyền nhiệt)
+    ban_loc: float = 0.0          # % mức bẩn lưới lọc dàn lạnh (tăng trở lực gió)
+    ban_long_soc: float = 0.0     # % mức bẩn quạt lồng sóc (bụi bám cánh: quạt đủ vòng quay nhưng đẩy ít gió)
     nghet: float = 0.0            # % nghẹt ống mao / phin lọc
     may_nen_yeu: float = 0.0      # % suy giảm máy nén – app cho AI không dùng (giữ để tương thích)
-    quat_nong: float = 100.0      # % tốc độ quạt dàn nóng còn đạt (tụ quạt yếu/hỏng)
-    quat_lanh: float = 100.0      # % lưu lượng gió dàn lạnh còn đạt (tụ quạt yếu)
+    quat_nong: float = 100.0      # % tốc độ quạt dàn nóng còn đạt do tụ quạt yếu
+    dc_quat_nong: float = 100.0   # % tốc độ quạt dàn nóng còn đạt do động cơ quạt hỏng (0 = không quay)
+    quat_lanh: float = 100.0      # % tốc độ quạt dàn lạnh còn đạt (tụ quạt yếu, động cơ yếu)
     dai_ong_mao: float = 100.0    # % chiều dài ống mao so với chuẩn – app cho AI không dùng
     tu_may_nen: float = 0.0       # % điện dung tụ máy nén bị mất (10 – 40 %: tụ yếu; 100: hỏng, máy nén không khởi động)
     quan_gio: float = 0.0         # K, quẩn gió nóng: gió vào dàn nóng nóng hơn ngoài trời (khi máy nén chạy)
@@ -106,12 +109,22 @@ def _eps(UA: float, C: float) -> float:
     return 0.0 if C <= 1e-9 else 1.0 - math.exp(-max(UA, 0.0) / C)
 
 
-def he_so_gio_ban(ban_pct: float) -> float:
-    """Tỉ lệ lưu lượng gió dàn lạnh còn lại theo mức bẩn lưới lọc, dàn lạnh (%). Quạt lồng sóc của dàn lạnh treo tường có
-    đường đặc tính dốc: bẩn nhẹ chỉ giảm gió ít, bẩn nặng (bụi, màng nhầy bít khe cánh) làm gió tụt nhanh.
-    0 % → 1,00 · 40 % → 0,74 · 80 % → 0,39 · 100 % (bít gần kín) → 0,15."""
-    b = min(max(ban_pct / 100, 0.0), 1.0)
-    return 1 - 0.6 * b - 0.25 * b ** 3
+def _b(pct: float) -> float:
+    return min(max(pct / 100, 0.0), 1.0)
+
+
+def he_so_gio_lanh(ban_loc: float = 0.0, ban_dan: float = 0.0, ban_long_soc: float = 0.0) -> float:
+    """Tỉ lệ lưu lượng gió dàn lạnh còn lại (cùng tốc độ quạt) theo mức bẩn (%) của lưới lọc, dàn trao đổi nhiệt, quạt lồng sóc.
+    Quạt lồng sóc của dàn lạnh treo tường có đặc tính dốc: bẩn nhẹ giảm gió ít, bẩn nặng làm gió tụt nhanh.
+    Lưới lọc 50 % → 0,71 · 80 % → 0,42 · 100 % (bít gần kín) → 0,15;
+    dàn lạnh 50 % → 0,76 · 80 % → 0,53 · 100 % (bụi, màng nhầy bít khe cánh) → 0,30 (kèm giảm hệ số truyền nhiệt,
+    xem HS_BAN_DAN_LANH); lồng sóc 50 % → 0,74 · 80 % → 0,51 · 100 % → 0,30 (cánh bám bụi dày mất biên dạng, quạt vẫn đủ
+    vòng quay)."""
+    a, b, c = _b(ban_loc), _b(ban_dan), _b(ban_long_soc)
+    return (1 - 0.5 * a - 0.35 * a * a * a) * (1 - 0.4 * b - 0.3 * b * b * b) * (1 - 0.45 * c - 0.25 * c * c * c)
+
+
+HS_BAN_DAN_LANH = 0.4      # bụi bám cánh dàn lạnh: hệ số truyền nhiệt × (1 − 0,4·mức bẩn) ngoài phần giảm theo lưu lượng gió
 
 
 class MayMono:
@@ -238,12 +251,13 @@ class MayMono:
             x3 = float(np.clip((c0 - c_hd) * X3_DOC, 0, 0.35))
             return (0.0 if x3 > 0 else SC), x3
 
-        q_l = max(quat * tt.quat_lanh / 100, 0.03)
-        q_n = max(tt.quat_nong / 100, 0.08)
+        # gió dàn lạnh: tốc độ quạt (mức quạt × quạt yếu) × hệ số bẩn lưới lọc, dàn, lồng sóc; quat < 1 còn gồm băng bám
+        q_l = max(quat * tt.quat_lanh / 100 * he_so_gio_lanh(tt.ban_loc, tt.ban_dan_lanh, tt.ban_long_soc), 0.03)
+        q_n = max(tt.quat_nong / 100 * tt.dc_quat_nong / 100, 0.08)
         bl, bn = tt.ban_dan_lanh / 100, tt.ban_dan_nong / 100
-        C_kl = self.C_kho * q_l * he_so_gio_ban(tt.ban_dan_lanh)   # nhiệt dung gió dàn lạnh (nhiệt hiện)
+        C_kl = self.C_kho * q_l                              # nhiệt dung gió dàn lạnh (nhiệt hiện)
         C_l = C_kl / SHR
-        UA_l = self.UA_lanh * q_l ** 0.6 * (1 - 0.5 * bl)
+        UA_l = self.UA_lanh * q_l ** 0.6 * (1 - HS_BAN_DAN_LANH * bl)
         C_n = self.C_nong * q_n * (1 - 0.3 * bn)
         UA_n0 = self.UA_nong * q_n ** 0.6 * (1 - 0.6 * bn)
         yeu = tt.may_nen_yeu / 100

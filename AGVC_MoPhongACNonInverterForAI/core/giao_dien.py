@@ -59,8 +59,11 @@ def du_lieu(may: MayMono, luoi: dict, phong: dict, su_co: dict, vi_sai: float, a
         tc={k: v for k, v in he_so(may.mc.fl).items() if k != "rv" and k != "rl" and k != "dhis"},
         vom=dict(zip(("h", "P"), vom_bao_hoa(may.mc.fl))),
         phong=phong,
-        sc=dict(tu=su_co.get("tu_may_nen", 0.0), quat_nong=su_co.get("quat_nong", 100.0),
+        sc=dict(tu=su_co.get("tu_may_nen", 0.0),
+                quat_nong=su_co.get("quat_nong", 100.0) * su_co.get("dc_quat_nong", 100.0) / 100,   # tốc độ quạt dàn nóng thực
+                tu_qn=su_co.get("quat_nong", 100.0), dc_qn=su_co.get("dc_quat_nong", 100.0),
                 quat_lanh=su_co.get("quat_lanh", 100.0), ban_lanh=su_co.get("ban_dan_lanh", 0.0),
+                ban_loc=su_co.get("ban_loc", 0.0), ban_ls=su_co.get("ban_long_soc", 0.0),
                 ban_nong=0.0 if an else su_co.get("ban_dan_nong", 0.0),
                 dai_ong_mao=su_co.get("dai_ong_mao", 100.0), quan_gio=su_co.get("quan_gio", 0.0)),
         vs=float(vi_sai), an=bool(an), nen=nen, dv=don_vi, reset=int(reset),

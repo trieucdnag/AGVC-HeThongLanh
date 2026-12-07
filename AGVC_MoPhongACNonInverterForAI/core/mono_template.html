@@ -154,8 +154,9 @@ const f1 = v => (v === null || v === undefined || isNaN(v)) ? "–" : (Math.roun
 const f2 = v => (Math.round(v * 100) / 100).toLocaleString("vi-VN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const f0 = v => Math.round(v).toLocaleString("vi-VN");
 const kep = (v, a, b) => Math.max(a, Math.min(b, v));
-/* tỉ lệ gió dàn lạnh còn lại theo mức bẩn lưới lọc, dàn lạnh (%) – giống he_so_gio_ban (Python) */
-const gioBan = bl => { const b = kep(bl / 100, 0, 1); return 1 - 0.6 * b - 0.25 * b * b * b; };
+/* tỉ lệ gió dàn lạnh còn lại (cùng tốc độ quạt) theo mức bẩn lưới lọc, dàn lạnh, quạt lồng sóc – giống he_so_gio_lanh (Python) */
+const gioLanh = sc => { const a = kep((sc.ban_loc || 0) / 100, 0, 1), b = kep((sc.ban_lanh || 0) / 100, 0, 1), c = kep((sc.ban_ls || 0) / 100, 0, 1);
+  return (1 - 0.5 * a - 0.35 * a * a * a) * (1 - 0.4 * b - 0.3 * b * b * b) * (1 - 0.45 * c - 0.25 * c * c * c); };
 function horner(c, x){ let y = 0; for (const v of c) y = y * x + v; return y; }
 
 /* ------------------------------------------------------------------ *
@@ -368,7 +369,9 @@ function buoc(S, D, dt){
   if (!S.olp && S.th >= OLP_NGAT){ S.olp = true; ghi(S, `OLP (rơ-le nhiệt máy nén) NGẮT: θ = ${f0(S.th)} °C – quạt dàn nóng vẫn chạy`, "loi"); }
   if (S.olp && S.th <= OLP_DONG){ S.olp = false; ghi(S, `OLP đóng lại (θ = ${f0(S.th)} °C)`, ""); }
   // ---- dàn lạnh, không khí, phòng ----
-  const qr = qin === "off" ? 0 : C.quat[qin] * D.sc.quat_lanh / 100 * gioBan(D.sc.ban_lanh) * kB;
+  const nq = qin === "off" ? 0 : C.quat[qin] * D.sc.quat_lanh / 100;   // tốc độ quạt dàn lạnh (tỉ lệ)
+  const gl = gioLanh(D.sc) * kB;                  // bẩn lưới lọc, dàn, lồng sóc, băng bám: gió giảm ở cùng tốc độ quạt
+  const qr = nq * gl;
   S.qr = qr;
   const mg = C.m_gio * qr;                        // kg/s
   // tách nhiệt hiện – ẩn theo điểm sương thiết bị (ADP) và hệ số đi tắt (BF)
@@ -395,7 +398,8 @@ function buoc(S, D, dt){
   const coilMuc = S.chay ? d.Te + 1.5 : (S.bb > 0.01 ? Math.min(S.Ta, 0.5) : S.Ta);   // còn băng: dàn giữ ≈ 0 °C đến khi tan hết
   S.Tcoil += (coilMuc - S.Tcoil) * a(S.chay ? 30 : (qr > 0 ? 60 : 240));
   // phòng: 2 nút nhiệt + ẩm
-  const qQuat = qr > 0 ? C.p_ql * Math.pow(qr, 3) : 0;
+  const qQuat = qr > 0 ? C.p_ql * nq * nq * nq * (0.6 + 0.4 * gl) : 0;   // gió nghẽn: quạt cùng tốc độ tốn ít điện hơn
+  S.qQuat = qQuat;
   const qTai = P.UA * (tn - S.Ta) + P.q_trong + qNang(D, t) + P.UA_m * (S.Tm - S.Ta) + qQuat;
   S.Ta += (qTai - Qs) * dt / P.C_a;
   S.Tm += P.UA_m * (S.Ta - S.Tm) * dt / P.C_m;
@@ -960,7 +964,7 @@ function capNhatMach(root, dt){
   M.tRY1.setAttribute("style", `font-weight:700;fill:${cmd ? "var(--xanh)" : S.cho > 0 ? "var(--cam)" : "var(--chu-mo)"}`);
   M.tOLP.textContent = `θ ${f0(S.th)} °C · ${S.olp ? "NGẮT" : "đóng"}`;
   M.tOLP.setAttribute("style", S.olp ? "fill:var(--do);font-weight:700" : S.th > 100 ? "fill:var(--cam)" : "");
-  M.tQN.textContent = !S.qout ? "không điện – dừng" : D.sc.quat_nong <= 0 ? "có điện – KHÔNG QUAY" : `${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph`;
+  M.tQN.textContent = (!S.qout ? "không điện – dừng" : D.sc.quat_nong <= 0 ? "có điện – KHÔNG QUAY" : `${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph`) + ((D.sc.dc_qn ?? 100) < 100 && !D.an ? " · ĐỘNG CƠ HỎNG" : "");
   M.tQN.setAttribute("style", S.qout && D.sc.quat_nong <= 0 ? "fill:var(--do);font-weight:700" : "");
   M.tQL.textContent = S.qin === "off" ? "dừng" : `cấp ${S.qin === "tay" ? `Manual ${f0(C.quat.tay * 100)} %` : S.qin === "turbo" ? "H (Turbo)" : {thap:"L", vua:"M", cao:"H"}[S.qin]} · ${f0(C.rpm_l * C.quat[S.qin] * D.sc.quat_lanh / 100)} v/ph`;
   M.tSw.textContent = quay ? "đang đảo" : U.on ? "đứng yên" : "–";
@@ -975,7 +979,7 @@ function capNhatMach(root, dt){
   };
   hong(M.tuMN, M.tTuMN, D.sc.tu, `${C.tu_nen} µF`, D.sc.tu >= 100 ? `${C.tu_nen} µF – HỎNG (hở)` : `còn ${f0(C.tu_nen * (1 - D.sc.tu / 100))} / ${C.tu_nen} µF`);
   const g = D.sc_goc || D.sc;                       // tụ quạt: theo tình trạng thiết bị, không theo tốc độ đặt tay
-  hong(M.tuQN, M.tTuQN, 100 - g.quat_nong, `tụ ${String(C.tu_quat).replace(".", ",")} µF`, g.quat_nong <= 0 ? "tụ HỎNG" : "tụ YẾU");
+  hong(M.tuQN, M.tTuQN, 100 - (g.tu_qn ?? g.quat_nong), `tụ ${String(C.tu_quat).replace(".", ",")} µF`, (g.tu_qn ?? g.quat_nong) <= 0 ? "tụ HỎNG" : "tụ YẾU");
   hong(M.tuQL, M.tTuQL, 100 - g.quat_lanh, "tụ", "tụ YẾU");
   M.led.setAttribute("fill", U.on && U.light ? "#2f9e44" : "#444");
   // MCU
@@ -1279,7 +1283,7 @@ function capNhatMach2(root, dt){
   M.tRY.setAttribute("style", `font-size:9.5px;font-weight:700;fill:${cmd ? "var(--xanh)" : "var(--chu-mo)"}`);
   M.tOLP.textContent = `θ ${f0(S.th)} °C · ${S.olp ? "NGẮT" : "đóng"}`;
   M.tOLP.setAttribute("style", S.olp ? "fill:var(--do);font-weight:700" : S.th > 100 ? "fill:var(--cam)" : "");
-  M.tQN.textContent = !S.qout ? "không điện – dừng" : D.sc.quat_nong <= 0 ? "có điện – KHÔNG QUAY" : `${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph`;
+  M.tQN.textContent = (!S.qout ? "không điện – dừng" : D.sc.quat_nong <= 0 ? "có điện – KHÔNG QUAY" : `${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph`) + ((D.sc.dc_qn ?? 100) < 100 && !D.an ? " · ĐỘNG CƠ HỎNG" : "");
   M.tQN.setAttribute("style", S.qout && D.sc.quat_nong <= 0 ? "fill:var(--do);font-weight:700" : "");
   M.tQL.textContent = S.qin === "off" ? "dừng" : `cấp ${S.qin === "tay" ? `Manual ${f0(C.quat.tay * 100)} %` : S.qin === "turbo" ? "H (Turbo)" : {thap:"L", vua:"M", cao:"H"}[S.qin]} · ${f0(C.rpm_l * C.quat[S.qin] * D.sc.quat_lanh / 100)} v/ph`;
   M.tMN.textContent = S.chay ? `chạy · ${f2(d.W)} kW` : S.LR ? "KÊU Ù – không quay" : cmd && S.olp ? "OLP ngắt – mất điện" : "dừng";
@@ -1293,7 +1297,7 @@ function capNhatMach2(root, dt){
   };
   const g = D.sc_goc || D.sc;
   hong(M.tuMN, M.tTuMN, D.sc.tu, `${C.tu_nen} µF`, D.sc.tu >= 100 ? `${C.tu_nen} µF – HỎNG (hở)` : `còn ${f0(C.tu_nen * (1 - D.sc.tu / 100))} / ${C.tu_nen} µF`);
-  hong(M.tuQN, M.tTuQN, 100 - g.quat_nong, `tụ ${String(C.tu_quat).replace(".", ",")} µF`, g.quat_nong <= 0 ? "tụ HỎNG" : "tụ YẾU");
+  hong(M.tuQN, M.tTuQN, 100 - (g.tu_qn ?? g.quat_nong), `tụ ${String(C.tu_quat).replace(".", ",")} µF`, (g.tu_qn ?? g.quat_nong) <= 0 ? "tụ HỎNG" : "tụ YẾU");
   hong(M.tuQL, M.tTuQL, 100 - g.quat_lanh, "tụ", "tụ YẾU");
   const md = S.mode_tt;
   [
@@ -1441,7 +1445,9 @@ function capNhatSoDo(root, dtThuc){
   R.tTuyet.textContent = S.bb > 0.01 ? `❄ Đóng băng ${f0(S.bb * 100)} %` : op > 0 ? "❄ Dàn lạnh đóng tuyết" : "";
   R.tMao.textContent = S.chay ? `vào ${f1(d.Tc - (d.x3 > 0.002 ? 0 : d.SC))} °C` : "";
   R.tMao2.textContent = S.chay ? `ra ${f1(d.Te)} °C` : "";
-  R.tQN.textContent = !S.qout ? "Dừng" : D.sc.quat_nong <= 0 ? "Có điện – KHÔNG QUAY" : `${cheDoTay(D) && D.tay.qnm === "tay" ? "Manual " + f0(D.tay.qn) + " %" : "1 tốc độ"} · ${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph`;
+  const dcHong = (D.sc.dc_qn ?? 100) < 100 && !D.an;
+  R.tQN.textContent = !S.qout ? "Dừng" : D.sc.quat_nong <= 0 ? "Có điện – KHÔNG QUAY" : dcHong ? `${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph · động cơ hỏng`
+    : `${cheDoTay(D) && D.tay.qnm === "tay" ? "Manual " + f0(D.tay.qn) + " %" : "1 tốc độ"} · ${f0(C.rpm_n * D.sc.quat_nong / 100)} v/ph`;
   R.tQN.setAttribute("style", S.qout && D.sc.quat_nong <= 0 ? "fill:var(--do);font-weight:700" : "");
   R.tQL.textContent = S.qin === "off" ? "Dừng" : `${QUAT_TEN[S.qin]} · ${f0(C.rpm_l * C.quat[S.qin] * D.sc.quat_lanh / 100)} v/ph`;
   R.tNen.textContent = S.chay ? `${f1(d.I)} A · ${f2(d.W)} kW` : S.LR ? `KÊU Ù – ${f1(d.I)} A` : S.olp ? "OLP đang ngắt" : "Dừng";

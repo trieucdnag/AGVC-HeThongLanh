@@ -38,8 +38,8 @@ bổ sung tình trạng 6 **Tụ máy nén yếu, hỏng** (nhóm *Lỗi điện
 | 0 | Bình thường | – | Bình thường |
 | 1 | Thiếu gas (rò rỉ) | Lượng gas 100 → 90 → 80 → 70 → 60 → 50 % định mức | Thiếu lưu lượng môi chất |
 | 2 | Nghẹt tiết lưu (ống mao, phin lọc) | Mức nghẹt 0 → 20 → 40 → 60 → 80 % | Thiếu lưu lượng môi chất |
-| 3 | Thiếu gió dàn lạnh | Lưới lọc, dàn lạnh bẩn 0 → 100 % (bẩn nhiều) · Quạt dàn lạnh yếu (hư tụ quạt, hỏng động cơ quạt) 100 → 10 % lưu lượng gió; mức nặng làm dàn lạnh đóng băng | Thiếu gió dàn lạnh |
-| 4 | Giải nhiệt dàn nóng kém | Dàn nóng bẩn 0 → 80 % · Quạt dàn nóng yếu 100 → 40 % · **Quẩn gió nóng 0 → 12 K** | Áp suất ngưng tụ cao |
+| 3 | Thiếu gió dàn lạnh | Lưới lọc bẩn 0 → 100 % · Dàn trao đổi nhiệt dàn lạnh bẩn 0 → 100 % · Quạt lồng sóc bẩn 0 → 100 % · Quạt dàn lạnh yếu (tụ quạt yếu, động cơ quạt hỏng) 100 → 10 % tốc độ; cả bốn làm gió qua dàn lạnh giảm, mức nặng làm dàn lạnh đóng băng | Thiếu gió dàn lạnh |
+| 4 | Giải nhiệt dàn nóng kém | Dàn trao đổi nhiệt dàn nóng bẩn 0 → 80 % · Quạt dàn nóng yếu do tụ quạt yếu 100 → 55 % tốc độ · Quạt dàn nóng hỏng (động cơ kẹt bạc đạn, cháy cuộn dây, gãy cánh) 100 → 0 % (không quay) · **Quẩn gió nóng 0 → 12 K** | Áp suất ngưng tụ cao |
 | 5 | Dư gas (nạp quá) | Lượng gas 100 → 110 → 120 % | Áp suất ngưng tụ cao |
 | 6 | Tụ máy nén yếu, hỏng | Điện dung tụ máy nén mất 10 → 20 → 30 → 40 % (s = 0,2 – 0,8), s = 1: hỏng – hở mạch | Lỗi điện máy nén |
 

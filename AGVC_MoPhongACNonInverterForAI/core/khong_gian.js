@@ -103,7 +103,7 @@ function taoKhongGian(root){
     const S = root._S, D = root._D, C = D.cfg, P_ = D.phong;
     const qr = S.qr ?? 0;                          // lưu lượng gió thực (quạt, độ bẩn, băng bám) – tính trong buoc()
     const tn = S.tn ?? tNgoai(D, S.t), qN = qNang(D, S.t);
-    const qQuat = qr > 0 ? C.p_ql * Math.pow(qr, 3) : 0;
+    const qQuat = S.qQuat ?? 0;
     const tuong = P_.UA * (tn - S.Ta), m_ = P_.UA_m * (S.Tm - S.Ta);
     return {S, D, qr, Ts:S.Ts, Ta:S.Ta, tn, on:S.U.on, swing:S.U.swing, chay:S.chay, qin:S.qin,
             q:{tuong:0.65 * tuong, tran:0.35 * tuong, nguoi:0.075 * (P_.so_nguoi ?? 2), tb:Math.max(0, P_.q_trong - 0.075 * (P_.so_nguoi ?? 2)),
