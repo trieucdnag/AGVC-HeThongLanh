@@ -100,6 +100,21 @@
 .mono .xem{display:flex; gap:6px; align-items:center; margin:0 0 6px; flex-wrap:wrap;}
 .mono .xem button.on{background:var(--M_L); border-color:var(--M_L); color:#fff; font-weight:600;}
 .mono .xem span{font-size:11.5px; color:var(--chu-mo);}
+/* 🏠 Không gian điều hòa */
+.mono .kg-tb{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:12.5px; margin:0 0 6px;}
+.mono .kg-tb label{display:flex; align-items:center; gap:4px;}
+.mono .kg-tb .nhom{display:flex; align-items:center; gap:4px;}
+.mono .kg-tb button.on{background:var(--M_L); border-color:var(--M_L); color:#fff; font-weight:600;}
+.mono .kg-goi{font-size:11.5px; color:var(--chu-mo);}
+.mono .kg-fig{position:relative; width:100%;}
+.mono .kg-fig canvas{display:block; width:100%; height:100%; border-radius:8px; cursor:crosshair;}
+.mono .kg-tip{position:absolute; display:none; background:rgba(11,31,75,.92); color:#fff; font-size:12px; padding:4px 8px; border-radius:6px; pointer-events:none; white-space:nowrap;}
+.mono .kg-chu{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--chu-mo); margin:4px 0;}
+.mono .kg-bar{display:inline-block; width:220px; height:10px; border-radius:5px;}
+.mono .kg-so{display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:6px; margin-top:4px;}
+.mono .kg-o{border:1px solid var(--vien); border-radius:8px; padding:5px 8px; background:var(--khung); display:flex; flex-direction:column; gap:2px;}
+.mono .kg-o span{font-size:11.5px; color:var(--chu-mo);} .mono .kg-o b{font-size:14px;}
+.mono .kg-o.canh{border-color:var(--do);} .mono .kg-o.canh b{color:var(--do);}
 .mono svg.md .w{fill:none; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round;}
 .mono svg.md .wg{fill:none; stroke-width:10; stroke-linecap:round; stroke-linejoin:round; opacity:0;}
 .mono svg.md .wf{fill:none; stroke:rgba(255,255,255,.92); stroke-width:1.6; stroke-dasharray:6 9; stroke-linecap:round;}
@@ -1284,6 +1299,8 @@ function datXem(root, v){
   root.querySelector("svg.sd").style.display = v === "sd" ? "" : "none";
   root.querySelector("svg.md1").style.display = v === "md" ? "" : "none";
   root.querySelector("svg.md2").style.display = v === "md2" ? "" : "none";
+  root.querySelector(".kg").style.display = v === "kg" ? "" : "none";
+  if (v === "kg"){ if (!root._KG) root._KG = taoKhongGian(root); root._KG.hien(); }
   root.querySelectorAll(".xem button").forEach(b => b.classList.toggle("on", b.dataset.x === v));
   if (v === "md" && root._M){ root._M._da = false; capNhatMach(root, 0); }
   if (v === "md2" && root._M2){ root._M2._da = false; capNhatMach2(root, 0); }
@@ -1641,11 +1658,12 @@ function khoiTao(root){
   </div>
   <div class="hang1">
     <div class="sodo">
-      <div class="xem"><button data-x="sd" class="on">❄️ Sơ đồ hệ thống lạnh</button><button data-x="md" title="Nguồn cấp ở dàn lạnh – dây liên kết 1 · N · ⏚">⚡ Sơ đồ cấp nguồn cục lạnh</button><button data-x="md2" title="Nguồn cấp ở dàn nóng – dây liên kết 1 · 2 · S · ⏚, dàn nóng có rơ-le">⚡ Sơ đồ cấp nguồn cục nóng</button>
+      <div class="xem"><button data-x="sd" class="on">❄️ Sơ đồ hệ thống lạnh</button><button data-x="md" title="Nguồn cấp ở dàn lạnh – dây liên kết 1 · N · ⏚">⚡ Sơ đồ cấp nguồn cục lạnh</button><button data-x="md2" title="Nguồn cấp ở dàn nóng – dây liên kết 1 · 2 · S · ⏚, dàn nóng có rơ-le">⚡ Sơ đồ cấp nguồn cục nóng</button><button data-x="kg" title="Luồng gió, nhiệt độ trong phòng (mặt cắt đứng) – mô hình lấy từ app Mô phỏng tính nhiệt lượng">🏠 Không gian điều hòa</button>
 </div>
       <svg class="sd" viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg"></svg>
       <svg class="md md1" viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg" style="display:none"></svg>
-      <svg class="md md2" viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg" style="display:none"></svg></div>
+      <svg class="md md2" viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg" style="display:none"></svg>
+      <div class="kg" style="display:none"></div></div>
     <div class="rm">
       <div class="dau"><span>AGVC · REMOTE</span><span class="led"></span></div>
       <div class="lcd"><div class="modes s"></div><div class="nd s"></div><div class="qt s"></div><div class="ic s"></div><div class="hg"></div><div class="gio"></div></div>
@@ -1731,6 +1749,7 @@ function khoiTao(root){
       capNhatSoDo(root, root._chay ? dt : 0);
       if (root._xem === "md") capNhatMach(root, root._chay ? dt : 0);
       if (root._xem === "md2") capNhatMach2(root, root._chay ? dt : 0);
+      if (root._xem === "kg" && root._KG) root._KG.buoc(dt, root._chay);
       root.querySelector(".led").classList.toggle("phat", now - S.tx < 180);
       tVe += dt;
       if (tVe > 0.5){
@@ -1761,6 +1780,7 @@ export default function (component){
   const moi = !root._D || root._D.reset !== D.reset;
   root._D = D;
   root.classList.toggle("sang", D.nen === "trang");
+  if (root._KG) root._KG.doiNen();
   if (moi || !root._S) root._S = trangThaiDau(D);
   veSoDo(root);
   veMach(root);

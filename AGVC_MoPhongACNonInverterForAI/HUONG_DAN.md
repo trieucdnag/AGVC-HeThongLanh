@@ -24,6 +24,7 @@ máy điều hòa `AGVC_ChanDoanAC_MLP` (ESP32 + PZEM-004T v3 + 3 × DS18B20), m
 | 4 cảm biến của bộ chẩn đoán | – | **T gió hồi, T gió cấp, T dàn lạnh, công suất PZEM, ΔT gió, ΔT/P** ở cả hai chế độ |
 | Thẻ Dấu hiệu nhận biết sự cố | Bảng mũi tên cố định | **Tính trực tiếp** 9 nguyên nhân ở s = 1 tại điều kiện vận hành đang đặt |
 | Chế độ kiểm tra (sự cố ngẫu nhiên) | Có | **Bỏ** – giáo viên chọn tình trạng trực tiếp |
+| Không gian điều hòa | – | **🏠 Luồng gió, nhiệt độ trong phòng** theo hoạt động của máy (mô hình lấy từ app Mô phỏng tính nhiệt lượng) |
 | Thanh bên | Cấu hình, kịch bản, điều kiện vận hành | **Bỏ** – mọi cài đặt trên trang chính; nút ☀️ Sáng / 🌙 Tối dưới tên tác giả |
 
 ## Danh mục tình trạng (đầu ra MLP-1)
@@ -61,6 +62,33 @@ OLP, tụ điện. Chế độ Auto / Manual, sơ đồ cấp nguồn cục lạ
 Mô phỏng lại **lần kiểm tra chuẩn** của bộ chẩn đoán: remote COOL, 18 °C, quạt cao, tua nhanh 30 phút, đọc nhóm «AI ·» sau phút 20
 (máy nén chạy liên tục vì phòng chưa đạt 18 °C). Khi phòng đã đạt nhiệt độ đặt, máy mono đóng – ngắt theo thermostat nên các cảm biến
 dao động theo chu kỳ.
+
+### 🏠 Không gian điều hòa
+
+Nút **🏠 Không gian điều hòa** cạnh *Sơ đồ hệ thống lạnh*, *Sơ đồ cấp nguồn* thay sơ đồ bằng **mặt cắt đứng căn phòng** đang được điều hòa;
+remote, board mạch, bảng chỉ số vẫn hoạt động bình thường.
+
+![](hinh/khong_gian_dieu_hoa.png)
+
+- **Mô hình dòng khí** lấy từ app [`AGVC_MoPhongTinhNhietLuong`](../AGVC_MoPhongTinhNhietLuong): Navier–Stokes không nén 2D, lưới so le 5 cm,
+  *stable fluids*, áp suất giải bằng gradient liên hợp, lực nổi Boussinesq; dàn lạnh treo tường ở tường đầu phòng, gió hồi qua mặt trên;
+  phòng theo mô hình phòng của chế độ Auto (16 m² → dài 4,5 m, cao 3 m), một người làm việc và bàn máy tính (vật cản + nguồn nhiệt).
+- **Máy điều khiển luồng gió:** lưu lượng theo tốc độ quạt dàn lạnh (L – M – H – Turbo, Auto) và sự cố quạt dàn lạnh yếu, dàn lạnh bẩn;
+  nhiệt độ gió cấp lấy từ mô phỏng máy – máy nén nghỉ theo thermostat thì gió cấp gần bằng nhiệt độ phòng; SWING đảo cánh 5 – 60°,
+  tắt đảo gió cánh đứng ở 25°; tắt máy thì không còn luồng gió, chỉ còn đối lưu tự nhiên.
+- **Nguồn nhiệt đặt đúng chỗ** theo tải của mô hình phòng: tường bao (65 % tải kết cấu) và mái – trần (35 %) – không khí sát mặt kết cấu
+  hồi phục về nhiệt độ bề mặt trong; người, thiết bị (luồng khí nóng bốc lên); nắng (khi bật). Mũi tên đỏ chuyển động kèm công suất kW;
+  ban đêm ngoài trời mát hơn phòng thì mũi tên đổi màu xanh, chiều ra ngoài.
+- **Nhiệt độ trung bình phòng bám theo mô phỏng chính** (mô hình phòng 2 nút nhiệt); mô hình 2D cho **phân bố** nhiệt độ, vận tốc trong phòng.
+  Luồng gió chạy theo thời gian thực, không tua nhanh theo tốc độ mô phỏng.
+- **Hiển thị:** nền nhiệt độ (12 – 36 °C) / vận tốc (0 – 3 m/s) / không màu, hạt gió, luồng nhiệt, nhãn, khung vùng làm việc;
+  **bấm vào phòng để thả khói thử**, rê chuột đọc nhiệt độ – vận tốc tại điểm.
+- **Số đo:** trạng thái máy, quạt, nhiệt độ phòng, gió cấp, nhiệt độ TB và vận tốc TB vùng làm việc (0,1 – 1,8 m, cách tường 0,5 m),
+  % diện tích gió lùa (v > 0,25 m/s), ΔT đầu – cổ chân (1,1 m – 0,1 m), tải nhiệt vào phòng, năng suất lạnh hiện đang cấp;
+  tô đỏ khi vượt khuyến nghị tiện nghi ASHRAE 55 hoặc máy không đủ năng suất.
+
+Gợi ý: so sánh quạt Cao và Thấp (gió cấp lạnh hơn, luồng rơi gần máy); bật – tắt SWING; chọn *Thiếu gió dàn lạnh* (quạt yếu 60 %) –
+luồng gió không tới cuối phòng; quan sát lúc máy nén nghỉ theo thermostat – gió cấp ấm lên, phòng phân tầng nhiệt.
 
 **📊 Trạng thái xác lập** (nút 📌 Phân tích trạng thái này): khung *🎛️ Điều kiện vận hành* (gió hồi, ngoài trời, tốc độ quạt dàn lạnh);
 hàng *Cảm biến của bộ chẩn đoán AI* có chênh lệch so với máy chuẩn; thẻ **🔍 Dấu hiệu nhận biết sự cố** tính trực tiếp 9 nguyên nhân
@@ -118,6 +146,7 @@ core/giao_dien_su_co.py Khung «Tình trạng máy» trên trang chính (tình t
 core/mo_hinh.py         Mô hình máy mono ống mao (CoolProp + scipy); thêm TinhTrang.quan_gio, kết quả t_gio_vao_dn
 core/giao_dien.py       Dữ liệu gửi cho component (thêm quan_gio)
 core/mono_template.html Component thời gian thực: remote, board mạch, sơ đồ, mạch điện, đồ thị, chỉ số «AI ·», gió vào dàn nóng
+core/khong_gian.js      🏠 Không gian điều hòa: dòng khí 2D trong phòng (lấy từ AGVC_MoPhongTinhNhietLuong), ghép vào component
 core/tinh_chat.py       Giữ như app gốc
 ```
 

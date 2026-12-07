@@ -254,7 +254,8 @@ if not XAC_LAP:
                "quạt dàn nóng 1 tốc độ chạy cùng máy nén; quạt dàn lạnh 3 tốc độ (L – M – H, Auto, Turbo); tiết lưu bằng ống mao. "
                "Đổi tình trạng máy ở khung cài đặt phía trên khi máy đang chạy để quan sát phản ứng của hệ thống; bảng chỉ số có "
                "4 cảm biến của bộ chẩn đoán AI (nhóm «AI ·»). Chọn **Chế độ Manual – Đặt điều kiện vận hành** trên thanh công cụ của "
-               "mô phỏng để tự đặt nhiệt độ ngoài trời và nhiệt độ gió vào dàn lạnh (giữ cố định).")
+               "mô phỏng để tự đặt nhiệt độ ngoài trời và nhiệt độ gió vào dàn lạnh (giữ cố định). Nút **🏠 Không gian điều hòa** "
+               "phía trên sơ đồ: luồng gió, nhiệt độ trong phòng theo hoạt động thực tế của máy (mô hình lấy từ app Mô phỏng tính nhiệt lượng).")
     MONO(key="mono", data=gd_tg.du_lieu(may, luoi, phong, gia_tri, ss.vi_sai, False, nen, don_vi, ss.reset, luoi_tay),
          on_chup_change=xu_ly_chup, on_tay_change=xu_ly_tay)
     with st.expander("ℹ️ Board mạch điều khiển", expanded=False):
@@ -622,6 +623,8 @@ môi chất hạ áp, lạnh** (cần bọc cách nhiệt cả hai ống).
 K tỉ lệ nghịch √(chiều dài) và giảm theo mức nghẹt.
 
 **Danh mục hư hỏng (giống app MophongACInverterforAI, dự án AI chẩn đoán AGVC_ChanDoanAC_MLP):** 6 tình trạng – 4 nhóm triệu chứng; mỗi nguyên nhân có mức độ s ∈ [0, 1], giá trị thông số nội suy tuyến tính giữa các mức (x = s·(n − 1)). Thiếu gas 100 → 50 % · nghẹt tiết lưu (ống mao, phin lọc) 0 → 80 % · dàn lạnh bẩn 0 → 80 % · quạt dàn lạnh 100 → 60 % · dàn nóng bẩn 0 → 80 % · quạt dàn nóng 100 → 40 % · quẩn gió nóng 0 → {sa.DT_QUAN_GIO:.0f} K · dư gas 100 → 120 %. Bỏ các hư hỏng ngoài phạm vi chẩn đoán của app gốc: máy nén suy giảm, ống mao sai chiều dài, tụ máy nén hỏng.
+
+**🏠 Không gian điều hòa** (chế độ theo thời gian): mô hình dòng khí 2D mặt cắt đứng lấy từ app Mô phỏng tính nhiệt lượng – Navier–Stokes không nén, lưới 5 cm, lực nổi Boussinesq, dàn lạnh treo tường. Lưu lượng, nhiệt độ gió cấp, đảo gió lấy từ máy (quạt L – M – H – Turbo, quạt yếu, dàn lạnh bẩn, máy nén chạy – nghỉ); nguồn nhiệt theo tải của mô hình phòng (tường bao, mái – trần, người, thiết bị); nhiệt độ trung bình phòng bám theo mô phỏng chính. Số đo vùng làm việc: nhiệt độ, vận tốc, gió lùa, ΔT đầu – cổ chân (ASHRAE 55).
 
 **Quẩn gió nóng:** một phần gió nóng thổi ra bị hút ngược vào dàn nóng (dàn nóng sát tường, bị che chắn, các dàn nóng thổi vào nhau). Máy mono chạy hết công suất hoặc dừng, nên khi máy nén chạy gió vào dàn nóng = ngoài trời + ΔT; máy nén dừng thì gió vào bằng ngoài trời. Phụ tải nhiệt của phòng vẫn theo nhiệt độ ngoài trời thật.
 

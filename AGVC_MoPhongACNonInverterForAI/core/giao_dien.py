@@ -17,6 +17,8 @@ from .tinh_chat import he_so, vom_bao_hoa
 _TPL = (Path(__file__).parent / "mono_template.html").read_text(encoding="utf-8")
 CSS = re.search(r"<style>(.*?)</style>", _TPL, re.S).group(1)
 JS = re.search(r"<script>(.*?)</script>", _TPL, re.S).group(1)
+# 🏠 Không gian điều hòa: luồng gió, nhiệt độ trong phòng (CFD 2D lấy từ app AGVC_MoPhongTinhNhietLuong)
+JS += "\n" + (Path(__file__).parent / "khong_gian.js").read_text(encoding="utf-8")
 
 THANG_DONG_HO = {"R32": (350, 800), "R410A": (350, 800), "R22": (150, 500)}   # psi
 THANG_BAR = {"R32": 45, "R410A": 45, "R22": 30}
@@ -36,7 +38,7 @@ def thong_so_phong(dien_tich: float, so_nguoi: int, cach_nhiet: str, nang: bool,
     A = dien_tich
     V = A * 3.0
     return dict(
-        UA=A * CACH_NHIET[cach_nhiet], UA_m=A * 0.010, C_a=V * 1.2 * 1.005 * 5, C_m=A * 40.0,
+        dien_tich=float(A), so_nguoi=int(so_nguoi), UA=A * CACH_NHIET[cach_nhiet], UA_m=A * 0.010, C_a=V * 1.2 * 1.005 * 5, C_m=A * 40.0,
         q_trong=0.075 * so_nguoi + 0.10, q_nang=0.020 * A if nang else 0.0,
         M_am=V * 1.2 * 3, g_am=so_nguoi * 0.055 / 2450 + 5e-6, m_inf=V * 1.2 * 1.0 / 3600,
         w_ngoai=w_bao_hoa(tn_max - 3) * 0.62, tn_max=tn_max, bien_thien=bool(bien_thien), bien_do=8.0,
