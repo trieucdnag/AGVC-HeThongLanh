@@ -670,11 +670,12 @@ môi chất hạ áp, lạnh** (cần bọc cách nhiệt cả hai ống).
    làm gió tụt nhanh): lưới lọc bẩn 50 % còn 71 %, 80 % còn 42 %, 100 % còn 15 %; dàn lạnh bẩn 50 % còn 76 %, 100 % còn 30 % (thêm
    hệ số truyền nhiệt giảm 40 % do lớp bụi); lồng sóc bẩn 50 % còn 74 %, 100 % còn 30 %; quạt yếu: gió tỉ lệ tốc độ quạt, điện năng
    quạt ∝ tốc độ³ (gió nghẽn ở cùng tốc độ thì quạt tốn ít điện hơn).
-   **Nguyên nhân dàn lạnh bám tuyết, đóng băng** (kiểm tra trên mô hình máy 12.000 BTU/h): thiếu gió dàn lạnh – lưới lọc, dàn lạnh,
-   lồng sóc bẩn, quạt dàn lạnh yếu (mức 60 – 80 %: đóng băng khi tải nhỏ – đêm mát, đặt 16 °C; bẩn 100 % hoặc quạt còn 20 % tốc độ:
-   đóng băng cả khi trời nắng 35 °C); thiếu gas (thiếu 25 %: đóng băng khi trời mát, thiếu 35 %: cả khi trời nắng); nghẹt ống mao,
-   phin lọc (từ 40 %); vận hành – đặt nhiệt độ quá thấp, quạt thấp, đêm mát, phòng nhỏ (máy tốt cũng đóng băng sau ≈ 1,5 giờ ở
-   26 °C ngoài trời, đặt 16 °C, quạt thấp). Không gây đóng băng: dàn nóng bẩn, quạt dàn nóng yếu – hỏng (áp cao, OLP ngắt), dư gas.
+   **Nguyên nhân dàn lạnh bám tuyết, đóng băng** (kiểm tra trên mô hình máy R32 12.000 BTU/h): thiếu gió dàn lạnh – lưới lọc, dàn lạnh,
+   lồng sóc bẩn 60 – 80 %, quạt dàn lạnh còn 40 – 60 % tốc độ: đóng băng khi tải nhỏ (đêm mát 24 – 26 °C, đặt 16 °C); lưới lọc, dàn
+   lạnh bẩn 100 % hoặc quạt còn 20 % tốc độ: đóng băng cả khi trời nắng 35 °C (lồng sóc bẩn 100 %: chỉ khi trời mát); thiếu gas
+   (thiếu 25 %: đóng băng khi trời mát, thiếu 35 %: cả khi trời nắng); nghẹt ống mao, phin lọc (40 %: bám tuyết, từ 60 %: đóng băng
+   cả khi trời nắng); vận hành – đặt nhiệt độ quá thấp, quạt thấp, đêm mát, phòng nhỏ (máy tốt cũng đóng băng sau ≈ 1,5 giờ ở 26 °C
+   ngoài trời, đặt 16 °C, quạt thấp). Không gây đóng băng: dàn nóng bẩn, quạt dàn nóng yếu – hỏng (áp cao, OLP ngắt), dư gas.
    Chế độ Auto: phòng {PHONG_MD['dien_tich']} m², {PHONG_MD['so_nguoi']} người, cách nhiệt trung bình, ngoài trời {fmt(PHONG_MD['tn_max'])} °C;
    nhiệt độ gió vào dàn nóng chỉnh trên thanh công cụ (chỉ dàn nóng nhận, tải nhiệt phòng vẫn theo ngoài trời);
    Chế độ Manual: nhiệt độ gió vào dàn nóng và gió vào dàn lạnh giữ cố định theo giá trị đặt.
