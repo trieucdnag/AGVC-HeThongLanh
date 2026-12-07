@@ -44,18 +44,53 @@ bổ sung tình trạng 6 **Tụ máy nén yếu, hỏng** (nhóm *Lỗi điện
 | 6 | Tụ máy nén yếu, hỏng | Điện dung tụ máy nén mất 10 → 20 → 30 → 40 % (s = 0,2 – 0,8), s = 1: hỏng – hở mạch | Lỗi điện máy nén |
 
 Tình trạng 6 bổ sung cho app này (MLP-1 của dự án hiện có 6 đầu ra 0 – 5). **Tụ yếu:** động cơ PSC mất điện dung cuộn đề – hiệu suất
-động cơ, hệ số công suất giảm; máy R32 12.000 BTU/h ở 27/35 °C mất 40 % điện dung: dòng 5,2 → 6,1 A (+18 %), công suất +6 %, đầu đẩy
+động cơ, hệ số công suất giảm; máy R32 12.000 BTU/h ở 27/35 °C mất 40 % điện dung: dòng máy nén 4,7 → 5,6 A (+18 %), công suất +6 %, đầu đẩy
 +2 K, nhiệt độ, áp suất gần như máy chuẩn; OLP nóng hơn, dễ ngắt khi tải nặng. **Tụ hỏng:** máy nén kêu ù không quay, dòng khóa rôto
 ≈ 5,5 × định mức vài chục giây thì OLP ngắt, nguội vài phút đóng lại – lặp lại; quạt hai dàn vẫn chạy, ΔT gió ≈ 0. Trang trạng thái
 xác lập báo không có trạng thái xác lập, chỉ hiện 4 cảm biến (công suất trung bình theo chu kỳ, xung khi kêu ù).
 
 Mức độ s nội suy tuyến tính giữa các mức: x = s·(n − 1), như app Inverter ForAI và dự án chẩn đoán. Ba nguyên nhân của
 *Giải nhiệt dàn nóng kém* ở s = 1 có tác động gần bằng nhau: ở phòng 26 °C, ngoài trời 35 °C, quạt cao, máy R32 12.000 BTU/h
-tk tăng từ 46,8 °C lên 54,8 °C (dàn nóng bẩn 80 %), 58,8 °C (quạt 40 %), 58,6 °C (quẩn gió 12 K).
+tk tăng từ 46,8 °C lên 54,4 °C (dàn nóng bẩn 80 %), 58,0 °C (quạt 40 %), 58,2 °C (quẩn gió 12 K).
 
 **Quẩn gió nóng:** máy mono chạy hết công suất hoặc dừng, nên khi máy nén chạy gió vào dàn nóng = ngoài trời + ΔT; máy nén dừng thì
 gió vào bằng ngoài trời. Mô hình xác lập dùng nhiệt độ này cho dàn ngưng; sơ đồ hiển thị «Gió vào …» ở dàn ngưng, bảng chỉ số có
 «Gió vào dàn nóng». Dàn nóng Non-Inverter không có board mạch, không có cảm biến; phụ tải nhiệt của phòng vẫn theo ngoài trời thật.
+
+## Hiệu chỉnh mô hình, tài liệu tham khảo (12/2026)
+
+Mô hình xác lập là mô hình bán thực nghiệm (cân bằng lưu lượng máy nén – ống mao, ε-NTU hai dàn, tính chất môi chất CoolProp),
+hiệu chỉnh ở điểm định mức to 8 °C, tk 47 °C, SH 6 K, SC 5 K, phòng 27 °C, ngoài trời 35 °C. Tháng 12/2026 hiệu chỉnh lại theo số liệu
+công bố: hiệu suất máy nén theo tỉ số nén, ống mao phụ thuộc chủ yếu độ quá lạnh, phân bố gas giữa hai dàn, dàn lạnh ướt (ẩn nhiệt
+theo nhiệt độ dàn), lưu lượng gió dàn lạnh 0,055 m³/s cho 1 kW.
+
+| Đại lượng (R32 12.000 BTU/h, 27/35 °C) | Trước | Sau hiệu chỉnh | Số liệu đối chiếu |
+|---|---|---|---|
+| Công suất điện cả máy · EER | 1,15 kW · 3,05 | 1,06 kW · 3,32 | Panasonic CS-PN12WKH: 1,07 kW · 3,29 |
+| Dòng điện cả máy | ≈ 5,45 A | ≈ 5,0 A | 4,8 A (230 V) |
+| Gió dàn lạnh | 760 m³/h | 696 m³/h | 11,3 – 11,6 m³/ph |
+| Năng suất / điện cả máy theo 1 K ngoài trời | −0,40 % / +2,0 % | −0,65 % / +1,6 % | −0,9 % / +1,4 % (máy R32 2,64 kW) |
+| Áp hút / áp đẩy theo 1 K ngoài trời | +0,071 / +0,62 bar | +0,055 / +0,61 bar | +0,060 / +0,53 bar |
+| Thiếu gas 20 %: năng suất | −8,5 % | −18 % | −22 % (máy ống mao) |
+| Dư gas 20 %: năng suất · COP | +5 % · 0 % | ≈ 0 % · −14 % | −3 … −12 % · EER ≈ −12 % |
+
+Còn lệch: năng suất giảm theo nhiệt độ ngoài trời vẫn chậm hơn số đo (−0,65 so với −0,9 %/K), nhiệt độ đầu đẩy tăng nhanh hơn
+(+1,4 so với +1,0 K/K). Hệ số tụ máy nén, dòng khóa rôto 5,5 × định mức, OLP ngắt 115 °C / đóng 70 °C là ước lượng. Mô phỏng vận
+hành (dòng khí 2D, không mô hình rối) chỉ đúng định tính. Thiếu gas nặng (s = 1, 50 %) cho to ≈ −13 °C: dàn lạnh đóng tuyết, bo mạch
+chống đóng băng ngắt máy nén – đúng hiện tượng thực tế khi thiếu gas nặng.
+
+**Tài liệu:**
+- Bell I. H. và cs. (2014), *Pure and pseudo-pure fluid thermophysical property evaluation and the open-source thermophysical property library CoolProp*, Ind. Eng. Chem. Res. 53(6).
+- Incropera F. P. và cs., *Fundamentals of Heat and Mass Transfer* – phương pháp ε-NTU.
+- Choi J., Kim Y., Kim H. Y. (2003), *A generalized correlation for refrigerant mass flow rate through adiabatic capillary tubes*, Int. J. Refrigeration 26.
+- Setyawan A. và cs., *Evaluation of split-type air conditioner performance under constant outdoor moisture content and varied dry-bulb temperature*, IIETA (máy R32 2,64 kW).
+- Farzad M., O'Neal D. L. (1988), *An evaluation of improper refrigerant charge on the performance of a split system air conditioner with capillary tube expansion*, ESL-TR-88/07-01, Texas A&M.
+- Du Z., Domanski P. A., Payne W. V. (2016), *Effect of common faults on the performance of different types of vapor compression systems*, Applied Thermal Engineering 98: 61–72.
+- Kim M., Payne W. V., Domanski P. A. (2006), *Performance of a residential heat pump operating in the cooling mode with single faults imposed*, NISTIR 7350.
+- Thông số kỹ thuật Panasonic CS/CU-PN12WKH-1, CS/CU-N12VKH (Non-Inverter R32 12.000 BTU/h); Daikin FTKF35ZVMV, FTHF35XVMV (lưu lượng gió).
+- ANSI/ASHRAE Standard 55 – chênh nhiệt độ đầu – cổ chân 3 °C (ngồi), 4 °C (đứng); Liu S. và cs. (2017), gió lùa cổ chân, Indoor Air 27(4).
+- Stam J. (1999), *Stable Fluids*, SIGGRAPH – mô hình dòng khí của Mô phỏng vận hành.
+- ACHR News – tụ ngâm yếu làm tăng dòng, nhiệt độ động cơ, giảm hệ số công suất; dung sai tụ ngâm ±6 %.
 
 ## Sử dụng
 

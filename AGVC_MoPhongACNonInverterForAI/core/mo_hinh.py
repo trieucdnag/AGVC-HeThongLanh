@@ -17,6 +17,9 @@ nhiệt thay đổi mạnh theo tải: phòng nóng (tải lớn) – dàn lạn
 với lượng gas nạp.
 Các hệ số được hiệu chỉnh tại điểm định mức (Te = 8 °C, Tc = 47 °C, SH = 6 K, SC = 5 K, phòng 27 °C,
 ngoài trời 35 °C, quạt dàn lạnh tốc độ cao). Mô hình phục vụ giảng dạy: đúng xu hướng, gần đúng về trị số.
+Hiệu chỉnh 12/2026 theo số liệu công bố (xem HUONG_DAN.md): Panasonic CS-PN12WKH (1,07 kW, EER 3,29, gió 11,6 m³/ph),
+Setyawan và cs. (máy R32: −0,9 %/K năng suất, +1,4 %/K điện năng theo ngoài trời), Farzad & O'Neal 1988 (máy ống mao:
+thiếu 20 % gas → năng suất −22 %; dư 20 % → EER ≈ −12 %).
 """
 from __future__ import annotations
 
@@ -36,11 +39,20 @@ TE_DM, TC_DM, SH_DM, SC_DM = 8.0, 47.0, 6.0, 5.0
 T_PHONG_DM, T_NGOAI_DM = 27.0, 35.0
 VONG_QUAY = 2880 / 60          # vòng/s – động cơ 2 cực, lưới 50 Hz
 U_NGUON, COS_PHI, ETA_DC = 220.0, 0.93, 0.86
-K_GAS_DAN_LANH = 0.45
+K_GAS_DAN_LANH = 0.12           # gas dồn về dàn lạnh khi dàn lạnh ngập lỏng (hiệu chỉnh: thiếu 20 % gas → Qo ≈ −18 %)
+SC_DOC, X3_DOC = 45.0, 0.8       # K độ quá lạnh / đơn vị lượng gas ở dàn ngưng; độ khô vào ống mao khi thiếu
+NGAP_K, NGAP_MAX = 16.0, 0.5     # dàn ngưng ngập lỏng: UA giảm (SC − 5)/NGAP_K, tối đa NGAP_MAX (dư 20 % gas → COP ≈ −14 %)
+MAO_MU, MAO_SC = 0.15, 0.012     # ống mao (dòng tới hạn): m ∝ √ρ3 · Pk^MAO_MU · (1 + MAO_SC·SC) – phụ thuộc chủ yếu độ quá lạnh
+EV_A, EV_B = 1.11, 0.075         # hiệu suất thể tích máy nén rôto ηv = EV_A − EV_B·PR (0,90 ở PR 2,8; 0,81 ở PR 4)
+EIS_0, EIS_D, EIS_P = 0.80, 0.03, 3.3    # hiệu suất nén đoạn nhiệt ηis = EIS_0 − EIS_D·(PR − EIS_P)² (0,79 ở PR 2,8)
+W_KHONG_TAI = 0.012              # tổn thất không tải động cơ, cơ khí (phần của Qo định mức)
 K_AM = 3.0
 HO_VAN_RO, HO_VAN_MON = 0.30, 0.30
-TON_THAT_VO = 0.12
-SHR = 0.75
+TON_THAT_VO = 0.06               # phần nhiệt nén tỏa qua vỏ máy nén
+SHR = 0.75                       # hệ số nhiệt hiện ở điểm định mức
+RH_PHONG = 0.47                  # độ ẩm gió hồi giả định cho bảng xác lập: 27 °C khô / 19 °C ướt (ISO 5151 T1) ≈ 47 %
+DT_ADP = 3.0                     # K: nhiệt độ điểm sương thiết bị (bề mặt dàn) cao hơn to
+V_LANH_KW, V_NONG_KW = 0.055, 0.140   # m³/s gió dàn lạnh, dàn nóng trên 1 kW năng suất lạnh định mức
 CP_KK, RHO_KK = 1.005, 1.18
 # Quạt dàn lạnh 3 tốc độ (đầu dây động cơ L – M – H) và chế độ Turbo (Powerful)
 QUAT_LANH = {"thap": 0.70, "vua": 0.85, "cao": 1.00, "turbo": 1.12}
@@ -79,6 +91,12 @@ def _phi(u: float) -> float:
 
 def _s_tu_u(u: float, dT: float) -> float:
     return u * dT if u >= 0 else u * 25.0
+
+
+def _w_bh(T: float) -> float:
+    """Độ chứa hơi bão hòa (kg/kg) ở áp suất khí quyển – công thức Magnus."""
+    ps = 610.94 * math.exp(17.625 * T / (T + 243.04))
+    return 0.622 * ps / (101325 - ps)
 
 
 def _eps(UA: float, C: float) -> float:
@@ -121,8 +139,8 @@ class MayMono:
         mc = self.mc
         PR = mc.p_sat(Tc) / mc.p_sat(Te)
         lam = HO_VAN_RO * yeu
-        eta_v = max(0.2, 0.98 - 0.03 * PR) * (1 - HO_VAN_MON * yeu)
-        eta_is = max(0.45, 0.72 - 0.008 * (PR - 2.8) ** 2) * (1 - 0.12 * yeu)
+        eta_v = max(0.2, min(0.98, EV_A - EV_B * PR)) * (1 - HO_VAN_MON * yeu)
+        eta_is = max(0.45, EIS_0 - EIS_D * (PR - EIS_P) ** 2) * (1 - 0.12 * yeu)
 
         def nen(h_vao):
             t_vao = Te + max(0.0, (h_vao - mc.h_v(Te)) / mc.cp_hut(Te))
@@ -147,7 +165,7 @@ class MayMono:
     def _ong_mao(self, Tc, Te, SC, x3, rho3):
         """Lưu lượng qua ống mao (dòng tới hạn): phụ thuộc áp suất vào, độ quá lạnh; ít phụ thuộc áp suất ra."""
         Pc, Pe = self.mc.p_sat(Tc), self.mc.p_sat(Te)
-        return (self.K_mao * math.sqrt(rho3 * Pc) * (1 + 0.02 * SC) * (1 - 0.3 * Pe / Pc)
+        return (self.K_mao * math.sqrt(rho3) * Pc ** MAO_MU * (1 + MAO_SC * SC) * (1 - 0.3 * Pe / Pc)
                 * max(0.05, 1 - 1.2 * x3))
 
     # ---------------- hiệu chỉnh ----------------
@@ -162,13 +180,16 @@ class MayMono:
         self.Vd = m / m1
         Qk = m * (h2 - h3)
         self.T2_dm = mc.t_day(TC_DM, h2)
-        V_lanh = 0.060 * self.Qo_dm
+        V_lanh = V_LANH_KW * self.Qo_dm
         self.V_lanh = V_lanh
-        self.C_lanh = V_lanh * RHO_KK * CP_KK / SHR
+        self.C_kho = V_lanh * RHO_KK * CP_KK
+        self.C_lanh = self.C_kho / SHR
+        self.K_LAT = 1.0
+        self.K_LAT = (1 / SHR - 1) / self._am(TE_DM, T_PHONG_DM)
         eps = self.Qo_dm / (self.C_lanh * (T_PHONG_DM - TE_DM))
         UA2 = -math.log(1 - eps) * self.C_lanh
         self.UA_lanh = UA2 / (1 - _phi(SH_DM / (T_PHONG_DM - TE_DM)))
-        V_nong = 0.140 * self.Qo_dm
+        V_nong = V_NONG_KW * self.Qo_dm
         self.V_nong = V_nong
         self.C_nong = V_nong * RHO_KK * CP_KK
         eps = Qk / (self.C_nong * (TC_DM - T_NGOAI_DM))
@@ -179,27 +200,38 @@ class MayMono:
         self.I_dm = self.W_dm * 1000 / (U_NGUON * COS_PHI)
 
     def _cong_dien(self, m, h1, h2):
-        return m * (h2 - h1) / (1 - TON_THAT_VO) / ETA_DC + 0.012 * self.Qo_dm
+        return m * (h2 - h1) / (1 - TON_THAT_VO) / ETA_DC + W_KHONG_TAI * self.Qo_dm
+
+    def _am(self, Te: float, tp: float) -> float:
+        """Tỉ số ẩn nhiệt / hiện nhiệt của dàn lạnh ướt: Ql/Qs ∝ r·(w_gió − w_bh(t_ADP)) / (cp·(tp − t_ADP)), gió hồi giữ độ ẩm
+        RH_PHONG. Dàn lạnh ấm lên (to tăng) thì ẩn nhiệt giảm mạnh – năng suất lạnh tổng giảm theo."""
+        Ta = Te + DT_ADP
+        dw = max(0.0, RH_PHONG * _w_bh(tp) - _w_bh(Ta))
+        return min(0.8, self.K_LAT * 2501 * dw / (CP_KK * max(1.0, tp - Ta)))
+
+    def shr(self, Te: float, tp: float) -> float:
+        return 1.0 / (1.0 + self._am(Te, tp))
 
     # ---------------- giải trạng thái xác lập ----------------
     def giai(self, tp: float, tn: float, quat: float, tt: TinhTrang = TinhTrang(), z0=None) -> dict:
         """tp: nhiệt độ gió hồi; tn: ngoài trời; quat: tỉ lệ lưu lượng gió dàn lạnh (0,7 … 1,12)."""
         mc = self.mc
         c = tt.luong_gas / 100
-        c0 = 1 - 5 / 45
+        c0 = 1 - 5 / SC_DOC
         phi_dm = _phi(SH_DM / (T_PHONG_DM - TE_DM))
 
         def phan_bo_gas(u, x1):
             g = (1 - _phi(u)) / (1 - phi_dm) + K_AM * max(0.0, 1 - x1)
             c_hd = c - K_GAS_DAN_LANH * (g - 1)
-            SC = float(np.clip(5 + (c_hd - 1) * 45, 0, 22))
-            x3 = float(np.clip((c0 - c_hd) * 0.8, 0, 0.35))
+            SC = float(np.clip(5 + (c_hd - 1) * SC_DOC, 0, 22))
+            x3 = float(np.clip((c0 - c_hd) * X3_DOC, 0, 0.35))
             return (0.0 if x3 > 0 else SC), x3
 
         q_l = max(quat * tt.quat_lanh / 100, 0.03)
         q_n = max(tt.quat_nong / 100, 0.08)
         bl, bn = tt.ban_dan_lanh / 100, tt.ban_dan_nong / 100
-        C_l = self.C_lanh * q_l * (1 - 0.6 * bl)
+        C_kl = self.C_kho * q_l * (1 - 0.6 * bl)            # nhiệt dung gió dàn lạnh (nhiệt hiện)
+        C_l = C_kl / SHR
         UA_l = self.UA_lanh * q_l ** 0.6 * (1 - 0.5 * bl)
         C_n = self.C_nong * q_n * (1 - 0.3 * bn)
         UA_n0 = self.UA_nong * q_n ** 0.6 * (1 - 0.6 * bn)
@@ -210,7 +242,7 @@ class MayMono:
         tv = tn + tt.quan_gio
 
         def UA_nong(SC):
-            return UA_n0 * (1 - float(np.clip((SC - 5) / 35, 0, 0.6)))
+            return UA_n0 * (1 - float(np.clip((SC - 5) / NGAP_K, 0, NGAP_MAX)))
 
         def he(z):
             Te, Tc, u = z
@@ -221,7 +253,8 @@ class MayMono:
             m_c, h2 = self._may_nen(Te, Tc, h1, yeu)
             m_v = self._ong_mao(Tc, Te, SC, x3, self._rho3(Tc, x3)) * k_mao
             phi = _phi(u)
-            Qo_kk = _eps(UA_l * (1 - phi), C_l) * C_l * (tp - Te)
+            C_lt = C_kl / self.shr(Te, tp)                   # dàn ướt: gồm cả ẩn nhiệt
+            Qo_kk = _eps(UA_l * (1 - phi), C_lt) * C_lt * (tp - Te)
             Qk_kk = _eps(UA_nong(SC), C_n) * C_n * (Tc - tv)
             return [(m_c - m_v) / self.m_dm, (m_c * (h1 - h3) - Qo_kk) / self.Qo_dm,
                     (m_c * (h2 - h3) - Qk_kk) / self.Qo_dm]
@@ -267,7 +300,7 @@ class MayMono:
             Te=Te, Tc=Tc, SH=s, SC=SC if x3 == 0 else 0.0, x3=x3, x1=x1, x4=x4, m=m, Qo=Qo, Qk=Qk, W=W,
             I=W * 1000 / (U_NGUON * cos_phi), T2=T2, T1=Te + max(0.0, s), T3=Tc - (SC if x3 == 0 else 0.0),
             h1=h1, h2=h2, h3=h3, h4=h3, COP=Qo / W if W > 0 else 0.0,
-            t_cap=max(tp - Qo / C_l, Te + 0.5), t_nong_ra=min(tv + Qk / C_n, Tc - 0.5), t_gio_vao_dn=tv,
+            t_cap=max(tp - Qo * self.shr(Te, tp) / C_kl, Te + 0.5), shr=self.shr(Te, tp), t_nong_ra=min(tv + Qk / C_n, Tc - 0.5), t_gio_vao_dn=tv,
             phi=_phi(u), hoi_tu=bool(hoi_tu),
             vuot=bool((not hoi_tu) and Tc > hi[1] - 0.3), z=(float(Te), float(Tc), float(u)),
         )

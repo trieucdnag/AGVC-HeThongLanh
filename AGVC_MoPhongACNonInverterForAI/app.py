@@ -666,8 +666,31 @@ môi chất hạ áp, lạnh** (cần bọc cách nhiệt cả hai ống).
 **{fmt(may.Vd * 1e6)} cm³/vòng**, dòng điện định mức **{fmt(may.I_dm)} A**, công suất điện **{fmt(may.W_dm, 2)} kW**, lưu lượng gió dàn lạnh
 (cao) **{fmt(may.V_lanh * 3600, 0)} m³/h**.
 
-**Ống mao:** dòng chảy tới hạn – lưu lượng m = K·√(ρ·Pk)·(1 + 0,02·SC)·(1 − 0,3·Po/Pk), giảm mạnh khi môi chất vào ống có bọt hơi;
-K tỉ lệ nghịch √(chiều dài) và giảm theo mức nghẹt.
+**Ống mao:** dòng chảy tới hạn – lưu lượng m = K·√ρ₃·Pk^0,15·(1 + 0,012·SC)·(1 − 0,3·Po/Pk): phụ thuộc chủ yếu độ quá lạnh môi chất
+vào ống, ít phụ thuộc áp suất; giảm mạnh khi môi chất vào ống có bọt hơi; K tỉ lệ nghịch √(chiều dài) và giảm theo mức nghẹt.
+
+**Máy nén rôto:** hiệu suất thể tích ηv = 1,11 − 0,075·PR (0,90 ở tỉ số nén 2,8), hiệu suất nén đoạn nhiệt ηis = 0,80 − 0,03·(PR − 3,3)²;
+**dàn lạnh ướt:** tỉ số ẩn/hiện nhiệt tính theo độ chứa hơi của gió hồi (27 °C khô / 19 °C ướt ≈ 47 %) và điểm sương thiết bị to + 3 K –
+dàn lạnh ấm lên thì ẩn nhiệt giảm, năng suất lạnh tổng giảm theo.
+
+**Hiệu chỉnh, đối chiếu số liệu (12/2026), máy R32 12.000 BTU/h ở 27/35 °C:**
+
+| Đại lượng | Mô hình | Số liệu đối chiếu |
+|---|---|---|
+| Công suất điện cả máy, EER | 1,06 kW · 3,32 | Panasonic CS-PN12WKH (Non-Inverter R32): 1,07 kW · 3,29 |
+| Dòng điện cả máy | ≈ 5,0 A (220 V) | 4,8 A (230 V) |
+| Lưu lượng gió dàn lạnh | 696 m³/h | 11,3 – 11,6 m³/ph (680 – 700 m³/h) |
+| Mỗi 1 K ngoài trời: năng suất / điện cả máy | −0,65 % / +1,6 % | −0,9 % / +1,4 % (Setyawan và cs., máy R32 2,64 kW) |
+| Mỗi 1 K ngoài trời: áp hút / áp đẩy | +0,055 / +0,61 bar | +0,060 / +0,53 bar |
+| Nhiệt độ đầu đẩy, ngoài trời 36 °C (máy 9.000 BTU/h) | 94 °C | ≈ 97 °C |
+| Thiếu gas 20 % | năng suất −18 % | −22 % (Farzad & O'Neal 1988, máy ống mao) |
+| Dư gas 20 % | năng suất ≈ 0, COP −14 % | năng suất −3 … −12 %, EER ≈ −12 % |
+
+Tài liệu: CoolProp (Bell và cs., 2014) – tính chất môi chất; Incropera – ε-NTU; Choi, Kim & Kim (2003) – lưu lượng ống mao;
+Setyawan và cs. (IIETA) – máy R32 theo nhiệt độ ngoài trời; Farzad & O'Neal (1988, ESL-TR-88/07-01) – nạp gas máy ống mao;
+Du, Domanski & Payne (2016, Applied Thermal Engineering 98) – ảnh hưởng sự cố theo kiểu tiết lưu; thông số kỹ thuật Panasonic,
+Daikin; ASHRAE 55 – tiện nghi nhiệt; Stam (1999) – stable fluids. Hệ số tụ máy nén (dòng +18 % khi mất 40 % điện dung),
+dòng khóa rôto 5,5 × định mức, OLP ngắt 115 °C / đóng 70 °C là ước lượng, chưa đối chiếu số đo.
 
 **Danh mục hư hỏng (0 – 5 giống app MophongACInverterforAI, dự án AI chẩn đoán AGVC_ChanDoanAC_MLP; 6 – tụ máy nén bổ sung):** 7 tình trạng – 5 nhóm triệu chứng; mỗi nguyên nhân có mức độ s ∈ [0, 1], giá trị thông số nội suy tuyến tính giữa các mức (x = s·(n − 1)). Thiếu gas 100 → 50 % · nghẹt tiết lưu (ống mao, phin lọc) 0 → 80 % · dàn lạnh bẩn 0 → 80 % · quạt dàn lạnh 100 → 60 % · dàn nóng bẩn 0 → 80 % · quạt dàn nóng 100 → 40 % · quẩn gió nóng 0 → {sa.DT_QUAN_GIO:.0f} K · dư gas 100 → 120 % · tụ máy nén mất 10 → 40 % điện dung (tụ yếu: dòng điện tăng ≈ 18 % ở 40 %), s = 1 hỏng – hở mạch (máy nén kêu ù, không khởi động, OLP ngắt – đóng lặp lại). Bỏ các hư hỏng ngoài phạm vi chẩn đoán của app gốc: máy nén suy giảm, ống mao sai chiều dài.
 
