@@ -25,6 +25,7 @@ máy điều hòa `AGVC_ChanDoanAC_MLP` (ESP32 + PZEM-004T v3 + 3 × DS18B20), m
 | Thẻ Dấu hiệu nhận biết sự cố | Bảng mũi tên cố định | **Tính trực tiếp** 9 nguyên nhân ở s = 1 tại điều kiện vận hành đang đặt |
 | Chế độ kiểm tra (sự cố ngẫu nhiên) | Có | **Bỏ** – giáo viên chọn tình trạng trực tiếp |
 | Không gian điều hòa | – | **🏠 Luồng gió, nhiệt độ trong phòng** theo hoạt động của máy (mô hình lấy từ app Mô phỏng tính nhiệt lượng) |
+| Điểm đo nhiệt độ trên sơ đồ hệ thống | Đầu đẩy, tk ghi chữ | **Thẻ kẹp ống:** đường nén, ngưng tụ (giữa dàn ngưng), trước phin lọc; **gió hút vào dàn lạnh** ở miệng hồi |
 | Thanh bên | Cấu hình, kịch bản, điều kiện vận hành | **Bỏ** – mọi cài đặt trên trang chính; nút ☀️ Sáng / 🌙 Tối dưới tên tác giả |
 
 ## Danh mục tình trạng (đầu ra MLP-1)
@@ -57,7 +58,9 @@ App **không dùng thanh bên**: mọi cài đặt nằm trên trang chính.
 
 **⏱️ Mô phỏng theo thời gian** (mặc định): bật máy bằng remote; bảng chỉ số dưới sơ đồ có nhóm «AI ·» – 4 cảm biến của bộ chẩn đoán
 và 2 đặc trưng dẫn xuất, cùng «Gió vào dàn nóng». Mục *ℹ️ Board mạch điều khiển* tóm tắt thermostat, trễ 3 phút, DRY, chống đóng băng,
-OLP, tụ điện. Chế độ Auto / Manual, sơ đồ cấp nguồn cục lạnh / cục nóng, nhật ký, đồ thị diễn biến, lgP-h trực tiếp giữ như app gốc.
+OLP, tụ điện. **Sơ đồ hệ thống lạnh** có thêm thẻ nhiệt độ kẹp trên ống: *Đường nén* (ống đẩy máy nén → dàn ngưng, T2), *Ngưng tụ* (giữa dàn ngưng, tk), *Trước phin lọc* (đường lỏng ra dàn ngưng = tk − SC; còn bọt hơi thì ≈ tk) và *Gió hút vào* dàn lạnh; bảng chỉ số có các dòng tương ứng. Chế độ Auto / Manual, sơ đồ cấp nguồn cục lạnh / cục nóng, nhật ký, đồ thị diễn biến, lgP-h trực tiếp giữ như app gốc.
+
+![](hinh/so_do_diem_do_nhiet.png)
 
 Mô phỏng lại **lần kiểm tra chuẩn** của bộ chẩn đoán: remote COOL, 18 °C, quạt cao, tua nhanh 30 phút, đọc nhóm «AI ·» sau phút 20
 (máy nén chạy liên tục vì phòng chưa đạt 18 °C). Khi phòng đã đạt nhiệt độ đặt, máy mono đóng – ngắt theo thermostat nên các cảm biến
@@ -79,6 +82,7 @@ remote, board mạch, bảng chỉ số vẫn hoạt động bình thường.
 - **Nguồn nhiệt đặt đúng chỗ** theo tải của mô hình phòng: tường bao (65 % tải kết cấu) và mái – trần (35 %) – không khí sát mặt kết cấu
   hồi phục về nhiệt độ bề mặt trong; người, thiết bị (luồng khí nóng bốc lên); nắng (khi bật). Mũi tên đỏ chuyển động kèm công suất kW;
   ban đêm ngoài trời mát hơn phòng thì mũi tên đổi màu xanh, chiều ra ngoài.
+- **Nhiệt độ gió hút vào dàn lạnh** (gió hồi) ghi ngay tại miệng hồi phía trên dàn lạnh, cạnh nhãn *Gió cấp* ở cửa thổi – hiệu hai giá trị là ΔT gió qua dàn lạnh.
 - **Nhiệt độ trung bình phòng bám theo mô phỏng chính** (mô hình phòng 2 nút nhiệt); mô hình 2D cho **phân bố** nhiệt độ, vận tốc trong phòng.
   Luồng gió chạy theo thời gian thực, không tua nhanh theo tốc độ mô phỏng.
 - **Hiển thị:** nền nhiệt độ (12 – 36 °C) / vận tốc (0 – 3 m/s) / không màu, hạt gió, luồng nhiệt, nhãn, khung vùng làm việc;

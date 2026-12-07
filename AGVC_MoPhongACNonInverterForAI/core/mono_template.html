@@ -585,6 +585,16 @@ function veSoDo(root){
   R.tTk = chu(178, 108, "", {class:"tb", "text-anchor":"end"});
   R.tGN = chu(178, 124, "", {class:"nho", "text-anchor":"end", style:"fill:var(--gio-nong)"});
   R.tGV = chu(178, 140, "", {class:"nho", "text-anchor":"end"});
+  // điểm đo nhiệt độ kẹp trên ống: đường nén, giữa dàn ngưng (nhiệt độ ngưng tụ), đường lỏng trước phin lọc
+  function theDo(cx, cy, w, hai){
+    const g = el("g", {}, L("chu")), h = hai ? 30 : 18, st = {class:"nho", "text-anchor":"middle", style:"fill:var(--cam);font-weight:700"};
+    el("rect", {x:cx - w / 2, y:cy - h / 2, width:w, height:h, rx:8, fill:"var(--nen)", stroke:"var(--cam)", "stroke-width":1.4, opacity:.95}, g);
+    el("circle", {cx:cx - w / 2 + 8, cy, r:3, fill:"var(--cam)"}, g);
+    return {t:chu(cx + 5, cy + (hai ? -2 : 4), "", st, g), t2:hai ? chu(cx + 5, cy + 11, "", st, g) : null};
+  }
+  R.dNen = theDo(645, 214, 114);          // đường nén (ống đẩy từ máy nén lên dàn ngưng)
+  R.dNgung = theDo(375, 120, 110);        // giữa dàn ngưng – môi chất đang ngưng tụ
+  R.dPhin = theDo(124, 160, 96, true);    // đường lỏng ra dàn ngưng, trước phin lọc
   // ---------- dàn lạnh ----------
   chu(178, 480, "DÀN BAY HƠI", {class:"td", "text-anchor":"end"});
   R.tTo = chu(178, 496, "", {class:"tb", "text-anchor":"end"});
@@ -1405,8 +1415,12 @@ function capNhatSoDo(root, dtThuc){
   R.tGV.textContent = `Gió vào ${f1(S.tvao ?? S.tn)} °C`;
   R.tGN.textContent = S.qout && D.sc.quat_nong > 0 ? `Gió ra ${f1((S.tvao ?? S.tn) + (S.chay ? Math.max(0, d.Qo + d.W) / (C.c_nong * Math.max(.08, D.sc.quat_nong / 100)) : 0))} °C` : "";
   R.tTo.textContent = `to = ${f1(d.Te)} °C`;
-  R.tGH.textContent = `Gió hồi ${f1(S.Ta)} °C`;
-  R.tGH2.textContent = `RH ${f0(rh(S.Ta, S.w))} % · TH phòng`;
+  R.tGH.textContent = `Gió hút vào ${f1(S.Ta)} °C`;
+  R.tGH2.textContent = `gió hồi · RH ${f0(rh(S.Ta, S.w))} % · TH phòng`;
+  const t3 = d.Tc - (d.x3 > 0.002 ? 0 : d.SC);
+  R.dNen.t.textContent = `Đường nén ${f1(d.T2)} °C`;
+  R.dNgung.t.textContent = `Ngưng tụ ${f1(d.Tc)} °C`;
+  R.dPhin.t.textContent = "Trước phin lọc"; R.dPhin.t2.textContent = `${f1(t3)} °C`;
   R.tGC.textContent = qr > 0 ? `Gió cấp ${f1(S.Ts)} °C` : "";
   R.tGC2.textContent = qr > 0 ? `Δt = ${f1(S.Ta - S.Ts)} K` : "";
   R.tTHd.textContent = `TH dàn ${f1(S.Tcoil)} °C`;
@@ -1462,10 +1476,11 @@ function capNhatChiSo(root){
     ["Áp suất hút Po", fP(D, Pe)], ["Áp suất đẩy Pk", fP(D, Pc)],
     ["Độ quá nhiệt SH", S.chay ? (d.SH >= 0 ? f1(d.SH) + " K" : `ẩm x=${f2(d.x1)}`) : "–"],
     ["Độ quá lạnh SC", S.chay ? (d.x3 > 0.002 ? "≈ 0 (có bọt)" : f1(d.SC) + " K") : "–"],
-    ["Nhiệt độ đầu đẩy", f1(d.T2) + " °C"], ["Dòng máy nén", f1(d.I) + " A"],
-    ["Nhiệt độ bay hơi to", f1(d.Te) + " °C"], ["Nhiệt độ ngưng tk", f1(d.Tc) + " °C"],
+    ["Nhiệt độ đường nén", f1(d.T2) + " °C"], ["Dòng máy nén", f1(d.I) + " A"],
+    ["Nhiệt độ bay hơi to", f1(d.Te) + " °C"], ["Nhiệt độ ngưng tụ", f1(d.Tc) + " °C"],
+    ["Trước phin lọc", f1(d.Tc - (d.x3 > 0.002 ? 0 : d.SC)) + " °C"],
     ["Năng suất lạnh Qo", f2(d.Qo) + " kW"], ["Điện tiêu thụ", f2(S.Pdien || 0) + " kW"],
-    ["COP tức thời", S.chay && d.W > 0 ? f2(d.Qo / d.W) : "–"], ["Nhiệt độ phòng", f1(S.Ta) + " °C"],
+    ["COP tức thời", S.chay && d.W > 0 ? f2(d.Qo / d.W) : "–"], ["Gió hút vào dàn lạnh", f1(S.Ta) + " °C"],
     ["Độ ẩm phòng", f0(rh(S.Ta, S.w)) + " %"], ["Ngoài trời", f1(S.tn) + " °C"],
     ["Gió vào dàn nóng", f1(S.tvao ?? S.tn) + " °C"],
     ["Điện năng", f2(S.E) + " kWh"], ["Máy nén chạy", tyLe(S) ],
