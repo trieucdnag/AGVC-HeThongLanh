@@ -597,7 +597,6 @@ function veSoDo(root){
   chu(224, 426, "Gió hồi", {...GN, style:"fill:var(--gio-hoi);font-weight:700"}); R.tGH = chu(224, 442, "", GN);
   chu(224, 590, "Gió cấp", {...GN, style:"fill:var(--gio-lanh);font-weight:700"}); R.tGC = chu(224, 606, "", GN);
   R.tGC2 = chu(224, 621, "", {class:"nho", "text-anchor":"end"});
-  R.tGH2 = chu(616, 494, "", {class:"nho"});
   // khay nước ngưng + ống thoát
   el("path", {d:"M188,562 V572 H562 V562", fill:"none", stroke:"#868e96", "stroke-width":2});
   el("path", {d:"M190,570 H160 V684", fill:"none", stroke:"#868e96", "stroke-width":4, "stroke-linecap":"round"}, L("ong"));
@@ -607,7 +606,6 @@ function veSoDo(root){
   // cảm biến
   function camBien(x, y){ return el("rect", {x:x - 6, y:y - 4, width:12, height:8, rx:4, fill:"#212529", stroke:"var(--cam)", "stroke-width":1.4}); }
   camBien(556, 518); R.tTHd = chu(570, 522, "", {class:"nho", style:"fill:var(--cam);font-weight:700"});
-  camBien(604, 506); R.tTHp = chu(616, 510, "", {class:"nho", style:"fill:var(--cam);font-weight:700"});
   // quạt dàn lạnh lồng sóc
   el("circle", {cx:720, cy:600, r:30, fill:"var(--vo)", stroke:"#5c7084", "stroke-width":1.5});
   R.qL = el("g", {});
@@ -1412,7 +1410,6 @@ function capNhatSoDo(root, dtThuc){
   R.tGN.textContent = S.qout && D.sc.quat_nong > 0 ? `Gió ra ${f1((S.tvao ?? S.tn) + (S.chay ? Math.max(0, d.Qo + d.W) / (C.c_nong * Math.max(.08, D.sc.quat_nong / 100)) : 0))} °C` : "";
   R.tTo.textContent = `to = ${f1(d.Te)} °C`;
   R.tGH.textContent = `${f1(S.Ta)} °C`;
-  R.tGH2.textContent = `TH phòng · RH ${f0(rh(S.Ta, S.w))} %`;
   const t3 = d.Tc - (d.x3 > 0.002 ? 0 : d.SC);
   R.dNen.textContent = `${f1(d.T2)} °C`;
   R.dNgung.textContent = `${f1(d.Tc)} °C`;
@@ -1420,7 +1417,6 @@ function capNhatSoDo(root, dtThuc){
   R.tGC.textContent = qr > 0 ? `${f1(S.Ts)} °C` : "–";
   R.tGC2.textContent = qr > 0 ? `Δt = ${f1(S.Ta - S.Ts)} K` : "";
   R.tTHd.textContent = `TH dàn ${f1(S.Tcoil)} °C`;
-  R.tTHp.textContent = "";
   R.tTuyet.textContent = op > 0 ? "❄ Dàn lạnh đóng tuyết" : "";
   R.tMao.textContent = S.chay ? `vào ${f1(d.Tc - (d.x3 > 0.002 ? 0 : d.SC))} °C` : "";
   R.tMao2.textContent = S.chay ? `ra ${f1(d.Te)} °C` : "";
