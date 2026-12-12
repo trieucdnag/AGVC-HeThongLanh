@@ -97,7 +97,9 @@ class ThongSo:
     rm_sleep: bool = False        # remote: SLEEP – cài đặt hiệu lực +1 K, quạt thấp
     luong_gas: float = 100.0      # % lượng nạp định mức
     ban_dan_nong: float = 0.0     # % mức bẩn dàn nóng
-    ban_dan_lanh: float = 0.0     # % mức bẩn dàn lạnh / lọc gió
+    ban_dan_lanh: float = 0.0     # % mức bẩn dàn trao đổi nhiệt dàn lạnh (bụi, màng nhầy bám cánh: giảm gió + giảm truyền nhiệt)
+    ban_loc: float = 0.0          # % mức bẩn lưới lọc dàn lạnh (tăng trở lực gió)
+    ban_long_soc: float = 0.0     # % mức bẩn quạt lồng sóc (bụi bám cánh: quạt đủ vòng quay nhưng đẩy ít gió)
     nghet_tiet_luu: float = 0.0   # % mức nghẹt van tiết lưu / phin lọc
     may_nen_yeu: float = 0.0      # % suy giảm máy nén (hở van, mòn) – app cho AI không dùng (giữ để tương thích)
     quan_gio: float = 0.0         # K, quẩn gió nóng: gió vào dàn nóng nóng hơn ngoài trời (ở tần số tối đa)
@@ -196,6 +198,23 @@ def t_gio_vao_dn(ts, f: float) -> float:
     các dàn nóng thổi vào nhau, bị che chắn) – độ tăng tỉ lệ với nhiệt thải, ở đây lấy theo tần số máy nén.
     Cảm biến nhiệt độ ngoài trời của dàn nóng đặt ở cửa gió vào nên cũng đọc giá trị này."""
     return ts.t_ngoai + ts.quan_gio * min(1.0, max(f, 0.0) / F_MAX_AUTO)
+
+
+def _b(pct: float) -> float:
+    return min(max(pct / 100, 0.0), 1.0)
+
+
+def he_so_gio_lanh(ban_loc: float = 0.0, ban_dan: float = 0.0, ban_long_soc: float = 0.0) -> float:
+    """Tỉ lệ lưu lượng gió dàn lạnh còn lại (cùng tốc độ quạt) theo mức bẩn (%) của lưới lọc, dàn trao đổi nhiệt, quạt lồng sóc
+    (giống app MophongACNonInverterforAI). Quạt lồng sóc của dàn lạnh treo tường có đặc tính dốc: bẩn nhẹ giảm gió ít, bẩn
+    nặng làm gió tụt nhanh. Lưới lọc 50 % → 0,71 · 80 % → 0,42 · 100 % (bít gần kín) → 0,15; dàn lạnh 50 % → 0,76 ·
+    80 % → 0,53 · 100 % (bụi, màng nhầy bít khe cánh) → 0,30 (kèm giảm hệ số truyền nhiệt, xem HS_BAN_DAN_LANH);
+    lồng sóc 50 % → 0,74 · 80 % → 0,51 · 100 % → 0,30 (cánh bám bụi dày mất biên dạng, quạt vẫn đủ vòng quay)."""
+    a, b, c = _b(ban_loc), _b(ban_dan), _b(ban_long_soc)
+    return (1 - 0.5 * a - 0.35 * a * a * a) * (1 - 0.4 * b - 0.3 * b * b * b) * (1 - 0.45 * c - 0.25 * c * c * c)
+
+
+HS_BAN_DAN_LANH = 0.4      # bụi bám cánh dàn lạnh: hệ số truyền nhiệt × (1 − 0,4·mức bẩn) ngoài phần giảm theo lưu lượng gió
 
 
 def _eps(UA: float, C: float) -> float:
@@ -347,12 +366,13 @@ class HeThongLanh:
             x3 = float(np.clip((c0 - c_hd) * 0.8, 0, 0.35))
             return (0.0 if x3 > 0 else SC), x3
 
-        q_l = max(ts.quat_lanh / 100, 0.03)
+        # gió dàn lạnh: tốc độ quạt × hệ số bẩn lưới lọc, dàn trao đổi nhiệt, quạt lồng sóc (cùng tốc độ quạt)
+        q_l = max(ts.quat_lanh / 100 * he_so_gio_lanh(ts.ban_loc, ts.ban_dan_lanh, ts.ban_long_soc), 0.03)
         q_n = max(ts.quat_nong / 100, 0.08)
         bl = ts.ban_dan_lanh / 100
         bn = ts.ban_dan_nong / 100
-        C_l = self.C_lanh * q_l * (1 - 0.6 * bl)
-        UA_l = self.UA_lanh * q_l ** 0.6 * (1 - 0.5 * bl)
+        C_l = self.C_lanh * q_l
+        UA_l = self.UA_lanh * q_l ** 0.6 * (1 - HS_BAN_DAN_LANH * bl)
         C_n = self.C_nong * q_n * (1 - 0.3 * bn)
         UA_n0 = self.UA_nong * q_n ** 0.6 * (1 - 0.6 * bn)
 
@@ -770,7 +790,7 @@ class HeThongLanh:
 # --------------------------------------------------------------------------
 # Kịch bản sự cố: app cho AI dùng danh mục của dự án chẩn đoán – xem core/su_co_ai.py
 MAC_DINH_SU_CO = {
-    "luong_gas": 100.0, "ban_dan_nong": 0.0, "ban_dan_lanh": 0.0,
+    "luong_gas": 100.0, "ban_dan_nong": 0.0, "ban_dan_lanh": 0.0, "ban_loc": 0.0, "ban_long_soc": 0.0,
     "nghet_tiet_luu": 0.0, "may_nen_yeu": 0.0, "quat_nong": 100.0, "quat_lanh": 100.0, "eev_ket": 0.0,
     "quan_gio": 0.0,
 }

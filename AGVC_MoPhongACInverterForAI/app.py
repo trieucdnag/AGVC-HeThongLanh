@@ -20,7 +20,7 @@ from dataclasses import asdict, replace
 from core.mo_hinh import (HeThongLanh, ThongSo, P_ATM, MOI_CHAT,
                           XUNG_MAX, XUNG_CHET, XUNG_DM, XUNG_MIN_AUTO, XUNG_CHO, SH_DAT_MD, TD_DK_MD,
                           SH_MIN_TD, TD_BAO_VE, T_DAT_MD, DT_MAX, DT_TAT, F_MAX_ECO, F_MAX_DRY, QL_DRY, QUAT_RM, SLEEP_DT,
-                          F_MIN_AUTO, F_MAX_AUTO, do_mo_eev)
+                          F_MIN_AUTO, F_MAX_AUTO, do_mo_eev, he_so_gio_lanh)
 from core.so_do import tao_html
 from core.nhat_ky import ban_ghi, khoa_ban_ghi, giai_thich, xuat_txt, trang_thai, tom_tat_remote
 from core import remote as rm
@@ -421,17 +421,24 @@ if HT_AUTO:
     metric(h3[5], "Số xung EEV", kq.xung, kq_chuan.xung, "xung", 0)
 
 
-def cam_bien_ai(k, t_ql: float, t_qn: float) -> dict:
+def kg_cua(t) -> float:
+    """Tỉ lệ gió dàn lạnh còn lại (cùng tốc độ quạt) theo độ bẩn lưới lọc, dàn lạnh, lồng sóc của ThongSo t."""
+    return he_so_gio_lanh(t.ban_loc, t.ban_dan_lanh, t.ban_long_soc)
+
+
+def cam_bien_ai(k, t_ql: float, t_qn: float, kg: float = 1.0) -> dict:
     """4 cảm biến của bộ chẩn đoán AI ở trạng thái xác lập (cùng cách tính với mô phỏng theo thời gian):
-    T gió hồi = t phòng, T gió cấp, T dàn lạnh ≈ to + 1,5 K (DS18B20 kẹp ống giữa dàn), công suất PZEM = máy nén + 2 quạt DC + bo mạch."""
+    T gió hồi = t phòng, T gió cấp, T dàn lạnh ≈ to + 1,5 K (DS18B20 kẹp ống giữa dàn), công suất PZEM = máy nén + 2 quạt DC + bo mạch.
+    Quạt dàn lạnh: điện năng ∝ tốc độ³, gió nghẽn (bẩn) ở cùng tốc độ thì tốn ít điện hơn – × (0,6 + 0,4·kg)."""
     hs = cong_suat / 12000
-    P = (k.W if k.dang_chay else 0.0) + P_QUAT_NONG * hs * (t_qn / 100) ** 3 + P_QUAT_LANH * hs * (t_ql / 100) ** 3 + 0.015
+    P = ((k.W if k.dang_chay else 0.0) + P_QUAT_NONG * hs * (t_qn / 100) ** 3
+         + P_QUAT_LANH * hs * (t_ql / 100) ** 3 * (0.6 + 0.4 * kg) + 0.015)
     t_dan = k.Te + 1.5 if k.dang_chay else k.t_phong_tt
     return dict(hoi=k.t_phong_tt, cap=k.t_gio_lanh_ra, dan=t_dan, P=P * 1000, dT=k.t_phong_tt - k.t_gio_lanh_ra,
                 dTP=(k.t_phong_tt - k.t_gio_lanh_ra) / P if k.dang_chay and P > 0.15 else 0.0)
 
 
-ai = cam_bien_ai(kq, kq.quat_lanh_tt, kq.quat_nong_tt if kq.dang_chay else 0.0)
+ai = cam_bien_ai(kq, kq.quat_lanh_tt, kq.quat_nong_tt if kq.dang_chay else 0.0, kg_cua(ts))
 ai0 = cam_bien_ai(kq_chuan, kq_chuan.quat_lanh_tt, kq_chuan.quat_nong_tt if kq_chuan.dang_chay else 0.0)
 st.markdown("**Cảm biến của bộ chẩn đoán AI** (ESP32: 3 × DS18B20 + PZEM-004T)" +
             (f" · gió vào dàn nóng {fmt(kq.t_gio_vao_dn)} °C" if kq.dang_chay and kq.t_gio_vao_dn - ts.t_ngoai > 0.05 and not kt else ""))
@@ -680,7 +687,7 @@ with tab4:
                 _k = tinh_trang_thai(khoa(_tsx))
             except ValueError:
                 continue
-            _a = cam_bien_ai(_k, _k.quat_lanh_tt, _k.quat_nong_tt if _k.dang_chay else 0.0)
+            _a = cam_bien_ai(_k, _k.quat_lanh_tt, _k.quat_nong_tt if _k.dang_chay else 0.0, kg_cua(_tsx))
             _v = dict(Po=doi_ap(_k.Pe), Pk=doi_ap(_k.Pc), to=_k.Te, tk=_k.Tc, SH=_k.SH, SC=_k.SC, TD=_k.T_day, I=_k.I,
                       cap=_a["cap"], dan=_a["dan"], P=_a["P"], dT=_a["dT"], dTP=_a["dTP"])
             if _k0 is None:
@@ -699,7 +706,7 @@ with tab4:
                              "Nguyên nhân (s = 1)": B["ten"].split(" (")[0] if B else "–",
                              "Nhóm triệu chứng": sa.NHOM[L["nhom"]],
                              **{ten: _o(v[k], _k0[k], n, B is None) for k, ten, n in _cot}} for L, B, v in _hang])
-        st.dataframe(_df, hide_index=True, width="stretch")
+        st.dataframe(_df, hide_index=True, width="stretch", height=36 * (len(_df) + 1) + 4)
     else:
         st.info("Bật máy nén (Manual: «Máy nén chạy»; Auto: bật máy, phòng nóng hơn nhiệt độ cài đặt) để xem bảng dấu hiệu.")
     st.markdown("""
@@ -708,9 +715,14 @@ with tab4:
   **ΔT gió nhỏ**, công suất điện giảm, chỉ số ΔT/P giảm. Hai nguyên nhân rất giống nhau trên 4 cảm biến; phân biệt bằng đồng hồ và mắt ga:
   thiếu gas có **SC ≈ 0**, mắt ga có bọt; hỏng tiết lưu (van mở không đủ) có **SC cao**, mắt ga trong – đo điện trở cuộn coil van EEV,
   nghe tiếng van chạy về khi cấp nguồn, kiểm tra kẹt thân van và mạch điều khiển van trên board dàn nóng.
-- **Nhóm Thiếu gió dàn lạnh** (lưới lọc, dàn lạnh bẩn; quạt dàn lạnh yếu): lưu lượng gió giảm nên **T dàn lạnh thấp**, **T gió cấp thấp**,
-  ΔT gió lớn dù năng suất lạnh giảm; nguy cơ đóng băng dàn lạnh. Hai nguyên nhân cho dấu hiệu như nhau – kiểm tra lưới lọc trước, rồi quạt.
-- **Nhóm Áp suất ngưng tụ cao** (dàn nóng bẩn, quạt dàn nóng yếu, quẩn gió nóng; dư gas): **tk, áp đẩy tăng → công suất điện tăng**.
+- **Nhóm Thiếu gió dàn lạnh** (lưới lọc bẩn; dàn trao đổi nhiệt dàn lạnh bẩn; quạt lồng sóc bẩn; quạt dàn lạnh yếu do động cơ,
+  mạch điều khiển quạt, tụ quạt): cả bốn làm **lưu lượng gió qua dàn lạnh giảm** nên trao đổi nhiệt giữa gas và gió giảm (dàn bẩn
+  còn giảm thêm hệ số truyền nhiệt do lớp bụi): **T dàn lạnh thấp**, **T gió cấp thấp**, ΔT gió lớn dù năng suất lạnh giảm; nguy cơ
+  đóng băng dàn lạnh (bo mạch ngắt máy nén chống đóng băng). Bốn nguyên nhân cho dấu hiệu như nhau trên 4 cảm biến; phân biệt tại
+  chỗ: lưới lọc, lồng sóc nhìn thấy bụi; quạt yếu – **tốc độ quạt thấp** (lồng sóc bẩn: quạt đủ vòng quay nhưng gió yếu); dàn bẩn –
+  khe cánh bám bụi, màng nhầy.
+- **Nhóm Áp suất ngưng tụ cao** (dàn nóng bẩn; quạt dàn nóng yếu do board quạt DC, tụ quạt; quạt dàn nóng hỏng – động cơ kẹt bạc
+  đạn, cháy cuộn dây, gãy cánh, nặng nhất là không quay; quẩn gió nóng; dư gas): **tk, áp đẩy tăng → công suất điện tăng**.
   Giải nhiệt kém: công suất tăng rõ, ΔT/P giảm; chênh lệch tk – gió vào dàn nóng lớn (bẩn, quạt yếu) hoặc gió vào dàn nóng nóng hơn
   ngoài trời (quẩn gió – đo ở cửa gió vào dàn nóng). Dư gas: công suất tăng ít hơn, ΔT/P gần như không đổi, **SC cao**.
 
@@ -784,10 +796,15 @@ Mô hình tính trạng thái xác lập (không có trục thời gian) nên kh
 quyết định độ quá lạnh ở dàn nóng. Dàn lạnh ngập lỏng thì độ quá lạnh giảm, có thể xuất hiện bọt trước van; dàn lạnh đói
 thì gas dồn về dàn nóng, độ quá lạnh tăng.
 
-**Danh mục hư hỏng (khớp dự án AI chẩn đoán AGVC_ChanDoanAC_MLP):** 6 tình trạng – 4 nhóm triệu chứng; mỗi nguyên nhân có
+**Danh mục hư hỏng (6 tình trạng – 4 nhóm triệu chứng như dự án AI chẩn đoán AGVC_ChanDoanAC_MLP; nguyên nhân tách chi tiết hơn):** mỗi nguyên nhân có
 các mức đã lập bảng trạng thái, mức độ s ∈ [0, 1] nội suy tuyến tính giữa các mức (x = s·(n − 1)) đúng như khi sinh dữ liệu huấn luyện.
-Thiếu gas 100 → 50 % · hỏng tiết lưu (nghẹt) 0 → 80 % · dàn lạnh bẩn 0 → 80 % · quạt dàn lạnh 100 → 60 % · dàn nóng bẩn 0 → 80 % ·
-quạt dàn nóng 100 → 40 % · quẩn gió nóng 0 → {sa.DT_QUAN_GIO:.0f} K · dư gas 100 → 120 %. Bỏ máy nén suy giảm; van EEV kẹt ở số xung cố định của app gốc thay bằng hỏng tiết lưu.
+Thiếu gas 100 → 50 % · hỏng tiết lưu (nghẹt) 0 → 80 % · lưới lọc bẩn 0 → 100 % · dàn lạnh bẩn 0 → 100 % · quạt lồng sóc bẩn
+0 → 100 % · quạt dàn lạnh yếu 100 → 10 % tốc độ tối đa · dàn nóng bẩn 0 → 80 % · quạt dàn nóng yếu 100 → 55 % · quạt dàn nóng
+hỏng 100 → 0 % (không quay) · quẩn gió nóng 0 → {sa.DT_QUAN_GIO:.0f} K · dư gas 100 → 120 %. Tách nguyên nhân thiếu gió dàn lạnh,
+giải nhiệt dàn nóng kém giống app MophongACNonInverterforAI. Lưu lượng gió dàn lạnh (cùng tốc độ quạt; quạt lồng sóc có đặc tính
+dốc nên bẩn nặng làm gió tụt nhanh): lưới lọc bẩn 50 % còn 71 %, 80 % còn 42 %, 100 % còn 15 %; dàn lạnh bẩn 50 % còn 76 %,
+100 % còn 30 % (thêm hệ số truyền nhiệt giảm 40 % do lớp bụi); lồng sóc bẩn 50 % còn 74 %, 100 % còn 30 %; quạt yếu: gió tỉ lệ
+tốc độ quạt, điện năng quạt ∝ tốc độ³ (gió nghẽn ở cùng tốc độ thì quạt tốn ít điện hơn). Bỏ máy nén suy giảm; van EEV kẹt ở số xung cố định của app gốc thay bằng hỏng tiết lưu.
 Bảng trạng thái các mức của R32, R410A (9.000 – 24.000 BTU/h) đi kèm app (thư mục core/bang_trang_thai, cùng tên tệp với
 dự án chẩn đoán); máy khác được lập bằng CoolProp ở lần chọn đầu rồi lưu đệm.
 

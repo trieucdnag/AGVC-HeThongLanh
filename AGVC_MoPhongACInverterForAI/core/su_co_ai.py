@@ -2,8 +2,11 @@
 
 6 tình trạng (đầu ra của MLP-1), 4 nhóm triệu chứng. Các nguyên nhân cho dấu hiệu giống nhau trên 4 cảm biến
 (T gió hồi, T gió cấp, T dàn lạnh, công suất điện) được gộp chung một tình trạng:
-- Thiếu gió dàn lạnh  = lưới lọc, dàn lạnh bẩn  | quạt dàn lạnh yếu;
-- Giải nhiệt dàn nóng kém = dàn nóng bẩn | quạt dàn nóng yếu | quẩn gió nóng.
+- Thiếu gió dàn lạnh  = lưới lọc bẩn | dàn trao đổi nhiệt dàn lạnh bẩn | quạt lồng sóc bẩn | quạt dàn lạnh yếu: cả bốn làm
+  lưu lượng gió qua dàn lạnh giảm, giảm trao đổi nhiệt giữa gas và gió (dàn bẩn còn giảm thêm hệ số truyền nhiệt);
+- Giải nhiệt dàn nóng kém = dàn nóng bẩn | quạt dàn nóng yếu | quạt dàn nóng hỏng (động cơ, 0 % = không quay) | quẩn gió nóng.
+Tách nguyên nhân giống app MophongACNonInverterforAI (thông số ban_loc, ban_dan_lanh, ban_long_soc, quat_lanh; quạt dàn nóng
+yếu và hỏng cùng dùng thông số quat_nong – tốc độ tối đa còn đạt, chỉ khác dải mức).
 Bỏ máy nén suy giảm (không thuộc phạm vi chẩn đoán). Hỏng tiết lưu (hư coil, kẹt thân van, hỏng board) mô phỏng bằng
 mức nghẹt dòng môi chất qua van (van mở không đủ) – thông số nghet_tiet_luu, giữ tên khóa như dự án chẩn đoán.
 
@@ -31,19 +34,34 @@ LOP = [
                         muc=[0, 20, 40, 60, 80], dv="% nghẹt (van mở không đủ)")],
          khuyen="Kiểm tra van EEV: đo điện trở các pha cuộn coil, nghe tiếng van chạy về khi cấp nguồn, kẹt thân / kim van; "
                 "kiểm tra mạch điều khiển van trên board dàn nóng (nguồn 12 V, xung ra các pha)."),
-    dict(ma="thieu_gio_dl", nhom=2, ten="Thiếu gió dàn lạnh (lưới lọc, dàn lạnh bẩn hoặc quạt dàn lạnh yếu)",
-         bien_the=[dict(ma="dan_lanh_ban", ten="Lưới lọc, dàn lạnh bẩn", khoa="ban_dan_lanh", muc=[0, 20, 40, 60, 80], dv="% bẩn"),
-                   dict(ma="quat_dl_yeu", ten="Quạt dàn lạnh yếu", khoa="quat_lanh", muc=[100, 90, 80, 70, 60],
-                        dv="% tốc độ tối đa còn đạt")],
-         khuyen="Vệ sinh lưới lọc, dàn lạnh, lồng sóc. Nếu đã sạch: kiểm tra động cơ quạt dàn lạnh, tốc độ quạt, mạch điều khiển quạt."),
-    dict(ma="giai_nhiet_kem", nhom=3, ten="Giải nhiệt dàn nóng kém (dàn nóng bẩn, quạt dàn nóng yếu hoặc quẩn gió nóng)",
-         bien_the=[dict(ma="dan_nong_ban", ten="Dàn nóng bẩn", khoa="ban_dan_nong", muc=[0, 20, 40, 60, 80], dv="% bẩn"),
-                   dict(ma="quat_dn_yeu", ten="Quạt dàn nóng yếu", khoa="quat_nong", muc=[100, 80, 60, 40],
-                        dv="% tốc độ tối đa còn đạt"),
+    dict(ma="thieu_gio_dl", nhom=2,
+         ten="Thiếu gió dàn lạnh (lưới lọc bẩn, dàn lạnh bẩn, lồng sóc bẩn hoặc quạt dàn lạnh yếu)",
+         bien_the=[dict(ma="loc_ban", ten="Lưới lọc dàn lạnh bẩn", khoa="ban_loc", muc=[0, 20, 40, 60, 80, 100],
+                        dv="% bẩn (100 % = bít gần kín)"),
+                   dict(ma="dan_lanh_ban", ten="Dàn trao đổi nhiệt dàn lạnh bẩn (bụi, màng nhầy bám cánh)", khoa="ban_dan_lanh",
+                        muc=[0, 20, 40, 60, 80, 100], dv="% bẩn"),
+                   dict(ma="long_soc_ban", ten="Quạt lồng sóc bẩn (bụi bám cánh)", khoa="ban_long_soc",
+                        muc=[0, 20, 40, 60, 80, 100], dv="% bẩn"),
+                   dict(ma="quat_dl_yeu", ten="Quạt dàn lạnh yếu (động cơ quạt, mạch điều khiển quạt, tụ quạt)", khoa="quat_lanh",
+                        muc=[100, 80, 60, 40, 20, 10], dv="% tốc độ tối đa còn đạt")],
+         khuyen="Kiểm tra lần lượt: lưới lọc (vệ sinh); quạt lồng sóc (tháo vệ sinh cánh); dàn lạnh (xịt rửa, hóa chất vệ sinh "
+                "dàn); tốc độ quạt dàn lạnh – quạt DC: đo nguồn 310 V DC, 15 V, tín hiệu điều khiển tốc độ Vsp và hồi tiếp FG "
+                "trên board dàn lạnh; quạt AC: đo điện dung tụ quạt; quay nhẹ bằng tay kiểm tra bạc đạn. Dàn đã đóng băng: "
+                "tắt máy nén, cho quạt chạy đến khi tan hết băng rồi mới kiểm tra."),
+    dict(ma="giai_nhiet_kem", nhom=3,
+         ten="Giải nhiệt dàn nóng kém (dàn nóng bẩn, quạt dàn nóng yếu, quạt dàn nóng hỏng hoặc quẩn gió nóng)",
+         bien_the=[dict(ma="dan_nong_ban", ten="Dàn trao đổi nhiệt dàn nóng bẩn", khoa="ban_dan_nong", muc=[0, 20, 40, 60, 80],
+                        dv="% bẩn"),
+                   dict(ma="quat_dn_yeu", ten="Quạt dàn nóng yếu (board quạt DC, tụ quạt yếu)", khoa="quat_nong",
+                        muc=[100, 85, 70, 55], dv="% tốc độ tối đa còn đạt"),
+                   dict(ma="quat_dn_hong", ten="Quạt dàn nóng hỏng (động cơ kẹt bạc đạn, cháy cuộn dây, gãy cánh)",
+                        khoa="quat_nong", muc=[100, 70, 40, 15, 0], dv="% tốc độ tối đa còn đạt (0 = không quay)"),
                    dict(ma="quan_gio", ten="Quẩn gió nóng (gió vào dàn nóng nóng hơn ngoài trời)", khoa="quan_gio",
                         muc=[0.0, DT_QUAN_GIO], dv="K (gió vào − ngoài trời, ở tần số tối đa)")],
-         khuyen="Vệ sinh dàn nóng; kiểm tra quạt dàn nóng (động cơ, cánh, mạch quạt DC); kiểm tra chỗ lắp: khoảng trống "
-                "trước và sau dàn nóng, gió nóng dội tường quẩn lại, các dàn nóng thổi vào nhau, nắng chiếu trực tiếp."),
+         khuyen="Vệ sinh dàn nóng; kiểm tra quạt dàn nóng – quạt DC: đo nguồn 310 V DC, 15 V, tín hiệu Vsp, hồi tiếp FG trên "
+                "board dàn nóng; quạt AC: đo điện dung tụ quạt; quay nhẹ bằng tay (kẹt bạc đạn), đo cuộn dây động cơ, xem cánh "
+                "quạt; kiểm tra chỗ lắp: khoảng trống trước và sau dàn nóng, gió nóng dội tường quẩn lại, các dàn nóng thổi vào "
+                "nhau, nắng chiếu trực tiếp."),
     dict(ma="du_gas", nhom=3, ten="Dư gas (nạp quá)",
          bien_the=[dict(ma="du_gas", ten="Dư gas", khoa="luong_gas", muc=[100, 110, 120], dv="% định mức")],
          khuyen="Đo áp suất, dòng điện; thu hồi và nạp lại đúng khối lượng định mức."),
@@ -54,8 +72,8 @@ MA_LOP = [L["ma"] for L in LOP]
 S_MIN = 0.15             # dưới mức này dự án chẩn đoán coi như chưa phân biệt được với máy chuẩn
 
 # Thông số sự cố của mô hình ở máy chuẩn. may_nen_yeu, eev_ket luôn = 0 (app này không mô phỏng hai hư hỏng đó).
-MAC_DINH = {"luong_gas": 100.0, "ban_dan_nong": 0.0, "ban_dan_lanh": 0.0, "nghet_tiet_luu": 0.0, "may_nen_yeu": 0.0,
-            "quat_nong": 100.0, "quat_lanh": 100.0, "eev_ket": 0.0, "quan_gio": 0.0}
+MAC_DINH = {"luong_gas": 100.0, "ban_dan_nong": 0.0, "ban_dan_lanh": 0.0, "ban_loc": 0.0, "ban_long_soc": 0.0,
+            "nghet_tiet_luu": 0.0, "may_nen_yeu": 0.0, "quat_nong": 100.0, "quat_lanh": 100.0, "eev_ket": 0.0, "quan_gio": 0.0}
 
 
 def lop(ma: str) -> dict:
@@ -130,10 +148,12 @@ _KHOA_GOC = ("luong_gas", "ban_dan_nong", "ban_dan_lanh", "nghet_tiet_luu", "may
 
 def khoa_bang(mc: str, btu: int, sc: dict) -> str:
     """Tên tệp bảng trạng thái, cùng cách đặt tên với thư mục bang_trang_thai/ của dự án chẩn đoán
-    (md5 của [môi chất, BTU/h, các mức sự cố]; quẩn gió chỉ đưa vào khóa khi khác 0) để dùng chung bảng đã lập."""
+    (md5 của [môi chất, BTU/h, các mức sự cố]; quẩn gió, lưới lọc bẩn, lồng sóc bẩn chỉ đưa vào khóa khi khác 0) để dùng
+    chung bảng đã lập – các bảng của những sự cố khác giữ nguyên tên."""
     d = {k: round(float(sc.get(k, MAC_DINH[k])), 1) for k in _KHOA_GOC}
-    if abs(float(sc.get("quan_gio", 0.0))) > 1e-9:
-        d["quan_gio"] = round(float(sc["quan_gio"]), 1)
+    for k in ("quan_gio", "ban_loc", "ban_long_soc"):
+        if abs(float(sc.get(k, 0.0))) > 1e-9:
+            d[k] = round(float(sc[k]), 1)
     return f"{mc}_{int(btu)}_" + hashlib.md5(json.dumps([mc, int(btu), sorted(d.items())]).encode()).hexdigest()[:12]
 
 

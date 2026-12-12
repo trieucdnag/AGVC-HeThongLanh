@@ -20,7 +20,8 @@ quan sát đúng những tình huống mà bộ chẩn đoán được huấn lu
 | Máy nén suy giảm | Có | **Bỏ** (ngoài phạm vi chẩn đoán) |
 | Van tiết lưu | Nghẹt phin lọc / van; van EEV kẹt ở số xung cố định | **Hỏng tiết lưu** (hư coil, kẹt thân van, hỏng board) – van mở không đủ |
 | Quẩn gió nóng ở dàn nóng | Không | **Có** – gió vào dàn nóng nóng hơn ngoài trời |
-| Dàn lạnh bẩn | Giảm năng suất ở bảng trạng thái | Thêm: lưu lượng gió cấp giảm theo độ bẩn (T gió cấp lạnh hơn) – như dữ liệu huấn luyện |
+| Thiếu gió dàn lạnh | Dàn lạnh bẩn, quạt yếu | **Tách 4 nguyên nhân** như app MophongACNonInverterforAI: lưới lọc bẩn, dàn trao đổi nhiệt bẩn, quạt lồng sóc bẩn, quạt dàn lạnh yếu – gió qua dàn lạnh giảm theo từng nguyên nhân (T gió cấp lạnh hơn) |
+| Giải nhiệt dàn nóng kém | Dàn nóng bẩn, quạt yếu | **Tách** dàn nóng bẩn, quạt dàn nóng yếu, quạt dàn nóng hỏng (tới không quay), quẩn gió nóng |
 | 4 cảm biến của bộ chẩn đoán | – | Hiển thị **T gió hồi, T gió cấp, T dàn lạnh, công suất PZEM, ΔT gió, ΔT/P** ở cả hai chế độ |
 | Chế độ kiểm tra (sự cố ngẫu nhiên) | Có | **Bỏ** – giáo viên chọn tình trạng trực tiếp |
 
@@ -31,13 +32,25 @@ quan sát đúng những tình huống mà bộ chẩn đoán được huấn lu
 | 0 | Bình thường | – | Bình thường |
 | 1 | Thiếu gas (rò rỉ) | Lượng gas 100 → 90 → 80 → 70 → 60 → 50 % định mức | Thiếu lưu lượng môi chất |
 | 2 | Hỏng tiết lưu (hư coil, kẹt thân van, hỏng board) | Mức nghẹt dòng môi chất qua van (van mở không đủ) 0 → 20 → 40 → 60 → 80 % | Thiếu lưu lượng môi chất |
-| 3 | Thiếu gió dàn lạnh | Lưới lọc, dàn lạnh bẩn 0 → 80 % · Quạt dàn lạnh yếu 100 → 60 % tốc độ tối đa | Thiếu gió dàn lạnh |
-| 4 | Giải nhiệt dàn nóng kém | Dàn nóng bẩn 0 → 80 % · Quạt dàn nóng yếu 100 → 40 % · **Quẩn gió nóng 0 → 12 K** | Áp suất ngưng tụ cao |
+| 3 | Thiếu gió dàn lạnh | Lưới lọc dàn lạnh bẩn 0 → 100 % · Dàn trao đổi nhiệt dàn lạnh bẩn 0 → 100 % · Quạt lồng sóc bẩn 0 → 100 % · Quạt dàn lạnh yếu (động cơ, mạch điều khiển quạt, tụ quạt) 100 → 80 → 60 → 40 → 20 → 10 % tốc độ tối đa | Thiếu gió dàn lạnh |
+| 4 | Giải nhiệt dàn nóng kém | Dàn trao đổi nhiệt dàn nóng bẩn 0 → 80 % · Quạt dàn nóng yếu (board quạt DC, tụ quạt) 100 → 85 → 70 → 55 % · Quạt dàn nóng hỏng (động cơ kẹt bạc đạn, cháy cuộn dây, gãy cánh) 100 → 70 → 40 → 15 → 0 % (không quay) · **Quẩn gió nóng 0 → 12 K** | Áp suất ngưng tụ cao |
 | 5 | Dư gas (nạp quá) | Lượng gas 100 → 110 → 120 % | Áp suất ngưng tụ cao |
 
-Mức độ s nội suy tuyến tính giữa các mức: x = s·(n − 1), giống hệt `su_co.tao_D` của dự án chẩn đoán. Các nguyên nhân cùng
-tình trạng được chọn mức s = 1 cho tác động gần bằng nhau (dàn nóng bẩn 80 % và quẩn gió 12 K cùng làm tk tăng ≈ 10,5 K ở 90 Hz,
-ngoài trời 35 °C). Bộ chẩn đoán bắt đầu cảnh báo từ s ≈ 0,2.
+Mức độ s nội suy tuyến tính giữa các mức: x = s·(n − 1), giống hệt `su_co.tao_D` của dự án chẩn đoán. Các nguyên nhân «bẩn,
+yếu» cùng tình trạng được chọn mức s = 1 cho tác động gần bằng nhau (dàn nóng bẩn 80 %, quạt dàn nóng yếu 55 %, quẩn gió 12 K
+cùng làm tk tăng ≈ 7 – 8 K ở 60 Hz, ngoài trời 35 °C); quạt dàn nóng hỏng ở s = 1 là quạt không quay – áp đẩy vượt ngưỡng, bảo vệ
+áp cao ngắt máy nén. Bộ chẩn đoán bắt đầu cảnh báo từ s ≈ 0,2.
+
+**Tách nguyên nhân thiếu gió dàn lạnh** (giống app MophongACNonInverterforAI): cả bốn nguyên nhân làm lưu lượng gió qua dàn lạnh
+giảm (cùng tốc độ quạt). Quạt lồng sóc có đặc tính dốc nên bẩn nhẹ giảm gió ít, bẩn nặng làm gió tụt nhanh: lưới lọc bẩn 50 % còn
+71 % gió, 80 % còn 42 %, 100 % (bít gần kín) còn 15 %; dàn lạnh bẩn 50 % còn 76 %, 100 % còn 30 % và hệ số truyền nhiệt giảm
+thêm 40 % do lớp bụi, màng nhầy; lồng sóc bẩn 50 % còn 74 %, 100 % còn 30 % (quạt vẫn đủ vòng quay); quạt yếu: gió tỉ lệ tốc độ
+quạt. Điện năng quạt dàn lạnh ∝ tốc độ³ × (0,6 + 0,4·tỉ lệ gió) – gió nghẽn ở cùng tốc độ thì quạt tốn ít điện hơn. Bốn nguyên
+nhân cho dấu hiệu như nhau trên 4 cảm biến (T dàn lạnh, T gió cấp thấp; mức nặng: dàn lạnh đóng băng, bo mạch ngắt máy nén chống
+đóng băng); phân biệt tại chỗ bằng mắt (lưới lọc, lồng sóc, khe cánh dàn) và tốc độ quạt.
+
+**Quạt dàn nóng yếu và hỏng** cùng là giới hạn tốc độ tối đa còn đạt của quạt (thông số `quat_nong`), chỉ khác dải mức: yếu
+100 → 55 % (board quạt DC, tụ quạt yếu), hỏng 100 → 0 % (động cơ kẹt bạc đạn, cháy cuộn dây, gãy cánh; 0 % – chỉ còn đối lưu tự nhiên).
 
 **Quẩn gió nóng:** gió vào dàn nóng = ngoài trời + ΔT·min(1, f / 100 Hz) – tỉ lệ với nhiệt thải. Mô hình xác lập dùng nhiệt độ này
 cho dàn ngưng; cảm biến TH ngoài trời của dàn nóng đặt ở cửa gió vào nên đọc giá trị này (quạt dàn nóng Auto, xung tiền định EEV
@@ -59,7 +72,7 @@ App **không dùng thanh bên**: mọi cài đặt nằm trên trang chính.
 đọc nhóm «AI ·» sau phút 20.
 
 **📊 Trạng thái xác lập** (nút 📌 Phân tích trạng thái này): thêm hàng *Cảm biến của bộ chẩn đoán AI* có chênh lệch so với máy chuẩn;
-thẻ **🔍 Dấu hiệu nhận biết sự cố** tính trực tiếp 9 nguyên nhân ở mức s = 1 tại điều kiện đang đặt (áp suất, to, tk, SH, SC, TD,
+thẻ **🔍 Dấu hiệu nhận biết sự cố** tính trực tiếp 11 nguyên nhân ở mức s = 1 tại điều kiện đang đặt (áp suất, to, tk, SH, SC, TD,
 dòng điện, T gió cấp, T dàn lạnh, công suất, ΔT gió, ΔT/P) kèm cách phân biệt trong từng nhóm.
 
 ![](hinh/dau_hieu_6_tinh_trang.png)
@@ -67,12 +80,19 @@ dòng điện, T gió cấp, T dàn lạnh, công suất, ΔT gió, ΔT/P) kèm 
 ## Bảng trạng thái xác lập dùng chung với dự án chẩn đoán
 
 Chế độ theo thời gian nội suy trên bảng trạng thái xác lập (2 × 5 × 3 × 5 điểm) lập bằng CoolProp. Thư mục `core/bang_trang_thai/`
-đi kèm **240 bảng** (nén gzip, ~2 MB) cho R32 và R410A, 9.000 – 24.000 BTU/h:
+đi kèm **360 bảng** (nén gzip, ~3 MB) cho R32 và R410A, 9.000 – 24.000 BTU/h:
 
-- 208 bảng các mức của thiếu gas, hỏng tiết lưu, dàn lạnh bẩn, quạt dàn lạnh, dàn nóng bẩn, quạt dàn nóng, dư gas – **chép từ**
+- 144 bảng các mức của thiếu gas, hỏng tiết lưu, quạt dàn lạnh 80 – 60 %, dàn nóng bẩn, quạt dàn nóng 40 %, dư gas – **chép từ**
   `AGVC_ChanDoanAC_MLP/huan_luyen/bang_trang_thai/`, cùng tên tệp (md5 của môi chất, công suất, các mức sự cố – hàm `su_co_ai.khoa_bang`);
 - 32 bảng quẩn gió nóng 3 – 6 – 9 – 12 K (lập riêng; dự án chẩn đoán dịch nhiệt độ gió vào trên bảng máy chuẩn – sai khác trung bình
-  0,1 K ở tk).
+  0,1 K ở tk);
+- 184 bảng lập cho các nguyên nhân đã tách: lưới lọc bẩn, dàn lạnh bẩn (mô hình mới: gió giảm theo đặc tính quạt lồng sóc, hệ số
+  truyền nhiệt giảm – lập lại cả các mức cũ), quạt lồng sóc bẩn (20 – 100 %), quạt dàn lạnh 40 – 20 – 10 %, quạt dàn nóng
+  85 – 70 – 55 – 15 – 0 %. Lưới lọc bẩn, lồng sóc bẩn chỉ đưa vào khóa tên tệp khi khác 0 nên tên bảng các sự cố khác không đổi.
+
+Dự án chẩn đoán `AGVC_ChanDoanAC_MLP` vẫn dùng danh mục cũ (dàn lạnh bẩn 0 → 80 % gộp lưới lọc, quạt yếu 100 → 60 %): muốn bộ
+chẩn đoán nhận đúng các nguyên nhân đã tách thì cập nhật `huan_luyen/su_co.py` theo `core/su_co_ai.py`, chép bảng mới rồi sinh lại
+dữ liệu, huấn luyện lại.
 
 Mức s nằm giữa hai mức thì nội suy tuyến tính hai bảng lân cận – kết quả trùng với `su_co.tao_D` của dự án (đã kiểm tra: sai khác
 ≤ 1·10⁻⁵). Máy R22 hoặc bảng chưa có được lập ở lần chọn đầu (10 – 60 giây) rồi lưu vào `core/bang_trang_thai/`
@@ -119,9 +139,10 @@ Nên dùng Python 3.12. Trình chiếu trong mạng LAN: thêm `--server.address
 app.py                        Giao diện Streamlit (trạng thái xác lập), gọi chế độ theo thời gian
 core/su_co_ai.py              Danh mục 6 tình trạng – 4 nhóm, mức độ s, bộ đệm bảng trạng thái (dùng chung tên tệp với dự án)
 core/giao_dien_su_co.py       Khung «Tình trạng máy» trên trang chính (tình trạng → nguyên nhân → mức độ s)
-core/bang_trang_thai/         240 bảng trạng thái xác lập (R32, R410A × 4 công suất × các mức sự cố), *.json.gz
-core/mo_hinh.py               Mô hình nhiệt động tựa ổn định (CoolProp + scipy); thêm ThongSo.quan_gio, t_gio_vao_dn()
-core/thoi_gian.py             Lập bảng trạng thái xác lập, dữ liệu cho component (thêm quan_gio, m_gio theo độ bẩn dàn lạnh)
+core/bang_trang_thai/         360 bảng trạng thái xác lập (R32, R410A × 4 công suất × các mức sự cố), *.json.gz
+core/mo_hinh.py               Mô hình nhiệt động tựa ổn định (CoolProp + scipy); thêm ThongSo.quan_gio, ban_loc, ban_long_soc,
+                              t_gio_vao_dn(), he_so_gio_lanh() (gió dàn lạnh theo độ bẩn lưới lọc, dàn, lồng sóc)
+core/thoi_gian.py             Lập bảng trạng thái xác lập, dữ liệu cho component (quan_gio, m_gio và điện năng quạt dàn lạnh theo độ bẩn)
 core/thoi_gian_template.html  Component thời gian thực: remote, bo mạch, sơ đồ, mạch điện, đồ thị, chỉ số «AI ·»
 core/che_do_thoi_gian.py      Chế độ theo thời gian: chọn bảng theo (tình trạng, nguyên nhân, s), nội suy giữa hai mức
 core/so_do.py, so_do_template.html, nhat_ky.py, remote.py, luoi_chuan.py, tinh_chat.py   Giữ như app gốc

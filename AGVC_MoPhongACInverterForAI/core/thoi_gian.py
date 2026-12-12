@@ -12,7 +12,7 @@ import re
 from dataclasses import replace
 from pathlib import Path
 
-from .mo_hinh import (HeThongLanh, ThongSo, MOI_CHAT, RHO_KK, XUNG_MAX, XUNG_CHO, TD_BAO_VE, TD_DK_MD,
+from .mo_hinh import (HeThongLanh, ThongSo, MOI_CHAT, RHO_KK, he_so_gio_lanh, XUNG_MAX, XUNG_CHO, TD_BAO_VE, TD_DK_MD,
                       F_MIN_AUTO, F_MAX_AUTO, F_MAX_ECO, F_MAX_DRY, QL_DRY, QL_THERMO_OFF, QUAT_RM, DT_MAX, DT_TAT,
                       SLEEP_DT, SH_DAT_MD)
 from .tinh_chat import he_so, vom_bao_hoa
@@ -35,8 +35,8 @@ P_QUAT_NONG, P_QUAT_LANH = 0.040, 0.025          # kW quạt DC ở 100 % (máy 
 THANG_DONG_HO = {"R32": (350, 800), "R410A": (350, 800), "R22": (150, 500)}   # psi
 THANG_BAR = {"R32": 45, "R410A": 45, "R22": 30}
 CACH_NHIET = {"Tốt": 0.005, "Trung bình": 0.007, "Kém": 0.011}   # kW/K trên 1 m² sàn
-SU_CO_LUOI = ("luong_gas", "ban_dan_nong", "ban_dan_lanh", "nghet_tiet_luu", "may_nen_yeu", "eev_ket", "quat_nong", "quat_lanh",
-              "quan_gio")
+SU_CO_LUOI = ("luong_gas", "ban_dan_nong", "ban_dan_lanh", "ban_loc", "ban_long_soc", "nghet_tiet_luu", "may_nen_yeu", "eev_ket",
+              "quat_nong", "quat_lanh", "quan_gio")
 
 
 def quat_nong_auto(f: float, tn: float, gioi_han: float, quan_gio: float = 0.0) -> float:
@@ -195,12 +195,15 @@ def du_lieu(ht: HeThongLanh, kq_dm, luoi: dict, phong: dict, su_co: dict, an: bo
             reset: int, btu: int, luoi_tay: dict | None = None) -> dict:
     k = btu / 12000
     mc = MOI_CHAT[ht.mc]
+    # lưu lượng gió qua dàn lạnh (cùng tốc độ quạt) giảm theo độ bẩn lưới lọc, dàn lạnh, lồng sóc như mô hình xác lập;
+    # gió nghẽn ở cùng tốc độ thì quạt tốn ít điện hơn: điện năng quạt × (0,6 + 0,4 · hệ số gió)
+    kg = he_so_gio_lanh(float(su_co.get("ban_loc", 0.0)), float(su_co.get("ban_dan_lanh", 0.0)),
+                        float(su_co.get("ban_long_soc", 0.0)))
     return dict(
         cfg=dict(mc=ht.mc, btu_txt=f"{btu:,} BTU/h".replace(",", "."), kw=ht.Qo_dm,
                  I_dm=kq_dm.I, W_dm=kq_dm.W, T2_dm=kq_dm.T_day, m_dm=ht.m_dm, rpm_n=RPM_QUAT_NONG, rpm_l=RPM_QUAT_LANH,
-                 p_qn=P_QUAT_NONG * k, p_ql=P_QUAT_LANH * k, c_nong=ht.C_nong,
-                 # lưu lượng gió qua dàn lạnh giảm theo độ bẩn như trong mô hình xác lập (C_lanh × (1 − 0,6·bẩn))
-                 m_gio=ht.V_lanh * RHO_KK * (1 - 0.6 * float(su_co.get("ban_dan_lanh", 0.0)) / 100),
+                 p_qn=P_QUAT_NONG * k, p_ql=P_QUAT_LANH * k * (0.6 + 0.4 * kg), c_nong=ht.C_nong,
+                 m_gio=ht.V_lanh * RHO_KK * kg,
                  f_min=F_MIN_AUTO, f_max=F_MAX_AUTO, f_eco=F_MAX_ECO, f_dry=F_MAX_DRY, ql_rm=QUAT_RM, ql_dry=QL_DRY,
                  ql_off=QL_THERMO_OFF, dt_max=DT_MAX, dt_tat=DT_TAT, sleep_dt=SLEEP_DT, xung_max=XUNG_MAX,
                  xung_cho=XUNG_CHO, td_bv=TD_BAO_VE, hp=mc["hp_trip"], lp=mc["lp_trip"]),
