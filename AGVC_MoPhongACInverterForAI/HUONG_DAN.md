@@ -71,6 +71,38 @@ App **không dùng thanh bên**: mọi cài đặt nằm trên trang chính.
 2 đặc trưng dẫn xuất. Mô phỏng lại **lần kiểm tra chuẩn** của bộ chẩn đoán: remote COOL, 18 °C, quạt cao, chạy nhanh 30 phút,
 đọc nhóm «AI ·» sau phút 20.
 
+**🏠 Mô phỏng vận hành** (nút trên sơ đồ ở chế độ theo thời gian, như app MophongACNonInverterforAI): máy vận hành trong phòng –
+mặt cắt đứng, mô hình dòng khí 2D lấy từ app Mô phỏng tính nhiệt lượng. Lưu lượng gió cấp lấy theo tốc độ quạt dàn lạnh DC và độ
+bẩn lưới lọc, dàn lạnh, lồng sóc; nhiệt độ gió cấp, đảo gió, tần số máy nén, quạt dàn nóng lấy từ mô phỏng chính. Bảng số đo:
+trạng thái máy nén (tần số, giảm tần số chống đóng băng, hạn chế TD / áp cao, bảo vệ), tốc độ quạt, lưu lượng gió cấp (m³/h, %
+định mức), quạt dàn nóng, nhiệt độ gió hồi – gió cấp, nhiệt độ và vận tốc vùng làm việc, gió lùa, ΔT đầu – cổ chân, tải nhiệt,
+năng suất lạnh hiện, công suất điện.
+
+![](hinh/mo_phong_van_hanh.png)
+
+**Thông số khi mô phỏng vận hành** (máy R32 12.000 BTU/h, phòng 16 m², ngoài trời 35 °C, remote COOL 25 °C quạt Auto; trung
+bình 10 phút sau 30 phút chạy; s = 1 trừ khi ghi khác):
+
+| Tình huống | Máy nén chạy | Tần số TB | Phòng | Gió cấp | Po / Pk (bar) | Dòng dàn nóng | Ghi nhận |
+|---|---|---|---|---|---|---|---|
+| Bình thường | 100 % | 53 Hz | 26,7 °C | 18,3 °C | 10,5 / 30,0 | 4,4 A | – |
+| Lưới lọc bẩn 100 % | 100 % | 28 Hz | 30,9 °C | 12,2 °C | 8,7 / 26,0 | 2,1 A | gió 15 %, giảm tần số chống đóng băng |
+| Dàn lạnh bẩn 100 % | 100 % | 40 Hz | 30,1 °C | 17,0 °C | 8,6 / 27,2 | 3,0 A | gió 30 %, 2 lần dừng chống đóng băng lúc đầu |
+| Lồng sóc bẩn 100 % | 100 % | 50 Hz | 29,0 °C | 12,7 °C | 8,5 / 28,1 | 3,8 A | gió 30 %, giảm tần số chống đóng băng |
+| Quạt dàn lạnh yếu 40 % (s = 0,6) | 100 % | 63 Hz | 27,9 °C | 12,9 °C | 8,5 / 29,0 | 4,9 A | giảm tần số chống đóng băng |
+| Quạt dàn lạnh yếu 10 % | 65 % | 38 Hz | 32,0 °C | 10,2 °C | 7,8 / 24,5 | 2,4 A | dừng chống đóng băng lặp lại |
+| Dàn nóng bẩn 80 % | 100 % | 62 Hz | 27,2 °C | 19,2 °C | 11,2 / 38,0 | 6,2 A | áp đẩy, dòng tăng |
+| Quạt dàn nóng yếu 55 % | 100 % | 55 Hz | 26,8 °C | 18,5 °C | 10,6 / 32,8 | 4,9 A | áp đẩy tăng |
+| Quạt dàn nóng hỏng 40 % (s = 0,5) | 45 % | 57 Hz | 30,0 °C | 24,9 °C | 14,1 / 30,8 | 5,6 A | bảo vệ áp cao lặp lại |
+| Quạt dàn nóng hỏng 0 % | 23 % | 26 Hz | 32,0 °C | 29,0 °C | 18,1 / 34,3 | 3,2 A | bảo vệ áp cao lặp lại |
+| Quẩn gió nóng 12 K | 100 % | 56 Hz | 26,8 °C | 18,6 °C | 10,7 / 34,0 | 5,2 A | áp đẩy tăng |
+| Thiếu gas 50 % | 100 % | 70 Hz | 27,8 °C | 21,3 °C | 9,4 / 29,2 | 5,5 A | SH cao, bo mạch tăng tần số bù năng suất |
+| Hỏng tiết lưu 80 % | 38 % | 42 Hz | 31,6 °C | 28,4 °C | 12,0 / 26,3 | 3,1 A | bảo vệ nhiệt độ đầu đẩy lặp lại |
+| Dư gas 120 % | 100 % | 52 Hz | 26,6 °C | 18,0 °C | 10,4 / 31,8 | 4,5 A | SC cao, áp đẩy tăng |
+
+Po / Pk là áp tuyệt đối trung bình khi máy nén chạy. Trước khi thêm giảm tần số chống đóng băng, các sự cố thiếu gió làm máy nén
+chạy tới 100 Hz với to −18 °C rồi ngắt – mở lặp lại; nay bo mạch dàn lạnh giảm tần số khi TH dàn < 2 °C như máy Inverter thật.
+
 **📊 Trạng thái xác lập** (nút 📌 Phân tích trạng thái này): thêm hàng *Cảm biến của bộ chẩn đoán AI* có chênh lệch so với máy chuẩn;
 thẻ **🔍 Dấu hiệu nhận biết sự cố** tính trực tiếp 11 nguyên nhân ở mức s = 1 tại điều kiện đang đặt (áp suất, to, tk, SH, SC, TD,
 dòng điện, T gió cấp, T dàn lạnh, công suất, ΔT gió, ΔT/P) kèm cách phân biệt trong từng nhóm.
@@ -144,6 +176,7 @@ core/mo_hinh.py               Mô hình nhiệt động tựa ổn định (Cool
                               t_gio_vao_dn(), he_so_gio_lanh() (gió dàn lạnh theo độ bẩn lưới lọc, dàn, lồng sóc)
 core/thoi_gian.py             Lập bảng trạng thái xác lập, dữ liệu cho component (quan_gio, m_gio và điện năng quạt dàn lạnh theo độ bẩn)
 core/thoi_gian_template.html  Component thời gian thực: remote, bo mạch, sơ đồ, mạch điện, đồ thị, chỉ số «AI ·»
+core/khong_gian.js            🏠 Mô phỏng vận hành: dòng khí 2D trong phòng (lấy từ app Mô phỏng tính nhiệt lượng)
 core/che_do_thoi_gian.py      Chế độ theo thời gian: chọn bảng theo (tình trạng, nguyên nhân, s), nội suy giữa hai mức
 core/so_do.py, so_do_template.html, nhat_ky.py, remote.py, luoi_chuan.py, tinh_chat.py   Giữ như app gốc
 ```

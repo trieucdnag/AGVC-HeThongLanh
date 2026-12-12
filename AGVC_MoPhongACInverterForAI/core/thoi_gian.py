@@ -20,6 +20,9 @@ from .tinh_chat import he_so, vom_bao_hoa
 _TPL = (Path(__file__).parent / "thoi_gian_template.html").read_text(encoding="utf-8")
 CSS = re.search(r"<style>(.*?)</style>", _TPL, re.S).group(1)
 JS = re.search(r"<script>(.*?)</script>", _TPL, re.S).group(1)
+# 🏠 Mô phỏng vận hành (không gian điều hòa): luồng gió, nhiệt độ trong phòng (CFD 2D lấy từ app AGVC_MoPhongTinhNhietLuong,
+# qua app MophongACNonInverterforAI)
+JS += "\n" + (Path(__file__).parent / "khong_gian.js").read_text(encoding="utf-8")
 
 # Lưới trạng thái xác lập
 LUOI_QL = [40.0, 100.0]                          # % tốc độ quạt dàn lạnh
@@ -183,7 +186,7 @@ def thong_so_phong(dien_tich: float, so_nguoi: int, cach_nhiet: str, nang: bool,
     V = A * 3.0
     p = 610.94 * math.exp(17.625 * (tn_max - 3) / (tn_max - 3 + 243.04))
     return dict(
-        UA=A * CACH_NHIET[cach_nhiet], UA_m=A * 0.010, C_a=V * 1.2 * 1.005 * 5, C_m=A * 40.0,
+        dien_tich=float(A), so_nguoi=int(so_nguoi), UA=A * CACH_NHIET[cach_nhiet], UA_m=A * 0.010, C_a=V * 1.2 * 1.005 * 5, C_m=A * 40.0,
         q_trong=0.075 * so_nguoi + 0.10, q_nang=0.020 * A if nang else 0.0,
         M_am=V * 1.2 * 3, g_am=so_nguoi * 0.055 / 2450 + 5e-6, m_inf=V * 1.2 * 1.0 / 3600,
         w_ngoai=0.622 * p / (101325 - p) * 0.62, tn_max=tn_max, bien_thien=bool(bien_thien), bien_do=8.0,
@@ -203,7 +206,7 @@ def du_lieu(ht: HeThongLanh, kq_dm, luoi: dict, phong: dict, su_co: dict, an: bo
         cfg=dict(mc=ht.mc, btu_txt=f"{btu:,} BTU/h".replace(",", "."), kw=ht.Qo_dm,
                  I_dm=kq_dm.I, W_dm=kq_dm.W, T2_dm=kq_dm.T_day, m_dm=ht.m_dm, rpm_n=RPM_QUAT_NONG, rpm_l=RPM_QUAT_LANH,
                  p_qn=P_QUAT_NONG * k, p_ql=P_QUAT_LANH * k * (0.6 + 0.4 * kg), c_nong=ht.C_nong,
-                 m_gio=ht.V_lanh * RHO_KK * kg,
+                 m_gio=ht.V_lanh * RHO_KK * kg, kg=kg,
                  f_min=F_MIN_AUTO, f_max=F_MAX_AUTO, f_eco=F_MAX_ECO, f_dry=F_MAX_DRY, ql_rm=QUAT_RM, ql_dry=QL_DRY,
                  ql_off=QL_THERMO_OFF, dt_max=DT_MAX, dt_tat=DT_TAT, sleep_dt=SLEEP_DT, xung_max=XUNG_MAX,
                  xung_cho=XUNG_CHO, td_bv=TD_BAO_VE, hp=mc["hp_trip"], lp=mc["lp_trip"]),

@@ -101,6 +101,21 @@
 .mono svg.md .pill.pdc rect{fill:color-mix(in srgb,var(--dDC) 14%,var(--nen)); stroke:var(--dDC);} .mono svg.md .pill.pdc text{fill:var(--dDC);}
 .mono .xem{display:flex; gap:6px; align-items:center; margin:0 0 6px; flex-wrap:wrap;}
 .mono .xem button.on{background:var(--M_L); border-color:var(--M_L); color:#fff; font-weight:600;}
+/* 🏠 Mô phỏng vận hành (không gian điều hòa) */
+.mono .kg-tb{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:12.5px; margin:0 0 6px;}
+.mono .kg-tb label{display:flex; align-items:center; gap:4px;}
+.mono .kg-tb .nhom{display:flex; align-items:center; gap:4px;}
+.mono .kg-tb button.on{background:var(--M_L); border-color:var(--M_L); color:#fff; font-weight:600;}
+.mono .kg-goi{font-size:11.5px; color:var(--chu-mo);}
+.mono .kg-fig{position:relative; width:100%;}
+.mono .kg-fig canvas{display:block; width:100%; height:100%; border-radius:8px; cursor:crosshair;}
+.mono .kg-tip{position:absolute; display:none; background:rgba(11,31,75,.92); color:#fff; font-size:12px; padding:4px 8px; border-radius:6px; pointer-events:none; white-space:nowrap;}
+.mono .kg-chu{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--chu-mo); margin:4px 0;}
+.mono .kg-bar{display:inline-block; width:220px; height:10px; border-radius:5px;}
+.mono .kg-so{display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:6px; margin-top:4px;}
+.mono .kg-o{border:1px solid var(--vien); border-radius:8px; padding:5px 8px; background:var(--khung); display:flex; flex-direction:column; gap:2px;}
+.mono .kg-o span{font-size:11.5px; color:var(--chu-mo);} .mono .kg-o b{font-size:14px;}
+.mono .kg-o.canh{border-color:var(--do);} .mono .kg-o.canh b{color:var(--do);}
 .mono .xem span{font-size:11.5px; color:var(--chu-mo);}
 .mono svg.md .w{fill:none; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round;}
 .mono svg.md .wg{fill:none; stroke-width:10; stroke-linecap:round; stroke-linejoin:round; opacity:0;}
@@ -127,7 +142,7 @@ const MODE_TEN = {auto:"TỰ ĐỘNG", cool:"LÀM LẠNH", dry:"HÚT ẨM", fan:
 const QUAT_TEN = {auto:"Tự động", thap:"Thấp (L)", vua:"Vừa (M)", cao:"Cao (H)", turbo:"Turbo", off:"Dừng", tay:"Manual"};
 const TRE_3P = 180;
 const TT_TEN = {max:"Tần số cao nhất", giam:"Giảm dần tần số theo nhiệt độ phòng", min:"Giữ nhiệt – tần số thấp nhất", turbo:"TURBO – tần số cao nhất",
-  eco:"ECO – giới hạn tần số", dry:"DRY – hút ẩm, giới hạn tần số", gh:"Hạn chế tần số (bảo vệ TD / áp cao)", thermo_off:"Thermo-OFF – máy nén tạm dừng",
+  eco:"ECO – giới hạn tần số", dry:"DRY – hút ẩm, giới hạn tần số", gh:"Hạn chế tần số (bảo vệ TD / áp cao)", gh_af:"Hạn chế tần số – chống đóng băng (TH dàn < 2 °C)", thermo_off:"Thermo-OFF – máy nén tạm dừng",
   fan:"Chế độ QUẠT", off:"Máy tắt", cho:"Chờ trễ bảo vệ 3 phút", af:"Chống đóng băng dàn lạnh", loi:"Bảo vệ – máy nén dừng", khoi:"Khởi động mềm"};
 const LOI_TEN = {LP:"áp suất thấp", HP:"áp suất cao", TD:"nhiệt độ đầu đẩy"};
 
@@ -212,7 +227,7 @@ function trangThaiDau(D){
     t:0, Ta:p.t_dau, Tm:p.t_dau - 0.5, w:wSat(p.t_dau) * p.rh_dau / 100 * 0.995, Mw:0,
     R, U:Object.assign({}, R, {t_on:-1e9, t_sleep:0, t_turbo:0, hen_on:null, hen_off:null}),
     cmd:false, t_stop:-1e9, t_start:0, chay:false, thermo:false, AF:false, af_t:0, Tcoil:p.t_dau, qin:"off", cho:0,
-    f:0, fDat:0, fGh:C.f_max, xung:C.xung_cho, xungDat:C.xung_cho, ql:0, qn:0, qout:false, loi:"", loi_t:-1e9, lp_t:0, pwr:false, tt:"off",
+    f:0, fDat:0, fGh:C.f_max, fAF:C.f_max, xung:C.xung_cho, xungDat:C.xung_cho, ql:0, qn:0, qout:false, loi:"", loi_t:-1e9, lp_t:0, pwr:false, tt:"off",
     d:{Te:Math.min(p.t_dau, tn), Tc:Math.min(p.t_dau, tn) + 2, SH:0, SC:0, x3:0, x1:1, T2:tn, Qo:0, Qs:0, I:0, W:0, m:0, phi:0},
     E:0, t_nen:0, hist:[], ev:[], rx:-99, tx:-99, ss:null, vuot:false, Ts:p.t_dau, ngung:0, td:25, mode_tt:"off", Itong:0, Pdien:0, tn,
   };
@@ -286,6 +301,16 @@ function buoc(S, D, dt){
     tt = U.turbo ? "turbo" : fd >= C.f_max ? "max" : dtp <= 0 ? "min" : "giam";
     if (!U.turbo && mode === "dry"){ if (fd > C.f_dry) fd = C.f_dry; tt = "dry"; }
     if (!U.turbo && U.eco && fd > C.f_eco){ fd = C.f_eco; tt = "eco"; }
+    // chống đóng băng – bo mạch dàn lạnh: TH dàn < 2 °C → giảm dần tần số yêu cầu gửi qua dây S (thiếu gió dàn lạnh:
+    // lưới lọc, dàn, lồng sóc bẩn, quạt yếu → máy nén chạy tần số thấp hơn thay vì chạy cao rồi ngắt)
+    if (S.chay && S.Tcoil < 2){
+      S.fAF = Math.max(C.f_min, Math.min(S.fAF, S.f) - 0.5 * dt);
+      if (!S.afGiam){ S.afGiam = true; ghi(S, `Chống đóng băng: TH dàn ${f1(S.Tcoil)} °C < 2 °C → giảm dần tần số máy nén`, "canh"); }
+    } else {
+      S.fAF = Math.min(C.f_max, S.fAF + 0.1 * dt);
+      if (S.afGiam && S.fAF >= C.f_max){ S.afGiam = false; ghi(S, `TH dàn ${f1(S.Tcoil)} °C – hết giới hạn tần số chống đóng băng`, ""); }
+    }
+    if (fd > S.fAF){ fd = S.fAF; tt = "gh_af"; }
     // hạn chế tần số khi nhiệt độ đầu đẩy, áp suất ngưng cao
     const Pc = D.tc_fn.psat(S.d.Tc);
     if (S.chay && (S.d.T2 > C.td_bv - 10 || Pc > 0.92 * C.hp)) S.fGh = Math.max(C.f_min, Math.min(S.fGh, S.f) - 0.5 * dt);
@@ -294,7 +319,7 @@ function buoc(S, D, dt){
     const len = t - S.t_start < 60 ? 0.5 : 1.0;      // Hz/s – khởi động mềm 60 s đầu
     if (fd > S.f) S.f = Math.min(fd, S.f + len * dt); else S.f = Math.max(fd, S.f - 2 * dt);
     if (t - S.t_start < 60 && S.f < fd) tt = "khoi";
-  } else { S.f = 0; S.fGh = Math.min(C.f_max, S.fGh + 0.5 * dt); }
+  } else { S.f = 0; S.fGh = Math.min(C.f_max, S.fGh + 0.5 * dt); S.fAF = Math.min(C.f_max, S.fAF + 0.5 * dt); }
   if (!S.chay && S.f > 0.5) ghi(S, "Máy nén khởi động (IPM bắt đầu phát xung)", "");
   S.chay = S.f > 0.5; S.fDat = fd;
   S.tt = !U.on ? "off" : mode === "fan" ? "fan" : S.loi ? "loi" : S.AF ? "af" : S.cho > 0 ? "cho" : !S.cmd ? "thermo_off" : tt;
@@ -373,6 +398,7 @@ function buoc(S, D, dt){
   const coilMuc = S.chay ? d.Te + 1.5 : S.Ta;
   S.Tcoil += (coilMuc - S.Tcoil) * a(S.chay ? 30 : (qr > 0 ? 60 : 240));
   const qQuat = qr > 0 ? C.p_ql * Math.pow(qr, 3) : 0;
+  S.qr = qr * (C.kg ?? 1); S.qQuat = qQuat;          // cho 🏠 Mô phỏng vận hành: lưu lượng gió thực (tốc độ × hệ số gió theo độ bẩn)
   const qTai = P.UA * (tn - S.Ta) + P.q_trong + qNang(D, t) + P.UA_m * (S.Tm - S.Ta) + qQuat;
   S.Ta += (qTai - Qs) * dt / P.C_a;
   S.Tm += P.UA_m * (S.Ta - S.Tm) * dt / P.C_m;
@@ -931,7 +957,7 @@ function capNhatMach(root, dt){
   [["TH phòng", S.Ta], ["TH dàn", S.Tcoil]].forEach(([ten, T], i) => { const [v, r] = ntc(T);
     M.tSi[i].textContent = ten; M.tSiR[i].textContent = `R = ${f2(r)} kΩ`; M.tSiV[i].textContent = `U = ${f2(v)} V`; M.tSiT[i].textContent = `⇒ ${f1(T)} °C`; });
   const ttI = {max:"Yêu cầu: tần số cao nhất", giam:"Yêu cầu: giảm dần tần số", min:"Yêu cầu: tần số thấp nhất", turbo:"TURBO: tần số cao nhất",
-    eco:"ECO: giới hạn tần số", dry:"DRY: hút ẩm", gh:"Dàn nóng đang hạn chế tần số", khoi:"Khởi động mềm", thermo_off:"Thermo-OFF: dừng máy nén",
+    eco:"ECO: giới hạn tần số", dry:"DRY: hút ẩm", gh:"Dàn nóng đang hạn chế tần số", gh_af:"Chống đóng băng: giảm tần số", khoi:"Khởi động mềm", thermo_off:"Thermo-OFF: dừng máy nén",
     fan:"QUẠT: rơ-le nguồn DN mở", off:"Rơ-le nguồn DN mở", cho:"Chờ trễ 3 phút", af:"Chống đóng băng", loi:"Dàn nóng báo lỗi " + S.loi}[S.tt] || "";
   const mcuI = [U.on ? `${MODE_TEN[U.mode]} · đặt ${U.tset} °C${U.eco ? " · ECO" : ""}` : "CHỜ LỆNH REMOTE", ttI,
     `Quạt DL ${f0(S.ql)} % · Vsp ${f1(S.ql / 100 * 6)} V`, pwr ? `Gửi dây S: ${S.cmd ? "chạy " + f0(S.fDat) + " Hz" : "dừng máy nén"}` : "Dây S: không truyền"];
@@ -975,8 +1001,10 @@ function capNhatMach(root, dt){
 
 function datXem(root, v){
   root._xem = v;
-  root.querySelector("svg.sd").style.display = v === "md" ? "none" : "";
+  root.querySelector("svg.sd").style.display = v === "sd" ? "" : "none";
   root.querySelector("svg.md").style.display = v === "md" ? "" : "none";
+  root.querySelector(".kg").style.display = v === "kg" ? "" : "none";
+  if (v === "kg"){ if (!root._KG) root._KG = taoKhongGian(root); root._KG.hien(); }
   root.querySelectorAll(".xem button").forEach(b => b.classList.toggle("on", b.dataset.x === v));
   if (v === "md" && root._M){ root._M._da = false; capNhatMach(root, 0); }
 }
@@ -1105,7 +1133,8 @@ function capNhatSoDo(root, dtThuc){
   else if (S.loi){ bt = `■  BẢO VỆ ${LOI_TEN[S.loi].toUpperCase()} – MÁY NÉN DỪNG (tự chạy lại sau ${Math.ceil((TRE_3P - (S.t - S.loi_t)) / 60)} phút)`; mau = "var(--do)"; }
   else if (S.AF){ bt = "▼  CHỐNG ĐÓNG BĂNG – MÁY NÉN TẠM DỪNG"; mau = "var(--gio-lanh)"; }
   else if (S.chay){ bt = `●  MÁY NÉN CHẠY ${f0(S.f)} Hz – ${{max:"tần số cao nhất", giam:"giảm dần theo nhiệt độ phòng", min:"giữ nhiệt, tần số thấp nhất",
-    turbo:"TURBO", eco:"ECO – giới hạn tần số", dry:"hút ẩm", gh:"HẠN CHẾ TẦN SỐ (TD / áp cao)", khoi:"khởi động mềm"}[S.tt] || ""}`; mau = S.tt === "gh" ? "var(--cam)" : "var(--xanh)"; }
+    turbo:"TURBO", eco:"ECO – giới hạn tần số", dry:"hút ẩm", gh:"HẠN CHẾ TẦN SỐ (TD / áp cao)", gh_af:"GIẢM TẦN SỐ – CHỐNG ĐÓNG BĂNG", khoi:"khởi động mềm"}[S.tt] || ""}`;
+    mau = S.tt === "gh" || S.tt === "gh_af" ? "var(--cam)" : "var(--xanh)"; }
   else if (S.cho > 0){ bt = `◔  CHỜ TRỄ BẢO VỆ 3 PHÚT (còn ${Math.floor(S.cho / 60)}:${String(Math.floor(S.cho % 60)).padStart(2, "0")})`; mau = "var(--cam)"; }
   else if (S.mode_tt === "fan"){ bt = "◌  CHẾ ĐỘ QUẠT – MÁY NÉN KHÔNG CHẠY"; mau = "var(--chu-mo)"; }
   else { bt = "◌  ĐẠT NHIỆT ĐỘ (THERMO-OFF) – MÁY NÉN NGHỈ"; mau = "var(--gio-lanh)"; }
@@ -1119,7 +1148,7 @@ function capNhatSoDo(root, dtThuc){
     [null, `TH phòng ${f1(S.Ta)} °C · Δt ${dtp >= 0 ? "+" : ""}${f1(dtp)} K · TH dàn ${f1(S.Tcoil)} °C`],
     [S.cmd ? "#2f9e44" : null, U.on && (S.mode_tt === "cool" || S.mode_tt === "dry") ? (S.cmd ? "Lệnh chạy máy nén: CÓ" : `Thermo-OFF (dừng ≤ ${f1(tdh + C.dt_tat)}, chạy lại ≥ ${f1(tdh + 0.5)})`) : "Lệnh chạy máy nén: –"],
     [S.chay ? "#2f9e44" : null, `Tần số: đặt ${f0(S.fDat)} Hz · thực ${f1(S.f)} Hz`],
-    [S.tt === "gh" || S.tt === "eco" || S.tt === "dry" ? "#f08c00" : null, `Trạng thái: ${TT_TEN[S.tt] || "–"}`],
+    [S.tt === "gh" || S.tt === "gh_af" || S.tt === "eco" || S.tt === "dry" ? "#f08c00" : null, `Trạng thái: ${TT_TEN[S.tt] || "–"}`],
     [S.cho > 0 ? "#f08c00" : null, `Trễ 3 phút: ${S.cho > 0 ? "đang chờ, còn " + Math.ceil(S.cho) + " s" : "sẵn sàng"}`],
     [S.ql > 0 ? "#2f9e44" : null, `Quạt DL ${f0(S.ql)} % · quạt DN ${f0(S.qn)} %`],
     [S.chay ? "#2f9e44" : null, `EEV: đặt ${f0(S.xungDat)} · thực ${f0(S.xung)} xung`],
@@ -1359,9 +1388,10 @@ function khoiTao(root){
   </div>
   <div class="hang1">
     <div class="sodo">
-      <div class="xem"><button data-x="sd" class="on">❄️ Sơ đồ hệ thống lạnh</button><button data-x="md">⚡ Sơ đồ mạch điện</button></div>
+      <div class="xem"><button data-x="sd" class="on">❄️ Sơ đồ hệ thống lạnh</button><button data-x="kg" title="Máy vận hành trong phòng: luồng gió, nhiệt độ (mặt cắt đứng) – mô hình lấy từ app Mô phỏng tính nhiệt lượng">🏠 Mô phỏng vận hành</button><button data-x="md">⚡ Sơ đồ mạch điện</button></div>
       <svg class="sd" viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg"></svg>
-      <svg class="md" viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg" style="display:none"></svg></div>
+      <svg class="md" viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg" style="display:none"></svg>
+      <div class="kg" style="display:none"></div></div>
     <div class="rm">
       <div class="dau"><span>AGVC · REMOTE</span><span class="led"></span></div>
       <div class="lcd"><div class="modes s"></div><div class="nd s"></div><div class="qt s"></div><div class="ic s"></div><div class="hg"></div><div class="gio"></div></div>
@@ -1448,6 +1478,7 @@ function khoiTao(root){
       }
       capNhatSoDo(root, root._chay ? dt : 0);
       if (root._xem === "md") capNhatMach(root, root._chay ? dt : 0);
+      if (root._xem === "kg" && root._KG) root._KG.buoc(dt, root._chay);
       root.querySelector(".led").classList.toggle("phat", now - S.tx < 180);
       tVe += dt;
       if (tVe > 0.5){

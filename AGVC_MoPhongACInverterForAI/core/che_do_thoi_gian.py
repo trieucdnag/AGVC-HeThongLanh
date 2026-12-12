@@ -151,7 +151,7 @@ def hien_thi(st_, moi_chat, cong_suat, don_vi, nen, lay_he_thong):
   TURBO: tần số cao nhất, quạt cao, đặt hiệu lực 16 °C trong 20 phút · ECO: ≤ {tg.F_MAX_ECO:.0f} Hz · DRY: ≤ {tg.F_MAX_DRY:.0f} Hz, quạt rất thấp ·
   SLEEP: đặt hiệu lực +{tg.SLEEP_DT:.0f} K sau 1 giờ, quạt thấp.
 - **Quạt dàn lạnh DC** (Auto): 60 – 100 % theo Δt; khi thermo-OFF chạy {tg.QL_THERMO_OFF:.0f} %.
-- **Chống đóng băng:** TH dàn < −1 °C quá 2 phút → dừng máy nén; TH dàn ≥ 7 °C → cho chạy lại.
+- **Chống đóng băng:** TH dàn < 2 °C → bo mạch dàn lạnh giảm dần tần số yêu cầu (0,5 Hz/s, tăng lại 0,1 Hz/s khi dàn ấm lên); TH dàn < −1 °C quá 2 phút → dừng máy nén; TH dàn ≥ 7 °C → cho chạy lại.
 
 **Board mạch dàn nóng (inverter):**
 - **Khởi động mềm:** tần số tăng 0,5 Hz/s trong 60 s đầu, sau đó ≤ 1 Hz/s; giảm ≤ 2 Hz/s.
@@ -159,3 +159,15 @@ def hien_thi(st_, moi_chat, cong_suat, don_vi, nen, lay_he_thong):
 - **Quạt dàn nóng DC:** 35 – 100 % theo tần số và nhiệt độ ngoài trời.
 - **Hạn chế tần số:** khi TD > {tg.TD_BAO_VE - 10:.0f} °C hoặc áp ngưng > 92 % ngưỡng áp cao, tần số giảm dần.
 - **Bảo vệ:** TD ≥ {tg.TD_BAO_VE:.0f} °C, áp cao, áp thấp kéo dài 20 s → dừng máy nén, chờ 3 phút rồi tự chạy lại; màn hình dàn lạnh nhấp nháy mã lỗi.""")
+    with st.expander("ℹ️ 🏠 Mô phỏng vận hành – không gian điều hòa", expanded=False):
+        st.markdown("""
+Nút **🏠 Mô phỏng vận hành** trên sơ đồ: máy vận hành trong phòng – mặt cắt đứng, mô hình dòng khí 2D lấy từ app Mô phỏng tính
+nhiệt lượng (qua app MophongACNonInverterforAI): Navier–Stokes không nén, lưới 5 cm, lực nổi Boussinesq, dàn lạnh treo tường.
+- **Lấy từ máy:** lưu lượng gió cấp = tốc độ quạt dàn lạnh DC × hệ số gió theo độ bẩn lưới lọc, dàn lạnh, lồng sóc; nhiệt độ gió cấp;
+  đảo gió; máy nén chạy – nghỉ, tần số (kể cả giảm tần số chống đóng băng, hạn chế TD / áp cao, bảo vệ); quạt dàn nóng (hỏng: có lệnh
+  nhưng không quay).
+- **Nguồn nhiệt** theo tải của mô hình phòng: tường bao, mái – trần, người, thiết bị, nắng; nhiệt độ trung bình phòng bám theo mô phỏng chính.
+- **Bảng số đo:** trạng thái máy nén, tốc độ quạt, lưu lượng gió cấp (m³/h, % định mức – đỏ khi gió thấp hơn tốc độ quạt do bẩn),
+  quạt dàn nóng, nhiệt độ gió hồi – gió cấp, nhiệt độ và vận tốc trung bình vùng làm việc, gió lùa, ΔT đầu – cổ chân (ASHRAE 55),
+  tải nhiệt vào phòng, năng suất lạnh hiện đang cấp, công suất điện (PZEM).
+- Bấm vào phòng để thả khói thử; rê chuột để đọc nhiệt độ, vận tốc.""")
