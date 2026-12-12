@@ -133,13 +133,7 @@ def hien_thi(st_, moi_chat, cong_suat, don_vi, nen, lay_he_thong):
     D = tg.du_lieu(ht, kq_dm, luoi, phong, su_co, kt, nen, dv, ss.tg_reset, cong_suat, luoi_tay)
 
     # ------------------------------ giao diện chính ------------------------------
-    st.caption("Bấm **ON/OFF** trên remote để bật máy. Bo mạch dàn lạnh so sánh nhiệt độ phòng với nhiệt độ đặt và gửi lệnh "
-               "tần số qua dây truyền thông; bo mạch dàn nóng khởi động mềm máy nén biến tần, đổi tần số dần dần, điều khiển "
-               "van EEV giữ độ quá nhiệt, quạt DC theo tần số và nhiệt độ ngoài trời, bảo vệ áp thấp – áp cao – nhiệt độ đầu đẩy. "
-               "Đổi tình trạng máy ở khung cài đặt phía trên khi máy đang chạy để quan sát phản ứng của hệ thống. "
-               "Chọn **Chế độ Manual – Đặt điều kiện vận hành** trên thanh công cụ của mô phỏng để tự đặt nhiệt độ ngoài trời, nhiệt độ gió vào "
-               "dàn lạnh và điều khiển van EEV Auto hoặc Manual (đặt số xung).")
-    comp = st.components.v2.component("agvc_inverter_tg", html="<div></div>", css=tg.CSS, js=tg.JS)
+    comp =st.components.v2.component("agvc_inverter_tg", html="<div></div>", css=tg.CSS, js=tg.JS)
     comp(key="tg_mp", data=D, on_chup_change=_nhan_chup, on_tay_change=_nhan_tay)
 
     with st.expander("ℹ️ Board mạch điều khiển", expanded=False):

@@ -184,10 +184,7 @@ def agvc_header(ten, mo_ta=""):
                                  help="Giao diện sáng / tối của sơ đồ mô phỏng (hệ thống lạnh, bo mạch, mạch điện, đồ thị).")
 
 
-agvc_header('Mô phỏng máy điều hòa Inverter phục vụ AI chẩn đoán',
-            f'**{TEN_APP}** – bản nhân của app Mô phỏng AC Inverter, danh mục hư hỏng khớp với dự án AI chẩn đoán máy điều hòa '
-            '(ESP32 + PZEM-004T + 3 × DS18B20): 6 tình trạng – 4 nhóm triệu chứng, mức độ s từ 0 đến 1, thêm quẩn gió nóng ở dàn nóng. '
-            'Mô phỏng theo thời gian với remote, bo mạch, 4 cảm biến của bộ chẩn đoán; trạng thái xác lập với đồ thị lgP-h, bảng dấu hiệu 6 tình trạng.')
+agvc_header('Mô phỏng máy điều hòa Inverter phục vụ AI chẩn đoán')
 nen_so_do = st.session_state.nen_so_do or "trang"
 don_vi = "bar (dư)"                     # đơn vị áp suất hiển thị cố định (đồng hồ hiển thị cả psi và bar)
 with st.container(border=True):
